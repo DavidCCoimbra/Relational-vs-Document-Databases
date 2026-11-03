@@ -1,0 +1,44 @@
+from pathlib import Path
+
+from pydantic_settings import BaseSettings
+
+from adb.core.config.config import UNKNOWN_VERSION, LogLevel, config
+from adb.core.config.DataLevel import DataLevel
+
+
+class AppSettings(BaseSettings):
+    model_config = config("ADB_")
+    data_dir: Path = Path("data")
+    sample_seed: int = 42
+    workload_seed: int = 42
+    log_level: LogLevel = "INFO"
+    level: DataLevel = DataLevel.BASE
+    pool_size: int = 20
+    mysql_batch_size: int = 25_000
+    mongo_batch_size: int = 50_000
+    mysql_parallel_batch_size: int = 10_000
+    mongo_parallel_batch_size: int = 5_000
+    workers: int = 1
+    code_version: str = UNKNOWN_VERSION
+
+    def batch_size(self, target: str, workers: int) -> int:
+        sizes = {
+            ("mysql", True): self.mysql_batch_size,
+            ("mongo", True): self.mongo_batch_size,
+            ("mysql", False): self.mysql_parallel_batch_size,
+            ("mongo", False): self.mongo_parallel_batch_size,
+        }
+
+        return sizes[target, workers == 1]
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.data_dir / "raw"
+
+    @property
+    def clean_dir(self) -> Path:
+        return self.data_dir / "clean" / f"{self.level}-s{self.sample_seed}"
+
+    @property
+    def manifests_dir(self) -> Path:
+        return self.data_dir / "manifests"

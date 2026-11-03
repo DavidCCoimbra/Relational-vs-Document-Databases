@@ -1,0 +1,17 @@
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings
+
+from adb.core.config.config import config
+
+
+class MongoSettings(BaseSettings):
+    model_config = config("MONGO_")
+
+    host: str = "localhost"
+    port: int = 27017
+    database: str = "movies"
+    user: str = "adb"
+    password: SecretStr = SecretStr("")
+    replica_set: str = "rs0"
+    auth_source: str = "admin"
+    durable_writes: bool = True
