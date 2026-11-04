@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, override
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 
 from reldoc.credits.CreditRules import CreditRules
+from reldoc.credits.enums.CreditType import CreditType
 from reldoc.ingestion.verify.contracts.IVerifyReader import IVerifyReader
 from reldoc.ratings.mysql.GeographicPoint import GeographicPoint
 
@@ -13,7 +14,13 @@ if TYPE_CHECKING:
 
     from sqlalchemy.engine import Connection, Engine
 
-    from reldoc.ingestion.verify.contracts.IVerifyReader import Locations, MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import (
+        CreditFields,
+        Locations,
+        MovieFields,
+        RatingValues,
+        Totals,
+    )
 
 
 class MySQLVerifyReader(IVerifyReader):
@@ -59,6 +66,39 @@ class MySQLVerifyReader(IVerifyReader):
         with self._engine.connect() as connection:
             rows = connection.execute(query).all()
         return {row[0]: GeographicPoint.parse(row[1]) for row in rows}
+
+    @override
+    def ratings(self, sample: Sequence[int]) -> RatingValues:
+        query = text(
+            "SELECT user_id, movie_id, rating, rated_at FROM ratings WHERE movie_id IN :movies"
+        ).bindparams(bindparam("movies", expanding=True))
+        with self._engine.connect() as connection:
+            rows = connection.execute(query, {"movies": list(sample)}).all()
+        return {
+            (row[0], row[1]): (float(row[2]), row[3].isoformat(timespec="seconds")) for row in rows
+        }
+
+    @override
+    def credits(self, sample: Sequence[int]) -> CreditFields:
+        cast = text(
+            "SELECT credit_id, movie_id, person_id, character_name, cast_order"
+            " FROM cast_credits WHERE movie_id IN :movies"
+        ).bindparams(bindparam("movies", expanding=True))
+        crew = text(
+            "SELECT credit_id, movie_id, person_id, department, job"
+            " FROM crew_credits WHERE movie_id IN :movies"
+        ).bindparams(bindparam("movies", expanding=True))
+        movies = {"movies": list(sample)}
+        with self._engine.connect() as connection:
+            found: CreditFields = {
+                row[0]: (row[1], row[2], CreditType.CAST.value, row[3], row[4], None, None)
+                for row in connection.execute(cast, movies)
+            }
+            found |= {
+                row[0]: (row[1], row[2], CreditType.CREW.value, None, None, row[3], row[4])
+                for row in connection.execute(crew, movies)
+            }
+        return found
 
     @override
     def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:

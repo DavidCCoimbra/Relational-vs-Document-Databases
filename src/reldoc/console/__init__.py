@@ -24,6 +24,7 @@ from reldoc.console.data.ETLCommand import ETLCommand
 from reldoc.console.data.SchemaSqlCommand import SchemaSqlCommand
 from reldoc.console.data.VerifyCommand import VerifyCommand
 from reldoc.console.Kernel import Kernel
+from reldoc.console.measure.AnswersCommand import AnswersCommand
 from reldoc.console.measure.BenchConcurrencyCommand import BenchConcurrencyCommand
 from reldoc.console.measure.BenchImprovementsCommand import BenchImprovementsCommand
 from reldoc.console.measure.BenchIndexesCommand import BenchIndexesCommand
@@ -62,6 +63,7 @@ COMMANDS: tuple[CommandBase, ...] = (
     BenchThresholdsCommand(),
     SettleCommand(),
     TimeCommand(),
+    AnswersCommand(),
     SummaryCommand(),
     FiguresCommand(),
     BenchConcurrencyCommand(),

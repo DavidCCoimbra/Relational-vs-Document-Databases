@@ -48,6 +48,9 @@ Every level ends with its results in `data/results/`:
   each query and write before and after optimizing (with how much faster), storage,
   concurrency, and the index and improvement states. It is also printed when the level ends.
 - `<session>-figures/` holds the same as charts, in PDF (for the report) and PNG.
+- `<session>-answers.md` and `<session>-answers-optimized.md` hold what each query (R1 to R9)
+  returned in each database, side by side when they differ, before and after optimizing. A
+  level stops if any answer differs: a time only counts if both answered the same.
 
 `make summary` and `make figures` redo both from the latest reports at any time. `make clean`
 deletes every run's records (manifests, results, code archives, logs) and keeps the data.
@@ -73,6 +76,7 @@ Level 2 adds:
 command by section, for running one piece alone while you work on it. The most used:
 - `make rebuild` recreates both databases from scratch and verifies them;
 - `make time` times every query and write (`ARGS="--optimized --detailed"`);
+- `make answers` runs each query once in both databases and compares what they return;
 - `make optimize` applies the final indexes and improvements (`ARGS=--off` removes them);
 - `make plans`, `make storage`, `make bench-concurrency`, `make bench-indexes`;
 - `make check` runs the format, lint, type, architecture and unit-test checks.

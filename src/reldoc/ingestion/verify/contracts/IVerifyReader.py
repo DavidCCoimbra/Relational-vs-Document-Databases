@@ -11,6 +11,10 @@ type Totals = dict[int, tuple[int, float]]
 type MovieFields = dict[str, Any]
 type Locations = dict[int, tuple[float, float]]
 """Per user: longitude and latitude."""
+type RatingValues = dict[tuple[int, int], tuple[float, str]]
+"""Per user and movie: the rating and when it was given, in UTC to the second."""
+type CreditFields = dict[str, tuple[Any, ...]]
+"""Per credit id: movie, person, type, character, order, department and job."""
 
 
 class IVerifyReader(ABC):
@@ -29,3 +33,11 @@ class IVerifyReader(ABC):
 
     @abstractmethod
     def locations(self) -> Locations: ...
+
+    @abstractmethod
+    def ratings(self, sample: Sequence[int]) -> RatingValues:
+        """Every rating of the sampled movies."""
+
+    @abstractmethod
+    def credits(self, sample: Sequence[int]) -> CreditFields:
+        """Every credit of the sampled movies, cast and crew."""

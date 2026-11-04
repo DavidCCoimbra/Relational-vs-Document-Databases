@@ -23,6 +23,7 @@ class ResultsSummary:
         sections = [
             self._loads(),
             self._verification(),
+            self._answers(),
             self._times(),
             self._storage(),
             self._concurrency(),
@@ -57,6 +58,31 @@ class ResultsSummary:
         passed = sum(check["passed"] for check in checks)
         table = MarkdownTable.of(["Check", "Result", "Detail"], rows)
         return f"## Equivalence\n\n{passed} of {len(checks)} checks passed.\n\n{table}"
+
+    def _answers(self) -> str | None:
+        states = {
+            "before": self._shelf.latest(
+                "*_answers-*.json", lambda r: not ReportShelf.optimized(r)
+            ),
+            "after": self._shelf.latest("*_answers-*.json", ReportShelf.optimized),
+        }
+        found = {state: report for state, report in states.items() if report}
+        if not found:
+            return None
+        verdicts: dict[str, dict[str, str]] = {}
+        for state, report in found.items():
+            for answer in report["answers"]:
+                verdicts.setdefault(answer["operation"], {})[state] = (
+                    "same" if answer["same"] else "DIFFERENT"
+                )
+        rows = [
+            [operation, *(by_state.get(state, "-") for state in found)]
+            for operation, by_state in verdicts.items()
+        ]
+        table = MarkdownTable.of(["Query", *(f"Answers, {state}" for state in found)], rows)
+        same = all(report["all_same"] for report in found.values())
+        verdict = "Both databases give the same answers." if same else "Some answers DIFFER."
+        return f"## Same answers\n\n{verdict}\n\n{table}"
 
     def _times(self) -> str | None:
         before = self._shelf.latest("*_time-*.json", lambda r: not ReportShelf.optimized(r))

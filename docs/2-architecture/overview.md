@@ -1,0 +1,81 @@
+# Architecture overview
+
+`reldoc` is one Python package, `src/reldoc/`, split into layers. Each layer may use the layers
+below it, never those above. The order is not a convention: `lint-imports` checks it on every
+`make check` (see [import rules](import-rules.md)).
+
+## The layers, top to bottom
+
+```mermaid
+graph TD
+    console["console<br/>the reldoc command"]
+    benchmark["benchmark<br/>measurements and reports"]
+    bootstrap["bootstrap<br/>wires the concrete classes"]
+    ingestion["ingestion<br/>loads, verifies"]
+    tuning["tuning<br/>indexes, stored average, plans"]
+    workload["workload<br/>R1–R9, W1–W4, per database"]
+    domains["catalog · credits · ratings<br/>the three data domains"]
+    etl["framework.etl<br/>generic ETL"]
+    infra["framework.infrastructure<br/>connections, health"]
+    core["framework.core<br/>config, errors, files, logs"]
+
+    console --> benchmark --> bootstrap
+    bootstrap --> ingestion & tuning
+    ingestion & tuning --> workload --> domains --> etl --> infra --> core
+    extras["extras<br/>beyond the assignment"] -.->|uses the core| benchmark
+    console -.->|registers| extras
+```
+
+Arrows point to what a layer may import. `ingestion` and `tuning` sit side by side and do not
+know each other; so do `catalog`, `credits` and `ratings`.
+
+| Package | Owns | Why it sits there |
+|---|---|---|
+| [`framework/core`](../../src/reldoc/framework/core/) | settings, errors, logging, JSON files and record names | everything needs it, it needs nothing |
+| [`framework/infrastructure`](../../src/reldoc/framework/infrastructure/) | MySQL and MongoDB connections, health checks | talking to the databases, the same way for both |
+| [`framework/etl`](../../src/reldoc/framework/etl/) | extract, quality gates, transform, Parquet, the `ILoader` contract, the pipeline and its manifest | a generic ETL that knows nothing about movies |
+| [`catalog`](../../src/reldoc/catalog/), [`credits`](../../src/reldoc/credits/), [`ratings`](../../src/reldoc/ratings/) | each source's ETL steps, its MySQL tables and its Mongo collections | one domain each; they never import each other |
+| [`workload`](../../src/reldoc/workload/) | the reads R1–R9 and writes W1–W4 behind one contract, a MySQL and a Mongo implementation | the operations the study measures |
+| [`ingestion`](../../src/reldoc/ingestion/) | the two loaders, the full ETL factory, the verify | first layer allowed to know all three domains |
+| [`tuning`](../../src/reldoc/tuning/) | index groups, the stored average, execution plans | what can make each database faster |
+| [`bootstrap`](../../src/reldoc/bootstrap/) | `Workbench` and one engine kit per database | the composition root: the only place that creates concrete classes |
+| [`benchmark`](../../src/reldoc/benchmark/) | timing, answers, concurrency, states, storage, summary, figures | measurements, each with its JSON report |
+| [`console`](../../src/reldoc/console/) | the commands of the `reldoc` CLI | translates arguments into calls, results into text |
+| [`extras`](../../src/reldoc/extras/) | everything beyond the assignment, in the same folder layout | see [core vs extras](core-vs-extras.md) |
+
+Each package's `__init__.py` has a short *What / Why* docstring; it is the first thing to read
+before opening its classes. The deep dive into each layer is in [4-layers](../4-layers/).
+
+## Two things the layering buys
+
+- **Same code for both databases.** The benchmark only knows the workload contract
+  (`IProbedStore`), never `MySQLMovieStore` or `MongoMovieStore`. A measurement cannot treat one
+  database differently by accident.
+- **Testable without databases.** Because only `bootstrap` creates concrete classes, every other
+  layer receives its dependencies and the unit tests pass fakes instead.
+
+## How it runs
+
+```mermaid
+graph LR
+    make["make target"] --> compose["docker compose run bench"]
+    compose --> cli["reldoc &lt;command&gt;"]
+    cli --> kernel["Kernel picks the command"]
+    kernel --> wb["Workbench: MySQL + MongoDB"]
+```
+
+- **Entry point.** `reldoc = "reldoc.console:run"` in
+  [`pyproject.toml`](../../pyproject.toml). `run()` hands the arguments to
+  [`Kernel`](../../src/reldoc/console/Kernel.py), which loads the `Settings`, sets up logging and
+  runs the chosen command from `COMMANDS` in [`console/__init__.py`](../../src/reldoc/console/__init__.py).
+- **Containers.** [`compose.yaml`](../../compose.yaml) starts `mysql` and `mongo`; the `bench`
+  service (profile `tools`) is where `reldoc` runs, next to the databases, with its own CPU set.
+- **Make.** Every target in the [`Makefile`](../../Makefile) is a thin call: `make time` runs
+  `docker compose run --rm bench reldoc time`. `make help` lists them; the run levels chain them
+  (see [run levels](../3-data-flow/run-levels.md)).
+
+## Read next
+
+- [Conventions](conventions.md): how classes and folders are named.
+- [Import rules](import-rules.md): the four contracts that keep this diagram true.
+- [Data flow](../3-data-flow/pipeline.md): what happens to the data, end to end.

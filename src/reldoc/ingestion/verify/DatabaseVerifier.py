@@ -41,6 +41,10 @@ class DatabaseVerifier:
             mysql_locations = pool.submit(self._mysql.locations)
             mongo_locations = pool.submit(self._mongo.locations)
             stale = pool.submit(self._mongo.stale_locations)
+            mysql_ratings = pool.submit(self._mysql.ratings, sample)
+            mongo_ratings = pool.submit(self._mongo.ratings, sample)
+            mysql_credits = pool.submit(self._mysql.credits, sample)
+            mongo_credits = pool.submit(self._mongo.credits, sample)
             counts = self.compare("counts", self._mysql.counts(), self._mongo.counts())
             checks = [
                 counts,
@@ -49,6 +53,16 @@ class DatabaseVerifier:
                     f"{len(sample)} movies compared field by field",
                     mysql_movies.result(),
                     mongo_movies.result(),
+                ),
+                self.compare(
+                    f"ratings of the {len(sample)} movies, value and time",
+                    mysql_ratings.result(),
+                    mongo_ratings.result(),
+                ),
+                self.compare(
+                    f"credits of the {len(sample)} movies, every field",
+                    mysql_credits.result(),
+                    mongo_credits.result(),
                 ),
                 self.compare("user locations", mysql_locations.result(), mongo_locations.result()),
                 VerifyCheckDto(

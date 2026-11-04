@@ -10,7 +10,13 @@ from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.ingestion.verify.contracts.IVerifyReader import Locations, MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import (
+        CreditFields,
+        Locations,
+        MovieFields,
+        RatingValues,
+        Totals,
+    )
 
 TOTALS: dict[str, Totals] = {
     "by_movie": {862: (2, 9.0)},
@@ -21,9 +27,12 @@ TOTALS: dict[str, Totals] = {
 
 
 class FakeReader(IVerifyReader):
-    def __init__(self, title: str = "Toy Story", totals: dict[str, Totals] = TOTALS) -> None:
+    def __init__(
+        self, title: str = "Toy Story", totals: dict[str, Totals] = TOTALS, rating: float = 4.0
+    ) -> None:
         self._title = title
         self._totals = totals
+        self._rating = rating
 
     @override
     def counts(self) -> dict[str, int]:
@@ -40,6 +49,14 @@ class FakeReader(IVerifyReader):
     @override
     def locations(self) -> Locations:
         return {1: (-9.14, 38.72)}
+
+    @override
+    def ratings(self, sample: Sequence[int]) -> RatingValues:
+        return {(1, movie): (self._rating, "2020-01-01T00:00:00") for movie in sample}
+
+    @override
+    def credits(self, sample: Sequence[int]) -> CreditFields:
+        return {"c1": (862, 31, "cast", "Woody", 0, None, None)}
 
 
 class FakeMongoReader(FakeReader):
@@ -131,3 +148,11 @@ def test_a_person_in_two_roles_is_listed_once_as_in_mongodb() -> None:
     connection.execute.return_value = [(31,), (12,), (31,)]
 
     assert MySQLVerifyReader._ids(connection, "SELECT person_id FROM cast_credits", 862) == [12, 31]
+
+
+def test_a_rating_with_another_value_fails_the_rating_check() -> None:
+    report = verifier(FakeReader(), FakeMongoReader([], rating=3.5)).verify(seed=42)
+
+    [check] = [c for c in report.checks if c.name.startswith("ratings of the")]
+    assert check.passed is False
+    assert report.passed is False

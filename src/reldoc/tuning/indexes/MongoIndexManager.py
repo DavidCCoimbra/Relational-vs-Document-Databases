@@ -39,7 +39,8 @@ class MongoIndexManager(IIndexManager):
 
     @override
     def refresh_statistics(self) -> None:
-        """Nothing to do: `dbStats` is always current, and the planner keeps no statistics."""
+        """Nothing to do: `dbStats` is always current, and the planner keeps no statistics; only a
+        cache of plans, which the loader clears after each load."""
 
     @override
     def size_bytes(self) -> int:

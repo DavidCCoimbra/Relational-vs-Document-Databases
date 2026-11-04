@@ -18,7 +18,13 @@ if TYPE_CHECKING:
     from pymongo.database import Database
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
-    from reldoc.ingestion.verify.contracts.IVerifyReader import Locations, MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import (
+        CreditFields,
+        Locations,
+        MovieFields,
+        RatingValues,
+        Totals,
+    )
 
 
 class MongoVerifyReader(IVerifyReader):
@@ -54,6 +60,35 @@ class MongoVerifyReader(IVerifyReader):
         users = self._database[UsersCollection.NAME].find({}, {"location": 1})
         return {user["_id"]: tuple(user["location"]["coordinates"]) for user in users}
 
+    @override
+    def ratings(self, sample: Sequence[int]) -> RatingValues:
+        found = self._database[RatingsCollection.NAME].find(
+            {"_id.movie_id": {"$in": list(sample)}}, {"rating": 1, "rated_at": 1}
+        )
+        return {
+            (doc["_id"]["user_id"], doc["_id"]["movie_id"]): (
+                float(doc["rating"]),
+                doc["rated_at"].replace(tzinfo=None).isoformat(timespec="seconds"),
+            )
+            for doc in found
+        }
+
+    @override
+    def credits(self, sample: Sequence[int]) -> CreditFields:
+        found = self._database[CreditsCollection.NAME].find({"movie_id": {"$in": list(sample)}})
+        return {
+            doc["_id"]: (
+                doc["movie_id"],
+                doc["person_id"],
+                doc["type"],
+                doc.get("character"),
+                doc.get("order"),
+                doc.get("department"),
+                doc.get("job"),
+            )
+            for doc in found
+        }
+
     def stale_locations(self) -> int:
         pipeline: list[dict[str, Any]] = [
             {
@@ -72,7 +107,8 @@ class MongoVerifyReader(IVerifyReader):
         return int(rows[0]["stale"]) if rows else 0
 
     def broken_embeddings(self, sample: Sequence[int]) -> list[int]:
-        """Movies whose embedded cast or directors are not what the `credits` collection says."""
+        """Movies whose embedded cast is not the first of their credits, in the order the movie
+        page shows them, or whose directors are not all of them."""
         return [movie for movie in sample if not self._embedding_matches(movie)]
 
     def _movie(self, movie: int) -> MovieFields:
@@ -112,12 +148,18 @@ class MongoVerifyReader(IVerifyReader):
         if doc is None:
             return False
 
-        cast = self._credited(movie, {"type": CreditType.CAST.value})
+        cast_credits = self._database[CreditsCollection.NAME].find(
+            {"movie_id": movie, "type": CreditType.CAST.value},
+            {"person_id": 1, "character": 1, "order": 1},
+        )
+        cast = sorted((c["order"], c["person_id"], c["character"]) for c in cast_credits)
         directors = self._credited(movie, {"job": CreditRules.DIRECTOR_JOB})
-        embedded_cast = {person["person_id"] for person in doc["main_cast"]}
+        embedded_cast = [(p["order"], p["person_id"], p["character"]) for p in doc["main_cast"]]
         embedded_directors = {person["person_id"] for person in doc["directors"]}
 
-        return embedded_cast <= cast and embedded_directors == directors
+        return (
+            embedded_cast == cast[: CreditRules.MAIN_CAST_SIZE] and embedded_directors == directors
+        )
 
     def _credited(self, movie: int, condition: MongoDocument) -> set[int]:
         found = self._database[CreditsCollection.NAME].find(

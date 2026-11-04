@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
+.PHONY: clean reset-databases help help-all summary figures level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -146,6 +146,9 @@ bench-concurrency: ## Measures concurrent clients against both databases
 
 storage: ## Saves how much space data and indexes take, with ARGS="--label baseline"
 	$(BENCH) reldoc storage $(ARGS)
+
+answers: ## Each query once in both databases, the answers compared; ARGS="--optimized"
+	$(BENCH) reldoc answers $(ARGS)
 
 plans: ## Saves the execution plans of R1 to R9, with ARGS="--label baseline"
 	$(BENCH) reldoc plans $(ARGS)

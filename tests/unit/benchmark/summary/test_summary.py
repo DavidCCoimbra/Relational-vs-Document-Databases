@@ -120,3 +120,19 @@ def test_a_winner_within_ten_percent_is_about_the_same(tmp_path: Path) -> None:
 
     [row] = [line for line in markdown.splitlines() if line.startswith("| R9")]
     assert row.rstrip(" |").endswith("about the same")
+
+
+def test_the_answers_before_and_after_are_listed(tmp_path: Path) -> None:
+    before = {"answers": [{"operation": "R1", "same": True}], "all_same": True}
+    after = {
+        "parameters": {"improvements": {"stored_average": True}},
+        "answers": [{"operation": "R1", "same": False}],
+        "all_same": False,
+    }
+    save(tmp_path, "2026_11_04_100000_answers-100k.json", before)
+    save(tmp_path, "2026_11_04_110000_answers-100k.json", after)
+
+    markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
+
+    assert "Some answers DIFFER." in markdown
+    assert "| R1    | same            | DIFFERENT      |" in markdown

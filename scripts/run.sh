@@ -52,11 +52,16 @@ fi
 # Few client counts and short runs: enough for the before and after, in about an hour.
 ASSIGNMENT_CONCURRENCY="--clients 1 4 16 --duration 20"
 
+# The results carry the session's name: the same time and code version as its reports.
+RESULTS="data/results/$SESSION_NAME"
+
 level_1() {
   step 01-rebuild make rebuild
-  step 02-time make time
-  step 03-optimize make optimize
-  step 04-time-optimized make time ARGS="--optimized"
+  step 02-answers make answers ARGS="--out $RESULTS-answers.md"
+  step 03-time make time
+  step 04-optimize make optimize
+  step 05-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
+  step 06-time-optimized make time ARGS="--optimized"
 }
 
 level_2() {
@@ -66,8 +71,9 @@ level_2() {
 
   step 10-storage-baseline make storage ARGS="--label baseline"
   step 11-plans-baseline make plans ARGS="--label baseline"
-  step 12-time-baseline make time
-  step 13-concurrency-baseline make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY"
+  step 12-answers-baseline make answers ARGS="--out $RESULTS-answers.md"
+  step 13-time-baseline make time
+  step 14-concurrency-baseline make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY"
 
   step 20-indexes make bench-indexes
   step 21-indexes-writes make bench-indexes ARGS="--read-share 0"
@@ -77,8 +83,9 @@ level_2() {
   step 30-optimize make optimize
   step 31-storage-optimized make storage ARGS="--label optimized"
   step 32-plans-optimized make plans ARGS="--label optimized --optimized"
-  step 33-time-optimized make time ARGS="--optimized"
-  step 34-concurrency-optimized make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY --optimized"
+  step 33-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
+  step 34-time-optimized make time ARGS="--optimized"
+  step 35-concurrency-optimized make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY --optimized"
   step 40-verify make verify
 }
 
@@ -94,8 +101,6 @@ case "$LEVEL_NUMBER" in
     exit 1
     ;;
 esac
-# The results carry the session's name: the same time and code version as its reports.
-RESULTS="data/results/$SESSION_NAME"
 step 98-summary make summary ARGS="--out $RESULTS.md"
 step 99-figures make figures ARGS="--out $RESULTS-figures"
 if [[ "${RUN_DRY:-0}" != 1 ]]; then
