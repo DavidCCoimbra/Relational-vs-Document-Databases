@@ -12,12 +12,10 @@ class Connection[T](ABC):
         self._resource: T | None = None
 
     @abstractmethod
-    def _open(self) -> T:
-        """Creates the client."""
+    def _open(self) -> T: ...
 
     @abstractmethod
-    def _close(self, resource: T) -> None:
-        """Releases the client and its pool."""
+    def _close(self, resource: T) -> None: ...
 
     def open(self) -> T:
         if self._resource is None:
