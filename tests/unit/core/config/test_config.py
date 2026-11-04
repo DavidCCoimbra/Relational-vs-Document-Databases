@@ -277,3 +277,8 @@ def test_the_two_targets_are_mysql_and_mongo() -> None:
 def test_a_target_reads_and_prints_as_its_name() -> None:
     assert Target("mysql") is Target.MYSQL
     assert f"{Target.MONGO:<6}|" == "mongo |"
+
+
+def test_every_target_has_a_readable_name() -> None:
+    assert Target.MYSQL.label == "MySQL"
+    assert Target.MONGO.label == "MongoDB"
