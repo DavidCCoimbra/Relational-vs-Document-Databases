@@ -64,11 +64,22 @@ class IndexCatalog:
                 ),
             ),
         ),
+        IndexGroupDto(
+            IndexGroupId.NEARBY_RATINGS,
+            "ratings near a point (R9)",
+            (MySQLIndexDto(f"{_P}users_location", "users", "location", kind="SPATIAL INDEX"),),
+            (
+                MongoIndexDto(
+                    f"{_P}ratings_location", RatingsCollection.NAME, (("location", "2dsphere"),)
+                ),
+            ),
+        ),
     )
 
     KEPT: ClassVar[tuple[IndexGroupId, ...]] = (
         IndexGroupId.FOREIGN_KEY_PARITY,
         IndexGroupId.GENRE_AND_YEAR,
+        IndexGroupId.NEARBY_RATINGS,
     )
     """The groups that earned their place in the final design."""
 

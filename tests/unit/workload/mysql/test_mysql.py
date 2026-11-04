@@ -9,9 +9,11 @@ from sqlalchemy.exc import DBAPIError
 
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, UserId
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
 from reldoc.workload.mysql.enums.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
@@ -239,3 +241,26 @@ def test_the_mismatch_query_compares_each_table_with_its_own_ratings() -> None:
     assert "FROM users t LEFT JOIN" in sql
     assert "GROUP BY user_id" in sql
     assert "ON r.user_id = t.user_id" in sql
+
+
+# --- R9 ---------------------------------------------------------------------
+
+
+def test_r9_lets_the_spatial_index_narrow_then_measures_on_the_sphere() -> None:
+    query = NearbyGenresQuery(GeoPoint(-9.14, 38.72), 100.0, min_ratings=5)
+
+    statement = MySQLQueries.nearby_genres(query)
+    sql = str(statement.sql)
+
+    assert "ST_Within(u.location, ST_Buffer(" in sql
+    assert "ST_Distance_Sphere(u.location" in sql
+    assert sql.count("JOIN") == 3
+    assert "HAVING COUNT(*) >= :min_ratings" in sql
+    assert statement.params["center"] == "POINT(-9.14 38.72)"
+    assert statement.params["radius_m"] == 100_000
+    assert statement.params["search_m"] > statement.params["radius_m"]
+
+
+def test_a_new_user_is_written_with_its_location() -> None:
+    assert "ST_GeomFromText(:location, 4326, 'axis-order=long-lat')" in str(MySQLQueries.ADD_USER)
+    assert MySQLQueries.location(GeoPoint(-9.14, 38.72)) == "POINT(-9.14 38.72)"

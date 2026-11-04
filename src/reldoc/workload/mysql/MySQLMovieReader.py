@@ -13,9 +13,11 @@ if TYPE_CHECKING:
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+    from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
     from reldoc.workload.model.results.MoviePageDto import MoviePageDto
     from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
+    from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
     from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
     from reldoc.workload.model.results.UserStatsDto import UserStatsDto
     from reldoc.workload.model.results.YearActivityDto import YearActivityDto
@@ -95,6 +97,13 @@ class MySQLMovieReader(IMovieReader):
         with self._engine.connect() as connection:
             rows = connection.execute(MySQLQueries.FILMOGRAPHY, {"person": person_id})
             return [MySQLRowMapper.filmography_entry(row) for row in rows]
+
+    @override
+    def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]:
+        statement = MySQLQueries.nearby_genres(query)
+        with self._engine.connect() as connection:
+            rows = connection.execute(statement.sql, statement.params)
+            return [MySQLRowMapper.nearby_genre(row) for row in rows]
 
     def _movie_page_in_one_query(self, movie_id: MovieId) -> MoviePageDto:
         with self._engine.connect() as connection:

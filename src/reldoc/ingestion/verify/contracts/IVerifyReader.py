@@ -9,6 +9,8 @@ if TYPE_CHECKING:
 type Totals = dict[int, tuple[int, float]]
 """Per user or movie: the number of ratings and their sum."""
 type MovieFields = dict[str, Any]
+type Locations = dict[int, tuple[float, float]]
+"""Per user: longitude and latitude."""
 
 
 class IVerifyReader(ABC):
@@ -24,3 +26,6 @@ class IVerifyReader(ABC):
     @abstractmethod
     def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:
         """The same fields, with the same names and types, from either database."""
+
+    @abstractmethod
+    def locations(self) -> Locations: ...

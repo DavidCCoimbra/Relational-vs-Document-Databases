@@ -1,6 +1,6 @@
 """The time of each query and write, one call at a time.
 
-What: `QueryTimingMeasurement` runs every read (R1 to R8, with the fixed inputs of the plans)
+What: `QueryTimingMeasurement` runs every read (R1 to R9, with the fixed inputs of the plans)
 and every write (W1 rates, W2 changes the rating, W3 deletes it, W4 deletes the user) in both
 databases, alternating which goes first, with warmup runs left out. `TimedSteps` lists them as
 `TimedStepDto`s, whose setup is not timed. Each call is a `TimedCallDto`; `summarize` gives a

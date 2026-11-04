@@ -11,4 +11,4 @@ if TYPE_CHECKING:
 class IPlanCapture[T](ABC):
     @abstractmethod
     def capture(self, store: IMovieReader, inputs: PlanInputsDto) -> dict[str, list[T]]:
-        """Runs R1 to R8 on the store and explains each statement it really sent."""
+        """Runs R1 to R9 on the store and explains each statement it really sent."""

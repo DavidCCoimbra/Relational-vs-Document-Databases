@@ -6,13 +6,14 @@ from sqlalchemy import text
 
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.ingestion.verify.contracts.IVerifyReader import IVerifyReader
+from reldoc.ratings.mysql.GeographicPoint import GeographicPoint
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sqlalchemy.engine import Connection, Engine
 
-    from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import Locations, MovieFields, Totals
 
 
 class MySQLVerifyReader(IVerifyReader):
@@ -51,6 +52,13 @@ class MySQLVerifyReader(IVerifyReader):
                     connection, "SELECT user_id, rating_count, rating_sum FROM users"
                 ),
             }
+
+    @override
+    def locations(self) -> Locations:
+        query = text("SELECT user_id, ST_AsText(location, 'axis-order=long-lat') FROM users")
+        with self._engine.connect() as connection:
+            rows = connection.execute(query).all()
+        return {row[0]: GeographicPoint.parse(row[1]) for row in rows}
 
     @override
     def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:

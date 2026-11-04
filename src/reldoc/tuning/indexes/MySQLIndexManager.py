@@ -36,7 +36,7 @@ class MySQLIndexManager(IIndexManager):
             for name, index in wanted.items():
                 if name not in existing:
                     connection.execute(
-                        text(f"ALTER TABLE {index.table} ADD INDEX {name} ({index.columns})")
+                        text(f"ALTER TABLE {index.table} ADD {index.kind} {name} ({index.columns})")
                     )
         return time.perf_counter() - start
 

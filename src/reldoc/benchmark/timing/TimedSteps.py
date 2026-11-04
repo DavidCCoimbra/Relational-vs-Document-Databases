@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar
 from reldoc.benchmark.timing.dtos.TimedStepDto import TimedStepDto
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Rating import Rating
 
 if TYPE_CHECKING:
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
 class TimedSteps:
     FIRST_RATING: ClassVar[Rating] = Rating(4.0)
     NEW_RATING: ClassVar[Rating] = Rating(2.5)
+    RESERVED_LOCATION: ClassVar[GeoPoint] = GeoPoint(0.0, 0.0)
 
     @classmethod
     def of(cls, store: IMovieStore, inputs: PlanInputsDto, user: UserId) -> list[TimedStepDto]:
@@ -30,7 +32,7 @@ class TimedSteps:
             TimedStepDto(
                 "W1",
                 lambda: store.rate_movie(cls._rating(user, inputs)),
-                setup=lambda: store.add_user(user),
+                setup=lambda: store.add_user(user, cls.RESERVED_LOCATION),
             ),
             TimedStepDto("W2", lambda: store.update_rating(user, movie, cls.NEW_RATING)),
             TimedStepDto("W3", lambda: store.delete_rating(user, movie)),

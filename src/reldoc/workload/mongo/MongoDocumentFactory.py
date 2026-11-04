@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.credits.enums.CreditType import CreditType
+from reldoc.ratings.mongo.GeoJsonPoint import GeoJsonPoint
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 
 if TYPE_CHECKING:
@@ -13,16 +14,27 @@ if TYPE_CHECKING:
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
     from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
     from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
-    from reldoc.workload.model.Ids import PersonId
+    from reldoc.workload.model.GeoPoint import GeoPoint
+    from reldoc.workload.model.Ids import PersonId, UserId
 
 
 class MongoDocumentFactory:
     @staticmethod
-    def rating(command: RateMovieCommand) -> MongoDocument:
+    def rating(command: RateMovieCommand, location: MongoDocument) -> MongoDocument:
         return {
             "_id": {"user_id": command.user_id, "movie_id": command.movie_id},
             "rating": command.score.value,
             "rated_at": command.stored_at,
+            "location": location,
+        }
+
+    @staticmethod
+    def user(user_id: UserId, location: GeoPoint) -> MongoDocument:
+        return {
+            "_id": user_id,
+            "rating_count": 0,
+            "rating_sum": 0.0,
+            "location": GeoJsonPoint.of(location.longitude, location.latitude),
         }
 
     @staticmethod

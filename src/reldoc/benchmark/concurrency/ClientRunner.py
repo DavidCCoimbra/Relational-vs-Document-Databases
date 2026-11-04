@@ -10,6 +10,7 @@ from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import UserId
 
 if TYPE_CHECKING:
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
 
 class ClientRunner:
     RESERVED_USER_BASE: ClassVar[int] = 9_100_000
+    RESERVED_LOCATION: ClassVar[GeoPoint] = GeoPoint(0.0, 0.0)
 
     def __init__(
         self,
@@ -54,7 +56,7 @@ class ClientRunner:
         created: list[UserId] = []
         try:
             for user in users:
-                store.add_user(user)
+                store.add_user(user, self.RESERVED_LOCATION)
                 created.append(user)
             jobs = [
                 ClientJobDto(target, user, seed + index, choice, duration_s, read_share, data)

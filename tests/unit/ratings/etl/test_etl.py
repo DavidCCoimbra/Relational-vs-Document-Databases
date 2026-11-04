@@ -7,6 +7,8 @@ import pytest
 
 from reldoc.framework.core.config.enums.DataLevel import DataLevel
 from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
+from reldoc.ratings.etl.CitiesExtractor import CitiesExtractor
+from reldoc.ratings.etl.LocateUsersTransformer import LocateUsersTransformer
 from reldoc.ratings.etl.MovieLensExtractor import MovieLensExtractor
 from reldoc.ratings.etl.RatingLinker import RatingLinker
 from reldoc.ratings.etl.SampleRatingsTransformer import SampleRatingsTransformer
@@ -146,3 +148,60 @@ def test_the_links_are_handed_to_the_catalog(sampled: dict[str, pd.DataFrame]) -
 
     assert list(links.columns) == ["movie_id", "movielens_id"]
     assert sorted(links["movie_id"]) == [862, 999]
+
+
+# --- CitiesExtractor and LocateUsersTransformer -----------------------------
+
+CITIES = pd.DataFrame(
+    {
+        "name": ["Lisboa", "Porto", "Nowhere"],
+        "country": ["PT", "PT", "XX"],
+        "population": [500_000, 250_000, 0],
+        "latitude": [38.72, 41.15, 0.0],
+        "longitude": [-9.14, -8.61, 0.0],
+    }
+)
+
+
+def located(seed: int = 42) -> pd.DataFrame:
+    users = pd.DataFrame({"user_id": range(1, 301), "rating_count": 1, "rating_sum": 4.0})
+    context = RunContextDto(seed=seed, level=DataLevel.BASE, code_version="test")
+    return LocateUsersTransformer().transform({"users": users, "raw_cities": CITIES}, context)[
+        "users"
+    ]
+
+
+def test_the_extractor_keeps_the_city_columns_in_english(tmp_path: Path) -> None:
+    (tmp_path / CitiesExtractor.FILE).write_text(
+        "Città,Paese,ISO2,Regione,Popolazione,Latitudine,Longitudine,Fuso orario,Capitale\n"
+        "Lisboa,Portugal,PT,14,517802,38.71667,-9.13333,Europe/Lisbon,Sì\n",
+        encoding="utf-8",
+    )
+
+    [cities] = CitiesExtractor(tmp_path).extract().values()
+
+    assert list(cities.columns) == ["name", "country", "population", "latitude", "longitude"]
+    assert cities.loc[0, "name"] == "Lisboa"
+
+
+def test_every_user_gets_a_location_near_a_city() -> None:
+    users = located()
+
+    near_lisbon = (users["latitude"] - 38.72).abs() < 1
+    near_porto = (users["latitude"] - 41.15).abs() < 1
+    assert users["longitude"].notna().all()
+    assert (near_lisbon | near_porto).all()
+    assert near_lisbon.sum() > near_porto.sum()
+
+
+def test_the_same_seed_gives_the_same_locations() -> None:
+    pd.testing.assert_frame_equal(located(7), located(7))
+    assert not located(7).equals(located(8))
+
+
+def test_only_the_biggest_cities_get_users(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(LocateUsersTransformer, "BIGGEST_CITIES", 1)
+
+    users = located()
+
+    assert ((users["latitude"] - 38.72).abs() < 1).all()

@@ -10,7 +10,7 @@ from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import Locations, MovieFields, Totals
 
 TOTALS: dict[str, Totals] = {
     "by_movie": {862: (2, 9.0)},
@@ -37,6 +37,10 @@ class FakeReader(IVerifyReader):
     def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:
         return {movie: {"title": self._title} for movie in sample}
 
+    @override
+    def locations(self) -> Locations:
+        return {1: (-9.14, 38.72)}
+
 
 class FakeMongoReader(FakeReader):
     def __init__(self, broken: list[int], **kwargs: object) -> None:
@@ -45,6 +49,9 @@ class FakeMongoReader(FakeReader):
 
     def broken_embeddings(self, sample: Sequence[int]) -> list[int]:
         return [movie for movie in sample if movie in self._broken]
+
+    def stale_locations(self) -> int:
+        return 0
 
 
 def verifier(mysql: FakeReader, mongo: FakeMongoReader) -> DatabaseVerifier:

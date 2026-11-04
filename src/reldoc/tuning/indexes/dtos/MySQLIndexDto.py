@@ -8,3 +8,4 @@ class MySQLIndexDto:
     name: str
     table: str
     columns: str
+    kind: str = "INDEX"

@@ -38,6 +38,9 @@ class DatabaseVerifier:
             mysql_movies = pool.submit(self._mysql.movies, sample)
             mongo_movies = pool.submit(self._mongo.movies, sample)
             broken = pool.submit(self._mongo.broken_embeddings, sample)
+            mysql_locations = pool.submit(self._mysql.locations)
+            mongo_locations = pool.submit(self._mongo.locations)
+            stale = pool.submit(self._mongo.stale_locations)
             counts = self.compare("counts", self._mysql.counts(), self._mongo.counts())
             checks = [
                 counts,
@@ -46,6 +49,12 @@ class DatabaseVerifier:
                     f"{len(sample)} movies compared field by field",
                     mysql_movies.result(),
                     mongo_movies.result(),
+                ),
+                self.compare("user locations", mysql_locations.result(), mongo_locations.result()),
+                VerifyCheckDto(
+                    "rating locations match their users",
+                    passed=not stale.result(),
+                    detail=f"{stale.result()} ratings with a stale copy",
                 ),
                 VerifyCheckDto(
                     "embedded subset matches credits",

@@ -16,8 +16,10 @@ from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
 from reldoc.workload.model.commands.dtos.CastCreditDto import CastCreditDto
 from reldoc.workload.model.commands.dtos.GenreDto import GenreDto
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import GenreId, MovieId, PersonId, UserId
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
 from reldoc.workload.model.Rating import Rating
 from reldoc.workload.mongo.MongoDocumentFactory import MongoDocumentFactory
 from reldoc.workload.mongo.MongoDocumentMapper import MongoDocumentMapper
@@ -77,13 +79,23 @@ def test_a_rating_is_keyed_by_the_user_and_movie_pair() -> None:
         UserId(1), MovieId(862), Rating(4.5), datetime(2026, 1, 1, tzinfo=UTC)
     )
 
-    document = MongoDocumentFactory.rating(command)
+    location = {"type": "Point", "coordinates": [-9.14, 38.72]}
+
+    document = MongoDocumentFactory.rating(command, location)
 
     assert document == {
         "_id": {"user_id": 1, "movie_id": 862},
         "rating": 4.5,
         "rated_at": datetime(2026, 1, 1, tzinfo=UTC),
+        "location": location,
     }
+
+
+def test_a_new_user_carries_its_location_as_geojson() -> None:
+    document = MongoDocumentFactory.user(UserId(7), GeoPoint(-9.14, 38.72))
+
+    assert document["location"] == {"type": "Point", "coordinates": [-9.14, 38.72]}
+    assert (document["rating_count"], document["rating_sum"]) == (0, 0.0)
 
 
 def test_a_new_movie_embeds_only_the_main_cast_with_names() -> None:
@@ -165,3 +177,37 @@ def test_any_other_bulk_error_is_left_as_it_is() -> None:
 
     with pytest.raises(BulkWriteError):
         writer.add_movie(movie(2))
+
+
+# --- R9 and the copy of the location ----------------------------------------
+
+
+def test_r9_starts_from_the_ratings_near_the_point_with_one_lookup() -> None:
+    query = NearbyGenresQuery(GeoPoint(-9.14, 38.72), 100.0, min_ratings=5)
+
+    pipeline = MongoPipelines.nearby_genres(query)
+
+    within = pipeline[0]["$match"]["location"]["$geoWithin"]["$centerSphere"]
+    assert within == [[-9.14, 38.72], query.radius_radians]
+    lookup = next(stage["$lookup"] for stage in pipeline if "$lookup" in stage)
+    assert lookup["from"] == "movies"
+    assert sum("$lookup" in stage for stage in pipeline) == 1
+    assert {"$match": {"total": {"$gte": 5}}} in pipeline
+
+
+def test_rating_a_movie_copies_the_users_location_into_the_rating() -> None:
+    client, database = MagicMock(), MagicMock()
+    session = client.start_session.return_value.__enter__.return_value
+    session.with_transaction.side_effect = lambda operation: operation(session)
+    location = {"type": "Point", "coordinates": [-9.14, 38.72]}
+    collections: dict[str, MagicMock] = {}
+    database.__getitem__.side_effect = lambda name: collections.setdefault(name, MagicMock())
+    writer = MongoMovieWriter(client, database, ConflictCounter(), StoreImprovementsDto())
+    collections["users"].find_one.return_value = {"_id": 1, "location": location}
+
+    writer.rate_movie(
+        RateMovieCommand(UserId(1), MovieId(862), Rating(4.5), datetime(2026, 1, 1, tzinfo=UTC))
+    )
+
+    [inserted] = collections["ratings"].insert_one.call_args.args
+    assert inserted["location"] == location

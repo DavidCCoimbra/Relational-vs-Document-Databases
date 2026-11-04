@@ -37,6 +37,7 @@ def test_ratings_are_sampled_before_the_catalog_and_credits_are_built() -> None:
     assert names == [
         "clean_movies",
         "sample_ratings",
+        "locate_users",
         "build_movies",
         "build_credits",
         "embed_credits_subset",

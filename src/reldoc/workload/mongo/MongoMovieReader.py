@@ -19,9 +19,11 @@ if TYPE_CHECKING:
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+    from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
     from reldoc.workload.model.results.MoviePageDto import MoviePageDto
     from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
+    from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
     from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
     from reldoc.workload.model.results.UserStatsDto import UserStatsDto
     from reldoc.workload.model.results.YearActivityDto import YearActivityDto
@@ -82,6 +84,11 @@ class MongoMovieReader(IMovieReader):
     def filmography(self, person_id: PersonId) -> list[FilmographyEntryDto]:
         rows = self._credits.aggregate(MongoPipelines.filmography(person_id))
         return [MongoDocumentMapper.filmography_entry(row) for row in rows]
+
+    @override
+    def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]:
+        rows = self._ratings.aggregate(MongoPipelines.nearby_genres(query))
+        return [MongoDocumentMapper.nearby_genre(row) for row in rows]
 
     def _find_movies(self, match: Filter, sort: SortKeys, limit: int) -> list[MovieSummaryDto]:
         cursor = self._movies.find(match, MongoPipelines.SUMMARY_FIELDS).sort(sort).limit(limit)

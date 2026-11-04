@@ -65,8 +65,9 @@ logs: ## Follow the stack logs
 
 ##@ Data: ETL and verification
 
-data: ## Download the dataset from Kaggle (needs credentials in ~/.kaggle) and check the hashes
+data: ## Download the movies and the GeoNames cities from Kaggle (needs ~/.kaggle) and check the hashes
 	uvx kaggle datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
+	uvx kaggle datasets download -d marcobics/world-cities-database -p data/raw --unzip
 	$(MAKE) data-check
 
 data-check: ## Check that the CSVs are exactly the ones used in the project
@@ -111,7 +112,7 @@ bench-concurrency: ## Measures concurrent clients against both databases
 storage: ## Saves how much space data and indexes take, with ARGS="--label baseline"
 	$(BENCH) reldoc storage $(ARGS)
 
-plans: ## Saves the execution plans of R1 to R8, with ARGS="--label baseline"
+plans: ## Saves the execution plans of R1 to R9, with ARGS="--label baseline"
 	$(BENCH) reldoc plans $(ARGS)
 
 indexes: ## Leaves exactly these index groups in place, with ARGS="--groups 1 2"

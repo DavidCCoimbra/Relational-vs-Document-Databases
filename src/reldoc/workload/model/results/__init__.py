@@ -6,4 +6,5 @@
 - `MoviePageDto`: the movie page (R6), with `CastMemberDto` and `PersonDto`.
 - `RatedMovieDto`: one rating in a user's history (R7).
 - `FilmographyEntryDto`: one credit of a person (R8).
+- `NearbyGenreDto`: one genre as rated by the users near a point (R9).
 """

@@ -8,6 +8,7 @@ from reldoc.workload.model.results.CastMemberDto import CastMemberDto
 from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
 from reldoc.workload.model.results.MoviePageDto import MoviePageDto
 from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
+from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
 from reldoc.workload.model.results.PersonDto import PersonDto
 from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
 from reldoc.workload.model.results.UserStatsDto import UserStatsDto
@@ -32,6 +33,12 @@ class MongoDocumentMapper:
             movie.get("original_language"),
             movie["rating_count"],
             RatingAverage.of(movie["rating_sum"], movie["rating_count"]),
+        )
+
+    @staticmethod
+    def nearby_genre(row: MongoDocument) -> NearbyGenreDto:
+        return NearbyGenreDto(
+            row["_id"], row["total"], float(row["rating_sum"]) / row["total"], row["users"]
         )
 
     @staticmethod

@@ -23,6 +23,9 @@ data/clean/*
 data/manifests/*
 !data/**/.gitkeep
 
+# Logs of each run (the manifests keep what matters)
+logs/
+
 # Editors and OS
 .idea/
 .vscode/

@@ -12,7 +12,18 @@ if TYPE_CHECKING:
 class RatingsRows:
     @staticmethod
     def users(tables: TableSet) -> TablePlanDto:
-        return TablePlanDto("users", DriverRows.of(tables["users"]))
+        return TablePlanDto(
+            "users",
+            [
+                {
+                    "user_id": row["user_id"],
+                    "rating_count": row["rating_count"],
+                    "rating_sum": row["rating_sum"],
+                    "location": (row["longitude"], row["latitude"]),
+                }
+                for row in DriverRows.of(tables["users"])
+            ],
+        )
 
     @staticmethod
     def ratings(tables: TableSet) -> TablePlanDto:

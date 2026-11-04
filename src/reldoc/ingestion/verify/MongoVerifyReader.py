@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.CreditRules import CreditRules
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from pymongo.database import Database
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
-    from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import Locations, MovieFields, Totals
 
 
 class MongoVerifyReader(IVerifyReader):
@@ -48,6 +48,28 @@ class MongoVerifyReader(IVerifyReader):
     @override
     def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:
         return {movie: self._movie(movie) for movie in sample}
+
+    @override
+    def locations(self) -> Locations:
+        users = self._database[UsersCollection.NAME].find({}, {"location": 1})
+        return {user["_id"]: tuple(user["location"]["coordinates"]) for user in users}
+
+    def stale_locations(self) -> int:
+        pipeline: list[dict[str, Any]] = [
+            {
+                "$lookup": {
+                    "from": UsersCollection.NAME,
+                    "localField": "_id.user_id",
+                    "foreignField": "_id",
+                    "as": "user",
+                    "pipeline": [{"$project": {"location": 1}}],
+                }
+            },
+            {"$match": {"$expr": {"$ne": ["$location", {"$first": "$user.location"}]}}},
+            {"$count": "stale"},
+        ]
+        rows = list(self._database[RatingsCollection.NAME].aggregate(pipeline))
+        return int(rows[0]["stale"]) if rows else 0
 
     def broken_embeddings(self, sample: Sequence[int]) -> list[int]:
         """Movies whose embedded cast or directors are not what the `credits` collection says."""

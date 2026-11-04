@@ -1,7 +1,8 @@
-"""The execution plans of R1 to R8, in both databases.
+"""The execution plans of R1 to R9, in both databases.
 
-What: `PlannedOperations` runs R1 to R8 with fixed arguments on the inputs `PlanInputsFinder`
-picks (the busiest user, movie and person, as a `PlanInputsDto`). `MySQLPlanCapture` and
+What: `PlannedOperations` runs R1 to R9 with fixed arguments on the inputs `PlanInputsFinder`
+picks (the busiest user, movie and person, and the busiest user's location as the centre of R9, as a
+`PlanInputsDto`). `MySQLPlanCapture` and
 `MongoPlanCapture` implement `IPlanCapture`: given a store the engine kit built, they capture each
 statement as it is sent and explain it; `MongoCommandListener` does the capturing and
 `MongoExplainSummary` keeps the figures that matter.

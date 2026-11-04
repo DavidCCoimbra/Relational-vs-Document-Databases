@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
     from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
     from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+    from reldoc.workload.model.GeoPoint import GeoPoint
     from reldoc.workload.model.Ids import MovieId, UserId
     from reldoc.workload.model.Rating import Rating
 
@@ -32,10 +33,11 @@ class MySQLMovieWriter(IMovieWriter):
         self._conflicts = conflicts
 
     @override
-    def add_user(self, user_id: UserId) -> None:
+    def add_user(self, user_id: UserId, location: GeoPoint) -> None:
         try:
             with self._engine.begin() as connection:
-                connection.execute(MySQLQueries.ADD_USER, {"id": user_id})
+                params = {"id": user_id, "location": MySQLQueries.location(location)}
+                connection.execute(MySQLQueries.ADD_USER, params)
         except IntegrityError as exc:
             msg = f"user {user_id}"
             raise DuplicateRecordError(msg) from exc

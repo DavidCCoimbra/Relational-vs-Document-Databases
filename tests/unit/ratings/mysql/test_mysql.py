@@ -3,9 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 
 import pandas as pd
-from sqlalchemy import CheckConstraint
+from sqlalchemy import CheckConstraint, literal
 
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
+from reldoc.ratings.mysql.GeographicPoint import GeographicPoint
 from reldoc.ratings.mysql.RatingsRows import RatingsRows
 from reldoc.ratings.mysql.RatingsTables import RatingsTables
 
@@ -35,7 +36,15 @@ def test_ratings_are_half_steps_between_half_and_five() -> None:
 
 def test_rows_keep_the_parquet_columns() -> None:
     tables = {
-        "users": pd.DataFrame({"user_id": [1], "rating_count": [2], "rating_sum": [7.5]}),
+        "users": pd.DataFrame(
+            {
+                "user_id": [1],
+                "rating_count": [2],
+                "rating_sum": [7.5],
+                "longitude": [-9.14],
+                "latitude": [38.72],
+            }
+        ),
         "ratings": pd.DataFrame(
             {
                 "user_id": [1],
@@ -46,6 +55,18 @@ def test_rows_keep_the_parquet_columns() -> None:
         ),
     }
 
-    assert RatingsRows.users(tables).rows == [{"user_id": 1, "rating_count": 2, "rating_sum": 7.5}]
+    assert RatingsRows.users(tables).rows == [
+        {"user_id": 1, "rating_count": 2, "rating_sum": 7.5, "location": (-9.14, 38.72)}
+    ]
     assert RatingsRows.ratings(tables).name == "ratings"
     assert RatingsRows.ratings(tables).rows[0]["movie_id"] == 862
+
+
+def test_the_location_is_a_point_in_wgs84_written_longitude_first() -> None:
+    point = GeographicPoint()
+
+    assert point.get_col_spec() == "POINT SRID 4326"
+    assert GeographicPoint.wkt((-9.14, 38.72)) == "POINT(-9.14 38.72)"
+    assert GeographicPoint.parse("POINT(-9.14 38.72)") == (-9.14, 38.72)
+    compiled = point.bind_expression(literal("x")).compile(compile_kwargs={"literal_binds": True})
+    assert "axis-order=long-lat" in str(compiled)

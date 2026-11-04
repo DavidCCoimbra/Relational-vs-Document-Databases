@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
     from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
     from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+    from reldoc.workload.model.GeoPoint import GeoPoint
     from reldoc.workload.model.Ids import MovieId, UserId
     from reldoc.workload.model.Rating import Rating
     from reldoc.workload.mongo.documents.RatingDocument import RatingDocument
@@ -54,9 +55,9 @@ class MongoMovieWriter(IMovieWriter):
         self._stored_average = improvements.stored_average
 
     @override
-    def add_user(self, user_id: UserId) -> None:
+    def add_user(self, user_id: UserId, location: GeoPoint) -> None:
         try:
-            self._users.insert_one({"_id": user_id, "rating_count": 0, "rating_sum": 0.0})
+            self._users.insert_one(MongoDocumentFactory.user(user_id, location))
         except DuplicateKeyError as exc:
             msg = f"user {user_id}"
             raise DuplicateRecordError(msg) from exc
@@ -64,7 +65,9 @@ class MongoMovieWriter(IMovieWriter):
     @override
     def rate_movie(self, command: RateMovieCommand) -> None:
         def operation(session: ClientSession) -> None:
-            self._ratings.insert_one(MongoDocumentFactory.rating(command), session=session)
+            location = self._location_of(session, command.user_id)
+            rating = MongoDocumentFactory.rating(command, location)
+            self._ratings.insert_one(rating, session=session)
             self._adjust_totals(
                 session, command.user_id, command.movie_id, count=1, delta=command.score.value
             )
@@ -177,6 +180,13 @@ class MongoMovieWriter(IMovieWriter):
         user = self._users.update_one({"_id": user_id}, user_change, session=session)
         if not user.matched_count:
             raise NotFoundError.user(user_id)
+
+    def _location_of(self, session: ClientSession, user_id: UserId) -> MongoDocument:
+        user = self._users.find_one({"_id": user_id}, {"location": 1}, session=session)
+        if user is None:
+            raise NotFoundError.user(user_id)
+        location: MongoDocument = user["location"]
+        return location
 
     def _replace_rating(
         self, session: ClientSession, user_id: UserId, movie_id: MovieId, rating: Rating

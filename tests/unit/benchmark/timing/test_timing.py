@@ -12,6 +12,7 @@ from reldoc.framework.core.config.enums.Target import Target
 from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.errors.NotFoundError import NotFoundError
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 
 if TYPE_CHECKING:
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 
     import pytest
 
-INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31))
+INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38.72))
 MODULE = QueryTimingMeasurement.__module__
 
 
@@ -27,7 +28,7 @@ def test_the_steps_are_the_eight_reads_then_the_four_writes() -> None:
     steps = TimedSteps.of(MagicMock(), INPUTS, UserId(9))
 
     assert [step.operation for step in steps] == [
-        *(f"R{i}" for i in range(1, 9)),
+        *(f"R{i}" for i in range(1, 10)),
         *(f"W{i}" for i in range(1, 5)),
     ]
 
@@ -38,7 +39,7 @@ def test_the_writes_prepare_their_user_outside_the_timed_call() -> None:
 
     assert steps["W1"].setup is not None
     steps["W1"].setup()
-    store.add_user.assert_called_once_with(UserId(9))
+    store.add_user.assert_called_once_with(UserId(9), TimedSteps.RESERVED_LOCATION)
     store.rate_movie.assert_not_called()
     assert steps["W4"].setup is not None
 
@@ -94,4 +95,4 @@ def test_each_run_alternates_the_databases_and_cleans_up_its_user(
     first, second = Target.all()
     assert order == [first, second, second, first]
     assert {summary.runs for summary in outcome.summaries} == {2}
-    assert len(outcome.summaries) == 12 * len(kits)
+    assert len(outcome.summaries) == 13 * len(kits)

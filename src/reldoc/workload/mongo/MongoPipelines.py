@@ -12,6 +12,7 @@ from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 if TYPE_CHECKING:
     from reldoc.workload.model.Ids import PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+    from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
 
 type Filter = dict[str, Any]
 type Pipeline = list[dict[str, Any]]
@@ -71,6 +72,46 @@ class MongoPipelines:
             {"$project": cls.SUMMARY_FIELDS | {"average": cls.COMPUTED_AVERAGE}},
             {"$sort": {"average": DESCENDING, "_id": 1}},
             {"$limit": limit},
+        ]
+
+    @staticmethod
+    def nearby_genres(query: NearbyGenresQuery) -> Pipeline:
+        center = [query.center.longitude, query.center.latitude]
+        return [
+            {
+                "$match": {
+                    "location": {"$geoWithin": {"$centerSphere": [center, query.radius_radians]}}
+                }
+            },
+            {
+                "$lookup": {
+                    "from": MoviesCollection.NAME,
+                    "localField": "_id.movie_id",
+                    "foreignField": "_id",
+                    "as": "movie",
+                    "pipeline": [{"$project": {"genres.name": 1}}],
+                }
+            },
+            {"$unwind": "$movie"},
+            {"$unwind": "$movie.genres"},
+            {
+                "$group": {
+                    "_id": "$movie.genres.name",
+                    "total": {"$sum": 1},
+                    "rating_sum": {"$sum": "$rating"},
+                    "users": {"$addToSet": "$_id.user_id"},
+                }
+            },
+            {"$match": {"total": {"$gte": query.min_ratings}}},
+            {
+                "$project": {
+                    "total": 1,
+                    "rating_sum": 1,
+                    "users": {"$size": "$users"},
+                    "average": {"$divide": ["$rating_sum", "$total"]},
+                }
+            },
+            {"$sort": {"average": DESCENDING, "_id": 1}},
         ]
 
     @staticmethod

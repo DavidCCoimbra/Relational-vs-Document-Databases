@@ -1,7 +1,8 @@
 """The evidence that both databases hold the same data.
 
-What: `DatabaseVerifier` compares counts, rating totals and a sample of movies field by field,
-and checks the cast embedded in each MongoDB movie against the credits. It reads through one
+What: `DatabaseVerifier` compares counts, rating totals, a sample of movies field by field and
+every user's location, and checks two MongoDB copies against their source: the cast embedded
+in each movie, and the location kept in each rating. It reads through one
 `IVerifyReader` per database (`MySQLVerifyReader`, `MongoVerifyReader`) and writes a
 `VerifyReportDto` of `VerifyCheckDto`.
 Why: a comparison of two databases only means something if both hold the same data; this is the

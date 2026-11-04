@@ -21,6 +21,8 @@ from reldoc.framework.etl.quality.UniqueKeyCheck import UniqueKeyCheck
 from reldoc.framework.etl.steps.KeepTablesTransformer import KeepTablesTransformer
 from reldoc.ingestion.mongo.MongoLoader import MongoLoader
 from reldoc.ingestion.mysql.MySQLLoader import MySQLLoader
+from reldoc.ratings.etl.CitiesExtractor import CitiesExtractor
+from reldoc.ratings.etl.LocateUsersTransformer import LocateUsersTransformer
 from reldoc.ratings.etl.MovieLensExtractor import MovieLensExtractor
 from reldoc.ratings.etl.SampleRatingsTransformer import SampleRatingsTransformer
 
@@ -42,6 +44,7 @@ class PipelineFactory:
         "raw_credits",
         "raw_ratings",
         "raw_links",
+        "raw_cities",
     )
     CLEAN_TABLES: ClassVar[tuple[str, ...]] = (
         "movies",
@@ -69,10 +72,12 @@ class PipelineFactory:
                 TmdbExtractor(app.raw_dir),
                 CreditsExtractor(app.raw_dir),
                 MovieLensExtractor(app.raw_dir),
+                CitiesExtractor(app.raw_dir),
             ],
             transformers=[
                 CleanMoviesTransformer(),
                 SampleRatingsTransformer(),
+                LocateUsersTransformer(),
                 BuildMoviesTransformer(),
                 BuildCreditsTransformer(),
                 EmbedCreditsSubsetTransformer(),
@@ -105,6 +110,7 @@ class PipelineFactory:
             NotNullCheck("movies", ["movie_id", "title", "original_title", "rating_count"]),
             NotNullCheck("ratings", ["user_id", "movie_id", "rating", "rated_at"]),
             NotNullCheck("people", ["person_id", "name"]),
+            NotNullCheck("users", ["longitude", "latitude"]),
             ReferentialIntegrityCheck("ratings", "user_id", "users", "user_id"),
             ReferentialIntegrityCheck("ratings", "movie_id", "movies", "movie_id"),
             ReferentialIntegrityCheck("cast_credits", "movie_id", "movies", "movie_id"),

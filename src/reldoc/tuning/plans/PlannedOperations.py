@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -13,13 +14,15 @@ if TYPE_CHECKING:
 
 
 class PlannedOperations:
-    """R1 to R8 with fixed arguments, so every plan describes the same calls."""
+    """R1 to R9 with fixed arguments, so every plan describes the same calls."""
 
     GENRE: ClassVar[str] = "Drama"
     YEAR: ClassVar[int] = 1995
     MIN_RATINGS: ClassVar[int] = 20
     LIMIT: ClassVar[int] = 20
     TOP_GENRES: ClassVar[int] = 5
+    NEARBY_KM: ClassVar[float] = 100.0
+    NEARBY_MIN_RATINGS: ClassVar[int] = 5
 
     @classmethod
     def of(cls, store: IMovieReader, inputs: PlanInputsDto) -> dict[str, Callable[[], object]]:
@@ -38,4 +41,7 @@ class PlannedOperations:
             "R6": lambda: store.movie_page(inputs.movie_id),
             "R7": lambda: store.user_history(inputs.user_id, limit=cls.LIMIT),
             "R8": lambda: store.filmography(inputs.person_id),
+            "R9": lambda: store.nearby_genres(
+                NearbyGenresQuery(inputs.center, cls.NEARBY_KM, min_ratings=cls.NEARBY_MIN_RATINGS)
+            ),
         }

@@ -5,6 +5,7 @@ from typing import ClassVar
 from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, Integer, Numeric, Table
 
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
+from reldoc.ratings.mysql.GeographicPoint import GeographicPoint
 
 
 class RatingsTables:
@@ -14,6 +15,7 @@ class RatingsTables:
         Column("user_id", Integer, primary_key=True, autoincrement=False),
         Column("rating_count", Integer, nullable=False),
         Column("rating_sum", Numeric(12, 1), nullable=False),
+        Column("location", GeographicPoint(), nullable=False),
         CheckConstraint("rating_count >= 0", name="users_rating_count_positive"),
     )
 

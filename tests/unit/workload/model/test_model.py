@@ -6,9 +6,11 @@ import pytest
 
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, UserId
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
 from reldoc.workload.model.Rating import Rating
 from reldoc.workload.model.RatingAverage import RatingAverage
 
@@ -58,3 +60,26 @@ def test_a_search_needs_a_positive_limit(limit: int) -> None:
 def test_a_search_year_out_of_range_is_rejected(year: int) -> None:
     with pytest.raises(InvalidValueError, match="year"):
         MovieSearchQuery(year=year)
+
+
+# --- GeoPoint and NearbyGenresQuery ------------------------------------------
+
+
+def test_a_location_outside_the_globe_is_rejected() -> None:
+    with pytest.raises(InvalidValueError):
+        GeoPoint(-181.0, 0.0)
+    with pytest.raises(InvalidValueError):
+        GeoPoint(0.0, 90.5)
+
+
+def test_the_nearby_radius_is_given_in_metres_and_radians_on_the_same_sphere() -> None:
+    query = NearbyGenresQuery(GeoPoint(-9.14, 38.72), 100.0)
+
+    assert query.radius_m == 100_000
+    assert query.radius_radians == pytest.approx(100.0 / NearbyGenresQuery.EARTH_RADIUS_KM)
+
+
+@pytest.mark.parametrize(("radius", "minimum"), [(0.0, 1), (100.0, 0)])
+def test_a_nearby_query_needs_a_radius_and_at_least_one_rating(radius: float, minimum: int) -> None:
+    with pytest.raises(InvalidValueError):
+        NearbyGenresQuery(GeoPoint(0.0, 0.0), radius, min_ratings=minimum)

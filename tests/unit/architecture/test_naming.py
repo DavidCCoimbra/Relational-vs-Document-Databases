@@ -63,7 +63,7 @@ KIND_FOLDERS: dict[str, tuple[str, ...]] = {
 
 TRANSFER_SUFFIXES = ("Dto", "Command", "Query")
 
-VALUE_OBJECTS = {"Rating", "Settings"}
+VALUE_OBJECTS = {"Rating", "GeoPoint", "Settings"}
 """Dataclasses that only carry data but are a value of the domain or the configuration, read
 everywhere by that name: `Rating(4.0)`, `Settings.load()`."""
 """A dataclass with no methods only carries data: a DTO, or the command or query of an operation."""

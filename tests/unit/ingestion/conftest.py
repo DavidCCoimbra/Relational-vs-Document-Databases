@@ -30,7 +30,13 @@ def clean_tables() -> dict[str, pd.DataFrame]:
     return {
         "movies": movies,
         "users": pd.DataFrame(
-            {"user_id": [1, 2], "rating_count": [1, 1], "rating_sum": [4.0, 5.0]}
+            {
+                "user_id": [1, 2],
+                "rating_count": [1, 1],
+                "rating_sum": [4.0, 5.0],
+                "longitude": [-9.14, 2.35],
+                "latitude": [38.72, 48.86],
+            }
         ),
         "ratings": pd.DataFrame(
             {

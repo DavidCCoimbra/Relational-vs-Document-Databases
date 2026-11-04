@@ -97,3 +97,11 @@ def test_mongo_creates_each_wanted_index_with_its_keys() -> None:
     collection.create_index.assert_called_once_with(
         [("_id.user_id", 1), ("rated_at", -1), ("_id.movie_id", 1)], name="reldoc_ratings_history"
     )
+
+
+def test_r9_has_a_spatial_index_in_each_database_and_keeps_it() -> None:
+    [group] = IndexCatalog.selected([IndexGroupId.NEARBY_RATINGS])
+
+    assert [index.kind for index in group.mysql] == ["SPATIAL INDEX"]
+    assert [index.keys for index in group.mongo] == [(("location", "2dsphere"),)]
+    assert IndexGroupId.NEARBY_RATINGS in IndexCatalog.KEPT

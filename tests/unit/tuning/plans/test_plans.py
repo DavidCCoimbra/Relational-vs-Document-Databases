@@ -13,17 +13,28 @@ from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
 from reldoc.tuning.plans.MongoExplainSummary import MongoExplainSummary
 from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
+from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 
 if TYPE_CHECKING:
     import pytest
 
-INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31))
+INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38.72))
 
 
-def test_the_eight_reads_are_planned() -> None:
-    assert list(PlannedOperations.of(MagicMock(), INPUTS)) == [f"R{n}" for n in range(1, 9)]
+def test_the_nine_reads_are_planned() -> None:
+    assert list(PlannedOperations.of(MagicMock(), INPUTS)) == [f"R{n}" for n in range(1, 10)]
+
+
+def test_r9_looks_around_the_busiest_users_location() -> None:
+    store = MagicMock()
+
+    PlannedOperations.of(store, INPUTS)["R9"]()
+
+    [query] = store.nearby_genres.call_args.args
+    assert query.center == INPUTS.center
+    assert query.radius_km == PlannedOperations.NEARBY_KM
 
 
 def test_each_read_gets_its_fixed_arguments() -> None:
@@ -47,7 +58,14 @@ def test_the_inputs_are_the_busiest_user_movie_and_person(
     settings = Settings.load()
     ParquetStore(settings.app.clean_dir).write(
         {
-            "users": pd.DataFrame({"user_id": [1, 2, 3], "rating_count": [5, 9, 9]}),
+            "users": pd.DataFrame(
+                {
+                    "user_id": [1, 2, 3],
+                    "rating_count": [5, 9, 9],
+                    "longitude": [0.0, -9.14, 1.0],
+                    "latitude": [0.0, 38.72, 1.0],
+                }
+            ),
             "movies": pd.DataFrame({"movie_id": [862, 8844], "rating_count": [3, 1]}),
             "cast_credits": pd.DataFrame({"person_id": [31, 31, 7, 7, 2]}),
         }
@@ -55,7 +73,7 @@ def test_the_inputs_are_the_busiest_user_movie_and_person(
 
     inputs = PlanInputsFinder.busiest(settings)
 
-    assert inputs == PlanInputsDto(UserId(2), MovieId(862), PersonId(7))
+    assert inputs == PlanInputsDto(UserId(2), MovieId(862), PersonId(7), GeoPoint(-9.14, 38.72))
 
 
 def started(name: str, command: dict[str, object]) -> CommandStartedEvent:

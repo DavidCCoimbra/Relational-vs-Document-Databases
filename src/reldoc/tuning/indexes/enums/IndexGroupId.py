@@ -10,3 +10,4 @@ class IndexGroupId(IntEnum):
     GENRE_AND_YEAR = 2
     USER_HISTORY = 3
     RATINGS_PER_YEAR = 4
+    NEARBY_RATINGS = 5

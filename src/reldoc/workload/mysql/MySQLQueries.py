@@ -5,14 +5,18 @@ from typing import TYPE_CHECKING, Any, ClassVar
 from sqlalchemy import TextClause, text
 
 from reldoc.credits.CreditRules import CreditRules
+from reldoc.ratings.mysql.GeographicPoint import GeographicPoint
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.mysql.dtos.SqlStatementDto import SqlStatementDto
 
 if TYPE_CHECKING:
+    from reldoc.workload.model.GeoPoint import GeoPoint
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+    from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
 
 _DIRECTOR = CreditRules.DIRECTOR_JOB
+_POINT = "ST_GeomFromText(:{}, 4326, 'axis-order=long-lat')"
 _MAIN_CAST = CreditRules.MAIN_CAST_SIZE
 
 
@@ -87,6 +91,21 @@ class MySQLQueries:
         " JOIN movies m ON m.movie_id = r.movie_id WHERE r.user_id = :user_id"
         " ORDER BY r.rated_at DESC, r.movie_id LIMIT :limit"
     )
+    # The buffer is a polygon inside the circle, so it is drawn 2% wider: it only lets the spatial
+    # index skip the far users, and the exact distance on the sphere decides.
+    NEARBY_GENRES: ClassVar[TextClause] = text(
+        "SELECT g.name AS genre, COUNT(*) AS total, SUM(r.rating) AS rating_sum,"  # noqa: S608 - fixed constants, no input
+        " COUNT(DISTINCT r.user_id) AS users"
+        " FROM users u"
+        " JOIN ratings r ON r.user_id = u.user_id"
+        " JOIN movie_genres mg ON mg.movie_id = r.movie_id"
+        " JOIN genres g ON g.genre_id = mg.genre_id"
+        f" WHERE ST_Within(u.location, ST_Buffer({_POINT.format('center')}, :search_m))"
+        f" AND ST_Distance_Sphere(u.location, {_POINT.format('center')}) <= :radius_m"
+        " GROUP BY g.genre_id, g.name HAVING COUNT(*) >= :min_ratings"
+        " ORDER BY CAST(SUM(r.rating) AS DOUBLE) / COUNT(*) DESC, g.name"
+    )
+    NEARBY_SEARCH_MARGIN: ClassVar[float] = 1.02
     FILMOGRAPHY: ClassVar[TextClause] = text(
         "SELECT m.movie_id, m.title, credit.label, m.rating_count, m.rating_sum FROM ("
         " SELECT movie_id, character_name AS label FROM cast_credits WHERE person_id = :person"
@@ -105,7 +124,8 @@ class MySQLQueries:
         " WHERE user_id = :user_id"
     )
     ADD_USER: ClassVar[TextClause] = text(
-        "INSERT INTO users (user_id, rating_count, rating_sum) VALUES (:id, 0, 0)"
+        "INSERT INTO users (user_id, rating_count, rating_sum, location)"  # noqa: S608 - fixed constants, no input
+        f" VALUES (:id, 0, 0, {_POINT.format('location')})"
     )
     INSERT_RATING: ClassVar[TextClause] = text(
         "INSERT INTO ratings (user_id, movie_id, rating, rated_at)"
@@ -142,6 +162,20 @@ class MySQLQueries:
         "INSERT INTO cast_credits (credit_id, movie_id, person_id, character_name, cast_order)"
         " VALUES (:credit_id, :movie_id, :person_id, :character, :order)"
     )
+
+    @classmethod
+    def nearby_genres(cls, query: NearbyGenresQuery) -> SqlStatementDto:
+        params = {
+            "center": cls.location(query.center),
+            "radius_m": query.radius_m,
+            "search_m": query.radius_m * cls.NEARBY_SEARCH_MARGIN,
+            "min_ratings": query.min_ratings,
+        }
+        return SqlStatementDto(cls.NEARBY_GENRES, params)
+
+    @staticmethod
+    def location(point: GeoPoint) -> str:
+        return GeographicPoint.wkt((point.longitude, point.latitude))
 
     @classmethod
     def search_movies(cls, search: MovieSearchQuery, *, stored_average: bool) -> SqlStatementDto:

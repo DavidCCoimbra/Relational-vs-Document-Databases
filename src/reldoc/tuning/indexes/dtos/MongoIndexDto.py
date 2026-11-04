@@ -7,4 +7,4 @@ from dataclasses import dataclass
 class MongoIndexDto:
     name: str
     collection: str
-    keys: tuple[tuple[str, int], ...]
+    keys: tuple[tuple[str, int | str], ...]

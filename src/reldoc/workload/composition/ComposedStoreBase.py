@@ -11,12 +11,15 @@ if TYPE_CHECKING:
     from reldoc.workload.contracts.IStoreProbe import IStoreProbe
     from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
     from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+    from reldoc.workload.model.GeoPoint import GeoPoint
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+    from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
     from reldoc.workload.model.Rating import Rating
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
     from reldoc.workload.model.results.MoviePageDto import MoviePageDto
     from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
+    from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
     from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
     from reldoc.workload.model.results.UserStatsDto import UserStatsDto
     from reldoc.workload.model.results.YearActivityDto import YearActivityDto
@@ -59,8 +62,12 @@ class ComposedStoreBase(IProbedStore):
         return self._reader.filmography(person_id)
 
     @override
-    def add_user(self, user_id: UserId) -> None:
-        self._writer.add_user(user_id)
+    def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]:
+        return self._reader.nearby_genres(query)
+
+    @override
+    def add_user(self, user_id: UserId, location: GeoPoint) -> None:
+        self._writer.add_user(user_id, location)
 
     @override
     def rate_movie(self, command: RateMovieCommand) -> None:
