@@ -73,6 +73,8 @@ class ClientRunner:
                 store.delete_user(user)
         samples = [sample for outcome in execution.outcomes for sample in outcome.samples]
         wall = execution.wall_s
+        errors = sum(outcome.errors for outcome in execution.outcomes)
+        succeeded = len(samples) - errors
         return ConcurrencyResult(
             target=target,
             clients=clients,
@@ -80,9 +82,9 @@ class ClientRunner:
             block=block,
             measured=measured,
             duration_s=wall,
-            operations=len(samples),
-            operations_per_s=len(samples) / wall,
-            errors=sum(outcome.errors for outcome in execution.outcomes),
+            operations=succeeded,
+            operations_per_s=succeeded / wall,
+            errors=errors,
             contention=contention,
             client_cpu_cores=sum(outcome.cpu_s for outcome in execution.outcomes) / wall,
             client_cpus=execution.client_cpus,

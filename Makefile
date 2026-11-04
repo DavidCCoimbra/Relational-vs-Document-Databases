@@ -6,7 +6,7 @@ export DOCKER_CONTEXT ?= default
 COMPOSE := docker compose
 LATEX_IMAGE := texlive/texlive:TL2025-historic
 # What identifies the code behind every result, without git (ADR 0032).
-export BDA_CODE_VERSION := $(shell scripts/code_version.sh)
+export RELDOC_CODE_VERSION := $(shell scripts/code_version.sh)
 export BENCH_UID := $(shell id -u)
 export BENCH_GID := $(shell id -g)
 BENCH := $(COMPOSE) run --rm bench
@@ -56,7 +56,7 @@ build: ## Build the client image (bench)
 	$(COMPOSE) build bench
 
 doctor: ## Check the connection to the three stores from the compose network
-	$(BENCH) bda doctor
+	$(BENCH) reldoc doctor
 
 data: ## Download the dataset from Kaggle (needs credentials in ~/.kaggle) and check the hashes
 	uvx kaggle datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
@@ -68,53 +68,53 @@ data-check: ## Check that the CSVs are exactly the ones used in the project
 
 rebuild: ## Delete everything and recreate from scratch: stack, Parquet (reused if this code version made it), both loads at once, verification
 	$(MAKE) reset up build
-	$(BENCH) bda etl --reuse-parquet --concurrent-loads $(PARALLEL_FLAG)
+	$(BENCH) reldoc etl --reuse-parquet --concurrent-loads $(PARALLEL_FLAG)
 	$(MAKE) verify
 
 etl: ## Run the full pipeline: Parquet and load into both DBs (PARALLEL=n to parallelize)
-	$(BENCH) bda etl $(PARALLEL_FLAG)
+	$(BENCH) reldoc etl $(PARALLEL_FLAG)
 
 transform: ## Only produce the Parquet for the chosen level (PARALLEL=n to parallelize)
-	$(BENCH) bda etl --stage transform $(PARALLEL_FLAG)
+	$(BENCH) reldoc etl --stage transform $(PARALLEL_FLAG)
 
 load: ## Only load the existing Parquet (ROUNDS=n to repeat, PARALLEL=n to parallelize)
-	$(BENCH) bda etl --stage load --rounds $(or $(ROUNDS),1) $(PARALLEL_FLAG)
+	$(BENCH) reldoc etl --stage load --rounds $(or $(ROUNDS),1) $(PARALLEL_FLAG)
 
 verify: ## Compare the contents of the two DBs
-	$(BENCH) bda verify
+	$(BENCH) reldoc verify
 
 bench-ingest: ## Measure ingestion, with sequential and parallel interleaved and a warmup
-	$(BENCH) bda bench-ingest $(ARGS)
+	$(BENCH) reldoc bench-ingest $(ARGS)
 
 bench-thresholds: ## Sweep cutoff, grain and batch size, and report the ones with the lowest median
-	$(BENCH) bda bench-thresholds $(ARGS)
+	$(BENCH) reldoc bench-thresholds $(ARGS)
 
 bench-concurrency: ## Measures concurrent clients against both databases
-	$(COMPOSE) run --rm --use-aliases bench bda bench-concurrency $(ARGS)
+	$(COMPOSE) run --rm --use-aliases bench reldoc bench-concurrency $(ARGS)
 
 indexes: ## Leaves exactly these index groups in place, with ARGS="--groups 1 2"
-	$(BENCH) bda indexes $(ARGS)
+	$(BENCH) reldoc indexes $(ARGS)
 
 plans: ## Saves the execution plans of R1 to R8, with ARGS="--label baseline"
-	$(BENCH) bda plans $(ARGS)
+	$(BENCH) reldoc plans $(ARGS)
 
 bench-indexes: ## Measures each index group, adding them one at a time
-	$(BENCH) bda bench-indexes $(ARGS)
+	$(BENCH) reldoc bench-indexes $(ARGS)
 
 paper: ## Compiles the report to report/report.pdf
 	docker run --rm --volume "$(CURDIR)/report:/report" --workdir /report $(LATEX_IMAGE) latexmk -pdf -interaction=nonstopmode report.tex
 
 bench-improvements: ## Measures the query and schema improvements
-	$(BENCH) bda bench-improvements $(ARGS)
+	$(BENCH) reldoc bench-improvements $(ARGS)
 
 settle: ## Runs the mixed workload on both databases after a load, not counted (ADR 0024)
-	$(COMPOSE) run --rm --use-aliases bench bda settle $(ARGS)
+	$(COMPOSE) run --rm --use-aliases bench reldoc settle $(ARGS)
 
 bench-analytics: ## Measures R4, ratings per year, on its own (ADR 0028); ARGS=--optimized
-	$(COMPOSE) run --rm --use-aliases bench bda bench-analytics $(ARGS)
+	$(COMPOSE) run --rm --use-aliases bench reldoc bench-analytics $(ARGS)
 
 lost-update: ## Demonstrates the lost update, with no transaction, in both databases
-	$(BENCH) bda lost-update
+	$(BENCH) reldoc lost-update
 
 shell: ## Open a shell in the bench container
 	$(BENCH) bash
@@ -134,7 +134,7 @@ check: ## ruff format --check + ruff check + mypy --strict + architecture rules 
 	uv run pytest -m "not integration"
 
 coverage: ## Unit tests with a coverage report: to see what is not tested, not to chase a number
-	uv run pytest -m "not integration" --cov=bda --cov-report=term-missing
+	uv run pytest -m "not integration" --cov=reldoc --cov-report=term-missing
 
 ci: ## Everything before a push or a final measurement, with the stack up: stops at the first failure
 	$(MAKE) check
@@ -142,19 +142,19 @@ ci: ## Everything before a push or a final measurement, with the stack up: stops
 	$(MAKE) verify
 
 sql: ## Generates sql/schema.sql from the tables in the code
-	$(BENCH) bda schema-sql > sql/schema.sql
+	$(BENCH) reldoc schema-sql > sql/schema.sql
 
 optimize: ## Applies the final indexes and improvements, or removes them with ARGS=--off
-	$(BENCH) bda optimize $(ARGS)
+	$(BENCH) reldoc optimize $(ARGS)
 
 rebuild-optimized: ## Rebuild from scratch, with the final physical design
 	$(MAKE) rebuild optimize
 
 storage: ## Saves how much space data and indexes take, with ARGS="--label baseline"
-	$(BENCH) bda storage $(ARGS)
+	$(BENCH) reldoc storage $(ARGS)
 
 preflight: ## Checks everything that would spoil an official measurement
-	$(BENCH) bda preflight $(ARGS)
+	$(BENCH) reldoc preflight $(ARGS)
 
 measure-all: ## The whole final measurement, resumable: run it again to continue
 	bash scripts/final_measurement.sh
@@ -178,7 +178,7 @@ measure-mix: ## Only the mixed workload and R4, after a change to the mix (ADR 0
 	bash scripts/mixed_measurement.sh $(LEVEL)
 
 sample-check: ## The 100k sample drawn with several seeds against the population (ADR 0030); SEEDS="1 2 3"
-	$(BENCH) bda sample-check $(if $(SEEDS),--seeds $(SEEDS))
+	$(BENCH) reldoc sample-check $(if $(SEEDS),--seeds $(SEEDS))
 
 measure-seed: ## The main 100k results with another sample seed (ADR 0030): SEED=7
 	bash scripts/seed_measurement.sh $(SEED)
@@ -187,7 +187,7 @@ campaign: ## The whole campaign from nothing: 100k (all of it), then 1m, 10m and
 	LEVELS="$(or $(LEVELS),100k 1m 10m full)" bash scripts/campaign.sh
 
 golden: ## Saves the answers refactoring must not change: only on purpose
-	$(COMPOSE) run --rm -e BDA_UPDATE_GOLDEN=1 bench pytest tests/integration/test_golden_reads.py
+	$(COMPOSE) run --rm -e RELDOC_UPDATE_GOLDEN=1 bench pytest tests/integration/test_golden_reads.py
 
 test-integration: ## Integration tests inside bench, with the stack up
 	$(BENCH) pytest -m integration

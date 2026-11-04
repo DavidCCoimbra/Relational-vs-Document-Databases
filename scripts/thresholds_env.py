@@ -30,8 +30,8 @@ def main() -> None:
     if len(arguments) != 2 or arguments[0] != "--level":  # noqa: PLR2004 - two words
         raise SystemExit(__doc__)
     path, report = latest_sweep(arguments[1])
-    print(f"export BDA_MYSQL_BATCH_SIZE={report['batch_size_mysql']}")  # noqa: T201
-    print(f"export BDA_MONGO_BATCH_SIZE={report['batch_size_mongo']}")  # noqa: T201
+    print(f"export RELDOC_MYSQL_BATCH_SIZE={report['batch_size_mysql']}")  # noqa: T201
+    print(f"export RELDOC_MONGO_BATCH_SIZE={report['batch_size_mongo']}")  # noqa: T201
     print(f"echo 'batch sizes from {path.name}'")  # noqa: T201
 
 

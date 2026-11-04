@@ -12,6 +12,7 @@ from reldoc.benchmark.concurrency.LatencyStats import LatencyStats
 from reldoc.benchmark.measurement.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
+from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
 from reldoc.framework.core.config.Target import Target
 
 if TYPE_CHECKING:
@@ -56,7 +57,7 @@ class AnalyticsMeasurement(IMeasurement[AnalyticsOutcomeDto]):
                 improvements=improvements,
             ) as report:
                 for index in range(self._warmup + self._runs):
-                    for target in Target.all():
+                    for target in BalancedOrder.alternated(Target.all(), index):
                         calls.append(self._call(stores[target], meters[target], target, index))
                 summaries = self.summarize(calls)
                 report.body["calls"] = [asdict(call) for call in calls]

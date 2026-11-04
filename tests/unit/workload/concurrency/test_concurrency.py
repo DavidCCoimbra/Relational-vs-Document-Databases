@@ -4,6 +4,7 @@ import threading
 
 import pytest
 
+from reldoc.framework.core.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
 from reldoc.workload.concurrency.Contention import Contention
 from reldoc.workload.concurrency.RetryPolicy import RetryPolicy
@@ -101,3 +102,8 @@ def test_a_counter_a_database_lacks_stays_none() -> None:
 
     assert delta.aborted_transactions == 6
     assert delta.lock_waits is None
+
+
+def test_a_policy_without_attempts_is_rejected() -> None:
+    with pytest.raises(InvalidValueError):
+        RetryPolicy(max_attempts=0)

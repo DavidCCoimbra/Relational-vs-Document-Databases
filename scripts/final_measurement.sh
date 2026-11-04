@@ -5,12 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 source scripts/lib/measure.sh
-export BDA_LEVEL=100k
+export RELDOC_LEVEL=100k
 
 host_network() {
   local compose=(docker compose -f compose.yaml -f docker/compose.host-network.yaml)
   "${compose[@]}" up --detach --wait mysql mongo
-  "${compose[@]}" run --rm bench bda bench-concurrency --clients 1 8 --duration 30 --blocks 2
+  "${compose[@]}" run --rm bench reldoc bench-concurrency --clients 1 8 --duration 30 --blocks 2
   docker compose up --detach --wait mysql mongo redis
 }
 

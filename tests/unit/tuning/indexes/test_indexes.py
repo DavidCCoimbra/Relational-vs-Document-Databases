@@ -38,6 +38,11 @@ def test_every_index_points_to_a_real_table_or_collection() -> None:
         assert {index.collection for index in group.mongo} <= set(MongoLoadPlan.SCHEMAS)
 
 
+def test_mysql_matches_the_prefix_literally_not_as_a_wildcard() -> None:
+    assert MySQLIndexManager.like_prefix() == IndexCatalog.PREFIX.replace("_", "\\_") + "%"
+    assert "\\_" in MySQLIndexManager.like_prefix()
+
+
 def test_selected_keeps_the_catalog_order() -> None:
     chosen = IndexCatalog.selected([3, 1])
 

@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from unittest.mock import MagicMock
 
+import pytest
 from bson import MaxKey, MinKey
+from pymongo.errors import BulkWriteError
 
 from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
 from reldoc.credits.mongo.CreditType import CreditType
+from reldoc.framework.core.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
+from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
 from reldoc.workload.model.commands.CastCreditDto import CastCreditDto
 from reldoc.workload.model.commands.GenreDto import GenreDto
@@ -15,6 +21,7 @@ from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 from reldoc.workload.model.Rating import Rating
 from reldoc.workload.mongo.MongoDocumentFactory import MongoDocumentFactory
 from reldoc.workload.mongo.MongoDocumentMapper import MongoDocumentMapper
+from reldoc.workload.mongo.MongoMovieWriter import MongoMovieWriter
 from reldoc.workload.mongo.MongoPipelines import MongoPipelines
 
 
@@ -135,3 +142,26 @@ def test_a_summary_without_a_release_date_has_none() -> None:
 
     assert summary.release_date is None
     assert summary.average_rating is None
+
+
+# --- MongoMovieWriter -------------------------------------------------------
+
+
+def writer_failing_with(error: Exception) -> MongoMovieWriter:
+    client = MagicMock()
+    client.start_session.return_value.__enter__.return_value.with_transaction.side_effect = error
+    return MongoMovieWriter(client, MagicMock(), ConflictCounter(), StoreImprovements())
+
+
+def test_a_duplicate_credit_in_the_bulk_insert_is_a_duplicate_record() -> None:
+    writer = writer_failing_with(BulkWriteError({"writeErrors": [{"code": 11000}]}))
+
+    with pytest.raises(DuplicateRecordError):
+        writer.add_movie(movie(2))
+
+
+def test_any_other_bulk_error_is_left_as_it_is() -> None:
+    writer = writer_failing_with(BulkWriteError({"writeErrors": [{"code": 121}]}))
+
+    with pytest.raises(BulkWriteError):
+        writer.add_movie(movie(2))

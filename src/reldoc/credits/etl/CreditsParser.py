@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import math
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any, ClassVar
@@ -37,11 +38,14 @@ class CreditsParser:
         if workers == 1 or len(rows) < threshold:
             return [cls.parse_movie(row) for row in rows]
 
-        own_share = len(rows)
-        split = len(rows) - own_share
+        split = cls.forked_share(len(rows), workers)
         spawn = multiprocessing.get_context("spawn")
 
         with ProcessPoolExecutor(max_workers=workers - 1, mp_context=spawn) as pool:
             forked = pool.map(cls.parse_movie, rows[:split], chunksize=chunk or cls.CHUNK)
             computed = [cls.parse_movie(row) for row in rows[split:]]
             return [*forked, *computed]
+
+    @staticmethod
+    def forked_share(total: int, workers: int) -> int:
+        return total - math.ceil(total / workers)

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast, override
+from typing import TYPE_CHECKING, Any, ClassVar, cast, override
 
 from pymongo import UpdateOne
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import BulkWriteError, DuplicateKeyError
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
@@ -35,6 +35,8 @@ if TYPE_CHECKING:
 
 
 class MongoMovieWriter(IMovieWriter):
+    DUPLICATE_KEY: ClassVar[int] = 11000
+
     def __init__(
         self,
         client: MongoClient[MongoDocument],
@@ -135,11 +137,15 @@ class MongoMovieWriter(IMovieWriter):
                     MongoDocumentFactory.cast_credits(command), session=session
                 )
 
+        msg = f"movie {command.movie_id} or one of its credits"
         try:
             self._transaction(operation)
         except DuplicateKeyError as exc:
-            msg = f"movie {command.movie_id} or one of its credits"
             raise DuplicateRecordError(msg) from exc
+        except BulkWriteError as exc:
+            if any(error["code"] == self.DUPLICATE_KEY for error in exc.details["writeErrors"]):
+                raise DuplicateRecordError(msg) from exc
+            raise
 
     def _transaction(self, operation: Callable[[ClientSession], None]) -> None:
         """`with_transaction` retries on a write conflict; every attempt after the first counts."""

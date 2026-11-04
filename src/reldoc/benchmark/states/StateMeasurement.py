@@ -65,6 +65,7 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
         )
         current: State | None = None
         stores: Stores = {}
+        pending: list[PlannedStateRunDto] = []
         try:
             with report:
                 report.body.update(change.prepare())
@@ -99,7 +100,12 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
                             }
                         )
                         if not run.measured and plan.catalog_writes:
-                            catalog_writes.append(self._catalog_writes(stores, data, run))
+                            pending.append(run)
+                        if self.closes_segment(schedule, index):
+                            catalog_writes.extend(
+                                self._catalog_writes(stores, data, item) for item in pending
+                            )
+                            pending.clear()
                 finally:
                     report.body["summary"] = [
                         asdict(row) for row in StateSummarizer.summarize(runs)
@@ -111,6 +117,13 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
             report.path,
             all(not run.result.total_mismatches for run in runs),
         )
+
+    @staticmethod
+    def closes_segment(schedule: list[PlannedStateRunDto], index: int) -> bool:
+        if index == len(schedule) - 1:
+            return True
+        run, following = schedule[index], schedule[index + 1]
+        return (run.block, run.state) != (following.block, following.state)
 
     def _runner(self, run: PlannedStateRunDto) -> ClientRunner:
         execution = ProcessClientExecution(

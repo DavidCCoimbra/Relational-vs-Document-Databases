@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import statistics
 from typing import TYPE_CHECKING
 
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
 class LatencyStats:
     @staticmethod
     def percentile(sorted_values: Sequence[float], share: float) -> float:
-        index = max(0, min(len(sorted_values) - 1, round(share * len(sorted_values)) - 1))
+        index = max(0, min(len(sorted_values) - 1, math.ceil(share * len(sorted_values)) - 1))
         return sorted_values[index]
 
     @classmethod

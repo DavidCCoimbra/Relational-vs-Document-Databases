@@ -61,13 +61,17 @@ class MySQLIndexManager(IIndexManager):
     def data_bytes(self) -> int:
         return self._schema_total("DATA_LENGTH")
 
+    @staticmethod
+    def like_prefix() -> str:
+        return IndexCatalog.PREFIX.replace("_", "\\_") + "%"
+
     def _existing(self) -> dict[str, str]:
         query = text(
             "SELECT DISTINCT INDEX_NAME, TABLE_NAME FROM information_schema.STATISTICS"
             " WHERE TABLE_SCHEMA = DATABASE() AND INDEX_NAME LIKE :prefix"
         )
         with self._engine.connect() as connection:
-            rows = connection.execute(query, {"prefix": f"{IndexCatalog.PREFIX}%"}).all()
+            rows = connection.execute(query, {"prefix": self.like_prefix()}).all()
         return {row[0]: row[1] for row in rows}
 
     def _schema_total(self, column: str) -> int:

@@ -15,7 +15,7 @@ LEVEL="${1:?usage: level_measurement.sh 1m|10m|full}"
 case "$LEVEL" in 1m | 10m | full) ;; *) echo "not a larger level: $LEVEL"; exit 1 ;; esac
 SESSION_PREFIX="level-$LEVEL"
 source scripts/lib/measure.sh
-export BDA_LEVEL="$LEVEL"
+export RELDOC_LEVEL="$LEVEL"
 
 docker_check
 step 00-build make build

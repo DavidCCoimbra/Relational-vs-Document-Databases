@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, Any, ClassVar, override
 
 import pandas as pd
 
@@ -14,6 +14,25 @@ if TYPE_CHECKING:
 
 
 class BuildCreditsTransformer(ITransformer):
+    CAST_COLUMNS: ClassVar[list[str]] = [
+        "credit_id",
+        "movie_id",
+        "id",
+        "name",
+        "gender",
+        "character",
+        "order",
+    ]
+    CREW_COLUMNS: ClassVar[list[str]] = [
+        "credit_id",
+        "movie_id",
+        "id",
+        "name",
+        "gender",
+        "department",
+        "job",
+    ]
+
     @property
     @override
     def name(self) -> str:
@@ -32,8 +51,8 @@ class BuildCreditsTransformer(ITransformer):
         for movie_cast, movie_crew in CreditsParser.parse_all(rows, context.workers):
             cast.extend(movie_cast)
             crew.extend(movie_crew)
-        cast_df = pd.DataFrame(cast).rename(columns={"id": "person_id"})
-        crew_df = pd.DataFrame(crew).rename(columns={"id": "person_id"})
+        cast_df = pd.DataFrame(cast, columns=self.CAST_COLUMNS).rename(columns={"id": "person_id"})
+        crew_df = pd.DataFrame(crew, columns=self.CREW_COLUMNS).rename(columns={"id": "person_id"})
 
         return {
             **tables,

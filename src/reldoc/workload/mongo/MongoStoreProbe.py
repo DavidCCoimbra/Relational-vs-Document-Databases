@@ -88,11 +88,11 @@ class MongoStoreProbe(IStoreProbe):
                     "pipeline": [{"$project": {"rating_count": 1, "rating_sum": 1}}],
                 }
             },
-            {"$unwind": {"path": "$stored", "preserveNullAndEmptyArrays": True}},
+            {"$unwind": "$stored"},
             {
                 "$group": {
                     "_id": None,
-                    "matched": {"$sum": {"$cond": [{"$gt": ["$stored._id", None]}, 1, 0]}},
+                    "with_totals": {"$sum": {"$cond": [self._has_totals("$stored"), 1, 0]}},
                     "wrong": {
                         "$sum": {
                             "$cond": [
@@ -111,9 +111,18 @@ class MongoStoreProbe(IStoreProbe):
             },
         ]
         rows = list(self._database[RatingsCollection.NAME].aggregate(pipeline))
-        matched = rows[0]["matched"] if rows else 0
+        rated_with_totals = rows[0]["with_totals"] if rows else 0
         wrong = rows[0]["wrong"] if rows else 0
         with_totals = self._database[collection].count_documents(
             {"$or": [{"rating_count": {"$ne": 0}}, {"rating_sum": {"$ne": 0}}]}
         )
-        return int(wrong) + max(0, with_totals - int(matched))
+        return int(wrong) + with_totals - int(rated_with_totals)
+
+    @staticmethod
+    def _has_totals(document: str) -> dict[str, Any]:
+        return {
+            "$or": [
+                {"$ne": [f"{document}.rating_count", 0]},
+                {"$ne": [f"{document}.rating_sum", 0]},
+            ]
+        }

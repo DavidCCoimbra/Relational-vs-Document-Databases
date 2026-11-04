@@ -90,6 +90,11 @@ def test_in_parallel_the_result_is_the_same_and_in_the_same_order() -> None:
     assert parallel == sequential
 
 
+@pytest.mark.parametrize(("total", "workers", "forked"), [(4, 2, 2), (10, 4, 7), (3, 4, 2)])
+def test_the_pool_parses_all_but_one_worker_share(total: int, workers: int, forked: int) -> None:
+    assert CreditsParser.forked_share(total, workers) == forked
+
+
 # --- BuildCreditsTransformer ------------------------------------------------
 
 
@@ -174,3 +179,17 @@ def test_the_main_cast_is_capped() -> None:
 
 def test_known_genders_are_female_and_male() -> None:
     assert Gender.known() == (Gender.FEMALE, Gender.MALE)
+
+
+def test_movies_without_cast_or_crew_give_empty_tables() -> None:
+    empty = {
+        "raw_credits": pd.DataFrame({"cast": ["[]"], "crew": ["[]"], "id": [862]}),
+        "movie_links": pd.DataFrame({"movie_id": [862]}),
+        "movie_totals": pd.DataFrame({"movie_id": [862]}),
+    }
+
+    built = BuildCreditsTransformer().transform(empty, CONTEXT)
+
+    assert built["cast_credits"].empty
+    assert built["crew_credits"].empty
+    assert built["people"].empty

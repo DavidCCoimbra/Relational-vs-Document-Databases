@@ -62,10 +62,16 @@ class ProcessClientExecution(IClientExecution):
             logger.warning("a client failed before the start; collecting the reasons")
         cpu_start = database_cpu()
         timeout = max(job.duration_s for job in jobs) + self.START_TIMEOUT_S
-        results = [outcomes.get(timeout=timeout) for _ in processes]
-        cpu_end = database_cpu()
-        for process in processes:
-            process.join()
+        try:
+            results = [outcomes.get(timeout=timeout) for _ in processes]
+            cpu_end = database_cpu()
+        except BaseException:
+            for process in processes:
+                process.terminate()
+            raise
+        finally:
+            for process in processes:
+                process.join()
         failures = [result.failure for result in results if result.failure]
         if failures:
             msg = f"{len(failures)} of {len(jobs)} clients failed: {failures[0]}"

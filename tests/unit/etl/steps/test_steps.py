@@ -35,3 +35,12 @@ def test_driver_rows_turns_arrays_and_nested_values_into_plain_lists() -> None:
     df = pd.DataFrame({"genres": [np.array(["Drama", "Comedy"])], "meta": [{"tags": ("x", None)}]})
 
     assert DriverRows.of(df) == [{"genres": ["Drama", "Comedy"], "meta": {"tags": ["x", None]}}]
+
+
+def test_driver_rows_turns_numpy_scalars_into_python_values() -> None:
+    df = pd.DataFrame({"values": pd.Series([[np.int64(3), np.str_("ab"), np.float64(1.5)]])})
+
+    rows = DriverRows.of(df)
+
+    assert rows == [{"values": [3, "ab", 1.5]}]
+    assert [type(value) for value in rows[0]["values"]] == [int, str, float]

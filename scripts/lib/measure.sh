@@ -5,8 +5,8 @@ SESSION_PREFIX="${SESSION_PREFIX:-final}"
 # The code that produced the session's results, kept next to them.
 VERSION="$(scripts/code_version.sh --archive data/code)"
 # A sample seed other than the default gets its own sessions.
-if [[ -n "${BDA_SAMPLE_SEED:-}" && "${BDA_SAMPLE_SEED}" != 42 ]]; then
-  SESSION_PREFIX="$SESSION_PREFIX-s$BDA_SAMPLE_SEED"
+if [[ -n "${RELDOC_SAMPLE_SEED:-}" && "${RELDOC_SAMPLE_SEED}" != 42 ]]; then
+  SESSION_PREFIX="$SESSION_PREFIX-s$RELDOC_SAMPLE_SEED"
 fi
 SESSION="data/manifests/$SESSION_PREFIX-$VERSION"
 mkdir -p "$SESSION"
@@ -52,7 +52,7 @@ check_cores() { # the cores the databases really ran on, from Docker, after the 
   local expected actual
   expected="$(cores "$1")"
   for service in mysql mongo; do
-    actual="$(docker inspect "bda-movies-$service-1" --format '{{.HostConfig.CpusetCpus}}')"
+    actual="$(docker inspect "reldoc-movies-$service-1" --format '{{.HostConfig.CpusetCpus}}')"
     echo "$service on CPUs $actual"
     [[ "$actual" == "$expected" ]] || { echo "$service is on $actual, not $expected"; exit 1; }
   done

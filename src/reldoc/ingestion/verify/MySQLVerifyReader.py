@@ -91,7 +91,7 @@ class MySQLVerifyReader(IVerifyReader):
     def _ids(connection: Connection, select: str, movie: int, job: str | None = None) -> list[int]:
         where = " WHERE movie_id = :movie" + (" AND job = :job" if job else "")
         rows = connection.execute(text(select + where), {"movie": movie, "job": job})
-        return sorted(row[0] for row in rows)
+        return sorted({row[0] for row in rows})
 
     @staticmethod
     def _scalar(connection: Connection, sql: str) -> int:

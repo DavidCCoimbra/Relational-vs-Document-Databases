@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import ClassVar
 
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 from reldoc.framework.core.config.DataLevel import DataLevel
@@ -22,12 +23,12 @@ class AppSettings(BaseSettings):
     workload_seed: int = 42
     log_level: LogLevel = LogLevel.INFO
     level: DataLevel = DataLevel.BASE
-    pool_size: int = 20
-    mysql_batch_size: int = 25_000
-    mongo_batch_size: int = 50_000
-    mysql_parallel_batch_size: int = 10_000
-    mongo_parallel_batch_size: int = 5_000
-    workers: int = 1
+    pool_size: int = Field(20, ge=1)
+    mysql_batch_size: int = Field(25_000, ge=1)
+    mongo_batch_size: int = Field(50_000, ge=1)
+    mysql_parallel_batch_size: int = Field(10_000, ge=1)
+    mongo_parallel_batch_size: int = Field(5_000, ge=1)
+    workers: int = Field(1, ge=1)
     code_version: str = UNKNOWN_VERSION
 
     def batch_size(self, target: Target, workers: int) -> int:

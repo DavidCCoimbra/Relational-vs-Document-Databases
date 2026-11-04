@@ -16,7 +16,7 @@ LEVEL="${1:?usage: mixed_measurement.sh 100k|1m|10m|full}"
 case "$LEVEL" in 100k | 1m | 10m | full) ;; *) echo "not a level: $LEVEL"; exit 1 ;; esac
 SESSION_PREFIX="mix-$LEVEL"
 source scripts/lib/measure.sh
-export BDA_LEVEL="$LEVEL"
+export RELDOC_LEVEL="$LEVEL"
 use_thresholds "$LEVEL"
 
 docker_check

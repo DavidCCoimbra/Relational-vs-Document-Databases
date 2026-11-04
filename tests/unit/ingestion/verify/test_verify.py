@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 
 from reldoc.ingestion.verify.DatabaseVerifier import DatabaseVerifier
 from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
+from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -118,3 +119,10 @@ def test_the_report_is_written_as_json(tmp_path: Path) -> None:
 
     assert saved["passed"] is True
     assert saved["seed"] == 42
+
+
+def test_a_person_in_two_roles_is_listed_once_as_in_mongodb() -> None:
+    connection = MagicMock()
+    connection.execute.return_value = [(31,), (12,), (31,)]
+
+    assert MySQLVerifyReader._ids(connection, "SELECT person_id FROM cast_credits", 862) == [12, 31]

@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SEED="${1:?usage: seed_measurement.sh SEED}"
-export BDA_LEVEL=100k BDA_SAMPLE_SEED="$SEED"
+export RELDOC_LEVEL=100k RELDOC_SAMPLE_SEED="$SEED"
 SESSION_PREFIX="seed"
 source scripts/lib/measure.sh
 use_thresholds 100k

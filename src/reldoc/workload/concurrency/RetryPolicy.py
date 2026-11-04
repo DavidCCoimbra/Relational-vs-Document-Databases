@@ -5,6 +5,8 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from reldoc.framework.core.errors.InvalidValueError import InvalidValueError
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -16,6 +18,11 @@ class RetryPolicy:
     max_attempts: int = 20
     first_delay_s: float = 0.005
     max_delay_s: float = 0.1
+
+    def __post_init__(self) -> None:
+        if self.max_attempts < 1:
+            msg = f"max_attempts must be at least 1, not {self.max_attempts}"
+            raise InvalidValueError(msg)
 
     def delay_limit(self, attempt: int) -> float:
         return min(self.max_delay_s, self.first_delay_s * 2.0**attempt)

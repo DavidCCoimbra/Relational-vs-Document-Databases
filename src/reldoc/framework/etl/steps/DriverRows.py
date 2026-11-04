@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 
@@ -18,9 +19,12 @@ class DriverRows:
     @classmethod
     def _plain(cls, value: Any) -> Any:  # noqa: ANN401 - values of any column
         """No `pd.NA`, and lists instead of arrays."""
-        if isinstance(value, list | tuple | dict) or hasattr(value, "tolist"):
-            if isinstance(value, dict):
-                return {key: cls._plain(item) for key, item in value.items()}
-            items = value.tolist() if hasattr(value, "tolist") else value
-            return [cls._plain(item) for item in items]
+        if isinstance(value, dict):
+            return {key: cls._plain(item) for key, item in value.items()}
+        if isinstance(value, np.ndarray):
+            return [cls._plain(item) for item in value.tolist()]
+        if isinstance(value, list | tuple):
+            return [cls._plain(item) for item in value]
+        if isinstance(value, np.number | np.bool_ | np.str_):
+            value = value.item()
         return None if pd.isna(value) else value

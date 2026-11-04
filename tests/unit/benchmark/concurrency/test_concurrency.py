@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import queue
 import random
 from typing import TYPE_CHECKING, override
 from unittest.mock import MagicMock
@@ -14,6 +15,7 @@ from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
 from reldoc.benchmark.concurrency.LatencyStats import LatencyStats
 from reldoc.benchmark.concurrency.LostUpdateMeasurement import LostUpdateMeasurement
 from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.SampleDto import SampleDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
@@ -27,6 +29,7 @@ if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.ClientJobDto import ClientJobDto
     from reldoc.benchmark.metrics.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
+    from reldoc.framework.core.config.Settings import Settings
 
 DATA = WorkloadData(
     movies=tuple(MovieId(m) for m in range(1, 201)),
@@ -42,6 +45,13 @@ def test_the_percentile_is_the_nearest_rank() -> None:
     values = [float(v) for v in range(1, 101)]
     assert LatencyStats.percentile(values, 0.95) == 95.0
     assert LatencyStats.percentile([3.0], 0.99) == 3.0
+
+
+@pytest.mark.parametrize(("size", "p95"), [(20, 19.0), (30, 29.0)])
+def test_the_p95_rounds_the_rank_up(size: int, p95: float) -> None:
+    values = [float(i) for i in range(1, size + 1)]
+
+    assert LatencyStats.percentile(values, 0.95) == p95
 
 
 def test_latencies_are_summarised_per_kind_in_milliseconds() -> None:
@@ -165,7 +175,7 @@ def probed_store() -> MagicMock:
     return store
 
 
-def test_the_runner_gives_each_client_its_own_user_and_seed_and_cleans_up() -> None:
+def test_the_runner_gives_each_client_its_own_user_and_seed_and_counts_only_successes() -> None:
     store, execution = probed_store(), FakeExecution()
     outcome = ClientRunner(execution).run(
         store, DATA, clients=3, choice=MovieChoice.UNIFORM, duration_s=1.0, seed=100, block=0,
@@ -175,8 +185,8 @@ def test_the_runner_gives_each_client_its_own_user_and_seed_and_cleans_up() -> N
     assert [job.user_id for job in execution.jobs] == users
     assert [job.seed for job in execution.jobs] == [100, 101, 102]
     assert [c.args[0] for c in store.delete_user.call_args_list] == users
-    assert outcome.operations == 30
-    assert outcome.operations_per_s == 15.0
+    assert outcome.operations == 27
+    assert outcome.operations_per_s == 13.5
     assert outcome.errors == 3
     assert outcome.contention.retried_transactions == 6
     assert outcome.client_cpu_cores == 0.75
@@ -212,3 +222,20 @@ def test_the_atomic_increment_loses_nothing_and_the_count_is_restored() -> None:
     assert outcome.expected == 200
     assert outcome.atomic_lost == 0
     assert counts[MovieId(1)] == 42
+
+
+def test_clients_still_running_are_stopped_when_one_never_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    context = MagicMock()
+    context.Queue.return_value.get.side_effect = queue.Empty
+    monkeypatch.setattr(ProcessClientExecution, "_context", staticmethod(lambda: context))
+    jobs: list[ClientJobDto] = [MagicMock(duration_s=1.0), MagicMock(duration_s=1.0)]
+    settings: Settings = MagicMock()
+
+    with pytest.raises(queue.Empty):
+        ProcessClientExecution(settings).run(MagicMock(), jobs, MagicMock(), lambda: None)
+
+    process = context.Process.return_value
+    assert process.terminate.call_count == len(jobs)
+    assert process.join.call_count == len(jobs)

@@ -32,6 +32,14 @@ def test_config_makes_settings_immutable() -> None:
         app.workers = 8
 
 
+@pytest.mark.parametrize("name", ["RELDOC_WORKERS", "RELDOC_POOL_SIZE", "RELDOC_MYSQL_BATCH_SIZE"])
+def test_counts_below_one_are_rejected(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    monkeypatch.setenv(name, "0")
+
+    with pytest.raises(ValidationError):
+        AppSettings()
+
+
 def test_empty_variables_fall_back_to_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("REDIS_PORT", "")
 

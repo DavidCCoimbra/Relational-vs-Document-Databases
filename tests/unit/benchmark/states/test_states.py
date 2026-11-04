@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
 from reldoc.benchmark.concurrency.OperationSummaryDto import OperationSummaryDto
+from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
 from reldoc.benchmark.states.StateChangeBase import StateChangeBase
+from reldoc.benchmark.states.StateMeasurement import StateMeasurement
 from reldoc.benchmark.states.StateRunDto import StateRunDto
 from reldoc.benchmark.states.StateSummarizer import StateSummarizer
 from reldoc.framework.core.config.Target import Target
@@ -34,3 +36,14 @@ def test_the_summary_is_the_median_per_state_and_ignores_warmups() -> None:
     assert summary[()].p50_ms == {"R1": 2}
     assert summary[()].errors == 3
     assert summary[(1,)].operations_per_s == 50
+
+
+def test_catalog_writes_wait_for_the_last_run_of_each_state_in_each_block() -> None:
+    schedule = StateSchedule.build(Target.all(), [(), (1,)], [1, 8], blocks=2, seed=7)
+
+    closing = [i for i in range(len(schedule)) if StateMeasurement.closes_segment(schedule, i)]
+
+    assert len(closing) == 4
+    for index in closing:
+        assert schedule[index].measured
+    assert closing[-1] == len(schedule) - 1
