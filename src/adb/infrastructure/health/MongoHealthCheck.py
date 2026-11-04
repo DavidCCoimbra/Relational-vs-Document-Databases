@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from adb.infrastructure.health.HealthCheck import HealthCheck
+
+if TYPE_CHECKING:
+    from pymongo import MongoClient
+
+    from adb.infrastructure.connections.MongoConnection import MongoDocument
+
+
+class MongoHealthCheck(HealthCheck):
+    service = "mongo"
+
+    def __init__(self, client: MongoClient[MongoDocument]) -> None:
+        self._client = client
+
+    def probe(self) -> str:
+        hello = self._client.admin.command("hello")
+        if not hello.get("isWritablePrimary"):
+            msg = "the node is not the replica set primary"
+            raise RuntimeError(msg)
+        version = self._client.server_info()["version"]
+        return f"MongoDB {version}, replica set {hello.get('setName')}"
