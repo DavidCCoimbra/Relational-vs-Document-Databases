@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings
 
 from adb.core.config.config import UNKNOWN_VERSION, LogLevel, config
 from adb.core.config.DataLevel import DataLevel
+from adb.core.config.Target import Target
 
 
 class AppSettings(BaseSettings):
@@ -21,12 +22,12 @@ class AppSettings(BaseSettings):
     workers: int = 1
     code_version: str = UNKNOWN_VERSION
 
-    def batch_size(self, target: str, workers: int) -> int:
+    def batch_size(self, target: Target, workers: int) -> int:
         sizes = {
-            ("mysql", True): self.mysql_batch_size,
-            ("mongo", True): self.mongo_batch_size,
-            ("mysql", False): self.mysql_parallel_batch_size,
-            ("mongo", False): self.mongo_parallel_batch_size,
+            (Target.MYSQL, True): self.mysql_batch_size,
+            (Target.MONGO, True): self.mongo_batch_size,
+            (Target.MYSQL, False): self.mysql_parallel_batch_size,
+            (Target.MONGO, False): self.mongo_parallel_batch_size,
         }
 
         return sizes[target, workers == 1]

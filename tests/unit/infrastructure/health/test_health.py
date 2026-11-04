@@ -15,7 +15,7 @@ from adb.core.config.Settings import Settings
 from adb.infrastructure.connections.Connection import Connection
 from adb.infrastructure.health.HealthCheck import HealthCheck
 from adb.infrastructure.health.HealthCheckRunner import HealthCheckRunner
-from adb.infrastructure.health.HealthCheckStatus import HealthStatus
+from adb.infrastructure.health.HealthCheckStatus import HealthCheckStatus
 from adb.infrastructure.health.MongoHealthCheck import MongoHealthCheck
 from adb.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
 from adb.infrastructure.health.RedisHealthCheck import RedisHealthCheck
@@ -99,11 +99,11 @@ def test_the_base_cannot_be_instantiated() -> None:
         HealthCheck()  # type: ignore[abstract]
 
 
-# --- HealthStatus -----------------------------------------------------------
+# --- HealthCheckStatus -----------------------------------------------------------
 
 
 def test_a_status_cannot_be_changed() -> None:
-    status = HealthStatus("mysql", True, "MySQL 8.4", 1.0)  # noqa: FBT003
+    status = HealthCheckStatus("mysql", True, "MySQL 8.4", 1.0)  # noqa: FBT003
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         status.healthy = False  # type: ignore[misc]
@@ -295,7 +295,7 @@ def test_runner_closes_every_connection(closed: list[str]) -> None:
 def test_runner_closes_every_connection_even_when_a_check_crashes(
     monkeypatch: pytest.MonkeyPatch, closed: list[str]
 ) -> None:
-    def crash(_self: HealthCheck) -> HealthStatus:
+    def crash(_self: HealthCheck) -> HealthCheckStatus:
         raise RuntimeError
 
     monkeypatch.setattr(HealthCheck, "run", crash)

@@ -13,6 +13,7 @@ from adb.core.config.MongoSettings import MongoSettings
 from adb.core.config.MySQLSettings import MySQLSettings
 from adb.core.config.RedisSettings import RedisSettings
 from adb.core.config.Settings import Settings
+from adb.core.config.Target import Target
 
 # --- config() ---------------------------------------------------------------
 
@@ -231,15 +232,15 @@ def test_batch_size_depends_on_the_database_and_the_mode() -> None:
         mongo_parallel_batch_size=4,
     )
 
-    assert app.batch_size("mysql", 1) == 1
-    assert app.batch_size("mongo", 1) == 2
-    assert app.batch_size("mysql", 4) == 3
-    assert app.batch_size("mongo", 8) == 4
+    assert app.batch_size(Target.MYSQL, 1) == 1
+    assert app.batch_size(Target.MONGO, 1) == 2
+    assert app.batch_size(Target.MYSQL, 4) == 3
+    assert app.batch_size(Target.MONGO, 8) == 4
 
 
 def test_batch_size_rejects_an_unknown_database() -> None:
     with pytest.raises(KeyError):
-        AppSettings().batch_size("redis", 1)
+        AppSettings().batch_size("redis", 1)  # type: ignore[arg-type]  # a value from outside the enum
 
 
 # --- Settings ---------------------------------------------------------------
@@ -264,3 +265,15 @@ def test_settings_cannot_be_replaced_after_loading() -> None:
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         settings.app = AppSettings()  # type: ignore[misc]
+
+
+# --- Target -----------------------------------------------------------------
+
+
+def test_the_two_targets_are_mysql_and_mongo() -> None:
+    assert list(Target) == [Target.MYSQL, Target.MONGO]
+
+
+def test_a_target_reads_and_prints_as_its_name() -> None:
+    assert Target("mysql") is Target.MYSQL
+    assert f"{Target.MONGO:<6}|" == "mongo |"
