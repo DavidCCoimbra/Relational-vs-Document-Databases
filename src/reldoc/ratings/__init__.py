@@ -1,4 +1,11 @@
-"""Ratings domain: user ratings, the main 100k component (ADR 0004).
+"""Ratings domain: user ratings, the main component of each dataset level.
 
-Source: MovieLens (ratings + links to the TMDB IDs). Same internal structure as `bda.catalog`.
+What: reads the MovieLens ratings, draws the sample of the level, translates the ids to TMDB,
+and says how users and ratings are stored in each database.
+Why: the level is defined by its number of ratings, so this domain decides which users (and
+therefore which movies) are in scope. The catalog and credits domains build on its output.
+
+- `etl/`: extractor, linking, sampling and totals.
+- `mysql/`: schema and the conversion of the Parquet into rows.
+- `mongo/`: `$jsonSchema` validators and the conversion of the Parquet into documents.
 """
