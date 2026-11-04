@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING, ClassVar, override
 
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from reldoc.framework.core.errors.DuplicateRatingError import DuplicateRatingError
-from reldoc.framework.core.errors.DuplicateRecordError import DuplicateRecordError
-from reldoc.framework.core.errors.NotFoundError import NotFoundError
-from reldoc.workload.concurrency.RetryPolicy import RetryPolicy
 from reldoc.workload.contracts.IMovieWriter import IMovieWriter
+from reldoc.workload.errors.DuplicateRatingError import DuplicateRatingError
+from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.mysql.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
+from reldoc.workload.mysql.RetryPolicy import RetryPolicy
 
 if TYPE_CHECKING:
     from collections.abc import Callable

@@ -3,14 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
-from sqlalchemy import text
-
-from reldoc.framework.core.config.Target import Target
-
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from reldoc.bootstrap.Workbench import Workbench
+    from reldoc.framework.core.config.Target import Target
 
 type CpuMeter = Callable[[], int | None]
 
@@ -20,15 +17,8 @@ class DatabaseCpuMeter:
 
     @classmethod
     def for_target(cls, workbench: Workbench, target: Target) -> CpuMeter:
-        hostname = cls.hostname(workbench, target)
+        hostname = workbench.kit(target).hostname()
         return lambda: cls.container_usec(hostname)
-
-    @staticmethod
-    def hostname(workbench: Workbench, target: Target) -> str:
-        if target is Target.MYSQL:
-            with workbench.mysql.engine.connect() as connection:
-                return str(connection.execute(text("SELECT @@hostname")).scalar_one())
-        return str(workbench.mongo.client.admin.command("serverStatus")["host"]).partition(":")[0]
 
     @classmethod
     def container_usec(cls, hostname: str) -> int | None:

@@ -17,7 +17,7 @@ class MongoStoredAverage(IStoredAverage):
     """A plain field: the store's writes keep it right once the improvement is on."""
 
     FIELD: ClassVar[str] = StoredAverageSchema.FIELD
-    INDEX: ClassVar[str] = StoredAverageSchema.MONGO_INDEX
+    INDEX: ClassVar[str] = "imp_movies_genre_average"
 
     def __init__(self, database: Database[MongoDocument]) -> None:
         self._movies = database[MoviesCollection.NAME]

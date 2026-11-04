@@ -4,9 +4,9 @@ from typing import TYPE_CHECKING, ClassVar, override
 
 from sqlalchemy import text
 
-from reldoc.framework.core.errors.NotFoundError import NotFoundError
 from reldoc.workload.concurrency.Contention import Contention
 from reldoc.workload.contracts.IStoreProbe import IStoreProbe
+from reldoc.workload.errors.NotFoundError import NotFoundError
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.SampleDto import SampleDto
+    from reldoc.benchmark.measurement.SampleDto import SampleDto
 
 
 @dataclass(frozen=True, slots=True)

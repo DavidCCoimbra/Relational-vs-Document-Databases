@@ -4,10 +4,10 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
-from reldoc.framework.core.errors.NotFoundError import NotFoundError
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
 from reldoc.workload.contracts.IMovieReader import IMovieReader
+from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.model.queries.MovieSort import MovieSort
 from reldoc.workload.mongo.MongoDocumentMapper import MongoDocumentMapper
 from reldoc.workload.mongo.MongoPipelines import MongoPipelines

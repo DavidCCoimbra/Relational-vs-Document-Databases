@@ -3,9 +3,9 @@ from __future__ import annotations
 import socket
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from reldoc.benchmark.preflight.PreconditionDto import PreconditionDto
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
-from reldoc.benchmark.reporting.PreconditionDto import PreconditionDto
 from reldoc.framework.core.config.AppSettings import AppSettings
 from reldoc.framework.core.config.Target import Target
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog

@@ -6,7 +6,7 @@ import time
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.concurrency.SampleDto import SampleDto
+from reldoc.benchmark.measurement.SampleDto import SampleDto
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.framework.core.errors.ReldocError import ReldocError
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand

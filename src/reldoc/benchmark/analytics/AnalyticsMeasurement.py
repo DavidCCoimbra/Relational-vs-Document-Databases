@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, ClassVar, override
 from reldoc.benchmark.analytics.AnalyticsCallDto import AnalyticsCallDto
 from reldoc.benchmark.analytics.AnalyticsOutcomeDto import AnalyticsOutcomeDto
 from reldoc.benchmark.analytics.AnalyticsSummaryDto import AnalyticsSummaryDto
-from reldoc.benchmark.concurrency.LatencyStats import LatencyStats
 from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder

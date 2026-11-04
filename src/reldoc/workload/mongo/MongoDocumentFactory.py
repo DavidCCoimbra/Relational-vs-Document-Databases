@@ -3,8 +3,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
-from reldoc.credits.mongo.CreditType import CreditType
+from reldoc.credits.CreditRules import CreditRules
+from reldoc.credits.CreditType import CreditType
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 
 if TYPE_CHECKING:
@@ -50,7 +50,7 @@ class MongoDocumentFactory:
                     "character": credit.character,
                     "order": credit.order,
                 }
-                for credit in main_cast[: EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE]
+                for credit in main_cast[: CreditRules.MAIN_CAST_SIZE]
             ],
             "directors": [],
         }

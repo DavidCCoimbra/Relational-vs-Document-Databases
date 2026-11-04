@@ -5,7 +5,7 @@ from pathlib import Path
 
 from reldoc.framework.core.Project import Project
 
-_PYPROJECT = Path(__file__).parents[3] / "pyproject.toml"
+_PYPROJECT = Path(__file__).parents[4] / "pyproject.toml"
 
 
 def test_the_name_matches_the_package_and_the_executable() -> None:

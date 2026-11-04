@@ -8,4 +8,3 @@ class StoredAverageSchema:
 
     FIELD: ClassVar[str] = "average_rating"
     MYSQL_INDEX: ClassVar[str] = "imp_movies_average"
-    MONGO_INDEX: ClassVar[str] = "imp_movies_genre_average"

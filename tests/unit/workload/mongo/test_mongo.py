@@ -7,10 +7,10 @@ import pytest
 from bson import MaxKey, MinKey
 from pymongo.errors import BulkWriteError
 
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
-from reldoc.credits.mongo.CreditType import CreditType
-from reldoc.framework.core.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.credits.CreditRules import CreditRules
+from reldoc.credits.CreditType import CreditType
 from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
+from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
 from reldoc.workload.model.commands.CastCreditDto import CastCreditDto
@@ -87,7 +87,7 @@ def test_a_rating_is_keyed_by_the_user_and_movie_pair() -> None:
 
 
 def test_a_new_movie_embeds_only_the_main_cast_with_names() -> None:
-    size = EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE
+    size = CreditRules.MAIN_CAST_SIZE
     command = movie(size + 3)
     names = {PersonId(i): f"person {i}" for i in range(size + 3)}
 

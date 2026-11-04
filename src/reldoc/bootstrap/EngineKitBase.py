@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.config.Target import Target
@@ -49,3 +49,9 @@ class EngineKitBase(ABC):
 
     @abstractmethod
     def plans(self, inputs: PlanInputsDto, improvements: StoreImprovements | None) -> Plans: ...
+
+    @abstractmethod
+    def hostname(self) -> str: ...
+
+    @abstractmethod
+    def server_state(self) -> dict[str, Any]: ...

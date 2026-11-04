@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.benchmark.concurrency.ClientJobDto import ClientJobDto
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
-from reldoc.benchmark.concurrency.LatencyStats import LatencyStats
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
+from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.workload.model.Ids import UserId

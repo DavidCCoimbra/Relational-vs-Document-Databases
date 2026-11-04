@@ -7,5 +7,4 @@ document already embeds the subset the movie page needs.
 
 - `PeopleCollection`: one document per person.
 - `CreditsCollection`: one document per credit, cast or crew.
-- `CreditType`: cast or crew.
 """

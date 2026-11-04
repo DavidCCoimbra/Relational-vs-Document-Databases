@@ -6,6 +6,9 @@ Why: credits are the largest and most nested source (one text blob per movie), s
 them is the most expensive step of the ETL and the one that runs in parallel.
 
 - `Gender`: how TMDB codes a person's gender.
+- `CreditType`: cast or crew.
+- `CreditRules`: how many cast members the movie page shows and which job makes a director;
+  the ETL embeds by them, and the workload and the verification read by them.
 - `etl/`: extractor, parser and transformers for this source.
 - `mysql/`: schema and the conversion of the Parquet into rows.
 - `mongo/`: `$jsonSchema` validators and the conversion of the Parquet into documents.

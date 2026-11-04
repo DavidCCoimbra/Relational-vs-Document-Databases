@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from reldoc.framework.core.errors.InvalidValueError import InvalidValueError
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 
 
 @dataclass(frozen=True, slots=True)

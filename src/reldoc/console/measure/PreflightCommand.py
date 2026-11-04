@@ -3,9 +3,9 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, override
 
+from reldoc.benchmark.preflight.PreflightChecker import PreflightChecker
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
 from reldoc.benchmark.reporting.ManifestFile import ManifestFile
-from reldoc.benchmark.reporting.PreflightChecker import PreflightChecker
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.CommandBase import CommandBase
 

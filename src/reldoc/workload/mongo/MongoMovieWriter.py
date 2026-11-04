@@ -8,12 +8,12 @@ from pymongo.errors import BulkWriteError, DuplicateKeyError
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
 from reldoc.credits.mongo.PeopleCollection import PeopleCollection
-from reldoc.framework.core.errors.DuplicateRatingError import DuplicateRatingError
-from reldoc.framework.core.errors.DuplicateRecordError import DuplicateRecordError
-from reldoc.framework.core.errors.NotFoundError import NotFoundError
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
 from reldoc.workload.contracts.IMovieWriter import IMovieWriter
+from reldoc.workload.errors.DuplicateRatingError import DuplicateRatingError
+from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.mongo.MongoDocumentFactory import MongoDocumentFactory
 from reldoc.workload.mongo.MongoPipelines import MongoPipelines
 

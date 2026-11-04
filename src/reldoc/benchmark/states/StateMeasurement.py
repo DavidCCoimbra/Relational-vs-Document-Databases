@@ -5,7 +5,6 @@ import time
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, override
 
-from reldoc.benchmark.catalog.CatalogWritesMeasurement import CatalogWritesMeasurement
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
 from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
@@ -15,6 +14,7 @@ from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
+from reldoc.benchmark.states.CatalogWritesMeasurement import CatalogWritesMeasurement
 from reldoc.benchmark.states.StateOutcomeDto import StateOutcomeDto
 from reldoc.benchmark.states.StateRunDto import StateRunDto
 from reldoc.benchmark.states.StateSummarizer import StateSummarizer

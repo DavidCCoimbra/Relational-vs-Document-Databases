@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, override
+from typing import TYPE_CHECKING, Any, override
 
 import pandas as pd
 
+from reldoc.credits.CreditRules import CreditRules
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:
@@ -12,9 +13,6 @@ if TYPE_CHECKING:
 
 
 class EmbedCreditsSubsetTransformer(ITransformer):
-    MAIN_CAST_SIZE: ClassVar[int] = 10
-    DIRECTOR_JOB: ClassVar[str] = "Director"
-
     @property
     @override
     def name(self) -> str:
@@ -26,7 +24,7 @@ class EmbedCreditsSubsetTransformer(ITransformer):
 
         main_cast = (
             cast.groupby("movie_id")
-            .head(self.MAIN_CAST_SIZE)
+            .head(CreditRules.MAIN_CAST_SIZE)
             .groupby("movie_id")[["person_id", "name", "character", "order"]]
             .apply(lambda rows: rows.to_dict("records"))
         )
@@ -34,7 +32,7 @@ class EmbedCreditsSubsetTransformer(ITransformer):
         crew = tables["named_crew"]
 
         directors = (
-            crew[crew["job"] == self.DIRECTOR_JOB]
+            crew[crew["job"] == CreditRules.DIRECTOR_JOB]
             .sort_values(["movie_id", "person_id"])
             .groupby("movie_id")[["person_id", "name"]]
             .apply(lambda rows: rows.to_dict("records"))

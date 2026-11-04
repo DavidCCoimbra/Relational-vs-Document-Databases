@@ -2,7 +2,10 @@
 
 What: `MySQLMovieStore` composes `MySQLMovieReader`, `MySQLMovieWriter` and `MySQLStoreProbe`.
 `MySQLQueries` holds every statement, `MySQLRowMapper` turns rows into results, and
-`MySQLErrorCode` names the errors the writer reacts to.
+`MySQLErrorCode` names the errors the writer reacts to, and `RetryPolicy` retries them with
+backoff and jitter, up to 20 attempts.
 Why: reads use their own autocommit engine (a single statement needs no transaction); writes run
-in a transaction, retried after a deadlock or lock wait timeout.
+in a transaction, retried after a deadlock or lock wait timeout. MongoDB needs no policy of its
+own: `with_transaction` retries for up to 120 seconds, with no limit on the attempts, so under
+heavy contention a MongoDB write can wait far longer than a MySQL one before it fails.
 """

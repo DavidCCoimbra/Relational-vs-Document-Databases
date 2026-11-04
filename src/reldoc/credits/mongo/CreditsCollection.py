@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from reldoc.credits.mongo.CreditType import CreditType
+from reldoc.credits.CreditType import CreditType
 from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
 from reldoc.framework.etl.steps.DriverRows import DriverRows
 

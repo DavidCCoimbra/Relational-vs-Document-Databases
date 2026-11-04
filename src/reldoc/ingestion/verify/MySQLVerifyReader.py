@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any, override
 
 from sqlalchemy import text
 
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.credits.CreditRules import CreditRules
 from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
 
 if TYPE_CHECKING:
@@ -83,7 +83,7 @@ class MySQLVerifyReader(IVerifyReader):
                 connection,
                 "SELECT person_id FROM crew_credits",
                 movie,
-                job=EmbedCreditsSubsetTransformer.DIRECTOR_JOB,
+                job=CreditRules.DIRECTOR_JOB,
             ),
         }
 

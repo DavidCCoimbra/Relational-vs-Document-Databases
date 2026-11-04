@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
 from reldoc.benchmark.reporting.ManifestFile import ManifestFile
@@ -40,11 +39,3 @@ def test_cpu_lists_expand_ranges() -> None:
 
 def test_the_cpu_variables_carry_the_project_prefix() -> None:
     assert f"{Project.NAME.upper()}_DB_CPUS" == EnvironmentSnapshot.DB_CPUS_VARIABLE
-
-
-def test_the_null_observer_accepts_everything() -> None:
-    observer = NullRunObserver()
-    observer.run_started("mysql", "uniform", 4)
-    observer.operation("mysql", "R1", 0.1, failed=False)
-    observer.transactions_retried("mysql", 2)
-    observer.run_finished("mysql", "uniform")

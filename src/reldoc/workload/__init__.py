@@ -7,6 +7,7 @@ MongoDB, and the results, order included, must be identical in both.
 
 - `contracts/`: `IMovieStore` and what tests and measurements need beyond it.
 - `model/`: what the operations receive and return.
+- `errors/`: what an operation raises when it fails, the same in both databases.
 - `mysql/`, `mongo/`: the implementation for each database.
 - `composition/`: what both implementations share.
 - `concurrency/`: retries and the counters of conflicts between clients.

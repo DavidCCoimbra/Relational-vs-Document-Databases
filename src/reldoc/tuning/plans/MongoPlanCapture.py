@@ -2,45 +2,41 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, override
 
-from reldoc.framework.infrastructure.connections.MongoConnection import MongoConnection
 from reldoc.tuning.plans.IPlanCapture import IPlanCapture
-from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
 from reldoc.tuning.plans.MongoExplainSummary import MongoExplainSummary
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
-from reldoc.workload.mongo.MongoMovieStore import MongoMovieStore
 
 if TYPE_CHECKING:
-    from reldoc.framework.core.config.Settings import Settings
+    from pymongo.database import Database
+
+    from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
+    from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
     from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.contracts.IMovieReader import IMovieReader
 
 
 class MongoPlanCapture(IPlanCapture[dict[str, Any]]):
-    def __init__(self, settings: Settings) -> None:
-        self._settings = settings
+    def __init__(self, listener: MongoCommandListener, database: Database[MongoDocument]) -> None:
+        self._listener = listener
+        self._database = database
 
     @override
     def capture(
-        self, inputs: PlanInputsDto, improvements: StoreImprovements | None = None
+        self, store: IMovieReader, inputs: PlanInputsDto
     ) -> dict[str, list[dict[str, Any]]]:
-        mongo = self._settings.mongo
-        listener = MongoCommandListener()
-        client = MongoConnection(mongo, pool_size=1, listeners=[listener]).open()
-        store = MongoMovieStore(client, mongo.database, improvements)
-        database = client[mongo.database]
+        listener = self._listener
         plans: dict[str, list[dict[str, Any]]] = {}
-        try:
-            for kind, operation in PlannedOperations.of(store, inputs).items():
-                listener.commands = []
-                listener.active = True
+        for kind, operation in PlannedOperations.of(store, inputs).items():
+            listener.commands = []
+            listener.active = True
+            try:
                 operation()
+            finally:
                 listener.active = False
-                plans[kind] = [
-                    MongoExplainSummary.of(
-                        database.command("explain", command, verbosity="executionStats")
-                    )
-                    for command in listener.commands
-                ]
-        finally:
-            store.close()
+            plans[kind] = [
+                MongoExplainSummary.of(
+                    self._database.command("explain", command, verbosity="executionStats")
+                )
+                for command in listener.commands
+            ]
         return plans

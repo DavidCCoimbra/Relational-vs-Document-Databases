@@ -5,18 +5,18 @@ import time
 from datetime import date
 from typing import TYPE_CHECKING, ClassVar, override
 
-from reldoc.benchmark.concurrency.LatencyStats import LatencyStats
-from reldoc.benchmark.concurrency.SampleDto import SampleDto
 from reldoc.benchmark.measurement.IMeasurement import IMeasurement
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.benchmark.measurement.LatencyStats import LatencyStats
+from reldoc.benchmark.measurement.SampleDto import SampleDto
+from reldoc.credits.CreditRules import CreditRules
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
 from reldoc.workload.model.commands.CastCreditDto import CastCreditDto
 from reldoc.workload.model.commands.GenreDto import GenreDto
 from reldoc.workload.model.Ids import GenreId, MovieId
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.OperationSummaryDto import OperationSummaryDto
     from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
+    from reldoc.benchmark.measurement.OperationSummaryDto import OperationSummaryDto
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.model.Ids import PersonId
 
@@ -37,7 +37,7 @@ class CatalogWritesMeasurement(IMeasurement[tuple["OperationSummaryDto", ...]]):
     @override
     def run(self) -> tuple[OperationSummaryDto, ...]:
         rng = random.Random(self._seed)  # noqa: S311 - repeatable workload, not security
-        cast_size = EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE
+        cast_size = CreditRules.MAIN_CAST_SIZE
         movies = [
             self._movie(
                 MovieId(self.RESERVED_MOVIE_BASE + i), rng.sample(self._data.people, cast_size)

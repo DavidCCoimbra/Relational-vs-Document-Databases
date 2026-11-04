@@ -3,9 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, override
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.credits.CreditRules import CreditRules
+from reldoc.credits.CreditType import CreditType
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
-from reldoc.credits.mongo.CreditType import CreditType
 from reldoc.credits.mongo.PeopleCollection import PeopleCollection
 from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
@@ -91,7 +91,7 @@ class MongoVerifyReader(IVerifyReader):
             return False
 
         cast = self._credited(movie, {"type": CreditType.CAST.value})
-        directors = self._credited(movie, {"job": EmbedCreditsSubsetTransformer.DIRECTOR_JOB})
+        directors = self._credited(movie, {"job": CreditRules.DIRECTOR_JOB})
         embedded_cast = {person["person_id"] for person in doc["main_cast"]}
         embedded_directors = {person["person_id"] for person in doc["directors"]}
 

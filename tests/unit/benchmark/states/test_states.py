@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
-from reldoc.benchmark.concurrency.OperationSummaryDto import OperationSummaryDto
+from reldoc.benchmark.measurement.OperationSummaryDto import OperationSummaryDto
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
 from reldoc.benchmark.states.StateChangeBase import StateChangeBase
 from reldoc.benchmark.states.StateMeasurement import StateMeasurement

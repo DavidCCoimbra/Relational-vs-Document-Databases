@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from reldoc.framework.core.errors.InvalidValueError import InvalidValueError
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
 from reldoc.workload.model.Ids import MovieId, UserId
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery

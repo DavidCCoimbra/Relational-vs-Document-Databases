@@ -1,4 +1,4 @@
-from typing import override
+from typing import Any, override
 
 from pymongo import MongoClient
 from pymongo.database import Database
@@ -11,11 +11,13 @@ from reldoc.framework.infrastructure.connections.MongoConnection import (
     MongoConnection,
     MongoDocument,
 )
+from reldoc.framework.infrastructure.servers.MongoServerState import MongoServerState
 from reldoc.ingestion.mongo.MongoLoader import MongoLoader
 from reldoc.tuning.average.IStoredAverage import IStoredAverage
 from reldoc.tuning.average.MongoStoredAverage import MongoStoredAverage
 from reldoc.tuning.indexes.IIndexManager import IIndexManager
 from reldoc.tuning.indexes.MongoIndexManager import MongoIndexManager
+from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
 from reldoc.tuning.plans.MongoPlanCapture import MongoPlanCapture
 from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
@@ -61,4 +63,18 @@ class MongoEngineKit(EngineKitBase):
 
     @override
     def plans(self, inputs: PlanInputsDto, improvements: StoreImprovements | None) -> Plans:
-        return MongoPlanCapture(self._settings).capture(inputs, improvements)
+        listener = MongoCommandListener()
+        client = MongoConnection(self._settings.mongo, pool_size=1, listeners=[listener]).open()
+        store = MongoMovieStore(client, self._settings.mongo.database, improvements)
+        try:
+            return MongoPlanCapture(listener, self.database).capture(store, inputs)
+        finally:
+            store.close()
+
+    @override
+    def hostname(self) -> str:
+        return MongoServerState(self.client).hostname()
+
+    @override
+    def server_state(self) -> dict[str, Any]:
+        return MongoServerState(self.client).read()

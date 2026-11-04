@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from reldoc.framework.core.errors.NotFoundError import NotFoundError
 from reldoc.workload.contracts.IMovieReader import IMovieReader
+from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
 

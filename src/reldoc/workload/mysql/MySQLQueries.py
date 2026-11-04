@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from sqlalchemy import TextClause, text
 
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.credits.CreditRules import CreditRules
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 from reldoc.workload.model.queries.MovieSort import MovieSort
 from reldoc.workload.mysql.SqlStatementDto import SqlStatementDto
@@ -12,8 +12,8 @@ from reldoc.workload.mysql.SqlStatementDto import SqlStatementDto
 if TYPE_CHECKING:
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 
-_DIRECTOR = EmbedCreditsSubsetTransformer.DIRECTOR_JOB
-_MAIN_CAST = EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE
+_DIRECTOR = CreditRules.DIRECTOR_JOB
+_MAIN_CAST = CreditRules.MAIN_CAST_SIZE
 
 
 class MySQLQueries:

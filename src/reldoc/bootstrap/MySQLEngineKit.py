@@ -1,4 +1,4 @@
-from typing import override
+from typing import Any, override
 
 from sqlalchemy.engine import Engine
 
@@ -7,6 +7,7 @@ from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.config.Target import Target
 from reldoc.framework.etl.contracts.ILoader import ILoader
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
+from reldoc.framework.infrastructure.servers.MySQLServerState import MySQLServerState
 from reldoc.ingestion.mysql.BulkLoad import BulkLoad
 from reldoc.ingestion.mysql.MySQLLoader import MySQLLoader
 from reldoc.tuning.average.IStoredAverage import IStoredAverage
@@ -33,11 +34,14 @@ class MySQLEngineKit(EngineKitBase):
 
     @override
     def _new_store(self, improvements: StoreImprovements) -> IProbedStore:
-        settings, pool_size = self._settings.mysql, self._pool_size
-        return MySQLMovieStore(
+        engine, read_engine = self._store_engines(self._pool_size)
+        return MySQLMovieStore(engine, read_engine, improvements)
+
+    def _store_engines(self, pool_size: int) -> tuple[Engine, Engine]:
+        settings = self._settings.mysql
+        return (
             MySQLConnection(settings, pool_size=pool_size, explicit_transactions=True).open(),
             MySQLConnection(settings, pool_size=pool_size, autocommit=True).open(),
-            improvements,
         )
 
     @override
@@ -58,4 +62,17 @@ class MySQLEngineKit(EngineKitBase):
 
     @override
     def plans(self, inputs: PlanInputsDto, improvements: StoreImprovements | None) -> Plans:
-        return MySQLPlanCapture(self._settings).capture(inputs, improvements)
+        engine, read_engine = self._store_engines(1)
+        store = MySQLMovieStore(engine, read_engine, improvements)
+        try:
+            return MySQLPlanCapture(read_engine, self.engine).capture(store, inputs)
+        finally:
+            store.close()
+
+    @override
+    def hostname(self) -> str:
+        return MySQLServerState(self.engine).hostname()
+
+    @override
+    def server_state(self) -> dict[str, Any]:
+        return MySQLServerState(self.engine).read()

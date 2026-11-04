@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import pandas as pd
 import pytest
 
+from reldoc.credits.CreditRules import CreditRules
 from reldoc.credits.etl.BuildCreditsTransformer import BuildCreditsTransformer
 from reldoc.credits.etl.CreditsExtractor import CreditsExtractor
 from reldoc.credits.etl.CreditsParser import CreditsParser, CreditsRow
@@ -155,7 +156,7 @@ def test_each_movie_gets_its_main_cast_and_directors(built: dict[str, pd.DataFra
 
 
 def test_the_main_cast_is_capped() -> None:
-    size = EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE
+    size = CreditRules.MAIN_CAST_SIZE
     named_cast = pd.DataFrame(
         {
             "movie_id": [1] * (size + 5),

@@ -7,7 +7,8 @@ from unittest.mock import MagicMock
 import pytest
 from sqlalchemy.exc import DBAPIError
 
-from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.credits.CreditRules import CreditRules
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.model.Ids import MovieId, UserId
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 from reldoc.workload.model.queries.MovieSort import MovieSort
@@ -15,6 +16,7 @@ from reldoc.workload.mysql.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
+from reldoc.workload.mysql.RetryPolicy import RetryPolicy
 
 # --- MySQLQueries -----------------------------------------------------------
 
@@ -62,8 +64,8 @@ def test_top_movies_require_a_minimum_of_ratings() -> None:
 
 
 def test_the_movie_page_uses_the_same_cast_size_and_job_as_the_etl() -> None:
-    size = EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE
-    job = EmbedCreditsSubsetTransformer.DIRECTOR_JOB
+    size = CreditRules.MAIN_CAST_SIZE
+    job = CreditRules.DIRECTOR_JOB
 
     assert f"LIMIT {size}" in str(MySQLQueries.MAIN_CAST)
     assert f"c.job = '{job}'" in str(MySQLQueries.DIRECTORS)
@@ -155,7 +157,76 @@ def test_a_deadlock_is_retried_and_counted() -> None:
     writer = MySQLMovieWriter(engine, conflicts)
 
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr("reldoc.workload.concurrency.RetryPolicy.time.sleep", lambda _: None)
+        patch.setattr("reldoc.workload.mysql.RetryPolicy.time.sleep", lambda _: None)
         writer.delete_user(UserId(1))
 
     conflicts.add.assert_called_once_with()
+
+
+# --- RetryPolicy ---------------------------------------------------------------
+
+
+class ConflictError(Exception):
+    pass
+
+
+def flaky(failures: int) -> tuple[list[int], object]:
+    calls: list[int] = []
+
+    def operation() -> None:
+        calls.append(1)
+        if len(calls) <= failures:
+            raise ConflictError
+
+    return calls, operation
+
+
+def test_a_conflict_is_retried_until_it_succeeds() -> None:
+    calls, operation = flaky(2)
+    retries: list[int] = []
+
+    RetryPolicy().run(
+        operation,  # type: ignore[arg-type]
+        is_retryable=lambda e: isinstance(e, ConflictError),
+        on_retry=lambda: retries.append(1),
+        sleep=lambda _: None,
+    )
+
+    assert (len(calls), len(retries)) == (3, 2)
+
+
+def test_an_error_that_is_not_a_conflict_is_never_retried() -> None:
+    calls, operation = flaky(1)
+
+    with pytest.raises(ConflictError):
+        RetryPolicy().run(
+            operation,  # type: ignore[arg-type]
+            is_retryable=lambda _: False,
+            on_retry=lambda: None,
+            sleep=lambda _: None,
+        )
+    assert len(calls) == 1
+
+
+def test_after_the_last_attempt_the_conflict_is_raised() -> None:
+    calls, operation = flaky(100)
+
+    with pytest.raises(ConflictError):
+        RetryPolicy(max_attempts=3).run(
+            operation,  # type: ignore[arg-type]
+            is_retryable=lambda _: True,
+            on_retry=lambda: None,
+            sleep=lambda _: None,
+        )
+    assert len(calls) == 3
+
+
+def test_the_delay_grows_exponentially_up_to_a_limit() -> None:
+    policy = RetryPolicy(first_delay_s=0.01, max_delay_s=0.05)
+
+    assert [policy.delay_limit(n) for n in range(5)] == [0.01, 0.02, 0.04, 0.05, 0.05]
+
+
+def test_a_policy_without_attempts_is_rejected() -> None:
+    with pytest.raises(InvalidValueError):
+        RetryPolicy(max_attempts=0)

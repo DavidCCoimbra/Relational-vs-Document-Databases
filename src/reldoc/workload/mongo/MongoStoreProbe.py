@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Any, override
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
-from reldoc.framework.core.errors.NotFoundError import NotFoundError
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
 from reldoc.workload.concurrency.Contention import Contention
 from reldoc.workload.contracts.IStoreProbe import IStoreProbe
+from reldoc.workload.errors.NotFoundError import NotFoundError
 
 if TYPE_CHECKING:
     from pymongo.client_session import ClientSession

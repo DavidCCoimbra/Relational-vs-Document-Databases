@@ -5,7 +5,7 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from reldoc.framework.core.errors.InvalidValueError import InvalidValueError
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class RetryPolicy:
-    """Exponential backoff with jitter, as `with_transaction` does in MongoDB."""
+    """Exponential backoff with jitter, as in MongoDB, but bounded by attempts."""
 
     max_attempts: int = 20
     first_delay_s: float = 0.005

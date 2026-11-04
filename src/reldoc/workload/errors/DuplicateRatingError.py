@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from reldoc.framework.core.errors.WorkloadError import WorkloadError
+from reldoc.workload.errors.WorkloadError import WorkloadError
 
 
 class DuplicateRatingError(WorkloadError): ...

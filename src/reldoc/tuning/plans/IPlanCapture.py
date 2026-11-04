@@ -5,12 +5,10 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.contracts.IMovieReader import IMovieReader
 
 
 class IPlanCapture[T](ABC):
     @abstractmethod
-    def capture(
-        self, inputs: PlanInputsDto, improvements: StoreImprovements | None = None
-    ) -> dict[str, list[T]]:
-        """Runs R1 to R8 and explains each statement the store really sent."""
+    def capture(self, store: IMovieReader, inputs: PlanInputsDto) -> dict[str, list[T]]:
+        """Runs R1 to R8 on the store and explains each statement it really sent."""
