@@ -3,7 +3,7 @@
     eval "$(python3 -I scripts/thresholds_env.py --level 1m)"
 
 The latest `thresholds-*.json` of that level wins. Nothing is written anywhere: the sweep's result
-is data, and the commands that need it receive it in their environment (ADR 0029).
+is data, and the commands that need it receive it in their environment.
 """
 
 from __future__ import annotations

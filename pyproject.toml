@@ -124,12 +124,12 @@ layers = [
     "reldoc.framework.core",
 ]
 
+[[tool.importlinter.contracts]]
+name = "Domains do not know each other"
+type = "independence"
+modules = ["reldoc.catalog", "reldoc.credits", "reldoc.ratings"]
+
 # Enable once these modules exist: independence contracts have no optional modules.
-# [[tool.importlinter.contracts]]
-# name = "Domains do not know each other"
-# type = "independence"
-# modules = ["reldoc.catalog", "reldoc.credits", "reldoc.ratings"]
-#
 # [[tool.importlinter.contracts]]
 # name = "The two adapters do not know each other"
 # type = "independence"
