@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Only what a change to the workload mix invalidates (ADR 0028): the mixed cells (baseline,
+# Only what a change to the workload mix invalidates: the mixed cells (baseline,
 # indexes and improvements with reads, the final design on 2 cores), the plans, and R4 on its own.
 # Ingestion, the writes-only runs, storage, durability and the lost update do not run the mix and
 # keep their earlier manifests. Resumable like the other sessions.
@@ -8,7 +8,7 @@
 #   scripts/mixed_measurement.sh 1m
 #
 # The level and the batch sizes its sweep chose travel in the environment of each command, never
-# in .env (ADR 0029). The level's sweep must exist already.
+# in .env. The level's sweep must exist already.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

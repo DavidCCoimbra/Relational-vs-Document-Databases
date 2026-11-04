@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The code version (ADR 0032): a hash of every file that can change a result, independent of git,
+# The code version: a hash of every file that can change a result, independent of git,
 # so the same tree gives the same version on any machine, from a clone or from the delivered ZIP.
 #
 #   scripts/code_version.sh                 # prints the version, 12 hex characters

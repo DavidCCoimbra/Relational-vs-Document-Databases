@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Three experiments outside the main measurement, each resumable like it (ADR 0022):
+# Three experiments outside the main measurement, each resumable like it:
 #   drift       the same cell again and again after a fresh load, then after a restart: does a
 #               database get faster as it settles, and how cold is a restarted one?
 #   durability  only writes, with each layer of durability turned off in turn: what does it cost?
@@ -37,7 +37,7 @@ restart_databases() { # keeps the data, empties the caches
 durability() {
   step 01-rebuild make rebuild
   step 02-preflight make preflight
-  step 03-settle make settle  # every load settles before measuring (ADR 0024)
+  step 03-settle make settle  # every load settles before measuring
   # `docker compose run` recreates MySQL when its flags change, so each step sets its own.
   step 10-full make bench-concurrency ARGS="$WRITES"
   step 20-no-binlog env MYSQL_BINLOG=--disable-log-bin make bench-concurrency ARGS="$WRITES"

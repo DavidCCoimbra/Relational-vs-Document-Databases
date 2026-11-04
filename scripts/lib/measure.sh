@@ -2,9 +2,9 @@
 # checks on cores and Docker. Sourced, not run.
 
 SESSION_PREFIX="${SESSION_PREFIX:-final}"
-# The code that produced the session's results, kept next to them (ADR 0032).
+# The code that produced the session's results, kept next to them.
 VERSION="$(scripts/code_version.sh --archive data/code)"
-# A sample seed other than the default gets its own sessions (ADR 0030).
+# A sample seed other than the default gets its own sessions.
 if [[ -n "${BDA_SAMPLE_SEED:-}" && "${BDA_SAMPLE_SEED}" != 42 ]]; then
   SESSION_PREFIX="$SESSION_PREFIX-s$BDA_SAMPLE_SEED"
 fi
@@ -27,7 +27,7 @@ step() {
   log "done   $name"
 }
 
-# The batch sizes a level's sweep chose, for every command after it (ADR 0029). Run on every
+# The batch sizes a level's sweep chose, for every command after it. Run on every
 # pass, including a resumed one, so the steps after the sweep always see them.
 use_thresholds() { # use_thresholds LEVEL
   eval "$(python3 -I scripts/thresholds_env.py --level "$1")"

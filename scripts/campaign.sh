@@ -8,8 +8,8 @@
 #
 # At 100k: the main measurement (thresholds, ingestion, baseline, indexes, improvements, network,
 # the final design on 1, 2 and 4 cores, R4 apart), the durability matrix and the bulk-load
-# experiment. At each larger level: what depends on the data (ADR 0027), with the 4-core point at
-# 10m and full. Nothing here reads or writes .env (ADR 0029).
+# experiment. At each larger level: what depends on the data, with the 4-core point at
+# 10m and full. Nothing here reads or writes .env.
 #
 # Expect about 11 h at 100k, 9 h at 1m, 18 h at 10m and two days at full. Check the machine first:
 # turbo off, SMT off, governor performance, Docker Desktop closed, `make ci` green, disk free.

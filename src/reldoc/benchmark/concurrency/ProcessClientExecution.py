@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import logging
+import multiprocessing
+import time
+from functools import cache
+from threading import BrokenBarrierError
+from typing import TYPE_CHECKING, ClassVar, override
+
+from reldoc.benchmark.concurrency.ClientOutcomeDto import ClientOutcomeDto
+from reldoc.benchmark.concurrency.ExecutionResultDto import ExecutionResultDto
+from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
+from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
+from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
+from reldoc.bootstrap.Bootstrap import Bootstrap
+
+if TYPE_CHECKING:
+    from multiprocessing.context import ForkServerContext
+    from multiprocessing.queues import Queue
+    from multiprocessing.synchronize import Barrier as ProcessBarrier
+
+    from reldoc.benchmark.concurrency.ClientJobDto import ClientJobDto
+    from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+    from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
+    from reldoc.framework.core.config.Settings import Settings
+    from reldoc.workload.contracts.IProbedStore import IProbedStore
+    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+
+logger = logging.getLogger(__name__)
+
+
+class ProcessClientExecution(IClientExecution):
+    START_TIMEOUT_S: ClassVar[float] = 120.0
+
+    def __init__(self, settings: Settings, improvements: StoreImprovements | None = None) -> None:
+        self._settings = settings
+        self._improvements = improvements
+
+    @override
+    def run(
+        self,
+        store: IProbedStore,
+        jobs: list[ClientJobDto],
+        observer: IRunObserver,
+        database_cpu: CpuMeter,
+    ) -> ExecutionResultDto:
+        context = self._context()
+        barrier = context.Barrier(len(jobs) + 1)
+        outcomes: Queue[ClientOutcomeDto] = context.Queue()
+        processes = [
+            context.Process(
+                target=ProcessClientExecution._client,
+                args=(job, self._settings, self._improvements, barrier, outcomes),
+            )
+            for job in jobs
+        ]
+        for process in processes:
+            process.start()
+        try:
+            barrier.wait(timeout=self.START_TIMEOUT_S)
+        except BrokenBarrierError:
+            logger.warning("a client failed before the start; collecting the reasons")
+        cpu_start = database_cpu()
+        timeout = max(job.duration_s for job in jobs) + self.START_TIMEOUT_S
+        results = [outcomes.get(timeout=timeout) for _ in processes]
+        cpu_end = database_cpu()
+        for process in processes:
+            process.join()
+        failures = [result.failure for result in results if result.failure]
+        if failures:
+            msg = f"{len(failures)} of {len(jobs)} clients failed: {failures[0]}"
+            raise RuntimeError(msg)
+        wall = (
+            max(item.finished_ns for item in results) - min(item.started_ns for item in results)
+        ) / 1e9
+        used = None if cpu_start is None or cpu_end is None else cpu_end - cpu_start
+        return ExecutionResultDto(
+            results,
+            wall,
+            used,
+            len(EnvironmentSnapshot.client_cpus()),
+            retried_counted_by_clients=True,
+        )
+
+    @staticmethod
+    def _client(
+        job: ClientJobDto,
+        settings: Settings,
+        improvements: StoreImprovements | None,
+        barrier: ProcessBarrier,
+        outcomes: Queue[ClientOutcomeDto],
+    ) -> None:
+        try:
+            store = Bootstrap.create_store(job.target, settings, improvements)
+        except Exception as exc:  # noqa: BLE001 - reported to the parent, which raises
+            barrier.abort()
+            outcomes.put(ProcessClientExecution._failed(exc))
+            return
+        try:
+            store.connect()
+            client = SimulatedClient(
+                store,
+                job.data,
+                user_id=job.user_id,
+                choice=job.choice,
+                seed=job.seed,
+                target=job.target,
+                read_share=job.read_share,
+            )
+            barrier.wait(timeout=ProcessClientExecution.START_TIMEOUT_S)
+            deadline = time.monotonic() + job.duration_s
+            cpu_start, started = time.process_time(), time.perf_counter_ns()
+            client.run(lambda: time.monotonic() >= deadline)
+            finished, cpu = time.perf_counter_ns(), time.process_time() - cpu_start
+            retried = store.contention().retried_transactions
+            outcomes.put(
+                ClientOutcomeDto(client.samples, client.errors, retried, started, finished, cpu)
+            )
+        except BaseException as exc:  # noqa: BLE001 - reported to the parent, which raises
+            barrier.abort()
+            outcomes.put(ProcessClientExecution._failed(exc))
+        finally:
+            store.close()
+
+    @staticmethod
+    def _failed(exc: BaseException) -> ClientOutcomeDto:
+        return ClientOutcomeDto([], 0, 0, 0, 0, 0.0, f"{type(exc).__name__}: {exc}")
+
+    @staticmethod
+    @cache
+    def _context() -> ForkServerContext:
+        """Forked from a clean server with this module already imported; not plain fork: the
+        parent has driver threads, and forking them is unsafe."""
+        context = multiprocessing.get_context("forkserver")
+        context.set_forkserver_preload([__name__])
+        return context

@@ -1,0 +1,10 @@
+"""How long loading takes, sequential against parallel.
+
+What: `IngestionTarget` is a database, optionally with a MySQL bulk-load shortcut.
+`IngestionMeasurement` runs the schedule with `IngestionBenchmark`, which times only `load`
+and checks the counts, keeping an `IngestionSampleDto` per load in an `IngestionReport`.
+`IngestionSummarizer` gives a `ModeSummaryDto` per target and workers, with the speedup over
+sequential. The outcome is an `IngestionOutcomeDto`.
+Why: a wrong count would look fast, so it stops the measurement; the report is saved even when
+a run fails.
+"""

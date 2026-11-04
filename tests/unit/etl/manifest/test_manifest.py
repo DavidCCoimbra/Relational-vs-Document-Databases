@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.etl.manifest.LibraryVersions import LibraryVersions
+from reldoc.framework.etl.manifest.RunManifest import RunManifest
+from reldoc.framework.etl.manifest.RunStatus import RunStatus
+from reldoc.framework.etl.pipeline.PipelineStage import PipelineStage
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def manifest() -> RunManifest:
+    return RunManifest(
+        run_id="20261104T120000Z-abcd1234",
+        started_at=datetime(2026, 11, 4, 12, tzinfo=UTC),
+        seed=42,
+        level=DataLevel.BASE,
+        code_version="test",
+        workers=1,
+        batch_sizes={},
+        stages=list(PipelineStage.all()),
+    )
+
+
+def test_a_new_manifest_is_running() -> None:
+    assert manifest().status is RunStatus.RUNNING
+
+
+def test_the_library_versions_are_recorded() -> None:
+    libraries = manifest().libraries
+
+    assert sorted(libraries) == sorted(LibraryVersions.RECORDED)
+    assert all(libraries.values())
+
+
+def test_write_saves_a_json_named_after_the_run(tmp_path: Path) -> None:
+    path = manifest().write(tmp_path / "manifests")
+
+    assert path.name == "20261104T120000Z-abcd1234.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["status"] == "running"
+    assert saved["level"] == "100k"
+    assert saved["stages"] == ["transform", "load"]
+    assert saved["started_at"].startswith("2026-11-04 12:00:00")

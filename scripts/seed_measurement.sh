@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Does the comparison hold with another sample? (ADR 0030) The main results at 100k drawn with a
+# Does the comparison hold with another sample? The main results at 100k drawn with a
 # different sample seed, the workload seed unchanged: ingestion at 1 worker, the final design's
 # concurrency on 2 cores, and R4 on its own. About an hour per seed. Resumable.
 #

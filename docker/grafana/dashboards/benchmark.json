@@ -22,7 +22,7 @@
       },
       "targets": [
         {
-          "expr": "bda_run_clients",
+          "expr": "reldoc_run_clients",
           "legendFormat": "{{target}} {{choice}}",
           "refId": "A",
           "datasource": {
@@ -90,7 +90,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (target) (rate(bda_operations_total[30s]))",
+          "expr": "sum by (target) (rate(reldoc_operations_total[30s]))",
           "legendFormat": "{{target}}",
           "refId": "A",
           "datasource": {
@@ -135,7 +135,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (target) (rate(bda_operation_errors_total[30s]))",
+          "expr": "sum by (target) (rate(reldoc_operation_errors_total[30s]))",
           "legendFormat": "{{target}}",
           "refId": "A",
           "datasource": {
@@ -180,7 +180,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.5, sum by (le, target) (rate(bda_operation_seconds_bucket[30s])))",
+          "expr": "histogram_quantile(0.5, sum by (le, target) (rate(reldoc_operation_seconds_bucket[30s])))",
           "legendFormat": "{{target}}",
           "refId": "A",
           "datasource": {
@@ -225,7 +225,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, target) (rate(bda_operation_seconds_bucket[30s])))",
+          "expr": "histogram_quantile(0.95, sum by (le, target) (rate(reldoc_operation_seconds_bucket[30s])))",
           "legendFormat": "{{target}}",
           "refId": "A",
           "datasource": {
@@ -270,7 +270,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.99, sum by (le, target) (rate(bda_operation_seconds_bucket[30s])))",
+          "expr": "histogram_quantile(0.99, sum by (le, target) (rate(reldoc_operation_seconds_bucket[30s])))",
           "legendFormat": "{{target}}",
           "refId": "A",
           "datasource": {
@@ -316,7 +316,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (target) (rate(bda_retried_transactions_total[30s]))",
+          "expr": "sum by (target) (rate(reldoc_retried_transactions_total[30s]))",
           "legendFormat": "{{target}}",
           "refId": "A",
           "datasource": {
@@ -361,7 +361,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (kind) (rate(bda_operations_total{target=\"mysql\"}[30s]))",
+          "expr": "sum by (kind) (rate(reldoc_operations_total{target=\"mysql\"}[30s]))",
           "legendFormat": "{{kind}}",
           "refId": "A",
           "datasource": {
@@ -406,7 +406,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (kind) (rate(bda_operations_total{target=\"mongo\"}[30s]))",
+          "expr": "sum by (kind) (rate(reldoc_operations_total{target=\"mongo\"}[30s]))",
           "legendFormat": "{{kind}}",
           "refId": "A",
           "datasource": {
@@ -451,7 +451,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, kind) (rate(bda_operation_seconds_bucket{target=\"mysql\"}[30s])))",
+          "expr": "histogram_quantile(0.95, sum by (le, kind) (rate(reldoc_operation_seconds_bucket{target=\"mysql\"}[30s])))",
           "legendFormat": "{{kind}}",
           "refId": "A",
           "datasource": {
@@ -496,7 +496,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, kind) (rate(bda_operation_seconds_bucket{target=\"mongo\"}[30s])))",
+          "expr": "histogram_quantile(0.95, sum by (le, kind) (rate(reldoc_operation_seconds_bucket{target=\"mongo\"}[30s])))",
           "legendFormat": "{{kind}}",
           "refId": "A",
           "datasource": {

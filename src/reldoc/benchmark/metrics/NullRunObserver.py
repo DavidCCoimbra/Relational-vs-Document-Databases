@@ -1,0 +1,19 @@
+from __future__ import annotations
+
+from typing import override
+
+from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+
+
+class NullRunObserver(IRunObserver):
+    @override
+    def run_started(self, target: str, choice: str, clients: int) -> None: ...
+
+    @override
+    def run_finished(self, target: str, choice: str) -> None: ...
+
+    @override
+    def operation(self, target: str, kind: str, seconds: float, *, failed: bool) -> None: ...
+
+    @override
+    def transactions_retried(self, target: str, count: int) -> None: ...

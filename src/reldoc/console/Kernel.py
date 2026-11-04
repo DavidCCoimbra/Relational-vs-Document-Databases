@@ -10,6 +10,7 @@ from reldoc.framework.core.Project import Project
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
     from reldoc.console.CommandBase import CommandBase
 
 

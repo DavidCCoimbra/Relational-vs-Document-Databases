@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The whole measurement on the Linux machine (ADR 0022). Safe to run again: finished steps are
+# The whole measurement on the Linux machine. Safe to run again: finished steps are
 # skipped. Stops at the first failure, and every step's output is in the session's folder.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,7 +18,7 @@ bridge_network() {
   make bench-concurrency ARGS="--clients 1 8 --duration 30 --blocks 2"
 }
 
-# The final design from a fresh load, on 1, 2 and 4 cores (ADR 0025), with 4 blocks per cell: these are
+# The final design from a fresh load, on 1, 2 and 4 cores, with 4 blocks per cell: these are
 # the numbers the conclusions rest on, so they get a robust median and a spread. Also alone: `scale`.
 final_design_on_cores() {
   step 40-rebuild-optimized make rebuild-optimized

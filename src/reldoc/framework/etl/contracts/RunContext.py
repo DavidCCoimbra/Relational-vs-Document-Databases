@@ -1,0 +1,20 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from reldoc.framework.core.config.Target import Target
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from reldoc.framework.core.config.DataLevel import DataLevel
+
+
+@dataclass(frozen=True, slots=True)
+class RunContext:
+    seed: int
+    level: DataLevel
+    code_version: str
+    workers: int = 1
+    batch_sizes: Mapping[Target, int] = field(default_factory=dict[Target, int])

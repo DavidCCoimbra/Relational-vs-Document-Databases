@@ -1,0 +1,54 @@
+from dataclasses import asdict
+from typing import Any, Self
+
+from reldoc.bootstrap.EngineKitBase import EngineKitBase
+from reldoc.bootstrap.MongoEngineKit import MongoEngineKit
+from reldoc.bootstrap.MySQLEngineKit import MySQLEngineKit
+from reldoc.framework.core.config.Settings import Settings
+from reldoc.framework.core.config.Target import Target
+from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
+from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
+from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+
+
+class Workbench:
+    def __init__(self, settings: Settings, *, min_pool_size: int = 0) -> None:
+        self.settings = settings
+        pool_size = max(settings.app.pool_size, min_pool_size)
+        self.mysql = MySQLEngineKit(settings, pool_size=pool_size)
+        self.mongo = MongoEngineKit(settings, pool_size=pool_size)
+        self.kits: tuple[EngineKitBase, ...] = (self.mysql, self.mongo)
+
+    def kit(self, target: Target) -> EngineKitBase:
+        for kit in self.kits:
+            if kit.target == target:
+                return kit
+        msg = f"unknown target: {target}"
+        raise ValueError(msg)
+
+    def capture_plans(self, improvements: StoreImprovements | None = None) -> dict[str, Any]:
+        inputs = PlanInputsFinder.busiest(self.settings)
+        return {
+            "inputs": asdict(inputs),
+            **{kit.target: kit.plans(inputs, improvements) for kit in self.kits},
+        }
+
+    def set_optimized(self, *, on: bool) -> None:
+        for kit in self.kits:
+            average = kit.stored_average()
+            if on:
+                kit.index_manager().set_groups(IndexCatalog.KEPT)
+                average.apply()
+            else:
+                average.remove()
+                kit.index_manager().set_groups(())
+
+    def close(self) -> None:
+        for kit in self.kits:
+            kit.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
