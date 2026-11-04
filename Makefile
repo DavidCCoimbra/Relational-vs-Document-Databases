@@ -1,9 +1,22 @@
-.PHONY: env up down doctor install format check
+.DEFAULT_GOAL := help
+.PHONY: settle bench-analytics measure-mix campaign sample-check measure-seed sql coverage ci optimize rebuild-optimized storage preflight measure-all measure-scale measure-drift measure-durability measure-bulk-load measure-level help env install up up-obs down-obs indexes plans bench-indexes bench-improvements paper golden down build doctor data data-check rebuild etl transform load verify bench-ingest bench-thresholds bench-concurrency lost-update shell logs format check test-integration reset
 
+# The native engine, even if Docker Desktop made itself the default: its VM would skew results.
+export DOCKER_CONTEXT ?= default
 COMPOSE := docker compose
+LATEX_IMAGE := texlive/texlive:TL2025-historic
+# What identifies the code behind every result, without git (ADR 0032).
+export BDA_CODE_VERSION := $(shell scripts/code_version.sh)
+export BENCH_UID := $(shell id -u)
+export BENCH_GID := $(shell id -g)
 BENCH := $(COMPOSE) run --rm bench
+# Without PARALLEL it runs sequentially. With PARALLEL=N, it uses N workers.
+PARALLEL_FLAG := $(if $(PARALLEL),--parallel $(PARALLEL))
 
-env:
+help: ## List the commands
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+env: ## Create .env from .env.example, with generated secrets (does not replace an existing one)
 	@if [ -f .env ]; then \
 		echo ".env already exists: nothing to do"; \
 	else \
@@ -24,28 +37,160 @@ env:
 		echo ".env created with generated secrets"; \
 	fi
 
-up:
-	$(COMPOSE) up --detach --wait mysql mongo redis
-
-down:
-	$(COMPOSE) --profile observability down
-
-build:
-	$(COMPOSE) build bench
-
-doctor:
-	$(BENCH) reldoc doctor
-
-install:
+install: ## Install the local dependencies and generate uv.lock
 	uv sync --all-groups
 
-format:
+up: ## Start MySQL, MongoDB and Redis and wait for the healthchecks
+	$(COMPOSE) up --detach --wait mysql mongo redis
+
+up-obs: ## Start Prometheus and Grafana (http://localhost:3000)
+	$(COMPOSE) --profile observability up --detach
+
+down-obs: ## Stop only the monitoring, as official measurements require
+	$(COMPOSE) --profile observability stop prometheus grafana mysqld-exporter mongodb-exporter cadvisor
+
+down: ## Stop the stack, keep the volumes
+	$(COMPOSE) --profile observability down
+
+build: ## Build the client image (bench)
+	$(COMPOSE) build bench
+
+doctor: ## Check the connection to the three stores from the compose network
+	$(BENCH) bda doctor
+
+data: ## Download the dataset from Kaggle (needs credentials in ~/.kaggle) and check the hashes
+	uvx kaggle datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
+	$(MAKE) data-check
+
+data-check: ## Check that the CSVs are exactly the ones used in the project
+	cd data/raw && if command -v sha256sum >/dev/null; then sha256sum -c ../raw.sha256; \
+	else shasum -a 256 -c ../raw.sha256; fi
+
+rebuild: ## Delete everything and recreate from scratch: stack, Parquet (reused if this code version made it), both loads at once, verification
+	$(MAKE) reset up build
+	$(BENCH) bda etl --reuse-parquet --concurrent-loads $(PARALLEL_FLAG)
+	$(MAKE) verify
+
+etl: ## Run the full pipeline: Parquet and load into both DBs (PARALLEL=n to parallelize)
+	$(BENCH) bda etl $(PARALLEL_FLAG)
+
+transform: ## Only produce the Parquet for the chosen level (PARALLEL=n to parallelize)
+	$(BENCH) bda etl --stage transform $(PARALLEL_FLAG)
+
+load: ## Only load the existing Parquet (ROUNDS=n to repeat, PARALLEL=n to parallelize)
+	$(BENCH) bda etl --stage load --rounds $(or $(ROUNDS),1) $(PARALLEL_FLAG)
+
+verify: ## Compare the contents of the two DBs
+	$(BENCH) bda verify
+
+bench-ingest: ## Measure ingestion, with sequential and parallel interleaved and a warmup
+	$(BENCH) bda bench-ingest $(ARGS)
+
+bench-thresholds: ## Sweep cutoff, grain and batch size, and report the ones with the lowest median
+	$(BENCH) bda bench-thresholds $(ARGS)
+
+bench-concurrency: ## Measures concurrent clients against both databases
+	$(COMPOSE) run --rm --use-aliases bench bda bench-concurrency $(ARGS)
+
+indexes: ## Leaves exactly these index groups in place, with ARGS="--groups 1 2"
+	$(BENCH) bda indexes $(ARGS)
+
+plans: ## Saves the execution plans of R1 to R8, with ARGS="--label baseline"
+	$(BENCH) bda plans $(ARGS)
+
+bench-indexes: ## Measures each index group, adding them one at a time
+	$(BENCH) bda bench-indexes $(ARGS)
+
+paper: ## Compiles the report to report/report.pdf
+	docker run --rm --volume "$(CURDIR)/report:/report" --workdir /report $(LATEX_IMAGE) latexmk -pdf -interaction=nonstopmode report.tex
+
+bench-improvements: ## Measures the query and schema improvements
+	$(BENCH) bda bench-improvements $(ARGS)
+
+settle: ## Runs the mixed workload on both databases after a load, not counted (ADR 0024)
+	$(COMPOSE) run --rm --use-aliases bench bda settle $(ARGS)
+
+bench-analytics: ## Measures R4, ratings per year, on its own (ADR 0028); ARGS=--optimized
+	$(COMPOSE) run --rm --use-aliases bench bda bench-analytics $(ARGS)
+
+lost-update: ## Demonstrates the lost update, with no transaction, in both databases
+	$(BENCH) bda lost-update
+
+shell: ## Open a shell in the bench container
+	$(BENCH) bash
+
+logs: ## Follow the stack logs
+	$(COMPOSE) logs --follow
+
+format: ## Format and apply automatic fixes
 	uv run ruff format
 	uv run ruff check --fix
 
-check:
+check: ## ruff format --check + ruff check + mypy --strict + architecture rules + pytest (no integration)
 	uv run ruff format --check
 	uv run ruff check
 	uv run mypy
 	uv run lint-imports
 	uv run pytest -m "not integration"
+
+coverage: ## Unit tests with a coverage report: to see what is not tested, not to chase a number
+	uv run pytest -m "not integration" --cov=bda --cov-report=term-missing
+
+ci: ## Everything before a push or a final measurement, with the stack up: stops at the first failure
+	$(MAKE) check
+	$(MAKE) test-integration
+	$(MAKE) verify
+
+sql: ## Generates sql/schema.sql from the tables in the code
+	$(BENCH) bda schema-sql > sql/schema.sql
+
+optimize: ## Applies the final indexes and improvements, or removes them with ARGS=--off
+	$(BENCH) bda optimize $(ARGS)
+
+rebuild-optimized: ## Rebuild from scratch, with the final physical design
+	$(MAKE) rebuild optimize
+
+storage: ## Saves how much space data and indexes take, with ARGS="--label baseline"
+	$(BENCH) bda storage $(ARGS)
+
+preflight: ## Checks everything that would spoil an official measurement
+	$(BENCH) bda preflight $(ARGS)
+
+measure-all: ## The whole final measurement, resumable: run it again to continue
+	bash scripts/final_measurement.sh
+
+measure-scale: ## Only the final design on 2, 1 and 4 cores, resumable
+	bash scripts/final_measurement.sh scale
+
+measure-drift: ## The same cell after a fresh load and after a restart: settling and cold cache
+	bash scripts/experiments.sh drift
+
+measure-durability: ## Only writes, with each layer of durability off in turn
+	bash scripts/experiments.sh durability
+
+measure-bulk-load: ## The MySQL load as is, with its checks off, and with its keys added at the end
+	bash scripts/experiments.sh bulk-load
+
+measure-level: ## A larger level, only what depends on the data (ADR 0027): LEVEL=1m|10m|full
+	bash scripts/level_measurement.sh $(LEVEL)
+
+measure-mix: ## Only the mixed workload and R4, after a change to the mix (ADR 0028): LEVEL=100k|1m|10m|full
+	bash scripts/mixed_measurement.sh $(LEVEL)
+
+sample-check: ## The 100k sample drawn with several seeds against the population (ADR 0030); SEEDS="1 2 3"
+	$(BENCH) bda sample-check $(if $(SEEDS),--seeds $(SEEDS))
+
+measure-seed: ## The main 100k results with another sample seed (ADR 0030): SEED=7
+	bash scripts/seed_measurement.sh $(SEED)
+
+campaign: ## The whole campaign from nothing: 100k (all of it), then 1m, 10m and full; LEVELS="100k 1m" to choose
+	LEVELS="$(or $(LEVELS),100k 1m 10m full)" bash scripts/campaign.sh
+
+golden: ## Saves the answers refactoring must not change: only on purpose
+	$(COMPOSE) run --rm -e BDA_UPDATE_GOLDEN=1 bench pytest tests/integration/test_golden_reads.py
+
+test-integration: ## Integration tests inside bench, with the stack up
+	$(BENCH) pytest -m integration
+
+reset: ## Delete the stack and the volumes
+	$(COMPOSE) --profile observability down --volumes --remove-orphans

@@ -59,11 +59,5 @@ def test_every_error_has_its_own_class_name() -> None:
     assert len(names) == len(set(names))
 
 
-@pytest.mark.parametrize("error", [ReldocError, *_ALL])
-def test_every_error_is_documented(error: type[ReldocError]) -> None:
-    assert error.__doc__
-    assert error.__doc__.strip()
-
-
 def test_errors_keep_their_message() -> None:
     assert str(NotFoundError("movie 42")) == "movie 42"

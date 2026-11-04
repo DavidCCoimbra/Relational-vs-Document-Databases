@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PATHS=(src sql docker scripts compose.yaml Makefile pyproject.toml uv.lock .python-version)
+PATHS=(src docker scripts compose.yaml Makefile pyproject.toml uv.lock .python-version)
 
 files() {
   find "${PATHS[@]}" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' ! -name '.DS_Store' |
