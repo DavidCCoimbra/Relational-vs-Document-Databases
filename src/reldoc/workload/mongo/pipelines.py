@@ -5,9 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from pymongo import DESCENDING
-
 from bda.workload.mongo.documents import user_ratings_filter
+from pymongo import DESCENDING
 
 if TYPE_CHECKING:
     from bda.workload.model import MovieSearch, PersonId, UserId

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
+.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -47,6 +47,13 @@ summary: ##! The latest results as tables, also saved as Markdown in data/result
 figures: ##! The report's figures from the latest results, as PDF and PNG in data/results
 	$(BENCH) reldoc figures $(ARGS)
 
+ui: ##! Every session's results in a browser app, to read and compare (http://localhost:8501)
+	$(COMPOSE) --profile ui up --detach --build ui
+	@echo "results app at http://localhost:$${UI_HOST_PORT:-8501} (make ui-down to stop)"
+
+ui-down: ## Stop the results app
+	$(COMPOSE) --profile ui stop ui
+
 ##@ Setup
 
 env: ##! Create .env from .env.example, with generated secrets (does not replace an existing one)
@@ -82,10 +89,10 @@ up: ##! Start MySQL and MongoDB and wait for the healthchecks
 	$(COMPOSE) up --detach --wait mysql mongo
 
 down: ##! Stop the stack, keep the volumes
-	$(COMPOSE) --profile observability --profile extras down
+	$(COMPOSE) --profile observability --profile extras --profile ui down
 
 reset: ##! Delete the stack and the volumes
-	$(COMPOSE) --profile observability --profile extras down --volumes --remove-orphans
+	$(COMPOSE) --profile observability --profile extras --profile ui down --volumes --remove-orphans
 
 clean: ##! Delete every run's records (manifests, results, code archives, logs); keeps the data
 	rm -rf data/manifests/* data/results/* data/code/* logs/*

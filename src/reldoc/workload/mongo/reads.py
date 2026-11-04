@@ -10,9 +10,6 @@ from bda.workload.mongo import mappers, pipelines
 from bda.workload.store import MovieStore
 
 if TYPE_CHECKING:
-    from pymongo import MongoClient
-    from pymongo.database import Database
-
     from bda.infrastructure.mongo import MongoDocument
     from bda.workload.improvements import StoreImprovements
     from bda.workload.model import (
@@ -28,6 +25,8 @@ if TYPE_CHECKING:
         YearActivity,
     )
     from bda.workload.mongo.pipelines import Filter, SortKeys
+    from pymongo import MongoClient
+    from pymongo.database import Database
 
 
 class MongoReads(MovieStore):

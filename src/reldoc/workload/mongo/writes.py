@@ -4,9 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast, override
 
-from pymongo import UpdateOne
-from pymongo.errors import DuplicateKeyError
-
 from bda.core.errors import DuplicateRatingError, DuplicateRecordError, NotFoundError
 from bda.workload.mongo.documents import (
     RatingDocument,
@@ -16,18 +13,19 @@ from bda.workload.mongo.documents import (
     user_ratings_filter,
 )
 from bda.workload.store import MovieStore
+from pymongo import UpdateOne
+from pymongo.errors import DuplicateKeyError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    from pymongo import MongoClient
-    from pymongo.client_session import ClientSession
-    from pymongo.database import Database
 
     from bda.infrastructure.mongo import MongoDocument
     from bda.workload.conflicts import ConflictCounter
     from bda.workload.improvements import StoreImprovements
     from bda.workload.model import MovieId, NewMovie, NewRating, Rating, UserId
+    from pymongo import MongoClient
+    from pymongo.client_session import ClientSession
+    from pymongo.database import Database
 
 
 class MongoWrites(MovieStore):

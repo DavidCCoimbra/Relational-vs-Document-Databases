@@ -4,16 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from sqlalchemy import text
-
 from bda.core.errors import NotFoundError
 from bda.workload.probe import Contention, StoreProbe
+from sqlalchemy import text
 
 if TYPE_CHECKING:
-    from sqlalchemy.engine import Engine
-
     from bda.workload.conflicts import ConflictCounter
     from bda.workload.model import MovieId
+    from sqlalchemy.engine import Engine
 
 
 class MySQLProbe(StoreProbe):

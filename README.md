@@ -55,7 +55,8 @@ Every level ends with its results in `data/results/`:
   returned in each database, side by side when they differ, before and after optimizing. A
   level stops if any answer differs: a time only counts if both answered the same.
 
-`make summary` and `make figures` redo both from the latest reports at any time. `make clean`
+`make ui` opens every session in a browser app (http://localhost:8501) to read, compare and
+explore them. `make summary` and `make figures` redo both from the latest reports at any time. `make clean`
 deletes every run's records (manifests, results, code archives, logs) and keeps the data.
 
 To watch a level as it runs, `make level-1 MONITORING=1` (or `level-2`) starts Prometheus,

@@ -145,6 +145,34 @@ services:
       mongo:
         condition: service_healthy
 
+  # The results app (make ui): reads data/manifests and, for its live page, both databases.
+  ui:
+    build:
+      context: .
+      dockerfile: docker/bench/Dockerfile
+    profiles: [ui]
+    user: ${BENCH_UID:-10001}:${BENCH_GID:-10001}
+    env_file: .env
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      RELDOC_DATA_DIR: /app/data
+    command:
+      - streamlit
+      - run
+      - src/reldoc/extras/ui/ResultsApp.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    ports:
+      - 127.0.0.1:${UI_HOST_PORT:-8501}:8501
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+
   mysqld-exporter:
     <<: *observability
     image: prom/mysqld-exporter:v0.21.0

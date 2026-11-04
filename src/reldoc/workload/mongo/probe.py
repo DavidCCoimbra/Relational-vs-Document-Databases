@@ -8,12 +8,11 @@ from bda.core.errors import NotFoundError
 from bda.workload.probe import Contention, StoreProbe
 
 if TYPE_CHECKING:
-    from pymongo.client_session import ClientSession
-    from pymongo.database import Database
-
     from bda.infrastructure.mongo import MongoDocument
     from bda.workload.conflicts import ConflictCounter
     from bda.workload.model import MovieId
+    from pymongo.client_session import ClientSession
+    from pymongo.database import Database
 
 
 class MongoProbe(StoreProbe):

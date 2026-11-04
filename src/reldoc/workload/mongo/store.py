@@ -12,10 +12,9 @@ from bda.workload.mongo.writes import MongoWrites
 from bda.workload.probe import ProbedStore
 
 if TYPE_CHECKING:
+    from bda.infrastructure.mongo import MongoDocument
     from pymongo import MongoClient
     from pymongo.database import Database
-
-    from bda.infrastructure.mongo import MongoDocument
 
 
 class MongoMovieStore(MongoReads, MongoWrites, MongoProbe, ProbedStore):

@@ -5,14 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from bda.workload.model import MovieSort
 from sqlalchemy import text
 
-from bda.workload.model import MovieSort
-
 if TYPE_CHECKING:
-    from sqlalchemy.sql.elements import TextClause
-
     from bda.workload.model import MovieSearch
+    from sqlalchemy.sql.elements import TextClause
 
 _SUMMARY = "m.movie_id, m.title, m.release_date, m.original_language, m.rating_count, m.rating_sum"
 _FROM_MOVIES = "FROM movies m"

@@ -50,7 +50,10 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | `FRESH=1` | starts a new session even if the last one stopped halfway (by default it resumes it) |
 | `MONITORING=1` | levels 1 and 2 only: starts Grafana at http://localhost:3000 to watch the run; the results are marked "not official" |
 
-`make summary` and `make figures` rebuild the readable results at any time. Both take
+`make ui` opens every session in a browser app at http://localhost:8501 (`make ui-down` stops
+it): query times before and after, the answers side by side, verify and the load, each step's
+log, two sessions compared, the level 2 measurements, and a movie and a user read live from both
+databases. `make summary` and `make figures` rebuild the readable results at any time. Both take
 `ARGS="--session <name>"` to pick another session and `--out <path>` to choose where to write.
 
 ## Start, stop, clean

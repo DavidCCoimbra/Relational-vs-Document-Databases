@@ -1,0 +1,136 @@
+- generic [ref=f2e2]:
+  - link "Skip to main content" [ref=f2e3] [cursor=pointer]:
+    - /url: "#stMain"
+  - region "Sidebar" [ref=f2e7]:
+    - generic [ref=f2e8]:
+      - navigation "App pages" [ref=f2e10]:
+        - list [ref=f2e11]:
+          - listitem [ref=f2e12]:
+            - link [ref=f2e14] [cursor=pointer]:
+              - /url: http://localhost:8501/
+              - generic [aria-hidden] [ref=f2e17]: dashboard
+              - paragraph [ref=f2e20]: Overview
+          - listitem [ref=f2e21]:
+            - link [ref=f2e23] [cursor=pointer]:
+              - /url: http://localhost:8501/times
+              - generic [aria-hidden] [ref=f2e26]: timer
+              - paragraph [ref=f2e29]: Query times
+          - listitem [ref=f2e30]:
+            - link [ref=f2e32] [cursor=pointer]:
+              - /url: http://localhost:8501/answers
+              - generic [aria-hidden] [ref=f2e35]: fact_check
+              - paragraph [ref=f2e38]: Answers
+          - listitem [ref=f2e39]:
+            - link [ref=f2e41] [cursor=pointer]:
+              - /url: http://localhost:8501/verify
+              - generic [aria-hidden] [ref=f2e44]: database
+              - paragraph [ref=f2e47]: Data and load
+          - listitem [ref=f2e48]:
+            - link [ref=f2e50] [cursor=pointer]:
+              - /url: http://localhost:8501/steps
+              - generic [aria-hidden] [ref=f2e53]: list_alt
+              - paragraph [ref=f2e56]: Steps and logs
+          - listitem [ref=f2e57]:
+            - link [ref=f2e59] [cursor=pointer]:
+              - /url: http://localhost:8501/compare
+              - generic [aria-hidden] [ref=f2e62]: compare_arrows
+              - paragraph [ref=f2e65]: Compare sessions
+          - listitem [ref=f2e66]:
+            - link [ref=f2e68] [cursor=pointer]:
+              - /url: http://localhost:8501/measurements
+              - generic [aria-hidden] [ref=f2e71]: stacked_bar_chart
+              - paragraph [ref=f2e74]: Storage, concurrency, plans
+          - listitem [ref=f2e75]:
+            - link [ref=f2e77] [cursor=pointer]:
+              - /url: http://localhost:8501/records
+              - generic [aria-hidden] [ref=f2e80]: table_view
+              - paragraph [ref=f2e83]: Records, live
+      - generic [ref=f2e87]:
+        - heading "reldoc results" [level=1] [ref=f2e91]
+        - generic [ref=f2e93]:
+          - paragraph [ref=f2e97]: Session
+          - group [ref=f2e99]:
+            - combobox "Session" [ref=f2e100]: level 1 · 2026-11-04 23:34
+            - button "Open" [ref=f2e101] [cursor=pointer]
+        - paragraph [ref=f2e109]:
+          - code [ref=f2e110]: 2026_11_04_233425_level-1_d3e9681079d5
+  - generic [ref=f2e4]:
+    - banner [ref=f2e113]:
+      - generic [ref=f2e116]:
+        - button "Deploy" [ref=f2e118] [cursor=pointer]
+        - button "Main menu" [ref=f2e122] [cursor=pointer]
+    - main [ref=f2e5]:
+      - generic [ref=f2e126]:
+        - heading "Answers" [level=1] [ref=f2e131]:
+          - text: Answers
+          - generic [ref=f2e132]:
+            - link "Link to heading":
+              - /url: "#answers"
+        - paragraph [ref=f2e137]: "Inputs: {'user_id': 39742, 'movie_id': 13, 'person_id': 2231, 'center': {'longitude': -73.932496, 'latitude': 40.879057}}"
+        - generic [ref=f2e139]:
+          - paragraph [ref=f2e143]: State
+          - radiogroup "State" [ref=f2e144]:
+            - generic [ref=f2e146] [cursor=pointer]:
+              - radio "before" [checked] [ref=f2e148]
+              - paragraph [ref=f2e153]: before
+            - generic [ref=f2e155] [cursor=pointer]:
+              - radio "after" [ref=f2e157]
+              - paragraph [ref=f2e161]: after
+        - generic [ref=f2e166]:
+          - button "Show/hide columns" [ref=f2e170] [cursor=pointer]
+          - button "Download as CSV" [ref=f2e176] [cursor=pointer]
+          - button "Search" [ref=f2e182] [cursor=pointer]
+          - button "Fullscreen" [ref=f2e188] [cursor=pointer]
+        - group [ref=f2e202]:
+          - generic [ref=f2e204] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e206]: keyboard_arrow_down
+            - paragraph [ref=f2e209]: "R1: same"
+          - generic [ref=f2e213]:
+            - generic [ref=f2e215]:
+              - paragraph [ref=f2e220]:
+                - strong [ref=f2e221]: MySQL
+              - generic [ref=f2e226]:
+                - button "Show/hide columns" [ref=f2e230] [cursor=pointer]
+                - button "Download as CSV" [ref=f2e236] [cursor=pointer]
+                - button "Search" [ref=f2e242] [cursor=pointer]
+                - button "Fullscreen" [ref=f2e248] [cursor=pointer]
+            - generic [ref=f2e261]:
+              - paragraph [ref=f2e266]:
+                - strong [ref=f2e267]: MongoDB
+              - generic [ref=f2e272]:
+                - button "Show/hide columns" [ref=f2e276] [cursor=pointer]
+                - button "Download as CSV" [ref=f2e282] [cursor=pointer]
+                - button "Search" [ref=f2e288] [cursor=pointer]
+                - button "Fullscreen" [ref=f2e294] [cursor=pointer]
+        - group [ref=f2e308]:
+          - generic [ref=f2e310] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e312]: keyboard_arrow_right
+            - paragraph [ref=f2e315]: "R2: same"
+        - group [ref=f2e318]:
+          - generic [ref=f2e320] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e322]: keyboard_arrow_right
+            - paragraph [ref=f2e325]: "R3: same"
+        - group [ref=f2e328]:
+          - generic [ref=f2e330] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e332]: keyboard_arrow_right
+            - paragraph [ref=f2e335]: "R4: same"
+        - group [ref=f2e338]:
+          - generic [ref=f2e340] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e342]: keyboard_arrow_right
+            - paragraph [ref=f2e345]: "R5: same"
+        - group [ref=f2e348]:
+          - generic [ref=f2e350] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e352]: keyboard_arrow_right
+            - paragraph [ref=f2e355]: "R6: same"
+        - group [ref=f2e358]:
+          - generic [ref=f2e360] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e362]: keyboard_arrow_right
+            - paragraph [ref=f2e365]: "R7: same"
+        - group [ref=f2e368]:
+          - generic [ref=f2e370] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e372]: keyboard_arrow_right
+            - paragraph [ref=f2e375]: "R8: same"
+        - group [ref=f2e378]:
+          - generic [ref=f2e380] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f2e382]: keyboard_arrow_right
+            - paragraph [ref=f2e385]: "R9: same"

@@ -50,6 +50,8 @@ ROLES: dict[str, str] = {
     "IRunObserver": "RunObserver",
     "IClientExecution": "ClientExecution",
     "StateChangeBase": "StateChange",
+    "ILoadObserver": "LoadObserver",
+    "PageBase": "Page",
 }
 """Base or interface -> the suffix every class that extends it must end with."""
 

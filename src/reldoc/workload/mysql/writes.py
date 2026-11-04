@@ -4,20 +4,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from sqlalchemy.exc import DBAPIError, IntegrityError
-
 from bda.core.errors import DuplicateRatingError, DuplicateRecordError, NotFoundError
 from bda.workload.mysql import queries
 from bda.workload.retry import RetryPolicy
 from bda.workload.store import MovieStore
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from sqlalchemy.engine import Connection, Engine
-
     from bda.workload.conflicts import ConflictCounter
     from bda.workload.model import MovieId, NewMovie, NewRating, Rating, UserId
+    from sqlalchemy.engine import Connection, Engine
 
 
 _DUPLICATE_KEY = 1062

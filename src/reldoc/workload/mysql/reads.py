@@ -9,8 +9,6 @@ from bda.workload.mysql import mappers, queries
 from bda.workload.store import MovieStore
 
 if TYPE_CHECKING:
-    from sqlalchemy.engine import Engine
-
     from bda.workload.improvements import StoreImprovements
     from bda.workload.model import (
         FilmographyEntry,
@@ -24,6 +22,7 @@ if TYPE_CHECKING:
         UserStats,
         YearActivity,
     )
+    from sqlalchemy.engine import Engine
 
 
 class MySQLReads(MovieStore):
