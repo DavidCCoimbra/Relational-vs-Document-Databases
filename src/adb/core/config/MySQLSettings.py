@@ -2,11 +2,11 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine import URL
 
-from adb.core.config.config import config
+from adb.core.config.SettingsConfig import SettingsConfig
 
 
 class MySQLSettings(BaseSettings):
-    model_config = config("MYSQL_")
+    model_config = SettingsConfig.create("MYSQL_")
 
     host: str = "localhost"
     port: int = 3306

@@ -7,19 +7,19 @@ import pytest
 from pydantic import ValidationError
 
 from adb.core.config.AppSettings import AppSettings
-from adb.core.config.config import UNKNOWN_VERSION, config
 from adb.core.config.DataLevel import DataLevel
 from adb.core.config.MongoSettings import MongoSettings
 from adb.core.config.MySQLSettings import MySQLSettings
 from adb.core.config.RedisSettings import RedisSettings
 from adb.core.config.Settings import Settings
+from adb.core.config.SettingsConfig import SettingsConfig
 from adb.core.config.Target import Target
 
-# --- config() ---------------------------------------------------------------
+# --- SettingsConfig -----------------------------------------------------------
 
 
 def test_config_uses_the_given_prefix_and_the_env_file() -> None:
-    cfg = config("FOO_")
+    cfg = SettingsConfig.create("FOO_")
 
     assert cfg.get("env_prefix") == "FOO_"
     assert cfg.get("env_file") == ".env"
@@ -185,7 +185,7 @@ def test_app_defaults() -> None:
     assert app.level is DataLevel.BASE
     assert app.log_level == "INFO"
     assert app.workers == 1
-    assert app.code_version == UNKNOWN_VERSION
+    assert app.code_version == AppSettings.UNKNOWN_VERSION
 
 
 def test_data_directories_derive_from_data_dir(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -271,7 +271,7 @@ def test_settings_cannot_be_replaced_after_loading() -> None:
 
 
 def test_the_two_targets_are_mysql_and_mongo() -> None:
-    assert list(Target) == [Target.MYSQL, Target.MONGO]
+    assert Target.all() == (Target.MYSQL, Target.MONGO)
 
 
 def test_a_target_reads_and_prints_as_its_name() -> None:

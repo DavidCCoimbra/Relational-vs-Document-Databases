@@ -1,18 +1,24 @@
 from pathlib import Path
+from typing import ClassVar
 
 from pydantic_settings import BaseSettings
 
-from adb.core.config.config import UNKNOWN_VERSION, LogLevel, config
 from adb.core.config.DataLevel import DataLevel
+from adb.core.config.SettingsConfig import SettingsConfig
 from adb.core.config.Target import Target
+from adb.core.logs.LogLevel import LogLevel
 
 
 class AppSettings(BaseSettings):
-    model_config = config("ADB_")
+    model_config = SettingsConfig.create("ADB_")
+
+    DEFAULT_PARALLEL_WORKERS: ClassVar[int] = 4
+    UNKNOWN_VERSION: ClassVar[str] = "unknown"
+
     data_dir: Path = Path("data")
     sample_seed: int = 42
     workload_seed: int = 42
-    log_level: LogLevel = "INFO"
+    log_level: LogLevel = LogLevel.INFO
     level: DataLevel = DataLevel.BASE
     pool_size: int = 20
     mysql_batch_size: int = 25_000

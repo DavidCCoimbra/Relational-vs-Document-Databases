@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from adb.core.logs.logging import configure_logging
+from adb.core.logs.LoggingSetup import LoggingSetup
+from adb.core.logs.LogLevel import LogLevel
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -28,7 +29,7 @@ def restore_root_logger() -> Iterator[None]:
 
 
 def test_writes_to_the_log_file_even_without_a_logs_directory(tmp_path: Path) -> None:
-    configure_logging("INFO")
+    LoggingSetup.configure(LogLevel.INFO)
     logging.getLogger("adb.test").info("hello")
 
     log_file = tmp_path / "logs" / "run.log"
@@ -36,7 +37,7 @@ def test_writes_to_the_log_file_even_without_a_logs_directory(tmp_path: Path) ->
 
 
 def test_writes_to_stderr(capsys: pytest.CaptureFixture[str]) -> None:
-    configure_logging("INFO")
+    LoggingSetup.configure(LogLevel.INFO)
     logging.getLogger("adb.test").info("hello")
 
     assert "hello" in capsys.readouterr().err
@@ -45,7 +46,7 @@ def test_writes_to_stderr(capsys: pytest.CaptureFixture[str]) -> None:
 def test_one_line_per_event_with_time_level_and_logger(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    configure_logging("INFO")
+    LoggingSetup.configure(LogLevel.INFO)
     logging.getLogger("adb.test").warning("disk almost full")
 
     match = _LINE.match(capsys.readouterr().err.strip())
@@ -54,7 +55,7 @@ def test_one_line_per_event_with_time_level_and_logger(
 
 
 def test_times_are_in_utc() -> None:
-    configure_logging("INFO")
+    LoggingSetup.configure(LogLevel.INFO)
 
     for handler in logging.getLogger().handlers:
         assert handler.formatter is not None
@@ -62,15 +63,20 @@ def test_times_are_in_utc() -> None:
 
 
 def test_messages_below_the_level_are_dropped(capsys: pytest.CaptureFixture[str]) -> None:
-    configure_logging("WARNING")
+    LoggingSetup.configure(LogLevel.WARNING)
     logging.getLogger("adb.test").info("noise")
 
     assert "noise" not in capsys.readouterr().err
 
 
 def test_calling_it_twice_does_not_duplicate_lines(capsys: pytest.CaptureFixture[str]) -> None:
-    configure_logging("INFO")
-    configure_logging("INFO")
+    LoggingSetup.configure(LogLevel.INFO)
+    LoggingSetup.configure(LogLevel.INFO)
     logging.getLogger("adb.test").info("once")
 
     assert capsys.readouterr().err.count("once") == 1
+
+
+def test_log_levels_read_from_text() -> None:
+    assert LogLevel("WARNING") is LogLevel.WARNING
+    assert [level.value for level in LogLevel] == ["DEBUG", "INFO", "WARNING", "ERROR"]

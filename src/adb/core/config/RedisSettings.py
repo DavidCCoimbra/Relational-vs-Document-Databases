@@ -1,11 +1,11 @@
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
-from adb.core.config.config import config
+from adb.core.config.SettingsConfig import SettingsConfig
 
 
 class RedisSettings(BaseSettings):
-    model_config = config("REDIS_")
+    model_config = SettingsConfig.create("REDIS_")
 
     host: str = "localhost"
     port: int = 6379
