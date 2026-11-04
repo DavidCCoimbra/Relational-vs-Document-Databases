@@ -1,7 +1,0 @@
-[     691ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8501/TimesPage/_stcore/host-config:0
-[     692ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8501/TimesPage/_stcore/health:0
-[     866ms] [ERROR] The page that you have requested does not seem to exist. Running the app's main page. @ http://localhost:8501/static/js/index.Dlja0TUX.js:32
-[    1318ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
-[    1333ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
-[   25649ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
-[   25695ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0

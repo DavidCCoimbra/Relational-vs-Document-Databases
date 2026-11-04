@@ -43,7 +43,7 @@ class TimesPage(PageBase):
                 series="series",
                 title="Reads (ms)",
             ),
-            use_container_width=True,
+            width="stretch",
         )
         writes.altair_chart(
             ResultCharts.grouped_bars(
@@ -53,15 +53,15 @@ class TimesPage(PageBase):
                 series="series",
                 title="Writes (ms)",
             ),
-            use_container_width=True,
+            width="stretch",
         )
         st.subheader("Before and after, side by side")
-        st.dataframe(self._table(times, statistic), hide_index=True, use_container_width=True)
+        st.dataframe(self._table(times, statistic), hide_index=True, width="stretch")
         work = reports.work()
         if not work.empty:
             st.subheader("Rows read against rows returned (median per call)")
             st.caption("Far apart means the engine read much more than it returned: a scan.")
-            st.dataframe(work, hide_index=True, use_container_width=True)
+            st.dataframe(work, hide_index=True, width="stretch")
 
     @staticmethod
     def _table(times: pd.DataFrame, statistic: str) -> pd.DataFrame:

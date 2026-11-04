@@ -26,7 +26,7 @@ class AnswersPage(PageBase):
         state = st.radio("State", list(answers), horizontal=True)
         chosen = answers[state]
         verdicts = {a["operation"]: ["same" if a["same"] else "DIFFERENT"] for a in chosen}
-        st.dataframe(pd.DataFrame(verdicts), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(verdicts), hide_index=True, width="stretch")
         for answer in chosen:
             mark = "same" if answer["same"] else "DIFFERENT"
             with st.expander(f"{answer['operation']}: {mark}", expanded=not answer["same"]):
@@ -39,6 +39,6 @@ class AnswersPage(PageBase):
     @staticmethod
     def _value(column: Any, value: Any) -> None:  # noqa: ANN401 - a column and a plain result
         if isinstance(value, list) and value and all(isinstance(row, dict) for row in value):
-            column.dataframe(pd.json_normalize(value), hide_index=True, use_container_width=True)
+            column.dataframe(pd.json_normalize(value), hide_index=True, width="stretch")
         else:
-            column.json(value)
+            column.container(height=360).json(value, expanded=2)

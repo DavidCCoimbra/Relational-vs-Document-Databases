@@ -33,3 +33,6 @@ logs/
 .vscode/
 .DS_Store
 
+
+# Screenshots and logs of the browser tool used while developing the UI
+.playwright-mcp/

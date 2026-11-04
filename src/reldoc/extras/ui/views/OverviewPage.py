@@ -49,4 +49,4 @@ class OverviewPage(PageBase):
                 for s in self._catalog.sessions()
             ]
         )
-        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.dataframe(table, hide_index=True, width="stretch")

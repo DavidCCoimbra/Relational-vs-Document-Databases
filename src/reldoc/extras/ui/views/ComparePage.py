@@ -43,11 +43,11 @@ class ComparePage(PageBase):
                 series="series",
                 title="Median of B against A (%): above 0, B is slower",
             ),
-            use_container_width=True,
+            width="stretch",
         )
         st.dataframe(
             joined[["operation", "series", "p50_ms A", "p50_ms B", "change %"]].round(2),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
         st.caption("On a laptop, differences under about 10% are run-to-run noise.")

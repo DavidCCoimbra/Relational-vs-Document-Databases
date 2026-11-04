@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 class RecordsPage(PageBase):
     title: ClassVar[str] = "Records, live"
     icon: ClassVar[str] = ":material/table_view:"
+    HEIGHT: ClassVar[int] = 520
 
     @override
     def render(self, session: SessionDto) -> None:
@@ -54,14 +55,16 @@ class RecordsPage(PageBase):
         workbench = Workbench(Settings.load())
         return DatabaseRecords(workbench.mysql.engine, workbench.mongo.database)
 
-    @staticmethod
-    def _tables(column: Any, title: str, tables: dict[str, Any]) -> None:  # noqa: ANN401
+    @classmethod
+    def _tables(cls, column: Any, title: str, tables: dict[str, Any]) -> None:  # noqa: ANN401
         column.markdown(f"**{title}**")
+        box = column.container(height=cls.HEIGHT)
         for name, frame in tables.items():
-            column.caption(name)
-            column.dataframe(frame, hide_index=True, use_container_width=True)
+            box.caption(name)
+            box.dataframe(frame, hide_index=True, width="stretch")
 
-    @staticmethod
-    def _document(column: Any, title: str, document: Any) -> None:  # noqa: ANN401
+    @classmethod
+    def _document(cls, column: Any, title: str, document: Any) -> None:  # noqa: ANN401
         column.markdown(f"**{title}**")
-        column.json(json.loads(json.dumps(document, default=str)))
+        box = column.container(height=cls.HEIGHT)
+        box.json(json.loads(json.dumps(document, default=str)), expanded=2)

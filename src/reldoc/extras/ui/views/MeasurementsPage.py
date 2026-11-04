@@ -32,7 +32,7 @@ class MeasurementsPage(PageBase):
             st.dataframe(
                 storage[["series", "data_mb", "indexes_mb"]],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
             )
         if not concurrency.empty:
             st.subheader("Concurrent clients")
@@ -50,7 +50,7 @@ class MeasurementsPage(PageBase):
                     series="series",
                     title="Operations per second",
                 ),
-                use_container_width=True,
+                width="stretch",
             )
         for state, report in plans.items():
             st.subheader(f"Execution plans, {state}")

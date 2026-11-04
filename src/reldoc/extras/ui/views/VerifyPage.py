@@ -23,7 +23,7 @@ class VerifyPage(PageBase):
         if verify.empty:
             st.info("No verify in this session yet.")
         else:
-            st.dataframe(verify, hide_index=True, use_container_width=True)
+            st.dataframe(verify, hide_index=True, width="stretch")
         loads = reports.loads()
         st.subheader("Load")
         if loads.empty:
@@ -36,5 +36,5 @@ class VerifyPage(PageBase):
             counts["database"] = [ResultCharts.series_name(t) for t in counts["target"]]
             st.dataframe(
                 counts.pivot_table(index="table", columns="database", values="rows"),
-                use_container_width=True,
+                width="stretch",
             )

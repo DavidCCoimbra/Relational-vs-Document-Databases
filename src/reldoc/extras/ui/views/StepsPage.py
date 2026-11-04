@@ -25,7 +25,7 @@ class StepsPage(PageBase):
         st.dataframe(
             pd.DataFrame([asdict(step) for step in steps]),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
         chosen = st.selectbox("Log of", [step.name for step in steps])
         st.code(self._catalog.log(session, chosen) or "(empty)", language="text")

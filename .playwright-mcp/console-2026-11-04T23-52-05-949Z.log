@@ -10,3 +10,6 @@
 [   54254ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
 [   54312ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
 [   74174ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
+[  222426ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8501/records/_stcore/health:0
+[  222427ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8501/records/_stcore/host-config:0
+[  299839ms] [WARNING] WARN Dropping "fit-y" because spec has discrete height. @ http://localhost:8501/static/js/styled-components.BGit4FcC.js:0
