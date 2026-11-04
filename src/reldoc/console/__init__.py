@@ -27,7 +27,9 @@ from reldoc.console.Kernel import Kernel
 from reldoc.console.measure.BenchConcurrencyCommand import BenchConcurrencyCommand
 from reldoc.console.measure.BenchImprovementsCommand import BenchImprovementsCommand
 from reldoc.console.measure.BenchIndexesCommand import BenchIndexesCommand
+from reldoc.console.measure.FiguresCommand import FiguresCommand
 from reldoc.console.measure.StorageCommand import StorageCommand
+from reldoc.console.measure.SummaryCommand import SummaryCommand
 from reldoc.console.measure.TimeCommand import TimeCommand
 from reldoc.console.tuning.IndexesCommand import IndexesCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
@@ -60,6 +62,8 @@ COMMANDS: tuple[CommandBase, ...] = (
     BenchThresholdsCommand(),
     SettleCommand(),
     TimeCommand(),
+    SummaryCommand(),
+    FiguresCommand(),
     BenchConcurrencyCommand(),
     BenchIndexesCommand(),
     IndexBuildsCommand(),

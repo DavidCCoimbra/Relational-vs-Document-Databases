@@ -17,4 +17,6 @@ order, on a known machine; each report saves enough to tell later how the number
   of adding and removing movies in each.
 - `timing/`: the time of each query and write, one call at a time.
 - `storage/`: the space data and indexes take.
+- `summary/`: the latest results as readable tables.
+- `figures/`: the report's figures, drawn from the same reports.
 """

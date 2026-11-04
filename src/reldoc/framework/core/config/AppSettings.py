@@ -30,6 +30,7 @@ class AppSettings(BaseSettings):
     mongo_parallel_batch_size: int = Field(5_000, ge=1)
     workers: int = Field(1, ge=1)
     code_version: str = UNKNOWN_VERSION
+    monitoring: bool = False
 
     def batch_size(self, target: Target, workers: int) -> int:
         sizes = {
@@ -52,3 +53,7 @@ class AppSettings(BaseSettings):
     @property
     def manifests_dir(self) -> Path:
         return self.data_dir / "manifests"
+
+    @property
+    def results_dir(self) -> Path:
+        return self.data_dir / "results"

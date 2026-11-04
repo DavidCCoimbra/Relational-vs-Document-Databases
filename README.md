@@ -1,0 +1,78 @@
+# reldoc: MySQL vs MongoDB on the same movie data
+
+A comparative study of MySQL and MongoDB with the same data: TMDB movies and credits, MovieLens
+ratings (sampled to 100,000) and GeoNames cities (to place each user). Both databases are built,
+loaded, verified as equivalent, queried (R1 to R9) and written to (W1 to W4), then measured
+before and after the indexes and improvements chosen for each.
+
+## Setup
+
+Needs Docker, [uv](https://docs.astral.sh/uv/) and Kaggle credentials in `~/.kaggle`.
+
+```sh
+make env      # .env with generated secrets
+make install  # Python dependencies
+make data     # the datasets from Kaggle, checked against data/raw.sha256
+make build    # the client image
+make up       # MySQL and MongoDB
+```
+
+## How to run
+
+Six levels, from what the class needs to the research campaign. Each runs on its own and
+resumes where it stopped (run it again to continue). Every report lands in `data/manifests/`,
+and each level keeps its progress and the log of every step in `data/manifests/level-N-<version>/`.
+
+| Level | Command | Question it answers | Time | Machine |
+|---|---|---|---|---|
+| 1. Class | `make level-1` | Does it work, and what does each query and write cost, before and after optimizing? | minutes | any |
+| 2. Assignment | `make level-2` | Everything the assignment asks: plans, storage, concurrency and the cost of indexes on writes, before and after | about 1 h | any |
+| 3. Fair method | `make level-3` | Are the numbers trustworthy? Level 2 with a quiet machine, settled loads, more blocks, the database's CPU | about 3 h | Linux |
+| 4. Each engine at its best | `make level-4` | Did each database get a fair configuration? Batch sizes, parallel and bulk loads, index builds | about 2 h | Linux |
+| 5. Robustness | `make level-5` | Do the conclusions hold with another sample, a cold cache, less durability, other cores, another network? | about 4 h | Linux |
+| 6. Scale | `make level-6` | Do they hold at 1M, 10M and the full dataset? | many hours | Linux |
+
+`RUN_DRY=1 scripts/run.sh N` lists a level's steps without running them.
+
+## Reading the results
+
+Every level ends with its results in `data/results/`:
+- `level-N.md` holds the tables, side by side: the load times, the equivalence checks, the time of
+  each query and write before and after optimizing (with how much faster), storage,
+  concurrency, and the index and improvement states. It is also printed when the level ends.
+- `level-N-figures/` holds the same as charts, in PDF (for the report) and PNG.
+
+`make summary` and `make figures` redo both from the latest reports at any time.
+
+To watch a level as it runs, `make level-1 REALTIME=1` (or `level-2`) starts Prometheus and
+Grafana at http://localhost:3000. The exporters cost the databases some CPU, so those results
+are marked "not an official result", and the levels 3 to 6 refuse it.
+
+What level 1 leaves behind:
+- the ETL manifest, with the load time of each database;
+- the verification report (`verify-*.json`);
+- two timing reports (`time-*.json`), before and after optimizing, with the median and p95 of
+  each query and write.
+
+Level 2 adds:
+- the plans (`plans-*`) and the storage (`storage-*`), before and after;
+- the concurrency runs (`concurrency-*`);
+- the index and improvement states (`indexes-*`, `improvements-*`), with reads and writes-only.
+
+## One thing at a time
+
+`make help` shows the essentials (the levels, setup and checks); `make help-all` lists every
+command by section, for running one piece alone while you work on it. The most used:
+- `make rebuild` recreates both databases from scratch and verifies them;
+- `make time` times every query and write (`ARGS="--optimized --detailed"`);
+- `make optimize` applies the final indexes and improvements (`ARGS=--off` removes them);
+- `make plans`, `make storage`, `make bench-concurrency`, `make bench-indexes`;
+- `make check` runs the format, lint, type, architecture and unit-test checks.
+
+The measurements beyond the assignment are under "Extras" in `make help-all`; their code is in
+`src/reldoc/extras/`, and the core never imports it.
+
+## Sources
+
+- TMDB and MovieLens: [The Movies Dataset](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset) on Kaggle.
+- Cities: the GeoNames `cities15000` extract, [World Cities Database](https://www.kaggle.com/datasets/marcobics/world-cities-database) on Kaggle, CC BY 4.0, data by [GeoNames](https://www.geonames.org/).

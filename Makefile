@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help env install up down reset build doctor shell logs data data-check rebuild etl transform load verify sql bench-indexes bench-improvements bench-concurrency time storage plans indexes optimize rebuild-optimized format check coverage test-integration ci paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight sample-check measure-all measure-scale measure-drift measure-durability measure-bulk-load measure-level measure-mix measure-seed campaign
+.PHONY: help help-all summary figures level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -10,15 +10,45 @@ export RELDOC_CODE_VERSION := $(shell scripts/code_version.sh)
 export BENCH_UID := $(shell id -u)
 export BENCH_GID := $(shell id -g)
 BENCH := $(COMPOSE) run --rm bench
-# Without PARALLEL it runs sequentially. With PARALLEL=N, it uses N workers.
-PARALLEL_FLAG := $(if $(PARALLEL),--parallel $(PARALLEL))
 
-help: ## List the commands
-	@awk 'BEGIN {FS = ":.*## "} /^##@ / {printf "\n%s\n", substr($$0, 5)} /^[a-zA-Z_-]+:.*## / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+help: ##! The essential commands; `make help-all` lists every one
+	@awk 'BEGIN {FS = ":.*##! "} /^##@ / {section = substr($$0, 5); shown = 0} \
+		/^[a-zA-Z0-9_-]+:.*##! / {if (!shown) {printf "\n%s\n", section; shown = 1} \
+		printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-##@ Environment
+help-all: ##! Every command, by section
+	@awk 'BEGIN {FS = ":.*##!? "} /^##@ / {printf "\n%s\n", substr($$0, 5)} \
+		/^[a-zA-Z0-9_-]+:.*##!? / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-env: ## Create .env from .env.example, with generated secrets (does not replace an existing one)
+##@ Run, in order: each level runs on its own, and resumes where it stopped
+
+level-1: ##! Class, minutes: build, verify, time every query and write, optimize, time again (REALTIME=1 to watch)
+	bash scripts/run.sh 1 $(if $(REALTIME),--realtime)
+
+level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after (REALTIME=1 to watch)
+	bash scripts/run.sh 2 $(if $(REALTIME),--realtime)
+
+level-3: ##! Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update
+	bash scripts/run.sh 3 $(if $(REALTIME),--realtime)
+
+level-4: ##! Each engine at its best, Linux: batch sizes, parallel and bulk loads, index builds
+	bash scripts/run.sh 4 $(if $(REALTIME),--realtime)
+
+level-5: ##! Robustness, Linux: another sample seed, drift and cold cache, durability, cores, network
+	bash scripts/run.sh 5 $(if $(REALTIME),--realtime)
+
+level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
+	bash scripts/run.sh 6 $(if $(REALTIME),--realtime)
+
+summary: ##! The latest results as tables, also saved as Markdown in data/results
+	$(BENCH) reldoc summary $(ARGS)
+
+figures: ##! The report's figures from the latest results, as PDF and PNG in data/results/figures
+	$(BENCH) reldoc figures $(ARGS)
+
+##@ Setup
+
+env: ##! Create .env from .env.example, with generated secrets (does not replace an existing one)
 	@if [ -f .env ]; then \
 		echo ".env already exists: nothing to do"; \
 	else \
@@ -39,19 +69,24 @@ env: ## Create .env from .env.example, with generated secrets (does not replace 
 		echo ".env created with generated secrets"; \
 	fi
 
-install: ## Install the local dependencies and generate uv.lock
+install: ##! Install the local dependencies and generate uv.lock
 	uv sync --all-groups
 
-up: ## Start MySQL and MongoDB and wait for the healthchecks
+data: ##! Download the movies and the GeoNames cities from Kaggle (needs ~/.kaggle) and check the hashes
+	uvx kaggle datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
+	uvx kaggle datasets download -d marcobics/world-cities-database -p data/raw --unzip
+	$(MAKE) data-check
+
+up: ##! Start MySQL and MongoDB and wait for the healthchecks
 	$(COMPOSE) up --detach --wait mysql mongo
 
-down: ## Stop the stack, keep the volumes
+down: ##! Stop the stack, keep the volumes
 	$(COMPOSE) --profile observability --profile extras down
 
-reset: ## Delete the stack and the volumes
+reset: ##! Delete the stack and the volumes
 	$(COMPOSE) --profile observability --profile extras down --volumes --remove-orphans
 
-build: ## Build the client image (bench)
+build: ##! Build the client image (bench)
 	$(COMPOSE) build bench
 
 doctor: ## Check the connection to MySQL and MongoDB from the compose network (ARGS=--redis adds the extra cache)
@@ -65,28 +100,20 @@ logs: ## Follow the stack logs
 
 ##@ Data: ETL and verification
 
-data: ## Download the movies and the GeoNames cities from Kaggle (needs ~/.kaggle) and check the hashes
-	uvx kaggle datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
-	uvx kaggle datasets download -d marcobics/world-cities-database -p data/raw --unzip
-	$(MAKE) data-check
-
 data-check: ## Check that the CSVs are exactly the ones used in the project
 	cd data/raw && if command -v sha256sum >/dev/null; then sha256sum -c ../raw.sha256; \
 	else shasum -a 256 -c ../raw.sha256; fi
 
 rebuild: ## Delete everything and recreate from scratch: stack, Parquet, both loads, verification
 	$(MAKE) reset up build
-	$(BENCH) reldoc etl $(PARALLEL_FLAG)
+	$(BENCH) reldoc etl
 	$(MAKE) verify
 
-etl: ## Run the full pipeline: Parquet and load into both DBs (PARALLEL=n to parallelize)
-	$(BENCH) reldoc etl $(PARALLEL_FLAG)
+transform: ## Only produce the Parquet for the chosen level
+	$(BENCH) reldoc etl --stage transform
 
-transform: ## Only produce the Parquet for the chosen level (PARALLEL=n to parallelize)
-	$(BENCH) reldoc etl --stage transform $(PARALLEL_FLAG)
-
-load: ## Only load the existing Parquet (ROUNDS=n to repeat, PARALLEL=n to parallelize)
-	$(BENCH) reldoc etl --stage load --rounds $(or $(ROUNDS),1) $(PARALLEL_FLAG)
+load: ## Only load the existing Parquet (ROUNDS=n to repeat)
+	$(BENCH) reldoc etl --stage load --rounds $(or $(ROUNDS),1)
 
 verify: ## Compare the contents of the two DBs
 	$(BENCH) reldoc verify
@@ -115,9 +142,6 @@ storage: ## Saves how much space data and indexes take, with ARGS="--label basel
 plans: ## Saves the execution plans of R1 to R9, with ARGS="--label baseline"
 	$(BENCH) reldoc plans $(ARGS)
 
-indexes: ## Leaves exactly these index groups in place, with ARGS="--groups 1 2"
-	$(BENCH) reldoc indexes $(ARGS)
-
 optimize: ## Applies the final indexes and improvements, or removes them with ARGS=--off
 	$(BENCH) reldoc optimize $(ARGS)
 
@@ -126,11 +150,11 @@ rebuild-optimized: ## Rebuild from scratch, with the final physical design
 
 ##@ Quality
 
-format: ## Format and apply automatic fixes
+format: ##! Format and apply automatic fixes
 	uv run ruff format
 	uv run ruff check --fix
 
-check: ## ruff format --check + ruff check + mypy --strict + architecture rules + pytest (no integration)
+check: ##! ruff format --check + ruff check + mypy --strict + architecture rules + pytest (no integration)
 	uv run ruff format --check
 	uv run ruff check
 	uv run mypy
@@ -142,11 +166,6 @@ coverage: ## Unit tests with a coverage report: to see what is not tested, not t
 
 test-integration: ## Integration tests inside bench, with the stack up
 	$(BENCH) pytest -m integration
-
-ci: ## Everything before a push or a final measurement, with the stack up: stops at the first failure
-	$(MAKE) check
-	$(MAKE) test-integration
-	$(MAKE) verify
 
 ##@ Report
 
@@ -182,32 +201,3 @@ lost-update: ## Demonstrates the lost update, with no transaction, in both datab
 preflight: ## Checks everything that would spoil an official measurement
 	$(BENCH) reldoc preflight $(ARGS)
 
-sample-check: ## The 100k sample drawn with several seeds against the population; SEEDS="1 2 3"
-	$(BENCH) reldoc sample-check $(if $(SEEDS),--seeds $(SEEDS))
-
-measure-all: ## The whole final measurement, resumable: run it again to continue
-	bash scripts/extras/final_measurement.sh
-
-measure-scale: ## Only the final design on 2, 1 and 4 cores, resumable
-	bash scripts/extras/final_measurement.sh scale
-
-measure-drift: ## The same cell after a fresh load and after a restart: settling and cold cache
-	bash scripts/extras/experiments.sh drift
-
-measure-durability: ## Only writes, with each layer of durability off in turn
-	bash scripts/extras/experiments.sh durability
-
-measure-bulk-load: ## The MySQL load as is, with its checks off, and with its keys added at the end
-	bash scripts/extras/experiments.sh bulk-load
-
-measure-level: ## A larger level, only what depends on the data: LEVEL=1m|10m|full
-	bash scripts/extras/level_measurement.sh $(LEVEL)
-
-measure-mix: ## Only the mixed workload and R4, after a change to the mix: LEVEL=100k|1m|10m|full
-	bash scripts/extras/mixed_measurement.sh $(LEVEL)
-
-measure-seed: ## The main 100k results with another sample seed: SEED=7
-	bash scripts/extras/seed_measurement.sh $(SEED)
-
-campaign: ## The whole campaign from nothing: 100k (all of it), then 1m, 10m and full; LEVELS="100k 1m" to choose
-	LEVELS="$(or $(LEVELS),100k 1m 10m full)" bash scripts/extras/campaign.sh

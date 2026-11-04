@@ -27,6 +27,7 @@ class MeasurementReport:
             "sample_seed": app.sample_seed,
             "workload_seed": app.workload_seed,
             "code_version": app.code_version,
+            "monitoring": app.monitoring,
             "parameters": parameters,
             "environment": EnvironmentSnapshot.take(),
             "engines_before": EngineStateReader.state(workbench),

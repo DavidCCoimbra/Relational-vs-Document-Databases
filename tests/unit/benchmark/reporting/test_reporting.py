@@ -51,6 +51,7 @@ def test_a_report_saves_its_progress_then_its_outcome(
     monkeypatch.setattr(EngineStateReader, "state", lambda _: {})
     workbench = MagicMock()
     workbench.settings.app.manifests_dir = tmp_path
+    workbench.settings.app.monitoring = True
     report = MeasurementReport(workbench, "thresholds", rounds=4)
 
     report.body["samples"] = [1]
@@ -63,3 +64,4 @@ def test_a_report_saves_its_progress_then_its_outcome(
     assert (running["status"], running["samples"]) == ("running", [1])
     assert (finished["status"], finished["samples"]) == ("succeeded", [1, 2])
     assert finished["parameters"] == {"rounds": 4}
+    assert finished["monitoring"] is True
