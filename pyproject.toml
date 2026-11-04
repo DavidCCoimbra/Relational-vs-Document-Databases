@@ -129,8 +129,7 @@ name = "Domains do not know each other"
 type = "independence"
 modules = ["reldoc.catalog", "reldoc.credits", "reldoc.ratings"]
 
-# Enable once these modules exist: independence contracts have no optional modules.
-# [[tool.importlinter.contracts]]
-# name = "The two adapters do not know each other"
-# type = "independence"
-# modules = ["reldoc.workload.mysql", "reldoc.workload.mongo"]
+[[tool.importlinter.contracts]]
+name = "The two adapters do not know each other"
+type = "independence"
+modules = ["reldoc.workload.mysql", "reldoc.workload.mongo"]

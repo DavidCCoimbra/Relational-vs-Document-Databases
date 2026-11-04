@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+from datetime import UTC, date, datetime
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+from sqlalchemy.exc import DBAPIError
+
+from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.workload.model.Ids import MovieId, UserId
+from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
+from reldoc.workload.model.queries.MovieSort import MovieSort
+from reldoc.workload.mysql.MySQLErrorCode import MySQLErrorCode
+from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
+from reldoc.workload.mysql.MySQLQueries import MySQLQueries
+from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
+
+# --- MySQLQueries -----------------------------------------------------------
+
+
+def sql(search: MovieSearchQuery, *, stored_average: bool = False) -> tuple[str, dict[str, object]]:
+    statement = MySQLQueries.search_movies(search, stored_average=stored_average)
+    return str(statement.sql), statement.params
+
+
+def test_a_search_with_no_filters_has_no_where_and_sorts_by_date() -> None:
+    text, params = sql(MovieSearchQuery(limit=5))
+
+    assert "WHERE" not in text
+    assert "ORDER BY m.release_date DESC, m.movie_id" in text
+    assert params == {"limit": 5}
+
+
+def test_each_filter_adds_its_condition_and_parameter() -> None:
+    text, params = sql(MovieSearchQuery(genre="Drama", year=1995, language="en"))
+
+    assert "JOIN movie_genres" in text
+    assert "g.name = :genre" in text
+    assert "m.original_language = :language" in text
+    assert params["year_start"] == "1995-01-01"
+    assert params["year_end"] == "1995-12-31"
+
+
+def test_by_average_computes_it_unless_it_is_stored() -> None:
+    computed, _ = sql(MovieSearchQuery(sort=MovieSort.AVERAGE_RATING))
+    stored, _ = sql(MovieSearchQuery(sort=MovieSort.AVERAGE_RATING), stored_average=True)
+
+    assert "CAST(m.rating_sum AS DOUBLE) / m.rating_count" in computed
+    assert "FORCE INDEX (imp_movies_average)" not in computed
+    assert "FORCE INDEX (imp_movies_average)" in stored
+    assert stored.startswith("SELECT STRAIGHT_JOIN")
+
+
+def test_top_movies_require_a_minimum_of_ratings() -> None:
+    statement = MySQLQueries.top_movies_by_genre(
+        "Drama", min_ratings=50, limit=10, stored_average=False
+    )
+
+    assert "m.rating_count >= :min_ratings" in str(statement.sql)
+    assert statement.params == {"genre": "Drama", "min_ratings": 50, "limit": 10}
+
+
+def test_the_movie_page_uses_the_same_cast_size_and_job_as_the_etl() -> None:
+    size = EmbedCreditsSubsetTransformer.MAIN_CAST_SIZE
+    job = EmbedCreditsSubsetTransformer.DIRECTOR_JOB
+
+    assert f"LIMIT {size}" in str(MySQLQueries.MAIN_CAST)
+    assert f"c.job = '{job}'" in str(MySQLQueries.DIRECTORS)
+    assert f"LIMIT {size}" in str(MySQLQueries.MOVIE_PAGE)
+
+
+# --- MySQLRowMapper ---------------------------------------------------------
+
+
+def test_a_summary_wraps_the_id_and_derives_the_average() -> None:
+    row = SimpleNamespace(
+        movie_id=862,
+        title="Toy Story",
+        release_date=date(1995, 10, 30),
+        original_language="en",
+        rating_count=2,
+        rating_sum=9,
+    )
+
+    summary = MySQLRowMapper.summary(row)
+
+    assert summary.movie_id == MovieId(862)
+    assert summary.average_rating == 4.5
+
+
+def test_the_movie_page_from_json_is_sorted_like_the_sql() -> None:
+    row = SimpleNamespace(
+        title="Toy Story",
+        overview=None,
+        release_date=None,
+        poster_path=None,
+        rating_count=0,
+        rating_sum=0,
+        genres='[{"id": 35, "name": "Comedy"}, {"id": 16, "name": "Animation"}]',
+        main_cast='[{"id": 2, "name": "B", "character": "x", "order": 1},'
+        ' {"id": 1, "name": "A", "character": "y", "order": 0}]',
+        directors=None,
+    )
+
+    page = MySQLRowMapper.movie_page_from_json(MovieId(862), row)
+
+    assert page.genres == ("Animation", "Comedy")
+    assert [c.name for c in page.main_cast] == ["A", "B"]
+    assert page.directors == ()
+    assert page.average_rating is None
+
+
+def test_a_rated_movie_gets_its_utc_timezone_back() -> None:
+    row = SimpleNamespace(movie_id=862, title="Toy Story", rating=4, rated_at=datetime(2020, 1, 1))  # noqa: DTZ001 - as MySQL returns it
+
+    rated = MySQLRowMapper.rated_movie(row)
+
+    assert rated.rated_at.tzinfo is UTC
+    assert rated.rating == 4.0
+
+
+def test_user_stats_take_the_genre_names_in_order() -> None:
+    totals = SimpleNamespace(rating_count=3, rating_sum=12)
+
+    stats = MySQLRowMapper.user_stats(UserId(1), totals, [("Drama",), ("Comedy",)])
+
+    assert stats.favorite_genres == ("Drama", "Comedy")
+    assert stats.average_rating == 4.0
+
+
+# --- MySQLErrorCode and the writer's retries --------------------------------
+
+
+def error(code: int) -> DBAPIError:
+    return DBAPIError("INSERT", {}, SimpleNamespace(errno=code))  # type: ignore[arg-type]
+
+
+def test_deadlocks_and_lock_waits_are_retryable_duplicates_are_not() -> None:
+    assert MySQLErrorCode.retryable() == {MySQLErrorCode.DEADLOCK, MySQLErrorCode.LOCK_WAIT_TIMEOUT}
+    assert MySQLMovieWriter._is_conflict(error(MySQLErrorCode.DEADLOCK))
+    assert not MySQLMovieWriter._is_conflict(error(MySQLErrorCode.DUPLICATE_KEY))
+    assert not MySQLMovieWriter._is_conflict(ValueError())
+
+
+def test_a_deadlock_is_retried_and_counted() -> None:
+    engine = MagicMock()
+    connection = engine.begin.return_value.__enter__.return_value
+    connection.execute.side_effect = [
+        error(MySQLErrorCode.DEADLOCK),
+        MagicMock(),
+        MagicMock(rowcount=1),
+    ]
+    conflicts = MagicMock()
+    writer = MySQLMovieWriter(engine, conflicts)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("reldoc.workload.concurrency.RetryPolicy.time.sleep", lambda _: None)
+        writer.delete_user(UserId(1))
+
+    conflicts.add.assert_called_once_with()

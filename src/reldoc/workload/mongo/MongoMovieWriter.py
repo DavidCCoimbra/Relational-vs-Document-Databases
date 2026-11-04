@@ -1,0 +1,196 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, cast, override
+
+from pymongo import UpdateOne
+from pymongo.errors import DuplicateKeyError
+
+from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
+from reldoc.credits.mongo.CreditsCollection import CreditsCollection
+from reldoc.credits.mongo.PeopleCollection import PeopleCollection
+from reldoc.framework.core.errors.DuplicateRatingError import DuplicateRatingError
+from reldoc.framework.core.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.framework.core.errors.NotFoundError import NotFoundError
+from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
+from reldoc.ratings.mongo.UsersCollection import UsersCollection
+from reldoc.workload.contracts.IMovieWriter import IMovieWriter
+from reldoc.workload.mongo.MongoDocumentFactory import MongoDocumentFactory
+from reldoc.workload.mongo.MongoPipelines import MongoPipelines
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from pymongo import MongoClient
+    from pymongo.client_session import ClientSession
+    from pymongo.database import Database
+
+    from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
+    from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
+    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
+    from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+    from reldoc.workload.model.Ids import MovieId, UserId
+    from reldoc.workload.model.Rating import Rating
+    from reldoc.workload.mongo.documents.RatingDocument import RatingDocument
+
+
+class MongoMovieWriter(IMovieWriter):
+    def __init__(
+        self,
+        client: MongoClient[MongoDocument],
+        database: Database[MongoDocument],
+        conflicts: ConflictCounter,
+        improvements: StoreImprovements,
+    ) -> None:
+        self._client = client
+        self._movies = database[MoviesCollection.NAME]
+        self._users = database[UsersCollection.NAME]
+        self._ratings = database[RatingsCollection.NAME]
+        self._credits = database[CreditsCollection.NAME]
+        self._people = database[PeopleCollection.NAME]
+        self._conflicts = conflicts
+        self._stored_average = improvements.stored_average
+
+    @override
+    def add_user(self, user_id: UserId) -> None:
+        try:
+            self._users.insert_one({"_id": user_id, "rating_count": 0, "rating_sum": 0.0})
+        except DuplicateKeyError as exc:
+            msg = f"user {user_id}"
+            raise DuplicateRecordError(msg) from exc
+
+    @override
+    def rate_movie(self, command: RateMovieCommand) -> None:
+        def operation(session: ClientSession) -> None:
+            self._ratings.insert_one(MongoDocumentFactory.rating(command), session=session)
+            self._adjust_totals(
+                session, command.user_id, command.movie_id, count=1, delta=command.score.value
+            )
+
+        try:
+            self._transaction(operation)
+        except DuplicateKeyError as exc:
+            raise DuplicateRatingError(str(command.user_id)) from exc
+
+    @override
+    def update_rating(self, user_id: UserId, movie_id: MovieId, rating: Rating) -> None:
+        def operation(session: ClientSession) -> None:
+            change = {"$set": {"rating": rating.value}}
+            current = self._previous_rating(session, user_id, movie_id, change)
+            self._adjust_totals(session, user_id, movie_id, count=0, delta=rating.value - current)
+
+        self._transaction(operation)
+
+    @override
+    def delete_rating(self, user_id: UserId, movie_id: MovieId) -> None:
+        def operation(session: ClientSession) -> None:
+            current = self._previous_rating(session, user_id, movie_id, None)
+            self._adjust_totals(session, user_id, movie_id, count=-1, delta=-current)
+
+        self._transaction(operation)
+
+    @override
+    def delete_user(self, user_id: UserId) -> None:
+        """MongoDB has no cascade, so the steps are explicit; totals change in `movie_id` order."""
+
+        def operation(session: ClientSession) -> None:
+            own = MongoPipelines.user_ratings(user_id)
+            ratings = self._ratings.find(own, session=session).sort("_id", 1)
+            updates = [
+                UpdateOne(
+                    {"_id": row["_id"]["movie_id"]},
+                    MongoPipelines.movie_totals_change(
+                        -1, -row["rating"], stored_average=self._stored_average
+                    ),
+                )
+                for row in ratings
+            ]
+            if updates:
+                self._movies.bulk_write(updates, session=session)
+            self._ratings.delete_many(own, session=session)
+            deleted = self._users.delete_one({"_id": user_id}, session=session)
+            if not deleted.deleted_count:
+                msg = f"user {user_id}"
+                raise NotFoundError(msg)
+
+        self._transaction(operation)
+
+    @override
+    def add_movie(self, command: AddMovieCommand) -> None:
+        def operation(session: ClientSession) -> None:
+            ids = [credit.person_id for credit in command.cast]
+            people = {
+                row["_id"]: row["name"]
+                for row in self._people.find({"_id": {"$in": ids}}, session=session)
+            }
+            if set(ids) - people.keys():
+                msg = f"a person in the cast of movie {command.movie_id}"
+                raise NotFoundError(msg)
+            document = MongoDocumentFactory.movie(
+                command, people, stored_average=self._stored_average
+            )
+            self._movies.insert_one(document, session=session)
+            if command.cast:
+                self._credits.insert_many(
+                    MongoDocumentFactory.cast_credits(command), session=session
+                )
+
+        try:
+            self._transaction(operation)
+        except DuplicateKeyError as exc:
+            msg = f"movie {command.movie_id} or one of its credits"
+            raise DuplicateRecordError(msg) from exc
+
+    def _transaction(self, operation: Callable[[ClientSession], None]) -> None:
+        """`with_transaction` retries on a write conflict; every attempt after the first counts."""
+        attempts = 0
+
+        def counted(session: ClientSession) -> None:
+            nonlocal attempts
+            attempts += 1
+            if attempts > 1:
+                self._conflicts.add()
+            operation(session)
+
+        with self._client.start_session() as session:
+            session.with_transaction(counted)
+
+    def _adjust_totals(
+        self,
+        session: ClientSession,
+        user_id: UserId,
+        movie_id: MovieId,
+        *,
+        count: int,
+        delta: float,
+    ) -> None:
+        movie_change = MongoPipelines.movie_totals_change(
+            count, delta, stored_average=self._stored_average
+        )
+        movie = self._movies.update_one({"_id": movie_id}, movie_change, session=session)
+        if not movie.matched_count:
+            msg = f"movie {movie_id}"
+            raise NotFoundError(msg)
+        user_change = {"$inc": {"rating_count": count, "rating_sum": delta}}
+        user = self._users.update_one({"_id": user_id}, user_change, session=session)
+        if not user.matched_count:
+            msg = f"user {user_id}"
+            raise NotFoundError(msg)
+
+    def _previous_rating(
+        self,
+        session: ClientSession,
+        user_id: UserId,
+        movie_id: MovieId,
+        change: dict[str, Any] | None,
+    ) -> float:
+        """Applies the change (or deletes, without one) and returns the rating it replaced."""
+        key = {"user_id": user_id, "movie_id": movie_id}
+        if change is None:
+            previous = self._ratings.find_one_and_delete({"_id": key}, session=session)
+        else:
+            previous = self._ratings.find_one_and_update({"_id": key}, change, session=session)
+        if previous is None:
+            msg = f"rating of user {user_id} for movie {movie_id}"
+            raise NotFoundError(msg)
+        return float(cast("RatingDocument", previous)["rating"])
