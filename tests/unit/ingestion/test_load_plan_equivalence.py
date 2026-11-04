@@ -16,7 +16,7 @@ from reldoc.ingestion.mysql.MySQLLoadPlan import MySQLLoadPlan
 if TYPE_CHECKING:
     import pandas as pd
 
-    from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
 
 MYSQL_ENTITIES = {
     "people": "people",

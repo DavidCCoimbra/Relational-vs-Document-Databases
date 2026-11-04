@@ -7,25 +7,25 @@ from collections.abc import Sized
 from dataclasses import asdict
 from typing import TYPE_CHECKING, ClassVar, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
-from reldoc.benchmark.timing.QueryTimingOutcomeDto import QueryTimingOutcomeDto
-from reldoc.benchmark.timing.TimedCallDto import TimedCallDto
+from reldoc.benchmark.timing.dtos.QueryTimingOutcomeDto import QueryTimingOutcomeDto
+from reldoc.benchmark.timing.dtos.TimedCallDto import TimedCallDto
+from reldoc.benchmark.timing.dtos.TimingSummaryDto import TimingSummaryDto
 from reldoc.benchmark.timing.TimedSteps import TimedSteps
-from reldoc.benchmark.timing.TimingSummaryDto import TimingSummaryDto
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
 from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.model.Ids import UserId
 
 if TYPE_CHECKING:
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
-    from reldoc.benchmark.timing.TimedStepDto import TimedStepDto
+    from reldoc.benchmark.timing.dtos.TimedStepDto import TimedStepDto
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+    from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 

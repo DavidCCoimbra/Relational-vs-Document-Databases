@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from reldoc.ratings.etl.LinkedRatingsDto import LinkedRatingsDto
+from reldoc.ratings.etl.dtos.LinkedRatingsDto import LinkedRatingsDto
 
 if TYPE_CHECKING:
     from reldoc.framework.etl.contracts.TableSet import TableSet

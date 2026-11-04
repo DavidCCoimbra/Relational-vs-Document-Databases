@@ -4,7 +4,7 @@ import sys
 from typing import TYPE_CHECKING, override
 
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.ingestion.IngestionMeasurement import IngestionMeasurement
 from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
 

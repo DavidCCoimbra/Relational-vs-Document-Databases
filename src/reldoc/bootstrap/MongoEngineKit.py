@@ -3,9 +3,9 @@ from typing import Any, override
 from pymongo import MongoClient
 from pymongo.database import Database
 
-from reldoc.bootstrap.EngineKitBase import EngineKitBase, Plans
+from reldoc.bootstrap.abstracts.EngineKitBase import EngineKitBase, Plans
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.core.config.Target import Target
 from reldoc.framework.etl.contracts.ILoader import ILoader
 from reldoc.framework.infrastructure.connections.MongoConnection import (
     MongoConnection,
@@ -13,14 +13,14 @@ from reldoc.framework.infrastructure.connections.MongoConnection import (
 )
 from reldoc.framework.infrastructure.servers.MongoServerState import MongoServerState
 from reldoc.ingestion.mongo.MongoLoader import MongoLoader
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
-from reldoc.tuning.average.IStoredAverage import IStoredAverage
+from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
+from reldoc.tuning.average.contracts.IStoredAverage import IStoredAverage
 from reldoc.tuning.average.MongoStoredAverage import MongoStoredAverage
-from reldoc.tuning.indexes.IIndexManager import IIndexManager
+from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
 from reldoc.tuning.indexes.MongoIndexManager import MongoIndexManager
+from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
 from reldoc.tuning.plans.MongoPlanCapture import MongoPlanCapture
-from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 from reldoc.workload.mongo.MongoMovieStore import MongoMovieStore

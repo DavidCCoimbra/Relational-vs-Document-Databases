@@ -9,4 +9,6 @@ the GIL nor one CPU limits the load. `ConcurrencyMeasurement` runs every combina
 and `MovieChoice`. `WorkloadDataLoader` reads the ids clients choose from (`WorkloadData`).
 Why: the clients keep their own samples and never share a lock, so measuring adds no contention;
 failed operations stay in the latencies, because they took that time.
+
+Its supporting types live in `contracts/`, `dtos/`, `enums/`.
 """

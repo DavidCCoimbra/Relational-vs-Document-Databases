@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from reldoc.framework.core.logs.enums.LogLevel import LogLevel
 from reldoc.framework.core.logs.LoggingSetup import LoggingSetup
-from reldoc.framework.core.logs.LogLevel import LogLevel
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

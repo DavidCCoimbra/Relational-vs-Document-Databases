@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
-from reldoc.extras.benchmark.indexes.IndexBuildOutcomeDto import IndexBuildOutcomeDto
+from reldoc.extras.benchmark.indexes.dtos.IndexBuildOutcomeDto import IndexBuildOutcomeDto
 from reldoc.extras.tuning.indexes.IndexBuildTimer import IndexBuildTimer
 
 if TYPE_CHECKING:

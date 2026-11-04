@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.concurrency.ClientJobDto import ClientJobDto
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
+from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
@@ -12,12 +12,12 @@ from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.workload.model.Ids import UserId
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
-    from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+    from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
+    from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
     from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
-    from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
 
 

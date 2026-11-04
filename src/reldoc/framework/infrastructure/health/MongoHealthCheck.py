@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from pymongo.errors import PyMongoError
 
 from reldoc.framework.core.errors.ServiceUnavailableError import ServiceUnavailableError
-from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
+from reldoc.framework.infrastructure.health.abstracts.HealthCheckBase import HealthCheckBase
 
 if TYPE_CHECKING:
     from pymongo import MongoClient

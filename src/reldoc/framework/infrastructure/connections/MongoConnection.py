@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 from pymongo import MongoClient
 
 from reldoc.framework.core.Project import Project
-from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
+from reldoc.framework.infrastructure.connections.abstracts.ConnectionBase import ConnectionBase
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

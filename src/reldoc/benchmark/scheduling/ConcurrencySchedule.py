@@ -4,13 +4,13 @@ import random
 from typing import TYPE_CHECKING
 
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
-from reldoc.benchmark.scheduling.PlannedConcurrencyRunDto import PlannedConcurrencyRunDto
+from reldoc.benchmark.scheduling.dtos.PlannedConcurrencyRunDto import PlannedConcurrencyRunDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
+    from reldoc.framework.core.config.enums.Target import Target
 
 
 class ConcurrencySchedule:

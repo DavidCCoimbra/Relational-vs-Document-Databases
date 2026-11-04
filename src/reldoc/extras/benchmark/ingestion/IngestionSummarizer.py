@@ -3,13 +3,13 @@ from __future__ import annotations
 import statistics
 from typing import TYPE_CHECKING
 
-from reldoc.extras.benchmark.ingestion.ModeSummaryDto import ModeSummaryDto
+from reldoc.extras.benchmark.ingestion.dtos.ModeSummaryDto import ModeSummaryDto
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.extras.benchmark.ingestion.IngestionSampleDto import IngestionSampleDto
+    from reldoc.extras.benchmark.ingestion.dtos.IngestionSampleDto import IngestionSampleDto
 
 
 class IngestionSummarizer:

@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
-from reldoc.workload.model.queries.MovieSort import MovieSort
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+    from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IMovieReader import IMovieReader
 
 

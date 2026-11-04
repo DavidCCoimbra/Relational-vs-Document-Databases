@@ -8,8 +8,8 @@ from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.tuning.average.MongoStoredAverage import MongoStoredAverage
 from reldoc.tuning.average.MySQLStoredAverage import MySQLStoredAverage
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
-from reldoc.workload.model.queries.MovieSort import MovieSort
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 
 

@@ -4,4 +4,6 @@ What: `Improvement` numbers each one; `StoreImprovements` says which are on for 
 `StoredAverageSchema` names what the stored average adds, for the queries and for tuning.
 Why: they are off by default, so the baseline stays as designed, and each one is measured by
 turning it on.
+
+Its supporting types live in `enums/`.
 """

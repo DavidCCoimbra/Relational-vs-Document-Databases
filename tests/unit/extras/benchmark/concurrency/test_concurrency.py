@@ -3,7 +3,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from reldoc.extras.benchmark.concurrency.LostUpdateMeasurement import LostUpdateMeasurement
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.model.Ids import MovieId
 

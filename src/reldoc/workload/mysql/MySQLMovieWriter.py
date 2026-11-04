@@ -8,7 +8,7 @@ from reldoc.workload.contracts.IMovieWriter import IMovieWriter
 from reldoc.workload.errors.DuplicateRatingError import DuplicateRatingError
 from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
 from reldoc.workload.errors.NotFoundError import NotFoundError
-from reldoc.workload.mysql.MySQLErrorCode import MySQLErrorCode
+from reldoc.workload.mysql.enums.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 from reldoc.workload.mysql.RetryPolicy import RetryPolicy
 

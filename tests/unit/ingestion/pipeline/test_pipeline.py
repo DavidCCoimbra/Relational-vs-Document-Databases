@@ -3,9 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.core.config.Target import Target
 from reldoc.framework.etl.quality.RowCountCheck import RowCountCheck
 from reldoc.ingestion.mongo.MongoLoader import MongoLoader
 from reldoc.ingestion.mysql.MySQLLoader import MySQLLoader

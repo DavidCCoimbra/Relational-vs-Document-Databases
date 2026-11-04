@@ -5,14 +5,14 @@ from dataclasses import replace
 from threading import Barrier, Thread
 from typing import TYPE_CHECKING, override
 
-from reldoc.benchmark.concurrency.ClientOutcomeDto import ClientOutcomeDto
-from reldoc.benchmark.concurrency.ExecutionResultDto import ExecutionResultDto
-from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
+from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
+from reldoc.benchmark.concurrency.dtos.ClientOutcomeDto import ClientOutcomeDto
+from reldoc.benchmark.concurrency.dtos.ExecutionResultDto import ExecutionResultDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.ClientJobDto import ClientJobDto
-    from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+    from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
+    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.workload.contracts.IProbedStore import IProbedStore
 

@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, ClassVar
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
-from reldoc.tuning.indexes.IndexGroupDto import IndexGroupDto
-from reldoc.tuning.indexes.IndexGroupId import IndexGroupId
-from reldoc.tuning.indexes.MongoIndexDto import MongoIndexDto
-from reldoc.tuning.indexes.MySQLIndexDto import MySQLIndexDto
+from reldoc.tuning.indexes.dtos.IndexGroupDto import IndexGroupDto
+from reldoc.tuning.indexes.dtos.MongoIndexDto import MongoIndexDto
+from reldoc.tuning.indexes.dtos.MySQLIndexDto import MySQLIndexDto
+from reldoc.tuning.indexes.enums.IndexGroupId import IndexGroupId
 
 if TYPE_CHECKING:
     from collections.abc import Collection

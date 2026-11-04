@@ -9,4 +9,6 @@ why bootstrap sits above the domains and below the console.
 - `EngineKitBase`: the factory of everything one database needs (store, loader, indexes...).
 - `MySQLEngineKit`, `MongoEngineKit`: that factory for each database.
 - `Bootstrap`: builds single pieces outside the console, for tests and scripts.
+
+Its supporting types live in `abstracts/`.
 """

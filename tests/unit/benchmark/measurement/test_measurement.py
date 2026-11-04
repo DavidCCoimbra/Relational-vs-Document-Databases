@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
-from reldoc.benchmark.measurement.SampleDto import SampleDto
 
 # --- LatencyStats --------------------------------------------------------------
 

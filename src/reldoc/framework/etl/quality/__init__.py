@@ -9,4 +9,6 @@ generic; each domain declares its own when assembling the gates.
   `ReferentialIntegrityCheck`: the available checks.
 - `QualityGate`: runs its checks; `enforce` stops the pipeline when any check fails.
 - `GateReport`, `CheckResultDto`: what a gate found, recorded in the manifest.
+
+Its supporting types live in `abstracts/`, `dtos/`.
 """

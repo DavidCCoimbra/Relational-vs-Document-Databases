@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from reldoc.workload.improvements.Improvement import Improvement
+from reldoc.workload.improvements.enums.Improvement import Improvement
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 
 

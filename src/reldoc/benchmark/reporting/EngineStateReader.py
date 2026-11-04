@@ -6,7 +6,7 @@ from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 
 if TYPE_CHECKING:
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
 
 
 class EngineStateReader:

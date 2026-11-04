@@ -5,9 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from reldoc.ingestion.verify.dtos.VerifyCheckDto import VerifyCheckDto
 from reldoc.ingestion.verify.MongoVerifyReader import MongoVerifyReader
 from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
-from reldoc.ingestion.verify.VerifyCheckDto import VerifyCheckDto
 from reldoc.ingestion.verify.VerifyReport import VerifyReport
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
-    from reldoc.ingestion.verify.IVerifyReader import Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import Totals
 
 
 class DatabaseVerifier:

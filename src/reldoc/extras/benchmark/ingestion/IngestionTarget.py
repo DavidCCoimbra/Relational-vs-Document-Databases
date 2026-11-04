@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from reldoc.framework.core.config.Target import Target
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
+from reldoc.framework.core.config.enums.Target import Target
+from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 
 
 @dataclass(frozen=True, slots=True)

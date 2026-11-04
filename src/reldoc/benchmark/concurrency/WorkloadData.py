@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from itertools import accumulate
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 
 if TYPE_CHECKING:
     import random

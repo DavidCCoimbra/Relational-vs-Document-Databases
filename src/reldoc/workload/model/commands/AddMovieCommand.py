@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from datetime import date
 
-    from reldoc.workload.model.commands.CastCreditDto import CastCreditDto
-    from reldoc.workload.model.commands.GenreDto import GenreDto
+    from reldoc.workload.model.commands.dtos.CastCreditDto import CastCreditDto
+    from reldoc.workload.model.commands.dtos.GenreDto import GenreDto
     from reldoc.workload.model.Ids import MovieId
 
 

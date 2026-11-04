@@ -10,7 +10,7 @@ from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

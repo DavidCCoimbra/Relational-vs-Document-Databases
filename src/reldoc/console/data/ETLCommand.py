@@ -5,9 +5,9 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, override
 
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.framework.core.config.AppSettings import AppSettings
-from reldoc.framework.etl.pipeline.PipelineStage import PipelineStage
+from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 from reldoc.ingestion.pipeline.PipelineFactory import PipelineFactory
 
 if TYPE_CHECKING:

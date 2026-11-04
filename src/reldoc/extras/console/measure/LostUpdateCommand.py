@@ -4,7 +4,7 @@ import sys
 from typing import TYPE_CHECKING, ClassVar, override
 
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.concurrency.LostUpdateMeasurement import LostUpdateMeasurement
 from reldoc.workload.model.Ids import MovieId
 

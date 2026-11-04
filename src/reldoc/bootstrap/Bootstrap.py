@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 from reldoc.bootstrap.Workbench import Workbench
 
 if TYPE_CHECKING:
+    from reldoc.framework.core.config.enums.Target import Target
     from reldoc.framework.core.config.Settings import Settings
-    from reldoc.framework.core.config.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 

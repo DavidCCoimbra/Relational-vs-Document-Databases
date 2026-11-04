@@ -8,13 +8,13 @@ from bson import MaxKey, MinKey
 from pymongo.errors import BulkWriteError
 
 from reldoc.credits.CreditRules import CreditRules
-from reldoc.credits.CreditType import CreditType
+from reldoc.credits.enums.CreditType import CreditType
 from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
 from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
-from reldoc.workload.model.commands.CastCreditDto import CastCreditDto
-from reldoc.workload.model.commands.GenreDto import GenreDto
+from reldoc.workload.model.commands.dtos.CastCreditDto import CastCreditDto
+from reldoc.workload.model.commands.dtos.GenreDto import GenreDto
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
 from reldoc.workload.model.Ids import GenreId, MovieId, PersonId, UserId
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery

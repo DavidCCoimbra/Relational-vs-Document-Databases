@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

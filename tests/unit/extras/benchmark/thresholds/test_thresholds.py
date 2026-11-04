@@ -4,10 +4,10 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
-from reldoc.extras.benchmark.thresholds.BatchSampleDto import BatchSampleDto
 from reldoc.extras.benchmark.thresholds.BatchSizeSweep import BatchSizeSweep
+from reldoc.extras.benchmark.thresholds.dtos.BatchSampleDto import BatchSampleDto
 from reldoc.extras.benchmark.thresholds.ScaleChoice import ScaleChoice
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.PipelineError import PipelineError
 from reldoc.framework.etl.contracts.ILoader import ILoader
 

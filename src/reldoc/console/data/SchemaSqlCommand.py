@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, override
 
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.ingestion.mysql.MySQLSchema import MySQLSchema
 
 if TYPE_CHECKING:

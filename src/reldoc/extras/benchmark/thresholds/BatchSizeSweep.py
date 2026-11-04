@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
 from reldoc.extras.benchmark.measurement.TimedLoad import TimedLoad
 from reldoc.extras.benchmark.scheduling.BatchSchedule import BatchSchedule
-from reldoc.extras.benchmark.thresholds.BatchSampleDto import BatchSampleDto
+from reldoc.extras.benchmark.thresholds.dtos.BatchSampleDto import BatchSampleDto
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
     from reldoc.framework.etl.contracts.ILoader import ILoader
     from reldoc.framework.etl.contracts.TableSet import TableSet
 

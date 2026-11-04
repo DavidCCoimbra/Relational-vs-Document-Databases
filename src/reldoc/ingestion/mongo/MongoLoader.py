@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.ingestion.batch.BatchLoaderBase import BatchLoaderBase
 from reldoc.ingestion.mongo.MongoLoadPlan import MongoLoadPlan
 
@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
     from pymongo.database import Database
 
-    from reldoc.framework.etl.batches.TablePlanDto import Row, TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
     from reldoc.framework.etl.contracts.TableSet import TableSet
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
 

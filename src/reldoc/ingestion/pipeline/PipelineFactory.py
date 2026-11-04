@@ -8,7 +8,7 @@ from reldoc.catalog.etl.TmdbExtractor import TmdbExtractor
 from reldoc.credits.etl.BuildCreditsTransformer import BuildCreditsTransformer
 from reldoc.credits.etl.CreditsExtractor import CreditsExtractor
 from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.etl.contracts.RunContext import RunContext
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
 from reldoc.framework.etl.pipeline.Pipeline import Pipeline
@@ -28,10 +28,10 @@ if TYPE_CHECKING:
     from pymongo.database import Database
     from sqlalchemy.engine import Engine
 
-    from reldoc.framework.core.config.DataLevel import DataLevel
+    from reldoc.framework.core.config.enums.DataLevel import DataLevel
     from reldoc.framework.core.config.Settings import Settings
     from reldoc.framework.etl.contracts.ILoader import ILoader
-    from reldoc.framework.etl.quality.QualityCheckBase import QualityCheckBase
+    from reldoc.framework.etl.quality.abstracts.QualityCheckBase import QualityCheckBase
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
 
 

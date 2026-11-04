@@ -7,25 +7,25 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from reldoc.benchmark.concurrency.ClientOutcomeDto import ClientOutcomeDto
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
-from reldoc.benchmark.concurrency.ExecutionResultDto import ExecutionResultDto
-from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
-from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
+from reldoc.benchmark.concurrency.dtos.ClientOutcomeDto import ClientOutcomeDto
+from reldoc.benchmark.concurrency.dtos.ExecutionResultDto import ExecutionResultDto
+from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
-from reldoc.benchmark.measurement.SampleDto import SampleDto
-from reldoc.framework.core.config.Target import Target
+from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.ReldocError import ReldocError
 from reldoc.workload.concurrency.Contention import Contention
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.ClientJobDto import ClientJobDto
-    from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+    from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
+    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.Settings import Settings
 

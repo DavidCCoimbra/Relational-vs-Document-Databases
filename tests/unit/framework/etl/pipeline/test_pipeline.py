@@ -7,18 +7,18 @@ from typing import TYPE_CHECKING, override
 import pandas as pd
 import pytest
 
-from reldoc.framework.core.config.DataLevel import DataLevel
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.PipelineError import PipelineError
 from reldoc.framework.core.errors.QualityGateError import QualityGateError
 from reldoc.framework.etl.contracts.IExtractor import IExtractor
 from reldoc.framework.etl.contracts.ILoader import ILoader
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 from reldoc.framework.etl.contracts.RunContext import RunContext
-from reldoc.framework.etl.manifest.RunStatus import RunStatus
+from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
+from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 from reldoc.framework.etl.pipeline.Pipeline import Pipeline
-from reldoc.framework.etl.pipeline.PipelineStage import PipelineStage
 from reldoc.framework.etl.quality.NotEmptyCheck import NotEmptyCheck
 from reldoc.framework.etl.quality.QualityGate import QualityGate
 from reldoc.framework.etl.quality.RowCountCheck import RowCountCheck

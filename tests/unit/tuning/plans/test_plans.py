@@ -8,13 +8,13 @@ from pymongo.monitoring import CommandStartedEvent
 
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
+from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
 from reldoc.tuning.plans.MongoExplainSummary import MongoExplainSummary
-from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
 from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
-from reldoc.workload.model.queries.MovieSort import MovieSort
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 
 if TYPE_CHECKING:
     import pytest

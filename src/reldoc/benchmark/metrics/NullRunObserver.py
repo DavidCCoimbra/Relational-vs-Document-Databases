@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import override
 
-from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
 
 
 class NullRunObserver(IRunObserver):

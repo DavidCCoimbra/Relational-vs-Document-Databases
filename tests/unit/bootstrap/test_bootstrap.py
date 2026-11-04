@@ -9,9 +9,9 @@ from reldoc.bootstrap.Bootstrap import Bootstrap
 from reldoc.bootstrap.MongoEngineKit import MongoEngineKit
 from reldoc.bootstrap.MySQLEngineKit import MySQLEngineKit
 from reldoc.bootstrap.Workbench import Workbench
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.core.config.Target import Target
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
+from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.workload.mongo.MongoMovieStore import MongoMovieStore
 from reldoc.workload.mysql.MySQLMovieStore import MySQLMovieStore
 

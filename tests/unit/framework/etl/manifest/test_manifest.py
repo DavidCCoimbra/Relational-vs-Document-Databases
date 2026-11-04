@@ -4,11 +4,11 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
+from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.manifest.LibraryVersions import LibraryVersions
 from reldoc.framework.etl.manifest.RunManifest import RunManifest
-from reldoc.framework.etl.manifest.RunStatus import RunStatus
-from reldoc.framework.etl.pipeline.PipelineStage import PipelineStage
+from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 
 if TYPE_CHECKING:
     from pathlib import Path

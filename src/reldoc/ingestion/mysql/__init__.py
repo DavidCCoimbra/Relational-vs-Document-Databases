@@ -5,4 +5,6 @@ the three domains in foreign-key order; `MySQLSchema` gathers their tables and g
 script and the foreign-key statements.
 Why: the main load writes into the final schema with every check on, as the application would.
 `BulkLoad` lists the usual bulk-load shortcuts, measured only to know what they are worth.
+
+Its supporting types live in `enums/`.
 """

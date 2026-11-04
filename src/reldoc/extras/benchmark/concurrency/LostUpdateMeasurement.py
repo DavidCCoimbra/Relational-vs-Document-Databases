@@ -3,13 +3,13 @@ from __future__ import annotations
 from threading import Barrier, Thread
 from typing import TYPE_CHECKING, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
-from reldoc.extras.benchmark.concurrency.LostUpdateResultDto import LostUpdateResultDto
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
+from reldoc.extras.benchmark.concurrency.dtos.LostUpdateResultDto import LostUpdateResultDto
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.model.Ids import MovieId
 

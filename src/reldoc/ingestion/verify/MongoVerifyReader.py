@@ -4,10 +4,10 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.CreditRules import CreditRules
-from reldoc.credits.CreditType import CreditType
+from reldoc.credits.enums.CreditType import CreditType
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
 from reldoc.credits.mongo.PeopleCollection import PeopleCollection
-from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
+from reldoc.ingestion.verify.contracts.IVerifyReader import IVerifyReader
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
 
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from pymongo.database import Database
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
-    from reldoc.ingestion.verify.IVerifyReader import MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
 
 
 class MongoVerifyReader(IVerifyReader):

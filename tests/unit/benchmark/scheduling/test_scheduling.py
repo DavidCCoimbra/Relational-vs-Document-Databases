@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
 from reldoc.benchmark.scheduling.ConcurrencySchedule import ConcurrencySchedule
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 
 # --- BalancedOrder ----------------------------------------------------------
 

@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, override
 
 import pandas as pd
 
+from reldoc.credits.enums.Gender import Gender
 from reldoc.credits.etl.CreditsParser import CreditsParser
-from reldoc.credits.Gender import Gender
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:

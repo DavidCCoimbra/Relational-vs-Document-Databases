@@ -4,12 +4,12 @@ import math
 import statistics
 from typing import TYPE_CHECKING
 
-from reldoc.benchmark.measurement.OperationSummaryDto import OperationSummaryDto
+from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.benchmark.measurement.SampleDto import SampleDto
+    from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 
 
 class LatencyStats:

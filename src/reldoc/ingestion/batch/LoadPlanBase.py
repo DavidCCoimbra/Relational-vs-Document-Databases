@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

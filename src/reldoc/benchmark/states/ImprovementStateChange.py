@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, override
 
-from reldoc.benchmark.states.StateChangeBase import StateChangeBase
+from reldoc.benchmark.states.abstracts.StateChangeBase import StateChangeBase
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
-from reldoc.workload.improvements.Improvement import Improvement
+from reldoc.workload.improvements.enums.Improvement import Improvement
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 
 if TYPE_CHECKING:
+    from reldoc.benchmark.states.abstracts.StateChangeBase import Stores
     from reldoc.benchmark.states.State import State
-    from reldoc.benchmark.states.StateChangeBase import Stores
     from reldoc.bootstrap.Workbench import Workbench
 
 

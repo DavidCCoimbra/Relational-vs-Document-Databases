@@ -7,4 +7,6 @@ statement as it is sent and explain it; `MongoCommandListener` does the capturin
 `MongoExplainSummary` keeps the figures that matter.
 Why: capturing what the store sends means a plan can never describe a different query from the
 one being measured.
+
+Its supporting types live in `contracts/`, `dtos/`.
 """

@@ -10,7 +10,7 @@ from reldoc.catalog.etl.BuildMoviesTransformer import BuildMoviesTransformer
 from reldoc.catalog.etl.CleanMoviesTransformer import CleanMoviesTransformer
 from reldoc.catalog.etl.TmdbCellParser import TmdbCellParser
 from reldoc.catalog.etl.TmdbExtractor import TmdbExtractor
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
 from reldoc.framework.etl.contracts.RunContext import RunContext
 
 if TYPE_CHECKING:

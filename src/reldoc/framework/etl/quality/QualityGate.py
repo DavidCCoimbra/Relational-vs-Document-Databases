@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.framework.etl.contracts.TableSet import TableSet
-    from reldoc.framework.etl.quality.QualityCheckBase import QualityCheckBase
+    from reldoc.framework.etl.quality.abstracts.QualityCheckBase import QualityCheckBase
 
 
 class QualityGate:

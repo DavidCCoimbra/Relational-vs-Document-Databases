@@ -8,12 +8,12 @@ from pydantic import ValidationError
 from pydantic_settings import BaseSettings
 
 from reldoc.framework.core.config.AppSettings import AppSettings
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.MongoSettings import MongoSettings
 from reldoc.framework.core.config.MySQLSettings import MySQLSettings
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.config.SettingsConfig import SettingsConfig
-from reldoc.framework.core.config.Target import Target
 
 # --- SettingsConfig ---------------------------------------------------------
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, override
 
-from reldoc.tuning.indexes.IIndexManager import IIndexManager
+from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 
 if TYPE_CHECKING:

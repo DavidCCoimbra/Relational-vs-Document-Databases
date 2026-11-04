@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import pandas as pd
 import pytest
 
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
 from reldoc.framework.etl.contracts.RunContext import RunContext
 from reldoc.ratings.etl.MovieLensExtractor import MovieLensExtractor
 from reldoc.ratings.etl.RatingLinker import RatingLinker

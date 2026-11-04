@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from reldoc.framework.etl.batches.TablePlanDto import Row, TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
 
 type WriteBatch = Callable[[str, Sequence[Row]], None]
 

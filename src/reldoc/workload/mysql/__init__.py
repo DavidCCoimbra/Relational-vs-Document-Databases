@@ -8,4 +8,6 @@ Why: reads use their own autocommit engine (a single statement needs no transact
 in a transaction, retried after a deadlock or lock wait timeout. MongoDB needs no policy of its
 own: `with_transaction` retries for up to 120 seconds, with no limit on the attempts, so under
 heavy contention a MongoDB write can wait far longer than a MySQL one before it fails.
+
+Its supporting types live in `dtos/`, `enums/`.
 """

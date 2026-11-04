@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
 
-    from reldoc.ingestion.verify.VerifyCheckDto import VerifyCheckDto
+    from reldoc.ingestion.verify.dtos.VerifyCheckDto import VerifyCheckDto
 
 
 @dataclass(frozen=True, slots=True)

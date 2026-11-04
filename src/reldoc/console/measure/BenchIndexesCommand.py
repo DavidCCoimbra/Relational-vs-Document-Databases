@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.benchmark.states.IndexStateChange import IndexStateChange
 from reldoc.benchmark.states.StateMeasurement import StateMeasurement
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.measure.StateBenchCommandBase import StateBenchCommandBase
+from reldoc.console.measure.abstracts.StateBenchCommandBase import StateBenchCommandBase
 
 if TYPE_CHECKING:
     import argparse

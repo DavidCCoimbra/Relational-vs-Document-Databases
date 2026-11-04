@@ -5,11 +5,11 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
+from reldoc.benchmark.timing.dtos.TimedCallDto import TimedCallDto
 from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasurement
-from reldoc.benchmark.timing.TimedCallDto import TimedCallDto
 from reldoc.benchmark.timing.TimedSteps import TimedSteps
-from reldoc.framework.core.config.Target import Target
-from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+from reldoc.framework.core.config.enums.Target import Target
+from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId

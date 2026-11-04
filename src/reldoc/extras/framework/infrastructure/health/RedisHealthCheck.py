@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from redis.exceptions import RedisError
 
-from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
+from reldoc.framework.infrastructure.health.abstracts.HealthCheckBase import HealthCheckBase
 
 if TYPE_CHECKING:
     from redis import Redis

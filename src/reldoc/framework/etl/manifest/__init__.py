@@ -7,4 +7,6 @@ Why: it is the evidence of reproducibility and of equivalence between the two da
 - `InputFileDto`, `LoadRecordDto`: one input file, one load of one target.
 - `RunStatus`: running, succeeded or failed.
 - `LibraryVersions`: the libraries whose version can change a result.
+
+Its supporting types live in `dtos/`, `enums/`.
 """

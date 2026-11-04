@@ -4,8 +4,8 @@ from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.measurement.OperationSummaryDto import OperationSummaryDto
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
+    from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.concurrency.Contention import Contention
 
 

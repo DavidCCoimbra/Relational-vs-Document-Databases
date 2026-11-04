@@ -3,13 +3,13 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.timing.TimedStepDto import TimedStepDto
+from reldoc.benchmark.timing.dtos.TimedStepDto import TimedStepDto
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
 from reldoc.workload.model.Rating import Rating
 
 if TYPE_CHECKING:
-    from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+    from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IMovieStore import IMovieStore
     from reldoc.workload.model.Ids import UserId
 

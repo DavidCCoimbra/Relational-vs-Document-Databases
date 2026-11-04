@@ -9,4 +9,6 @@ With `detailed`, each call also keeps the database's CPU and the rows it returne
 Why: this is the number the assignment asks for, the time of each query in each database,
 measured on its own so nothing else in the workload changes it. The writes use a reserved
 user, so every run leaves the data as it found it.
+
+Its supporting types live in `dtos/`.
 """

@@ -6,20 +6,20 @@ import time
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.measurement.SampleDto import SampleDto
+from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.framework.core.errors.ReldocError import ReldocError
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
-from reldoc.workload.model.queries.MovieSort import MovieSort
 from reldoc.workload.model.Rating import Rating
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+    from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
     from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
-    from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.workload.contracts.IMovieStore import IMovieStore
     from reldoc.workload.model.Ids import MovieId, UserId
 

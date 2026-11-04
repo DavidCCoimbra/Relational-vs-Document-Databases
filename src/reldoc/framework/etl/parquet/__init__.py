@@ -7,4 +7,6 @@ Why: both databases load from the same files with the same types.
 - `StoredTableDto`: the evidence of one written file, for the manifest.
 - `FileHash`: the SHA-256 of a file, read in chunks.
 - `Compression`: the codecs Parquet may use.
+
+Its supporting types live in `dtos/`.
 """

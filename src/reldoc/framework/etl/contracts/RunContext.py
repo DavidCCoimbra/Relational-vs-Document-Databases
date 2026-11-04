@@ -3,12 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from reldoc.framework.core.config.DataLevel import DataLevel
+    from reldoc.framework.core.config.enums.DataLevel import DataLevel
 
 
 @dataclass(frozen=True, slots=True)

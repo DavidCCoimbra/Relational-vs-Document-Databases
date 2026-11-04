@@ -16,12 +16,12 @@ from typing import TYPE_CHECKING
 
 from reldoc.framework.core.bench.Stopwatch import Stopwatch
 from reldoc.framework.core.errors.PipelineError import PipelineError
-from reldoc.framework.etl.manifest.InputFileDto import InputFileDto
-from reldoc.framework.etl.manifest.LoadRecordDto import LoadRecordDto
+from reldoc.framework.etl.manifest.dtos.InputFileDto import InputFileDto
+from reldoc.framework.etl.manifest.dtos.LoadRecordDto import LoadRecordDto
+from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.manifest.RunManifest import RunManifest
-from reldoc.framework.etl.manifest.RunStatus import RunStatus
 from reldoc.framework.etl.parquet.FileHash import FileHash
-from reldoc.framework.etl.pipeline.PipelineStage import PipelineStage
+from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Sequence

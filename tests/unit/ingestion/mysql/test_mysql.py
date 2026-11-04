@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy.dialects import mysql
 from sqlalchemy.schema import CreateTable
 
-from reldoc.framework.core.config.Target import Target
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
+from reldoc.framework.core.config.enums.Target import Target
+from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.ingestion.mysql.MySQLLoader import MySQLLoader
 from reldoc.ingestion.mysql.MySQLLoadPlan import MySQLLoadPlan
 from reldoc.ingestion.mysql.MySQLSchema import MySQLSchema

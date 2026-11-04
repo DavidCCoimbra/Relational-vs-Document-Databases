@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
-from reldoc.benchmark.measurement.OperationSummaryDto import OperationSummaryDto
+from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
-from reldoc.benchmark.states.StateChangeBase import StateChangeBase
+from reldoc.benchmark.states.abstracts.StateChangeBase import StateChangeBase
+from reldoc.benchmark.states.dtos.StateRunDto import StateRunDto
 from reldoc.benchmark.states.StateMeasurement import StateMeasurement
-from reldoc.benchmark.states.StateRunDto import StateRunDto
 from reldoc.benchmark.states.StateSummarizer import StateSummarizer
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.workload.concurrency.Contention import Contention
 
 

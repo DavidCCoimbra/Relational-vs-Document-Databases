@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from reldoc.credits.CreditType import CreditType
-from reldoc.credits.Gender import Gender
+from reldoc.credits.enums.CreditType import CreditType
+from reldoc.credits.enums.Gender import Gender
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
 from reldoc.credits.mongo.PeopleCollection import PeopleCollection
 

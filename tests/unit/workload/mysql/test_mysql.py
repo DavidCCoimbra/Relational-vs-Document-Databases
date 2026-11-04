@@ -10,9 +10,9 @@ from sqlalchemy.exc import DBAPIError
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.model.Ids import MovieId, UserId
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
-from reldoc.workload.model.queries.MovieSort import MovieSort
-from reldoc.workload.mysql.MySQLErrorCode import MySQLErrorCode
+from reldoc.workload.mysql.enums.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper

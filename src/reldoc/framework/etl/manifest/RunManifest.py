@@ -4,11 +4,11 @@ import json
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from reldoc.framework.etl.manifest.InputFileDto import InputFileDto
+from reldoc.framework.etl.manifest.dtos.InputFileDto import InputFileDto
+from reldoc.framework.etl.manifest.dtos.LoadRecordDto import LoadRecordDto
+from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.manifest.LibraryVersions import LibraryVersions
-from reldoc.framework.etl.manifest.LoadRecordDto import LoadRecordDto
-from reldoc.framework.etl.manifest.RunStatus import RunStatus
-from reldoc.framework.etl.parquet.StoredTableDto import StoredTableDto
+from reldoc.framework.etl.parquet.dtos.StoredTableDto import StoredTableDto
 from reldoc.framework.etl.quality.GateReport import GateReport
 
 if TYPE_CHECKING:
@@ -16,9 +16,9 @@ if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
 
-    from reldoc.framework.core.config.DataLevel import DataLevel
-    from reldoc.framework.core.config.Target import Target
-    from reldoc.framework.etl.pipeline.PipelineStage import PipelineStage
+    from reldoc.framework.core.config.enums.DataLevel import DataLevel
+    from reldoc.framework.core.config.enums.Target import Target
+    from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 
 
 @dataclass(slots=True)

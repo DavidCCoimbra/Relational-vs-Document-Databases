@@ -6,14 +6,14 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, ClassVar, override
 
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
-from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
-from reldoc.extras.benchmark.concurrency.SettleOutcomeDto import SettleOutcomeDto
-from reldoc.extras.benchmark.concurrency.SettleRoundDto import SettleRoundDto
+from reldoc.extras.benchmark.concurrency.dtos.SettleOutcomeDto import SettleOutcomeDto
+from reldoc.extras.benchmark.concurrency.dtos.SettleRoundDto import SettleRoundDto
 
 if TYPE_CHECKING:
     from reldoc.bootstrap.Workbench import Workbench

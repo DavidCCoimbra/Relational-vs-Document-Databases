@@ -11,6 +11,8 @@ To add a command: create it in a subpackage and add it to `COMMANDS`.
 - `data/`, `measure/`, `tuning/`: the commands, by purpose. The commands of the extras live in
   `reldoc.extras.console` and are registered here too: the console is the only part of the core
   that may know the extras.
+
+Its supporting types live in `abstracts/`.
 """
 
 from __future__ import annotations
@@ -39,7 +41,7 @@ from reldoc.extras.console.measure.PreflightCommand import PreflightCommand
 from reldoc.extras.console.measure.SettleCommand import SettleCommand
 
 if TYPE_CHECKING:
-    from reldoc.console.CommandBase import CommandBase
+    from reldoc.console.abstracts.CommandBase import CommandBase
 
 __all__ = ["COMMANDS", "run"]
 

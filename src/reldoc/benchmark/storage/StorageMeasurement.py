@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
-from reldoc.benchmark.storage.StorageOutcomeDto import StorageOutcomeDto
+from reldoc.benchmark.storage.dtos.StorageOutcomeDto import StorageOutcomeDto
 
 if TYPE_CHECKING:
     from reldoc.bootstrap.Workbench import Workbench

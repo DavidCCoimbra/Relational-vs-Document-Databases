@@ -12,7 +12,7 @@ from sqlalchemy.pool import QueuePool
 from reldoc.framework.core.config.MongoSettings import MongoSettings
 from reldoc.framework.core.config.MySQLSettings import MySQLSettings
 from reldoc.framework.core.Project import Project
-from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
+from reldoc.framework.infrastructure.connections.abstracts.ConnectionBase import ConnectionBase
 from reldoc.framework.infrastructure.connections.MongoConnection import MongoConnection
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
 

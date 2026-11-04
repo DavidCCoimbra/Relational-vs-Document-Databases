@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
 from reldoc.benchmark.reporting.ManifestFile import ManifestFile
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.preflight.PreflightChecker import PreflightChecker
 
 if TYPE_CHECKING:

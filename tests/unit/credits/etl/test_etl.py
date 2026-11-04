@@ -6,12 +6,12 @@ import pandas as pd
 import pytest
 
 from reldoc.credits.CreditRules import CreditRules
+from reldoc.credits.enums.Gender import Gender
 from reldoc.credits.etl.BuildCreditsTransformer import BuildCreditsTransformer
 from reldoc.credits.etl.CreditsExtractor import CreditsExtractor
 from reldoc.credits.etl.CreditsParser import CreditsParser, CreditsRow
 from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
-from reldoc.credits.Gender import Gender
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
 from reldoc.framework.etl.contracts.RunContext import RunContext
 
 if TYPE_CHECKING:

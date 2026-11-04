@@ -6,8 +6,8 @@ from sqlalchemy import TextClause, text
 
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
-from reldoc.workload.model.queries.MovieSort import MovieSort
-from reldoc.workload.mysql.SqlStatementDto import SqlStatementDto
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
+from reldoc.workload.mysql.dtos.SqlStatementDto import SqlStatementDto
 
 if TYPE_CHECKING:
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery

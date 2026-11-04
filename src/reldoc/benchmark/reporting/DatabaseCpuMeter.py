@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
 
 type CpuMeter = Callable[[], int | None]
 

@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, ClassVar, override
 from sqlalchemy import func, insert, select, text
 from sqlalchemy.schema import CreateTable
 
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.ingestion.batch.BatchLoaderBase import BatchLoaderBase
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
+from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.ingestion.mysql.MySQLLoadPlan import MySQLLoadPlan
 from reldoc.ingestion.mysql.MySQLSchema import MySQLSchema
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from sqlalchemy import TextClause
     from sqlalchemy.engine import Engine
 
-    from reldoc.framework.etl.batches.TablePlanDto import Row, TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

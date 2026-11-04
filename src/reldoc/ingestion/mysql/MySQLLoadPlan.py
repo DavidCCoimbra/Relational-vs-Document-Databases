@@ -8,7 +8,7 @@ from reldoc.ingestion.batch.LoadPlanBase import LoadPlanBase
 from reldoc.ratings.mysql.RatingsRows import RatingsRows
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

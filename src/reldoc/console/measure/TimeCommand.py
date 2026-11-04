@@ -5,14 +5,14 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasurement
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
-from reldoc.framework.core.config.Target import Target
+from reldoc.console.abstracts.CommandBase import CommandBase
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 
 if TYPE_CHECKING:
     import argparse
 
-    from reldoc.benchmark.timing.TimingSummaryDto import TimingSummaryDto
+    from reldoc.benchmark.timing.dtos.TimingSummaryDto import TimingSummaryDto
     from reldoc.framework.core.config.Settings import Settings
 
 

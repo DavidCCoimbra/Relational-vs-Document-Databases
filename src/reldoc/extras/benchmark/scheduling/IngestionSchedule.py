@@ -4,7 +4,7 @@ import random
 from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
-from reldoc.extras.benchmark.scheduling.PlannedIngestionRunDto import PlannedIngestionRunDto
+from reldoc.extras.benchmark.scheduling.dtos.PlannedIngestionRunDto import PlannedIngestionRunDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

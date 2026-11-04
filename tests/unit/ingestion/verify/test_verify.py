@@ -4,15 +4,15 @@ import json
 from typing import TYPE_CHECKING, override
 from unittest.mock import MagicMock
 
+from reldoc.ingestion.verify.contracts.IVerifyReader import IVerifyReader
 from reldoc.ingestion.verify.DatabaseVerifier import DatabaseVerifier
-from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
 from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
 
-    from reldoc.ingestion.verify.IVerifyReader import MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
 
 TOTALS: dict[str, Totals] = {
     "by_movie": {862: (2, 9.0)},

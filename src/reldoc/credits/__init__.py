@@ -12,4 +12,6 @@ them is the most expensive step of the ETL and the one that runs in parallel.
 - `etl/`: extractor, parser and transformers for this source.
 - `mysql/`: schema and the conversion of the Parquet into rows.
 - `mongo/`: `$jsonSchema` validators and the conversion of the Parquet into documents.
+
+Its supporting types live in `enums/`.
 """

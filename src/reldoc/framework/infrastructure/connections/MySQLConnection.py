@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from sqlalchemy import MetaData, create_engine
 
-from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
+from reldoc.framework.infrastructure.connections.abstracts.ConnectionBase import ConnectionBase
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine

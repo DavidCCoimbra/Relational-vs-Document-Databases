@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from reldoc.workload.improvements.Improvement import Improvement
+from reldoc.workload.improvements.enums.Improvement import Improvement
 
 if TYPE_CHECKING:
     from collections.abc import Collection

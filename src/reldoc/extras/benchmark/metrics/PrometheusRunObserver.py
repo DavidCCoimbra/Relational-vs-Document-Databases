@@ -11,7 +11,7 @@ from prometheus_client import (
     start_http_server,
 )
 
-from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
 from reldoc.framework.core.Project import Project
 
 _P = Project.NAME

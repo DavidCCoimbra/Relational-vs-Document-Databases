@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
-from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 
 if TYPE_CHECKING:

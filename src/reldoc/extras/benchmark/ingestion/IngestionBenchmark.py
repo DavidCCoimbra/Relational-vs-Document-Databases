@@ -5,7 +5,7 @@ import time
 from typing import TYPE_CHECKING
 
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
-from reldoc.extras.benchmark.ingestion.IngestionSampleDto import IngestionSampleDto
+from reldoc.extras.benchmark.ingestion.dtos.IngestionSampleDto import IngestionSampleDto
 from reldoc.extras.benchmark.measurement.TimedLoad import TimedLoad
 
 if TYPE_CHECKING:
@@ -13,7 +13,9 @@ if TYPE_CHECKING:
 
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
-    from reldoc.extras.benchmark.scheduling.PlannedIngestionRunDto import PlannedIngestionRunDto
+    from reldoc.extras.benchmark.scheduling.dtos.PlannedIngestionRunDto import (
+        PlannedIngestionRunDto,
+    )
     from reldoc.framework.etl.contracts.ILoader import ILoader
     from reldoc.framework.etl.contracts.TableSet import TableSet
 

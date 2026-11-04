@@ -1,11 +1,11 @@
 from dataclasses import asdict
 from typing import Any, Self
 
-from reldoc.bootstrap.EngineKitBase import EngineKitBase
+from reldoc.bootstrap.abstracts.EngineKitBase import EngineKitBase
 from reldoc.bootstrap.MongoEngineKit import MongoEngineKit
 from reldoc.bootstrap.MySQLEngineKit import MySQLEngineKit
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.core.config.Target import Target
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements

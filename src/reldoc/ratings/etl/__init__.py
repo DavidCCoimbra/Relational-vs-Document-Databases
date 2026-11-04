@@ -11,4 +11,6 @@ What and in what order:
 
 Why: sampling whole users keeps each user's history intact, and the same seed
 always draws the same users, so each level contains the smaller ones.
+
+Its supporting types live in `dtos/`.
 """

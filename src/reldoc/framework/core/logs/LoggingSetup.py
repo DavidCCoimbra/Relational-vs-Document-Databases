@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
-    from reldoc.framework.core.logs.LogLevel import LogLevel
+    from reldoc.framework.core.logs.enums.LogLevel import LogLevel
 
 
 class LoggingSetup:

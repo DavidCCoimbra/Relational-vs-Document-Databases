@@ -6,26 +6,26 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, override
 
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
-from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
 from reldoc.benchmark.states.CatalogWritesMeasurement import CatalogWritesMeasurement
-from reldoc.benchmark.states.StateOutcomeDto import StateOutcomeDto
-from reldoc.benchmark.states.StateRunDto import StateRunDto
+from reldoc.benchmark.states.dtos.StateOutcomeDto import StateOutcomeDto
+from reldoc.benchmark.states.dtos.StateRunDto import StateRunDto
 from reldoc.benchmark.states.StateSummarizer import StateSummarizer
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 
 if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
-    from reldoc.benchmark.scheduling.PlannedStateRunDto import PlannedStateRunDto
-    from reldoc.benchmark.states.RunPlanDto import RunPlanDto
+    from reldoc.benchmark.scheduling.dtos.PlannedStateRunDto import PlannedStateRunDto
+    from reldoc.benchmark.states.abstracts.StateChangeBase import StateChangeBase, Stores
+    from reldoc.benchmark.states.dtos.RunPlanDto import RunPlanDto
     from reldoc.benchmark.states.State import State
-    from reldoc.benchmark.states.StateChangeBase import StateChangeBase, Stores
     from reldoc.bootstrap.Workbench import Workbench
 
 logger = logging.getLogger(__name__)

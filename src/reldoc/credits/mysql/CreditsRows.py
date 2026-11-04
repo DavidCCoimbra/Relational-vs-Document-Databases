@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
 from reldoc.framework.etl.steps.DriverRows import DriverRows
 
 if TYPE_CHECKING:

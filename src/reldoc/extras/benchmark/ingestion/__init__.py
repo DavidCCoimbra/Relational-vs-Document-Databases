@@ -8,4 +8,6 @@ measurement's report.
 sequential. The outcome is an `IngestionOutcomeDto`.
 Why: a wrong count would look fast, so it stops the measurement; the report is saved even when
 a run fails.
+
+Its supporting types live in `dtos/`.
 """

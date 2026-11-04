@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
-from reldoc.extras.benchmark.preflight.PreconditionDto import PreconditionDto
+from reldoc.extras.benchmark.preflight.dtos.PreconditionDto import PreconditionDto
 from reldoc.framework.core.config.AppSettings import AppSettings
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 
 if TYPE_CHECKING:

@@ -4,19 +4,19 @@ import time
 from dataclasses import asdict
 from typing import TYPE_CHECKING, ClassVar, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.extras.benchmark.thresholds.BatchSizeSweep import BatchSizeSweep
+from reldoc.extras.benchmark.thresholds.dtos.ThresholdOutcomeDto import ThresholdOutcomeDto
 from reldoc.extras.benchmark.thresholds.ParseSweep import ParseSweep
-from reldoc.extras.benchmark.thresholds.ThresholdOutcomeDto import ThresholdOutcomeDto
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.extras.benchmark.thresholds.BatchSampleDto import BatchSampleDto
+    from reldoc.extras.benchmark.thresholds.dtos.BatchSampleDto import BatchSampleDto
     from reldoc.framework.etl.contracts.ILoader import ILoader
 
 

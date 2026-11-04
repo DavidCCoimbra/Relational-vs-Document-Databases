@@ -8,7 +8,7 @@ from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
 from reldoc.workload.contracts.IMovieReader import IMovieReader
 from reldoc.workload.errors.NotFoundError import NotFoundError
-from reldoc.workload.model.queries.MovieSort import MovieSort
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.mongo.MongoDocumentMapper import MongoDocumentMapper
 from reldoc.workload.mongo.MongoPipelines import MongoPipelines
 

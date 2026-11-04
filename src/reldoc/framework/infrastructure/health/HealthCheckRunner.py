@@ -9,8 +9,10 @@ from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthC
 
 if TYPE_CHECKING:
     from reldoc.framework.core.config.Settings import Settings
-    from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
-    from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
+    from reldoc.framework.infrastructure.health.abstracts.HealthCheckBase import HealthCheckBase
+    from reldoc.framework.infrastructure.health.dtos.HealthCheckStatusDto import (
+        HealthCheckStatusDto,
+    )
 
 
 class HealthCheckRunner:

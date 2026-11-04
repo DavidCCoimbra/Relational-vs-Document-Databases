@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, override
 
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.framework.core.config.RedisSettings import RedisSettings
 from reldoc.extras.framework.infrastructure.connections.RedisConnection import RedisConnection
 from reldoc.extras.framework.infrastructure.health.RedisHealthCheck import RedisHealthCheck

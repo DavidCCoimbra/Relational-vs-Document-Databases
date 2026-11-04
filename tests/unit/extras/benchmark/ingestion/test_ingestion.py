@@ -4,15 +4,15 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
+from reldoc.extras.benchmark.ingestion.dtos.IngestionSampleDto import IngestionSampleDto
 from reldoc.extras.benchmark.ingestion.IngestionBenchmark import IngestionBenchmark
-from reldoc.extras.benchmark.ingestion.IngestionSampleDto import IngestionSampleDto
 from reldoc.extras.benchmark.ingestion.IngestionSummarizer import IngestionSummarizer
 from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.PipelineError import PipelineError
 from reldoc.framework.etl.contracts.ILoader import ILoader
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
+from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

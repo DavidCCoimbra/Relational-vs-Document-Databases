@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
+from reldoc.framework.infrastructure.health.abstracts.HealthCheckBase import HealthCheckBase
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine

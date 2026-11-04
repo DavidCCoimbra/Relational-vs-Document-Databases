@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, ClassVar
 import pandas as pd
 
 from reldoc.framework.core.errors.PipelineError import PipelineError
+from reldoc.framework.etl.parquet.dtos.StoredTableDto import StoredTableDto
 from reldoc.framework.etl.parquet.FileHash import FileHash
-from reldoc.framework.etl.parquet.StoredTableDto import StoredTableDto
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

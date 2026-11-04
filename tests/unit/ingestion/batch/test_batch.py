@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-from reldoc.framework.core.config.Target import Target
-from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+from reldoc.framework.core.config.enums.Target import Target
+from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
 from reldoc.ingestion.batch.BatchLoaderBase import BatchLoaderBase
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from reldoc.framework.etl.batches.TablePlanDto import Row
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import Row
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

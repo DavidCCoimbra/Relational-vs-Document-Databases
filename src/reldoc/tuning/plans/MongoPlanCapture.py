@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, override
 
-from reldoc.tuning.plans.IPlanCapture import IPlanCapture
+from reldoc.tuning.plans.contracts.IPlanCapture import IPlanCapture
 from reldoc.tuning.plans.MongoExplainSummary import MongoExplainSummary
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
 
@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from pymongo.database import Database
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
+    from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
-    from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IMovieReader import IMovieReader
 
 

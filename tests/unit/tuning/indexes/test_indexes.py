@@ -6,8 +6,8 @@ import pytest
 
 from reldoc.ingestion.mongo.MongoLoadPlan import MongoLoadPlan
 from reldoc.ingestion.mysql.MySQLSchema import MySQLSchema
+from reldoc.tuning.indexes.enums.IndexGroupId import IndexGroupId
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
-from reldoc.tuning.indexes.IndexGroupId import IndexGroupId
 from reldoc.tuning.indexes.MongoIndexManager import MongoIndexManager
 from reldoc.tuning.indexes.MySQLIndexManager import MySQLIndexManager
 

@@ -6,10 +6,10 @@ from typing import ClassVar
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.SettingsConfig import SettingsConfig
-from reldoc.framework.core.config.Target import Target
-from reldoc.framework.core.logs.LogLevel import LogLevel
+from reldoc.framework.core.logs.enums.LogLevel import LogLevel
 
 
 class AppSettings(BaseSettings):

@@ -4,9 +4,9 @@ import sys
 from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.reporting.ManifestFile import ManifestFile
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.ingestion.sample.SampleChecker import SampleChecker
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
 
 if TYPE_CHECKING:
     import argparse

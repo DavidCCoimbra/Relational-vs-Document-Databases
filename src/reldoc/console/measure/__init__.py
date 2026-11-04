@@ -7,4 +7,6 @@ and the output.
 - `BenchImprovementsCommand` (`bench-improvements`): the query and schema improvements.
 - `StateBenchCommandBase`: the shared arguments and report of the last two.
 - `StorageCommand` (`storage`): how much space data and indexes take.
+
+Its supporting types live in `abstracts/`.
 """

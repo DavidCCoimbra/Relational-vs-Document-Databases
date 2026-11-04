@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.enums.DataLevel import DataLevel
 from reldoc.framework.etl.contracts.RunContext import RunContext
 from reldoc.framework.etl.steps.DriverRows import DriverRows
 from reldoc.framework.etl.steps.KeepTablesTransformer import KeepTablesTransformer

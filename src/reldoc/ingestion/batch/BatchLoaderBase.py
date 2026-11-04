@@ -9,7 +9,7 @@ from reldoc.framework.etl.contracts.ILoader import ILoader
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from reldoc.framework.etl.batches.TablePlanDto import Row, TablePlanDto
+    from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 

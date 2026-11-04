@@ -6,25 +6,25 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
-from reldoc.benchmark.concurrency.ConcurrencyOutcomeDto import ConcurrencyOutcomeDto
-from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.dtos.ConcurrencyOutcomeDto import ConcurrencyOutcomeDto
+from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.ConcurrencySchedule import ConcurrencySchedule
-from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.config.enums.Target import Target
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
-    from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
-    from reldoc.benchmark.metrics.IRunObserver import IRunObserver
+    from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
+    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.bootstrap.Workbench import Workbench
     from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 

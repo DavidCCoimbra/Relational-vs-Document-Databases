@@ -4,13 +4,13 @@ import random
 from typing import TYPE_CHECKING
 
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
-from reldoc.benchmark.scheduling.PlannedStateRunDto import PlannedStateRunDto
+from reldoc.benchmark.scheduling.dtos.PlannedStateRunDto import PlannedStateRunDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.benchmark.states.State import State
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
 
 
 class StateSchedule:

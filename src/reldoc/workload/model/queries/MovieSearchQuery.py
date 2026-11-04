@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
-from reldoc.workload.model.queries.MovieSort import MovieSort
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 
 
 @dataclass(frozen=True, slots=True)

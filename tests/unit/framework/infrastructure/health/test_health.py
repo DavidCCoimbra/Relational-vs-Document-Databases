@@ -11,10 +11,10 @@ from pymongo.errors import ServerSelectionTimeoutError
 from sqlalchemy.exc import OperationalError
 
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
-from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
+from reldoc.framework.infrastructure.connections.abstracts.ConnectionBase import ConnectionBase
+from reldoc.framework.infrastructure.health.abstracts.HealthCheckBase import HealthCheckBase
+from reldoc.framework.infrastructure.health.dtos.HealthCheckStatusDto import HealthCheckStatusDto
 from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
-from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 from reldoc.framework.infrastructure.health.MongoHealthCheck import MongoHealthCheck
 from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
 

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.catalog.etl.CleanMoviesTransformer import CleanMoviesTransformer
 from reldoc.catalog.etl.TmdbExtractor import TmdbExtractor
-from reldoc.extras.ingestion.sample.SampleStatsDto import SampleStatsDto
+from reldoc.extras.ingestion.sample.dtos.SampleStatsDto import SampleStatsDto
 from reldoc.framework.etl.contracts.RunContext import RunContext
 from reldoc.ratings.etl.MovieLensExtractor import MovieLensExtractor
 from reldoc.ratings.etl.RatingLinker import RatingLinker
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
     import pandas as pd
 
-    from reldoc.framework.core.config.DataLevel import DataLevel
+    from reldoc.framework.core.config.enums.DataLevel import DataLevel
     from reldoc.framework.core.config.Settings import Settings
 
 

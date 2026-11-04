@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.benchmark.concurrency.ConcurrencyMeasurement import ConcurrencyMeasurement
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.concurrency.ThreadClientExecution import ThreadClientExecution
 from reldoc.extras.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements

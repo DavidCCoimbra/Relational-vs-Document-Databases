@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING, Any, override
 
 from sqlalchemy import event
 
-from reldoc.tuning.plans.IPlanCapture import IPlanCapture
+from reldoc.tuning.plans.contracts.IPlanCapture import IPlanCapture
 from reldoc.tuning.plans.PlannedOperations import PlannedOperations
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
-    from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+    from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IMovieReader import IMovieReader
 
 

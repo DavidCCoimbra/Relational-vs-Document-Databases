@@ -5,18 +5,18 @@ import time
 from datetime import date
 from typing import TYPE_CHECKING, ClassVar, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
-from reldoc.benchmark.measurement.SampleDto import SampleDto
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
-from reldoc.workload.model.commands.CastCreditDto import CastCreditDto
-from reldoc.workload.model.commands.GenreDto import GenreDto
+from reldoc.workload.model.commands.dtos.CastCreditDto import CastCreditDto
+from reldoc.workload.model.commands.dtos.GenreDto import GenreDto
 from reldoc.workload.model.Ids import GenreId, MovieId
 
 if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
-    from reldoc.benchmark.measurement.OperationSummaryDto import OperationSummaryDto
+    from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.model.Ids import PersonId
 

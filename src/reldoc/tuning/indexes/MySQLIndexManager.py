@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, override
 
 from sqlalchemy import text
 
-from reldoc.tuning.indexes.IIndexManager import IIndexManager
+from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 
 if TYPE_CHECKING:

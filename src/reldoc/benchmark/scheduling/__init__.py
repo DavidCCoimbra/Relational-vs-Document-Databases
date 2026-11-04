@@ -5,4 +5,6 @@ database first half of the time, a seed per run. `ConcurrencySchedule` and `Stat
 the runs (`PlannedConcurrencyRunDto`, `PlannedStateRunDto`) from a seed.
 Why: machine drift and cache warmth must affect both databases alike, and a seeded order can be
 repeated exactly.
+
+Its supporting types live in `dtos/`.
 """

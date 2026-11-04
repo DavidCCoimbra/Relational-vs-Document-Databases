@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.bootstrap.Workbench import Workbench
-from reldoc.console.CommandBase import CommandBase
+from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 
 if TYPE_CHECKING:

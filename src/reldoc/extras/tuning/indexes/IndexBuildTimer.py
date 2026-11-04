@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-    from reldoc.tuning.indexes.IIndexManager import IIndexManager
+    from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
 
 
 class IndexBuildTimer:

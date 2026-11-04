@@ -10,4 +10,6 @@ immutable, so a run never changes its configuration halfway.
 - `SettingsConfig`: the reading rules all the sections share.
 - `Target`: the two databases being compared.
 - `DataLevel`: the dataset size (100k, 1m, 10m, full).
+
+Its supporting types live in `enums/`.
 """

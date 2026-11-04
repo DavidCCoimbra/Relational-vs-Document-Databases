@@ -4,7 +4,7 @@ import time
 from typing import TYPE_CHECKING
 
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
-from reldoc.extras.benchmark.measurement.TimedLoadDto import TimedLoadDto
+from reldoc.extras.benchmark.measurement.dtos.TimedLoadDto import TimedLoadDto
 from reldoc.framework.core.bench.Stopwatch import Stopwatch
 from reldoc.framework.core.errors.PipelineError import PipelineError
 

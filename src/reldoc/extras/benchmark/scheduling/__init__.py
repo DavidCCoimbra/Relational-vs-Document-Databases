@@ -4,4 +4,6 @@ What: `IngestionSchedule` builds the ingestion runs (`PlannedIngestionRunDto`), 
 parallel in balanced blocks; `BatchSchedule` shuffles every batch size and worker count per
 round. Both from a seed.
 Why: machine drift must not favour one database, mode or batch size over another.
+
+Its supporting types live in `dtos/`.
 """

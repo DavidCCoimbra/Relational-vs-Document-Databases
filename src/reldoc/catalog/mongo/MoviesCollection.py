@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from bson import Int64
 
-from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
 from reldoc.framework.etl.steps.DriverRows import DriverRows
 
 if TYPE_CHECKING:

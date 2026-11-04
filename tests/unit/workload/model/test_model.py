@@ -7,8 +7,8 @@ import pytest
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
 from reldoc.workload.model.Ids import MovieId, UserId
+from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
-from reldoc.workload.model.queries.MovieSort import MovieSort
 from reldoc.workload.model.Rating import Rating
 from reldoc.workload.model.RatingAverage import RatingAverage
 

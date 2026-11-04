@@ -3,15 +3,15 @@ from __future__ import annotations
 import argparse
 from typing import TYPE_CHECKING, ClassVar
 
+from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.core.config.Target import Target
 from reldoc.framework.core.logs.LoggingSetup import LoggingSetup
 from reldoc.framework.core.Project import Project
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.console.CommandBase import CommandBase
+    from reldoc.console.abstracts.CommandBase import CommandBase
 
 
 class Kernel:

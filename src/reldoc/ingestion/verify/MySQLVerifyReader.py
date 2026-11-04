@@ -5,14 +5,14 @@ from typing import TYPE_CHECKING, Any, override
 from sqlalchemy import text
 
 from reldoc.credits.CreditRules import CreditRules
-from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
+from reldoc.ingestion.verify.contracts.IVerifyReader import IVerifyReader
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sqlalchemy.engine import Connection, Engine
 
-    from reldoc.ingestion.verify.IVerifyReader import MovieFields, Totals
+    from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
 
 
 class MySQLVerifyReader(IVerifyReader):

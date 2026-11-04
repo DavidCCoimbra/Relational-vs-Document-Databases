@@ -3,15 +3,15 @@ from __future__ import annotations
 import statistics
 from typing import TYPE_CHECKING
 
-from reldoc.benchmark.states.StateSummaryDto import StateSummaryDto
+from reldoc.benchmark.states.dtos.StateSummaryDto import StateSummaryDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
+    from reldoc.benchmark.states.dtos.StateRunDto import StateRunDto
     from reldoc.benchmark.states.State import State
-    from reldoc.benchmark.states.StateRunDto import StateRunDto
-    from reldoc.framework.core.config.Target import Target
+    from reldoc.framework.core.config.enums.Target import Target
 
 
 class StateSummarizer:

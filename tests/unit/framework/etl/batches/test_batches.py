@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from reldoc.framework.etl.batches.BatchWriter import BatchWriter
-from reldoc.framework.etl.batches.TablePlanDto import Row, TablePlanDto
+from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

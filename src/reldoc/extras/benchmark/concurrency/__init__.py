@@ -7,4 +7,6 @@ transaction loses updates in both databases and the atomic increment does not
 (`LostUpdateResultDto`). `ThreadClientExecution` runs the clients in this process, which the
 live dashboards need.
 Why: they explain the method and the defence, not the comparison itself.
+
+Its supporting types live in `dtos/`.
 """

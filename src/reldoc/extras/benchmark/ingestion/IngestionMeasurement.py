@@ -3,11 +3,11 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import TYPE_CHECKING, override
 
-from reldoc.benchmark.measurement.IMeasurement import IMeasurement
+from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
+from reldoc.extras.benchmark.ingestion.dtos.IngestionOutcomeDto import IngestionOutcomeDto
 from reldoc.extras.benchmark.ingestion.IngestionBenchmark import IngestionBenchmark
-from reldoc.extras.benchmark.ingestion.IngestionOutcomeDto import IngestionOutcomeDto
 from reldoc.extras.benchmark.ingestion.IngestionSummarizer import IngestionSummarizer
 from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.extras.benchmark.ingestion.IngestionSampleDto import IngestionSampleDto
+    from reldoc.extras.benchmark.ingestion.dtos.IngestionSampleDto import IngestionSampleDto
     from reldoc.framework.etl.contracts.ILoader import ILoader
 
 

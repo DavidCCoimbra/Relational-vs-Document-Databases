@@ -9,4 +9,6 @@ in place. After each state's runs, `CatalogWritesMeasurement` adds and removes r
 with the same cast in both databases, since the client mix never writes movies.
 Why: only what the change touches should differ between the measurements; the databases are
 always restored at the end.
+
+Its supporting types live in `abstracts/`, `dtos/`.
 """

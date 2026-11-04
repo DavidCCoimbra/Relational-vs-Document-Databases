@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, ClassVar, override
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
-from reldoc.tuning.average.IStoredAverage import IStoredAverage
+from reldoc.tuning.average.contracts.IStoredAverage import IStoredAverage
 from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 from reldoc.workload.mongo.MongoPipelines import MongoPipelines
 
