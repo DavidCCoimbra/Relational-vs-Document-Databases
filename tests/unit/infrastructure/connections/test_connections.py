@@ -9,14 +9,14 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.pool import QueuePool
 
-from reldoc.core.config.MongoSettings import MongoSettings
-from reldoc.core.config.MySQLSettings import MySQLSettings
-from reldoc.core.config.RedisSettings import RedisSettings
-from reldoc.core.Project import Project
-from reldoc.infrastructure.connections.Connection import Connection
-from reldoc.infrastructure.connections.MongoConnection import MongoConnection
-from reldoc.infrastructure.connections.MySQLConnection import MySQLConnection
-from reldoc.infrastructure.connections.RedisConnection import RedisConnection
+from reldoc.framework.core.config.MongoSettings import MongoSettings
+from reldoc.framework.core.config.MySQLSettings import MySQLSettings
+from reldoc.framework.core.config.RedisSettings import RedisSettings
+from reldoc.framework.core.Project import Project
+from reldoc.framework.infrastructure.connections.Connection import Connection
+from reldoc.framework.infrastructure.connections.MongoConnection import MongoConnection
+from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
+from reldoc.framework.infrastructure.connections.RedisConnection import RedisConnection
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import URL, Engine
@@ -143,7 +143,9 @@ def engine_kwargs(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         captured.update(kwargs)
         return create_engine(url, **kwargs)
 
-    monkeypatch.setattr("reldoc.infrastructure.connections.MySQLConnection.create_engine", spy)
+    monkeypatch.setattr(
+        "reldoc.framework.infrastructure.connections.MySQLConnection.create_engine", spy
+    )
     return captured
 
 
@@ -207,7 +209,7 @@ def test_mongo_joins_the_replica_set_with_the_settings_credentials(
 ) -> None:
     mongo_client = MagicMock()
     monkeypatch.setattr(
-        "reldoc.infrastructure.connections.MongoConnection.MongoClient", mongo_client
+        "reldoc.framework.infrastructure.connections.MongoConnection.MongoClient", mongo_client
     )
     settings = MongoSettings(replica_set="rs9", auth_source="other", user="me", password="pw")  # type: ignore[arg-type]
 

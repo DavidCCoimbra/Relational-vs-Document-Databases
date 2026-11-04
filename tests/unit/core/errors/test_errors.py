@@ -2,15 +2,15 @@ from __future__ import annotations
 
 import pytest
 
-from reldoc.core.errors.DuplicateRatingError import DuplicateRatingError
-from reldoc.core.errors.DuplicateRecordError import DuplicateRecordError
-from reldoc.core.errors.InvalidValueError import InvalidValueError
-from reldoc.core.errors.NotFoundError import NotFoundError
-from reldoc.core.errors.PipelineError import PipelineError
-from reldoc.core.errors.QualityGateError import QualityGateError
-from reldoc.core.errors.ReldocError import ReldocError
-from reldoc.core.errors.ServiceUnavailableError import ServiceUnavailableError
-from reldoc.core.errors.WorkloadError import WorkloadError
+from reldoc.framework.core.errors.DuplicateRatingError import DuplicateRatingError
+from reldoc.framework.core.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.framework.core.errors.InvalidValueError import InvalidValueError
+from reldoc.framework.core.errors.NotFoundError import NotFoundError
+from reldoc.framework.core.errors.PipelineError import PipelineError
+from reldoc.framework.core.errors.QualityGateError import QualityGateError
+from reldoc.framework.core.errors.ReldocError import ReldocError
+from reldoc.framework.core.errors.ServiceUnavailableError import ServiceUnavailableError
+from reldoc.framework.core.errors.WorkloadError import WorkloadError
 
 _ALL: list[type[ReldocError]] = [
     WorkloadError,

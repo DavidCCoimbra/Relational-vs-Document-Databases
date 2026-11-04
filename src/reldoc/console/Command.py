@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, ClassVar
 if TYPE_CHECKING:
     import argparse
 
-    from reldoc.core.config.Settings import Settings
+    from reldoc.framework.core.config.Settings import Settings
 
 
 class Command(ABC):

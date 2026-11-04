@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from reldoc.core.bench.Stopwatch import Stopwatch
+from reldoc.framework.core.bench.Stopwatch import Stopwatch
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-_CLOCK = "reldoc.core.bench.Stopwatch.perf_counter_ns"
+_CLOCK = "reldoc.framework.core.bench.Stopwatch.perf_counter_ns"
 
 
 def fake_clock(*readings: int) -> Callable[[], int]:

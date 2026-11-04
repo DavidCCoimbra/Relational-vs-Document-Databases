@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from reldoc.core.config.AppSettings import AppSettings
-from reldoc.core.config.DataLevel import DataLevel
-from reldoc.core.config.MongoSettings import MongoSettings
-from reldoc.core.config.MySQLSettings import MySQLSettings
-from reldoc.core.config.RedisSettings import RedisSettings
-from reldoc.core.config.Settings import Settings
-from reldoc.core.config.SettingsConfig import SettingsConfig
-from reldoc.core.config.Target import Target
+from reldoc.framework.core.config.AppSettings import AppSettings
+from reldoc.framework.core.config.DataLevel import DataLevel
+from reldoc.framework.core.config.MongoSettings import MongoSettings
+from reldoc.framework.core.config.MySQLSettings import MySQLSettings
+from reldoc.framework.core.config.RedisSettings import RedisSettings
+from reldoc.framework.core.config.Settings import Settings
+from reldoc.framework.core.config.SettingsConfig import SettingsConfig
+from reldoc.framework.core.config.Target import Target
 
 # --- SettingsConfig -----------------------------------------------------------
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-from reldoc.core.Project import Project
+from reldoc.framework.core.Project import Project
 
 _PYPROJECT = Path(__file__).parents[3] / "pyproject.toml"
 

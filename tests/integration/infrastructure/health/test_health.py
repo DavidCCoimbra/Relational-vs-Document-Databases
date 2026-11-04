@@ -7,15 +7,15 @@ import uuid
 import pytest
 from sqlalchemy import text
 
-from reldoc.core.config.MySQLSettings import MySQLSettings
-from reldoc.core.config.RedisSettings import RedisSettings
-from reldoc.core.config.Settings import Settings
-from reldoc.infrastructure.connections.MongoConnection import MongoConnection
-from reldoc.infrastructure.connections.MySQLConnection import MySQLConnection
-from reldoc.infrastructure.connections.RedisConnection import RedisConnection
-from reldoc.infrastructure.health.HealthCheckRunner import HealthCheckRunner
-from reldoc.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
-from reldoc.infrastructure.health.RedisHealthCheck import RedisHealthCheck
+from reldoc.framework.core.config.MySQLSettings import MySQLSettings
+from reldoc.framework.core.config.RedisSettings import RedisSettings
+from reldoc.framework.core.config.Settings import Settings
+from reldoc.framework.infrastructure.connections.MongoConnection import MongoConnection
+from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
+from reldoc.framework.infrastructure.connections.RedisConnection import RedisConnection
+from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
+from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
+from reldoc.framework.infrastructure.health.RedisHealthCheck import RedisHealthCheck
 
 pytestmark = pytest.mark.integration
 

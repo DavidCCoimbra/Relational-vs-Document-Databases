@@ -11,14 +11,14 @@ from pymongo.errors import ServerSelectionTimeoutError
 from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy.exc import OperationalError
 
-from reldoc.core.config.Settings import Settings
-from reldoc.infrastructure.connections.Connection import Connection
-from reldoc.infrastructure.health.HealthCheck import HealthCheck
-from reldoc.infrastructure.health.HealthCheckRunner import HealthCheckRunner
-from reldoc.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
-from reldoc.infrastructure.health.MongoHealthCheck import MongoHealthCheck
-from reldoc.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
-from reldoc.infrastructure.health.RedisHealthCheck import RedisHealthCheck
+from reldoc.framework.core.config.Settings import Settings
+from reldoc.framework.infrastructure.connections.Connection import Connection
+from reldoc.framework.infrastructure.health.HealthCheck import HealthCheck
+from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
+from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
+from reldoc.framework.infrastructure.health.MongoHealthCheck import MongoHealthCheck
+from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
+from reldoc.framework.infrastructure.health.RedisHealthCheck import RedisHealthCheck
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from redis import Redis
     from sqlalchemy.engine import Engine
 
-_CLOCK = "reldoc.core.bench.Stopwatch.perf_counter_ns"
+_CLOCK = "reldoc.framework.core.bench.Stopwatch.perf_counter_ns"
 
 
 def fake_clock(*readings: int) -> Callable[[], int]:

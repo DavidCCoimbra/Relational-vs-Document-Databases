@@ -119,9 +119,9 @@ layers = [
     "(reldoc.loading) | (reldoc.tuning)",
     "(reldoc.workload)",
     "(reldoc.catalog) | (reldoc.credits) | (reldoc.ratings)",
-    "(reldoc.etl)",
-    "(reldoc.infrastructure)",
-    "reldoc.core",
+    "(reldoc.framework.etl)",
+    "(reldoc.framework.infrastructure)",
+    "reldoc.framework.core",
 ]
 
 # Enable once these modules exist: independence contracts have no optional modules.
