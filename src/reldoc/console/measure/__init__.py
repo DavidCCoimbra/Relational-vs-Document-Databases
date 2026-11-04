@@ -2,7 +2,7 @@
 and the output.
 
 - `BenchConcurrencyCommand` (`bench-concurrency`): concurrent clients against both databases.
-- `BenchAnalyticsCommand` (`bench-analytics`): the analytical queries alone.
+- `TimeCommand` (`time`): the time of each query and write, one call at a time.
 - `BenchIndexesCommand` (`bench-indexes`): each index group, one at a time.
 - `BenchImprovementsCommand` (`bench-improvements`): the query and schema improvements.
 - `StateBenchCommandBase`: the shared arguments and report of the last two.

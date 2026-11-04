@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
+
+from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
+from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasurement
+from reldoc.benchmark.timing.TimedCallDto import TimedCallDto
+from reldoc.benchmark.timing.TimedSteps import TimedSteps
+from reldoc.framework.core.config.Target import Target
+from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+from reldoc.workload.contracts.IProbedStore import IProbedStore
+from reldoc.workload.errors.NotFoundError import NotFoundError
+from reldoc.workload.model.Ids import MovieId, PersonId, UserId
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import pytest
+
+INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31))
+MODULE = QueryTimingMeasurement.__module__
+
+
+def test_the_steps_are_the_eight_reads_then_the_four_writes() -> None:
+    steps = TimedSteps.of(MagicMock(), INPUTS, UserId(9))
+
+    assert [step.operation for step in steps] == [
+        *(f"R{i}" for i in range(1, 9)),
+        *(f"W{i}" for i in range(1, 5)),
+    ]
+
+
+def test_the_writes_prepare_their_user_outside_the_timed_call() -> None:
+    store = MagicMock()
+    steps = {step.operation: step for step in TimedSteps.of(store, INPUTS, UserId(9))}
+
+    assert steps["W1"].setup is not None
+    steps["W1"].setup()
+    store.add_user.assert_called_once_with(UserId(9))
+    store.rate_movie.assert_not_called()
+    assert steps["W4"].setup is not None
+
+
+def test_the_summary_leaves_the_warmup_out_and_sorts_by_operation() -> None:
+    calls = [
+        TimedCallDto(Target.MONGO, "R2", 0, measured=False, elapsed_ms=99.0),
+        *(
+            TimedCallDto(Target.MONGO, "R2", i, measured=True, elapsed_ms=float(i))
+            for i in (1, 2, 3)
+        ),
+        TimedCallDto(Target.MYSQL, "R1", 1, measured=True, elapsed_ms=5.0, database_cpu_ms=2.0),
+    ]
+
+    summaries = QueryTimingMeasurement.summarize(calls)
+
+    assert [(s.operation, s.target) for s in summaries] == [
+        ("R1", Target.MYSQL),
+        ("R2", Target.MONGO),
+    ]
+    assert (summaries[1].runs, summaries[1].p50_ms, summaries[1].p95_ms) == (3, 2.0, 3.0)
+    assert summaries[0].database_cpu_ms == 2.0
+    assert summaries[1].database_cpu_ms is None
+
+
+def recorder(order: list[Target], target: Target) -> Callable[[], list[object]]:
+    def call() -> list[object]:
+        order.append(target)
+        return []
+
+    return call
+
+
+def test_each_run_alternates_the_databases_and_cleans_up_its_user(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    order: list[Target] = []
+    kits = []
+    for target in Target.all():
+        store = MagicMock(spec=IProbedStore)
+        store.ratings_per_year.side_effect = recorder(order, target)
+        store.delete_user.side_effect = [None, NotFoundError.user(0)] * 2
+        kit = MagicMock(target=target)
+        kit.store.return_value = store
+        kits.append(kit)
+    report = MagicMock(path=Path("report.json"), body={})
+    report.__enter__.return_value = report
+    monkeypatch.setattr(f"{MODULE}.MeasurementReport", MagicMock(return_value=report))
+    monkeypatch.setattr(DatabaseCpuMeter, "for_target", lambda *_: lambda: None)
+
+    outcome = QueryTimingMeasurement(MagicMock(kits=kits), runs=2, warmup=0, inputs=INPUTS).run()
+
+    first, second = Target.all()
+    assert order == [first, second, second, first]
+    assert {summary.runs for summary in outcome.summaries} == {2}
+    assert len(outcome.summaries) == 12 * len(kits)

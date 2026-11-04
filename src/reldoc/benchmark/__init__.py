@@ -1,7 +1,8 @@
 """Benchmark: the measurements that compare MySQL and MongoDB, and the evidence of each run.
 
 What: every measurement implements `IMeasurement[T]` and returns an outcome DTO with the path of
-its report: concurrency, index and improvement states, analytics, storage and catalog writes.
+its report: the time of each query, concurrency, index and improvement states, storage and
+catalog writes.
 The time of each load is in the ETL's own manifest; the measurements beyond the assignment
 live in `reldoc.extras`.
 Why: the comparison is only fair if both databases see the same operations, in a balanced
@@ -14,6 +15,6 @@ order, on a known machine; each report saves enough to tell later how the number
 - `concurrency/`: simulated clients against both databases.
 - `states/`: the same cycle before and after each index group or improvement, with the cost
   of adding and removing movies in each.
-- `analytics/`: the ratings per year, on its own.
+- `timing/`: the time of each query and write, one call at a time.
 - `storage/`: the space data and indexes take.
 """

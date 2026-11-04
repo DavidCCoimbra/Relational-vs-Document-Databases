@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from reldoc.benchmark.analytics.AnalyticsSummaryDto import AnalyticsSummaryDto
+    from reldoc.benchmark.timing.TimingSummaryDto import TimingSummaryDto
 
 
 @dataclass(frozen=True, slots=True)
-class AnalyticsOutcomeDto:
-    summaries: list[AnalyticsSummaryDto]
+class QueryTimingOutcomeDto:
+    summaries: list[TimingSummaryDto]
     report_path: Path

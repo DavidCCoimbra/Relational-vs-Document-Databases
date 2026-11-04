@@ -8,12 +8,11 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, slots=True)
-class AnalyticsSummaryDto:
+class TimedCallDto:
     target: Target
-    runs: int
-    p50_ms: float
-    p95_ms: float
-    p99_ms: float
-    min_ms: float
-    max_ms: float
-    database_cpu_ms: float | None
+    operation: str
+    run: int
+    measured: bool
+    elapsed_ms: float
+    database_cpu_ms: float | None = None
+    rows: int | None = None

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help env install up down reset build doctor shell logs data data-check rebuild etl transform load verify sql bench-indexes bench-improvements bench-concurrency bench-analytics storage plans indexes optimize rebuild-optimized format check coverage test-integration ci paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight sample-check measure-all measure-scale measure-drift measure-durability measure-bulk-load measure-level measure-mix measure-seed campaign
+.PHONY: help env install up down reset build doctor shell logs data data-check rebuild etl transform load verify sql bench-indexes bench-improvements bench-concurrency time storage plans indexes optimize rebuild-optimized format check coverage test-integration ci paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight sample-check measure-all measure-scale measure-drift measure-durability measure-bulk-load measure-level measure-mix measure-seed campaign
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -96,6 +96,9 @@ sql: ## Generates sql/schema.sql from the tables in the code
 
 ##@ Workload and measurements
 
+time: ## The time of each query and write in both databases; ARGS="--optimized --detailed"
+	$(BENCH) reldoc time $(ARGS)
+
 bench-indexes: ## Measures each index group, adding them one at a time
 	$(BENCH) reldoc bench-indexes $(ARGS)
 
@@ -104,9 +107,6 @@ bench-improvements: ## Measures the query and schema improvements
 
 bench-concurrency: ## Measures concurrent clients against both databases
 	$(COMPOSE) run --rm --use-aliases bench reldoc bench-concurrency $(ARGS)
-
-bench-analytics: ## Measures R4, ratings per year, on its own; ARGS=--optimized
-	$(COMPOSE) run --rm --use-aliases bench reldoc bench-analytics $(ARGS)
 
 storage: ## Saves how much space data and indexes take, with ARGS="--label baseline"
 	$(BENCH) reldoc storage $(ARGS)

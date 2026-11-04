@@ -22,11 +22,11 @@ from reldoc.console.data.ETLCommand import ETLCommand
 from reldoc.console.data.SchemaSqlCommand import SchemaSqlCommand
 from reldoc.console.data.VerifyCommand import VerifyCommand
 from reldoc.console.Kernel import Kernel
-from reldoc.console.measure.BenchAnalyticsCommand import BenchAnalyticsCommand
 from reldoc.console.measure.BenchConcurrencyCommand import BenchConcurrencyCommand
 from reldoc.console.measure.BenchImprovementsCommand import BenchImprovementsCommand
 from reldoc.console.measure.BenchIndexesCommand import BenchIndexesCommand
 from reldoc.console.measure.StorageCommand import StorageCommand
+from reldoc.console.measure.TimeCommand import TimeCommand
 from reldoc.console.tuning.IndexesCommand import IndexesCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
 from reldoc.console.tuning.PlansCommand import PlansCommand
@@ -57,8 +57,8 @@ COMMANDS: tuple[CommandBase, ...] = (
     BenchIngestCommand(),
     BenchThresholdsCommand(),
     SettleCommand(),
+    TimeCommand(),
     BenchConcurrencyCommand(),
-    BenchAnalyticsCommand(),
     BenchIndexesCommand(),
     IndexBuildsCommand(),
     BenchImprovementsCommand(),

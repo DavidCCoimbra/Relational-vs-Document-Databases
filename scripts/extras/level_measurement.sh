@@ -35,7 +35,7 @@ step 14-ingestion make bench-ingest
 step 15-rebuild-after-ingestion make rebuild
 step 16-settle-baseline make settle
 step 17-concurrency-baseline make bench-concurrency
-step 17b-analytics-baseline make bench-analytics
+step 17b-analytics-baseline make time ARGS="--detailed"
 step 18-lost-update make lost-update
 step 19-verify make verify
 
@@ -52,7 +52,7 @@ step 41-preflight make preflight ARGS="--optimized"
 step 42-storage-optimized make storage ARGS="--label optimized"
 step 43-plans-optimized make plans ARGS="--label optimized --optimized"
 step 44-settle-optimized make settle ARGS="--optimized"
-step 45-analytics-optimized make bench-analytics ARGS="--optimized"
+step 45-analytics-optimized make time ARGS="--optimized --detailed"
 step 62-concurrency-2-cores on_cores 2 make bench-concurrency ARGS="--optimized --blocks 4"
 if [[ "${FOUR_CORES:-0}" == 1 ]]; then
   step 64-concurrency-4-cores on_cores 4 make bench-concurrency ARGS="--optimized --blocks 4"

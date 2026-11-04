@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, ClassVar
+
+from reldoc.benchmark.timing.TimedStepDto import TimedStepDto
+from reldoc.tuning.plans.PlannedOperations import PlannedOperations
+from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
+from reldoc.workload.model.Rating import Rating
+
+if TYPE_CHECKING:
+    from reldoc.tuning.plans.PlanInputsDto import PlanInputsDto
+    from reldoc.workload.contracts.IMovieStore import IMovieStore
+    from reldoc.workload.model.Ids import UserId
+
+
+class TimedSteps:
+    FIRST_RATING: ClassVar[Rating] = Rating(4.0)
+    NEW_RATING: ClassVar[Rating] = Rating(2.5)
+
+    @classmethod
+    def of(cls, store: IMovieStore, inputs: PlanInputsDto, user: UserId) -> list[TimedStepDto]:
+        movie = inputs.movie_id
+        reads = [
+            TimedStepDto(operation, call)
+            for operation, call in PlannedOperations.of(store, inputs).items()
+        ]
+        return [
+            *reads,
+            TimedStepDto(
+                "W1",
+                lambda: store.rate_movie(cls._rating(user, inputs)),
+                setup=lambda: store.add_user(user),
+            ),
+            TimedStepDto("W2", lambda: store.update_rating(user, movie, cls.NEW_RATING)),
+            TimedStepDto("W3", lambda: store.delete_rating(user, movie)),
+            TimedStepDto(
+                "W4",
+                lambda: store.delete_user(user),
+                setup=lambda: store.rate_movie(cls._rating(user, inputs)),
+            ),
+        ]
+
+    @classmethod
+    def _rating(cls, user: UserId, inputs: PlanInputsDto) -> RateMovieCommand:
+        return RateMovieCommand(user, inputs.movie_id, cls.FIRST_RATING, datetime.now(UTC))
