@@ -5,7 +5,7 @@ Why: invalid data stops before it reaches the Parquet set or either database. Th
 generic; each domain declares its own when assembling the gates.
 
 - `QualityCheckBase`: one check on one table; subclasses say what to evaluate.
-- `SchemaCheck`, `NotEmptyCheck`, `RowCountCheck`, `UniqueKeyCheck`, `NotNullCheck`,
+- `NotEmptyCheck`, `RowCountCheck`, `UniqueKeyCheck`, `NotNullCheck`,
   `ReferentialIntegrityCheck`: the available checks.
 - `QualityGate`: runs its checks; `enforce` stops the pipeline when an ERROR check fails.
 - `GateReport`, `CheckResultDto`: what a gate found, recorded in the manifest.

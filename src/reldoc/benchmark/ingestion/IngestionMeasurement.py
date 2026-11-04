@@ -1,22 +1,22 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from dataclasses import asdict
 from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.ingestion.IngestionBenchmark import IngestionBenchmark
 from reldoc.benchmark.ingestion.IngestionOutcomeDto import IngestionOutcomeDto
-from reldoc.benchmark.ingestion.IngestionReport import IngestionReport
+from reldoc.benchmark.ingestion.IngestionSummarizer import IngestionSummarizer
 from reldoc.benchmark.ingestion.IngestionTarget import IngestionTarget
 from reldoc.benchmark.measurement.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
-from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
+from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.IngestionSchedule import IngestionSchedule
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
-from reldoc.ingestion.mysql.BulkLoad import BulkLoad
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from reldoc.benchmark.ingestion.IngestionSampleDto import IngestionSampleDto
     from reldoc.bootstrap.Workbench import Workbench
     from reldoc.framework.etl.contracts.ILoader import ILoader
 
@@ -51,36 +51,33 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
             warmup=self._warmup,
             seed=app.workload_seed,
         )
-        report = IngestionReport(
-            datetime.now(UTC),
-            app.level.value,
-            app.sample_seed,
-            app.workload_seed,
-            app.code_version,
-            {
-                f"{target.name}_{workers}": self._batch_size(target, workers)
-                for target in self._targets
-                for workers in (IngestionSchedule.SEQUENTIAL, *self._modes)
-            },
-            self._pause_s,
-        )
-        report.environment = EnvironmentSnapshot.take()
         meters = {
             target: DatabaseCpuMeter.for_target(workbench, target.target)
             for target in self._targets
         }
-        try:
-            tables = ParquetStore(app.clean_dir).read()
-            benchmark = IngestionBenchmark(self._loader, pause_s=self._pause_s, cpu_meters=meters)
-            benchmark.run(schedule, tables, report)
-            report.status = "succeeded"
-        except Exception as exc:
-            report.status = "failed"
-            report.error = f"{type(exc).__name__}: {exc}"
-            raise
-        finally:
-            path = report.write(app.manifests_dir)
-        return IngestionOutcomeDto(report, path)
+        samples: list[IngestionSampleDto] = []
+        report = MeasurementReport(
+            workbench,
+            "ingestion",
+            batch_sizes={
+                f"{target.name}_{workers}": self._batch_size(target, workers)
+                for target in self._targets
+                for workers in (IngestionSchedule.SEQUENTIAL, *self._modes)
+            },
+            pause_s=self._pause_s,
+        )
+        with report:
+            try:
+                tables = ParquetStore(app.clean_dir).read()
+                benchmark = IngestionBenchmark(
+                    self._loader, pause_s=self._pause_s, cpu_meters=meters
+                )
+                benchmark.run(schedule, tables, samples)
+            finally:
+                summary = IngestionSummarizer.summarize(samples)
+                report.body["samples"] = [asdict(sample) for sample in samples]
+                report.body["summary"] = [asdict(item) for item in summary]
+        return IngestionOutcomeDto(samples, summary, report.path)
 
     def _batch_size(self, target: IngestionTarget, workers: int) -> int:
         app = self._workbench.settings.app
@@ -88,6 +85,5 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
 
     def _loader(self, target: IngestionTarget, workers: int) -> ILoader:
         size = self._batch_size(target, workers)
-        if target.bulk is BulkLoad.NONE:
-            return self._workbench.kit(target.target).loader(batch_size=size, workers=workers)
-        return self._workbench.mysql.loader(batch_size=size, workers=workers, bulk=target.bulk)
+        kit = self._workbench.kit(target.target)
+        return kit.loader(batch_size=size, workers=workers, bulk=target.bulk)

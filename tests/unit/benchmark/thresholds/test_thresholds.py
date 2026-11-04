@@ -8,6 +8,7 @@ from reldoc.benchmark.thresholds.BatchSampleDto import BatchSampleDto
 from reldoc.benchmark.thresholds.BatchSizeSweep import BatchSizeSweep
 from reldoc.benchmark.thresholds.ScaleChoice import ScaleChoice
 from reldoc.framework.core.config.Target import Target
+from reldoc.framework.core.errors.PipelineError import PipelineError
 from reldoc.framework.etl.contracts.ILoader import ILoader
 
 if TYPE_CHECKING:
@@ -77,7 +78,7 @@ def test_the_sweep_saves_after_every_sample_and_alternates_the_targets() -> None
 
 def test_a_short_load_is_refused() -> None:
     sweep = BatchSizeSweep(lambda *_: FakeLoader(2), pause=lambda: None)
-    with pytest.raises(RuntimeError, match="loaded"):
+    with pytest.raises(PipelineError, match="wrong counts"):
         sweep.run({}, targets=Target.all(), batch_sizes=[10], worker_modes=[1], rounds=1, seed=1)
 
 

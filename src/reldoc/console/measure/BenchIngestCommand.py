@@ -4,7 +4,6 @@ import sys
 from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.ingestion.IngestionMeasurement import IngestionMeasurement
-from reldoc.benchmark.ingestion.IngestionSummarizer import IngestionSummarizer
 from reldoc.benchmark.ingestion.IngestionTarget import IngestionTarget
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.CommandBase import CommandBase
@@ -60,7 +59,7 @@ class BenchIngestCommand(CommandBase):
                 pause_s=args.pause,
                 common_batch_size=args.batch_size,
             ).run()
-        for item in IngestionSummarizer.summarize(outcome.report.samples):
+        for item in outcome.summary:
             sys.stdout.write(
                 f"{item.target:<24}{item.workers:>3} workers  {item.runs:>2} runs  "
                 f"min {item.min_s:6.2f}  median {item.median_s:6.2f}  max {item.max_s:6.2f}  "

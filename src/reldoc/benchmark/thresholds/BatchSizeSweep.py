@@ -3,10 +3,10 @@ from __future__ import annotations
 import statistics
 from typing import TYPE_CHECKING
 
+from reldoc.benchmark.measurement.TimedLoad import TimedLoad
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
 from reldoc.benchmark.scheduling.BatchSchedule import BatchSchedule
 from reldoc.benchmark.thresholds.BatchSampleDto import BatchSampleDto
-from reldoc.framework.core.bench.Stopwatch import Stopwatch
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -45,20 +45,14 @@ class BatchSizeSweep:
             batch_sizes, worker_modes, rounds=rounds, seed=seed
         ):
             for position, target in enumerate(BalancedOrder.alternated(targets, round_index)):
-                loader = self._factory(target, workers, size)
-                loader.prepare(tables)
-                self._pause()
-                with Stopwatch() as sw:
-                    loader.load()
-                counts, expected = dict(loader.count()), dict(loader.expected_counts(tables))
-                if counts != expected:
-                    msg = (
-                        f"{target} with batch {size} and {workers} workers"
-                        f" loaded {counts}, not {expected}"
-                    )
-                    raise RuntimeError(msg)
+                timed = TimedLoad.run(
+                    self._factory(target, workers, size),
+                    tables,
+                    label=f"{target} with batch {size} and {workers} workers",
+                    pause=self._pause,
+                )
                 samples.append(
-                    BatchSampleDto(round_index, size, workers, target, position, sw.elapsed_ns)
+                    BatchSampleDto(round_index, size, workers, target, position, timed.elapsed_ns)
                 )
                 if self._on_sample is not None:
                     self._on_sample(samples)

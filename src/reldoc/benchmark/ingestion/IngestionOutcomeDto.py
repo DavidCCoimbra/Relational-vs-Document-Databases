@@ -6,10 +6,12 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from reldoc.benchmark.ingestion.IngestionReport import IngestionReport
+    from reldoc.benchmark.ingestion.IngestionSampleDto import IngestionSampleDto
+    from reldoc.benchmark.ingestion.ModeSummaryDto import ModeSummaryDto
 
 
 @dataclass(frozen=True, slots=True)
 class IngestionOutcomeDto:
-    report: IngestionReport
+    samples: list[IngestionSampleDto]
+    summary: list[ModeSummaryDto]
     report_path: Path

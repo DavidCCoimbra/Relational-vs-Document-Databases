@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import json
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
+from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
 from reldoc.benchmark.reporting.ManifestFile import ManifestFile
+from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.framework.core.Project import Project
 
 if TYPE_CHECKING:
@@ -39,3 +42,24 @@ def test_cpu_lists_expand_ranges() -> None:
 
 def test_the_cpu_variables_carry_the_project_prefix() -> None:
     assert f"{Project.NAME.upper()}_DB_CPUS" == EnvironmentSnapshot.DB_CPUS_VARIABLE
+
+
+def test_a_report_saves_its_progress_then_its_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(EnvironmentSnapshot, "take", lambda: {})
+    monkeypatch.setattr(EngineStateReader, "state", lambda _: {})
+    workbench = MagicMock()
+    workbench.settings.app.manifests_dir = tmp_path
+    report = MeasurementReport(workbench, "thresholds", rounds=4)
+
+    report.body["samples"] = [1]
+    report.save_progress()
+    running = json.loads(report.path.read_text(encoding="utf-8"))
+    with report:
+        report.body["samples"] = [1, 2]
+    finished = json.loads(report.path.read_text(encoding="utf-8"))
+
+    assert (running["status"], running["samples"]) == ("running", [1])
+    assert (finished["status"], finished["samples"]) == ("succeeded", [1, 2])
+    assert finished["parameters"] == {"rounds": 4}

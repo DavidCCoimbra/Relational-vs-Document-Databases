@@ -60,8 +60,7 @@ class MongoMovieReader(IMovieReader):
     def user_stats(self, user_id: UserId, *, top_genres: int) -> UserStatsDto:
         user = self._users.find_one({"_id": user_id})
         if user is None:
-            msg = f"user {user_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.user(user_id)
         genres = self._ratings.aggregate(MongoPipelines.favorite_genres(user_id, top=top_genres))
         return MongoDocumentMapper.user_stats(user_id, user, list(genres))
 
@@ -69,8 +68,7 @@ class MongoMovieReader(IMovieReader):
     def movie_page(self, movie_id: MovieId) -> MoviePageDto:
         movie = self._movies.find_one({"_id": movie_id})
         if movie is None:
-            msg = f"movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.movie(movie_id)
         return MongoDocumentMapper.movie_page(movie_id, movie)
 
     @override

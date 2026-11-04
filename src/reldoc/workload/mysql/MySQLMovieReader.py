@@ -60,8 +60,7 @@ class MySQLMovieReader(IMovieReader):
         with self._engine.connect() as connection:
             totals = connection.execute(MySQLQueries.USER_TOTALS, {"user_id": user_id}).first()
             if totals is None:
-                msg = f"user {user_id}"
-                raise NotFoundError(msg)
+                raise NotFoundError.user(user_id)
             genres = connection.execute(
                 MySQLQueries.FAVORITE_GENRES, {"user_id": user_id, "top": top_genres}
             ).all()
@@ -75,8 +74,7 @@ class MySQLMovieReader(IMovieReader):
         with self._engine.connect() as connection:
             movie = connection.execute(MySQLQueries.MOVIE, params).first()
             if movie is None:
-                msg = f"movie {movie_id}"
-                raise NotFoundError(msg)
+                raise NotFoundError.movie(movie_id)
             genres = connection.execute(MySQLQueries.MOVIE_GENRES, params).all()
             main_cast = connection.execute(MySQLQueries.MAIN_CAST, params).all()
             directors = connection.execute(MySQLQueries.DIRECTORS, params).all()
@@ -102,6 +100,5 @@ class MySQLMovieReader(IMovieReader):
         with self._engine.connect() as connection:
             row = connection.execute(MySQLQueries.MOVIE_PAGE, {"movie_id": movie_id}).first()
         if row is None:
-            msg = f"movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.movie(movie_id)
         return MySQLRowMapper.movie_page_from_json(movie_id, row)

@@ -5,7 +5,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, ClassVar, override
 
 from reldoc.benchmark.measurement.IMeasurement import IMeasurement
-from reldoc.benchmark.reporting.ManifestFile import ManifestFile
+from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.thresholds.BatchSizeSweep import BatchSizeSweep
 from reldoc.benchmark.thresholds.ParseSweep import ParseSweep
 from reldoc.benchmark.thresholds.ThresholdOutcomeDto import ThresholdOutcomeDto
@@ -38,18 +38,18 @@ class ThresholdMeasurement(IMeasurement[ThresholdOutcomeDto]):
         workbench, app = self._workbench, self._workbench.settings.app
         tables = ParquetStore(app.clean_dir).read()
         parse = {} if self._skip_parse else ParseSweep.run(workbench.settings, tables)
-        header = {
-            "level": app.level.value,
-            "code_version": app.code_version,
-            "sample_seed": app.sample_seed,
-            "workload_seed": app.workload_seed,
-        }
-        manifest = ManifestFile(app.manifests_dir, "thresholds")
+        report = MeasurementReport(
+            workbench,
+            "thresholds",
+            batch_sizes=list(self._batch_sizes),
+            worker_modes=list(self.BATCH_WORKER_MODES),
+            rounds=self.BATCH_ROUNDS,
+        )
+        report.body.update(parse)
 
         def save_progress(samples: Sequence[BatchSampleDto]) -> None:
-            manifest.save(
-                {"status": "running", **header, "batch_samples": [asdict(s) for s in samples]}
-            )
+            report.body["batch_samples"] = [asdict(sample) for sample in samples]
+            report.save_progress()
 
         def factory(target: Target, workers: int, batch_size: int) -> ILoader:
             return workbench.kit(target).loader(batch_size=batch_size, workers=workers)
@@ -57,24 +57,25 @@ class ThresholdMeasurement(IMeasurement[ThresholdOutcomeDto]):
         sweep = BatchSizeSweep(
             factory, pause=lambda: time.sleep(self.BATCH_PAUSE_S), on_sample=save_progress
         )
-        samples = sweep.run(
-            tables,
-            targets=Target.all(),
-            batch_sizes=self._batch_sizes,
-            worker_modes=self.BATCH_WORKER_MODES,
-            rounds=self.BATCH_ROUNDS,
-            seed=app.workload_seed,
-        )
-        report = {
-            "status": "succeeded",
-            **header,
-            **parse,
-            **{
-                f"batch_size_{target}": BatchSizeSweep.best(samples, workers=1, target=target)
-                for target in Target.all()
-            },
-            "batch_size_common": BatchSizeSweep.best(samples, workers=1),
-            "batch_samples": [asdict(sample) for sample in samples],
-        }
-        manifest.save(report)
-        return ThresholdOutcomeDto(report, manifest.path)
+        with report:
+            samples = sweep.run(
+                tables,
+                targets=Target.all(),
+                batch_sizes=self._batch_sizes,
+                worker_modes=self.BATCH_WORKER_MODES,
+                rounds=self.BATCH_ROUNDS,
+                seed=app.workload_seed,
+            )
+            report.body.update(
+                {
+                    **{
+                        f"batch_size_{target}": BatchSizeSweep.best(
+                            samples, workers=1, target=target
+                        )
+                        for target in Target.all()
+                    },
+                    "batch_size_common": BatchSizeSweep.best(samples, workers=1),
+                    "batch_samples": [asdict(sample) for sample in samples],
+                }
+            )
+        return ThresholdOutcomeDto(report.body, report.path)

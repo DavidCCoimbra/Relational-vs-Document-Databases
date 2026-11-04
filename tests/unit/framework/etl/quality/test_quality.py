@@ -9,7 +9,6 @@ from reldoc.framework.etl.quality.NotNullCheck import NotNullCheck
 from reldoc.framework.etl.quality.QualityGate import QualityGate
 from reldoc.framework.etl.quality.ReferentialIntegrityCheck import ReferentialIntegrityCheck
 from reldoc.framework.etl.quality.RowCountCheck import RowCountCheck
-from reldoc.framework.etl.quality.SchemaCheck import SchemaCheck
 from reldoc.framework.etl.quality.Severity import Severity
 from reldoc.framework.etl.quality.UniqueKeyCheck import UniqueKeyCheck
 
@@ -42,20 +41,6 @@ def test_the_result_keeps_the_severity_of_the_check() -> None:
 
 
 # --- the checks -------------------------------------------------------------
-
-
-def test_schema_passes_with_the_exact_columns_and_types() -> None:
-    dtypes = {str(column): str(dtype) for column, dtype in MOVIES.dtypes.items()}
-
-    assert SchemaCheck("movies", dtypes).check(TABLES).passed is True
-
-
-def test_schema_reports_a_wrong_type_and_an_extra_column() -> None:
-    result = SchemaCheck("movies", {"movie_id": "string"}).check(TABLES)
-
-    assert result.passed is False
-    assert "movie_id" in result.detail
-    assert "title" in result.detail
 
 
 def test_not_empty() -> None:

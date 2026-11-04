@@ -99,8 +99,7 @@ class MySQLMovieWriter(IMovieWriter):
             connection.execute(MySQLQueries.SUBTRACT_USER_RATINGS_FROM_MOVIES, {"user_id": user_id})
             deleted = connection.execute(MySQLQueries.DELETE_USER, {"user_id": user_id})
             if not deleted.rowcount:
-                msg = f"user {user_id}"
-                raise NotFoundError(msg)
+                raise NotFoundError.user(user_id)
 
         self._transaction(operation)
 
@@ -122,8 +121,7 @@ class MySQLMovieWriter(IMovieWriter):
             if self._error_code(exc) == MySQLErrorCode.DUPLICATE_KEY:
                 msg = f"movie {command.movie_id} or one of its credits"
                 raise DuplicateRecordError(msg) from exc
-            msg = f"a person in the cast of movie {command.movie_id}"
-            raise NotFoundError(msg) from exc
+            raise NotFoundError.cast_of(command.movie_id) from exc
 
     def _transaction(self, operation: Callable[[Connection], None]) -> None:
         def attempt() -> None:
@@ -150,14 +148,12 @@ class MySQLMovieWriter(IMovieWriter):
             MySQLQueries.ADJUST_MOVIE_TOTALS, {**params, "movie_id": movie_id}
         )
         if not moved.rowcount:
-            msg = f"movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.movie(movie_id)
         updated = connection.execute(
             MySQLQueries.ADJUST_USER_TOTALS, {**params, "user_id": user_id}
         )
         if not updated.rowcount:
-            msg = f"user {user_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.user(user_id)
 
     @staticmethod
     def _locked_rating(connection: Connection, user_id: UserId, movie_id: MovieId) -> float:
@@ -165,8 +161,7 @@ class MySQLMovieWriter(IMovieWriter):
             MySQLQueries.LOCK_RATING, {"user_id": user_id, "movie_id": movie_id}
         ).scalar()
         if current is None:
-            msg = f"rating of user {user_id} for movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.rating(user_id, movie_id)
         return float(current)
 
     @staticmethod

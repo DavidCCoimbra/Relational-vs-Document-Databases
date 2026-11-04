@@ -42,8 +42,7 @@ class MongoStoreProbe(IStoreProbe):
     def movie_rating_count(self, movie_id: MovieId) -> int:
         row = self._database[MoviesCollection.NAME].find_one({"_id": movie_id}, {"rating_count": 1})
         if row is None:
-            msg = f"movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.movie(movie_id)
         return int(row["rating_count"])
 
     @override

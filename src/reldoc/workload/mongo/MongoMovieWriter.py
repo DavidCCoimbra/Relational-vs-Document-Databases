@@ -77,8 +77,7 @@ class MongoMovieWriter(IMovieWriter):
     @override
     def update_rating(self, user_id: UserId, movie_id: MovieId, rating: Rating) -> None:
         def operation(session: ClientSession) -> None:
-            change = {"$set": {"rating": rating.value}}
-            current = self._previous_rating(session, user_id, movie_id, change)
+            current = self._replace_rating(session, user_id, movie_id, rating)
             self._adjust_totals(session, user_id, movie_id, count=0, delta=rating.value - current)
 
         self._transaction(operation)
@@ -86,7 +85,7 @@ class MongoMovieWriter(IMovieWriter):
     @override
     def delete_rating(self, user_id: UserId, movie_id: MovieId) -> None:
         def operation(session: ClientSession) -> None:
-            current = self._previous_rating(session, user_id, movie_id, None)
+            current = self._remove_rating(session, user_id, movie_id)
             self._adjust_totals(session, user_id, movie_id, count=-1, delta=-current)
 
         self._transaction(operation)
@@ -112,8 +111,7 @@ class MongoMovieWriter(IMovieWriter):
             self._ratings.delete_many(own, session=session)
             deleted = self._users.delete_one({"_id": user_id}, session=session)
             if not deleted.deleted_count:
-                msg = f"user {user_id}"
-                raise NotFoundError(msg)
+                raise NotFoundError.user(user_id)
 
         self._transaction(operation)
 
@@ -126,8 +124,7 @@ class MongoMovieWriter(IMovieWriter):
                 for row in self._people.find({"_id": {"$in": ids}}, session=session)
             }
             if set(ids) - people.keys():
-                msg = f"a person in the cast of movie {command.movie_id}"
-                raise NotFoundError(msg)
+                raise NotFoundError.cast_of(command.movie_id)
             document = MongoDocumentFactory.movie(
                 command, people, stored_average=self._stored_average
             )
@@ -175,28 +172,32 @@ class MongoMovieWriter(IMovieWriter):
         )
         movie = self._movies.update_one({"_id": movie_id}, movie_change, session=session)
         if not movie.matched_count:
-            msg = f"movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.movie(movie_id)
         user_change = {"$inc": {"rating_count": count, "rating_sum": delta}}
         user = self._users.update_one({"_id": user_id}, user_change, session=session)
         if not user.matched_count:
-            msg = f"user {user_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.user(user_id)
 
-    def _previous_rating(
-        self,
-        session: ClientSession,
-        user_id: UserId,
-        movie_id: MovieId,
-        change: dict[str, Any] | None,
+    def _replace_rating(
+        self, session: ClientSession, user_id: UserId, movie_id: MovieId, rating: Rating
     ) -> float:
-        """Applies the change (or deletes, without one) and returns the rating it replaced."""
-        key = {"user_id": user_id, "movie_id": movie_id}
-        if change is None:
-            previous = self._ratings.find_one_and_delete({"_id": key}, session=session)
-        else:
-            previous = self._ratings.find_one_and_update({"_id": key}, change, session=session)
+        previous = self._ratings.find_one_and_update(
+            self._rating_key(user_id, movie_id), {"$set": {"rating": rating.value}}, session=session
+        )
+        return self._rating_of(previous, user_id, movie_id)
+
+    def _remove_rating(self, session: ClientSession, user_id: UserId, movie_id: MovieId) -> float:
+        previous = self._ratings.find_one_and_delete(
+            self._rating_key(user_id, movie_id), session=session
+        )
+        return self._rating_of(previous, user_id, movie_id)
+
+    @staticmethod
+    def _rating_key(user_id: UserId, movie_id: MovieId) -> dict[str, Any]:
+        return {"_id": {"user_id": user_id, "movie_id": movie_id}}
+
+    @staticmethod
+    def _rating_of(previous: MongoDocument | None, user_id: UserId, movie_id: MovieId) -> float:
         if previous is None:
-            msg = f"rating of user {user_id} for movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.rating(user_id, movie_id)
         return float(cast("RatingDocument", previous)["rating"])

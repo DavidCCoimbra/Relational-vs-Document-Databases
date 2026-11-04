@@ -53,3 +53,10 @@ def test_every_error_has_its_own_class_name() -> None:
 
 def test_errors_keep_their_message() -> None:
     assert str(NotFoundError("movie 42")) == "movie 42"
+
+
+def test_the_factories_name_what_was_not_found() -> None:
+    assert str(NotFoundError.movie(42)) == "movie 42"
+    assert str(NotFoundError.user(7)) == "user 7"
+    assert str(NotFoundError.rating(7, 42)) == "rating of user 7 for movie 42"
+    assert str(NotFoundError.cast_of(42)) == "a person in the cast of movie 42"

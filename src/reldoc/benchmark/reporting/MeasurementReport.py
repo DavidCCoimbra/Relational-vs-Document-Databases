@@ -37,6 +37,9 @@ class MeasurementReport:
     def path(self) -> Path:
         return self._manifest.path
 
+    def save_progress(self) -> None:
+        self._manifest.save({"status": "running", "error": None, **self._header, **self.body})
+
     def __enter__(self) -> Self:
         return self
 

@@ -16,6 +16,7 @@ from reldoc.workload.mysql.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
+from reldoc.workload.mysql.MySQLStoreProbe import MySQLStoreProbe
 from reldoc.workload.mysql.RetryPolicy import RetryPolicy
 
 # --- MySQLQueries -----------------------------------------------------------
@@ -230,3 +231,11 @@ def test_the_delay_grows_exponentially_up_to_a_limit() -> None:
 def test_a_policy_without_attempts_is_rejected() -> None:
     with pytest.raises(InvalidValueError):
         RetryPolicy(max_attempts=0)
+
+
+def test_the_mismatch_query_compares_each_table_with_its_own_ratings() -> None:
+    sql = MySQLStoreProbe._mismatches("users", "user_id")
+
+    assert "FROM users t LEFT JOIN" in sql
+    assert "GROUP BY user_id" in sql
+    assert "ON r.user_id = t.user_id" in sql

@@ -32,15 +32,8 @@ class MySQLStoreProbe(IStoreProbe):
     @override
     def total_mismatches(self) -> int:
         query = text(
-            "SELECT"
-            " (SELECT COUNT(*) FROM movies m LEFT JOIN"
-            "  (SELECT movie_id, COUNT(*) c, SUM(rating) s FROM ratings GROUP BY movie_id) r"
-            "  ON r.movie_id = m.movie_id"
-            "  WHERE m.rating_count <> COALESCE(r.c, 0) OR m.rating_sum <> COALESCE(r.s, 0))"
-            " + (SELECT COUNT(*) FROM users u LEFT JOIN"
-            "  (SELECT user_id, COUNT(*) c, SUM(rating) s FROM ratings GROUP BY user_id) r"
-            "  ON r.user_id = u.user_id"
-            "  WHERE u.rating_count <> COALESCE(r.c, 0) OR u.rating_sum <> COALESCE(r.s, 0))"
+            f"SELECT ({self._mismatches('movies', 'movie_id')})"
+            f" + ({self._mismatches('users', 'user_id')})"
         )
         with self._read_engine.connect() as connection:
             return int(connection.execute(query).scalar_one())
@@ -63,8 +56,7 @@ class MySQLStoreProbe(IStoreProbe):
                 text("SELECT rating_count FROM movies WHERE movie_id = :id"), {"id": movie_id}
             ).scalar()
         if value is None:
-            msg = f"movie {movie_id}"
-            raise NotFoundError(msg)
+            raise NotFoundError.movie(movie_id)
         return int(value)
 
     @override
@@ -92,6 +84,15 @@ class MySQLStoreProbe(IStoreProbe):
                     {"id": movie_id},
                 )
             connection.execute(text("DELETE FROM movies WHERE movie_id = :id"), {"id": movie_id})
+
+    @staticmethod
+    def _mismatches(table: str, key: str) -> str:
+        return (
+            f"SELECT COUNT(*) FROM {table} t LEFT JOIN"  # noqa: S608 - fixed names
+            f" (SELECT {key}, COUNT(*) c, SUM(rating) s FROM ratings GROUP BY {key}) r"
+            f" ON r.{key} = t.{key}"
+            " WHERE t.rating_count <> COALESCE(r.c, 0) OR t.rating_sum <> COALESCE(r.s, 0)"
+        )
 
     @override
     def connect(self) -> None:
