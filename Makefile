@@ -23,7 +23,7 @@ help-all: ##! Every command, by section
 
 ##@ Run, in order: every run is a new session; one that stopped halfway resumes (FRESH=1 starts over)
 
-level-1: ##! Class, minutes: build, verify, time every query and write, optimize, time again (MONITORING=1 to watch)
+level-1: ##! Class, minutes: build, verify, compare answers, time every query and write, optimize, again (MONITORING=1 to watch)
 	FRESH=$(FRESH) bash scripts/run.sh 1 $(if $(MONITORING),--monitoring)
 
 level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after (MONITORING=1 to watch)
@@ -44,7 +44,7 @@ level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
 summary: ##! The latest results as tables, also saved as Markdown in data/results
 	$(BENCH) reldoc summary $(ARGS)
 
-figures: ##! The report's figures from the latest results, as PDF and PNG in data/results/figures
+figures: ##! The report's figures from the latest results, as PDF and PNG in data/results
 	$(BENCH) reldoc figures $(ARGS)
 
 ##@ Setup

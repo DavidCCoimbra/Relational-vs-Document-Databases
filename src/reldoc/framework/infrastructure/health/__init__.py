@@ -6,7 +6,7 @@ measured; a store that is down shows as unhealthy instead of crashing the run.
 
 - `HealthCheckBase`: runs a probe and turns the expected failures into an unhealthy status.
 - `MySQLHealthCheck`, `MongoHealthCheck`: the probe of each database.
-- `HealthCheckRunner`: opens the three connections, runs the three checks, closes everything.
+- `HealthCheckRunner`: opens both connections, runs both checks, closes everything.
 - `HealthCheckStatusDto`: the result of one check.
 
 Its supporting types live in `abstracts/`, `dtos/`.

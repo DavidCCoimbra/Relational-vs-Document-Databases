@@ -5,6 +5,9 @@ ratings (sampled to 100,000) and GeoNames cities (to place each user). Both data
 loaded, verified as equivalent, queried (R1 to R9) and written to (W1 to W4), then measured
 before and after the indexes and improvements chosen for each.
 
+This page shows how to run it. [`docs/`](docs/README.md) explains the domain, the architecture,
+the data flow, each layer, the comparison of the two databases, the results and the defence.
+
 ## Setup
 
 Needs Docker, [uv](https://docs.astral.sh/uv/) and Kaggle credentials in `~/.kaggle`.

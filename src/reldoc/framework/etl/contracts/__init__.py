@@ -6,6 +6,7 @@ replaced without touching the pipeline.
 
 - `IExtractor`: reads a raw source, without transforming it.
 - `ITransformer`: a pure transformation, tables in and tables out.
-- `ILoader`: loads the clean set into one target; only `load` is timed.
+- `ILoader`: loads the clean set into one target; only `load` is timed, and `finish` then
+  leaves the database ready to plan (fresh statistics, no cached plans).
 - `TableSet`: named tables, what circulates between the stages.
 """
