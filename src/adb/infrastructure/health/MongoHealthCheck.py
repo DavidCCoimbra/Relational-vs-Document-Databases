@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pymongo.errors import PyMongoError
+
+from adb.core.errors.ServiceUnavailableError import ServiceUnavailableError
 from adb.infrastructure.health.HealthCheck import HealthCheck
 
 if TYPE_CHECKING:
@@ -12,6 +15,7 @@ if TYPE_CHECKING:
 
 class MongoHealthCheck(HealthCheck):
     service = "mongo"
+    failures = (PyMongoError, ServiceUnavailableError, OSError)
 
     def __init__(self, client: MongoClient[MongoDocument]) -> None:
         self._client = client
@@ -20,6 +24,6 @@ class MongoHealthCheck(HealthCheck):
         hello = self._client.admin.command("hello")
         if not hello.get("isWritablePrimary"):
             msg = "the node is not the replica set primary"
-            raise RuntimeError(msg)
+            raise ServiceUnavailableError(msg)
         version = self._client.server_info()["version"]
         return f"MongoDB {version}, replica set {hello.get('setName')}"

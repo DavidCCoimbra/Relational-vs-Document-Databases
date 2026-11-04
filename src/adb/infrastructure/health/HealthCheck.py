@@ -2,22 +2,23 @@ from abc import ABC, abstractmethod
 from typing import ClassVar
 
 from adb.core.bench.Stopwatch import Stopwatch
-from adb.infrastructure.health.HealthStatus import HealthStatus
+from adb.infrastructure.health.HealthCheckStatus import HealthCheckStatus
 
 
 class HealthCheck(ABC):
     service: ClassVar[str]
+    failures: ClassVar[tuple[type[Exception], ...]]
+    """What means "the service is down". Anything else is a bug and is raised, not hidden."""
 
     @abstractmethod
-    def probe(self) -> str:
-        """Makes the minimal request to the service and returns a description (e.g. version)."""
+    def probe(self) -> str: ...
 
-    def run(self) -> HealthStatus:
+    def run(self) -> HealthCheckStatus:
         with Stopwatch() as sw:
             try:
                 detail = self.probe()
                 healthy = True
-            except Exception as exc:  # noqa: BLE001 - any failure means the service is unhealthy
+            except self.failures as exc:
                 detail = f"{type(exc).__name__}: {exc}"
                 healthy = False
-        return HealthStatus(self.service, healthy, detail, sw.elapsed_ms)
+        return HealthCheckStatus(self.service, healthy, detail, sw.elapsed_ms)

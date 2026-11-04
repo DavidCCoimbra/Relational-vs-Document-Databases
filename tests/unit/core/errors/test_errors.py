@@ -9,6 +9,7 @@ from adb.core.errors.InvalidValueError import InvalidValueError
 from adb.core.errors.NotFoundError import NotFoundError
 from adb.core.errors.PipelineError import PipelineError
 from adb.core.errors.QualityGateError import QualityGateError
+from adb.core.errors.ServiceUnavailableError import ServiceUnavailableError
 from adb.core.errors.WorkloadError import WorkloadError
 
 _ALL: list[type[ADBError]] = [
@@ -19,6 +20,7 @@ _ALL: list[type[ADBError]] = [
     InvalidValueError,
     NotFoundError,
     QualityGateError,
+    ServiceUnavailableError,
 ]
 
 
@@ -33,6 +35,7 @@ _ALL: list[type[ADBError]] = [
         (InvalidValueError, WorkloadError),
         (NotFoundError, WorkloadError),
         (QualityGateError, PipelineError),
+        (ServiceUnavailableError, ADBError),
     ],
 )
 def test_hierarchy(error: type[Exception], parent: type[Exception]) -> None:

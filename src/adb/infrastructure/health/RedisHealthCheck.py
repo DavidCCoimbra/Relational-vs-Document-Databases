@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from redis.exceptions import RedisError
+
 from adb.infrastructure.health.HealthCheck import HealthCheck
 
 if TYPE_CHECKING:
@@ -10,6 +12,7 @@ if TYPE_CHECKING:
 
 class RedisHealthCheck(HealthCheck):
     service = "redis"
+    failures = (RedisError, OSError)
 
     def __init__(self, client: Redis) -> None:
         self._client = client

@@ -7,12 +7,15 @@ from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import MagicMock
 
 import pytest
+from pymongo.errors import ServerSelectionTimeoutError
+from redis.exceptions import ConnectionError as RedisConnectionError
+from sqlalchemy.exc import OperationalError
 
 from adb.core.config.Settings import Settings
 from adb.infrastructure.connections.Connection import Connection
 from adb.infrastructure.health.HealthCheck import HealthCheck
 from adb.infrastructure.health.HealthCheckRunner import HealthCheckRunner
-from adb.infrastructure.health.HealthStatus import HealthStatus
+from adb.infrastructure.health.HealthCheckStatus import HealthStatus
 from adb.infrastructure.health.MongoHealthCheck import MongoHealthCheck
 from adb.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
 from adb.infrastructure.health.RedisHealthCheck import RedisHealthCheck
@@ -34,6 +37,7 @@ def fake_clock(*readings: int) -> Callable[[], int]:
 
 class FakeCheck(HealthCheck):
     service = "fake"
+    failures = (OSError,)
 
     def __init__(self, probe: Callable[[], str]) -> None:
         self._probe = probe
@@ -67,11 +71,9 @@ def test_a_probe_that_fails_is_unhealthy_with_the_error_as_detail() -> None:
     assert status.detail == "ConnectionError: refused"
 
 
-def test_run_never_raises_whatever_the_probe_throws() -> None:
-    status = FakeCheck(fail(KeyError("version"))).run()
-
-    assert status.healthy is False
-    assert status.detail.startswith("KeyError")
+def test_an_error_outside_the_failures_is_a_bug_and_is_raised() -> None:
+    with pytest.raises(KeyError):
+        FakeCheck(fail(KeyError("version"))).run()
 
 
 def test_run_measures_the_latency_of_the_probe(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -140,12 +142,12 @@ def test_mysql_asks_for_the_version_and_returns_the_connection() -> None:
 
 def test_mysql_is_unhealthy_when_it_cannot_connect() -> None:
     engine = MagicMock()
-    engine.connect.side_effect = ConnectionRefusedError("refused")
+    engine.connect.side_effect = OperationalError("SELECT VERSION()", {}, Exception("refused"))
 
     status = MySQLHealthCheck(cast("Engine", engine)).run()
 
     assert status.healthy is False
-    assert "ConnectionRefusedError" in status.detail
+    assert status.detail.startswith("OperationalError")
 
 
 # --- MongoHealthCheck -------------------------------------------------------
@@ -175,6 +177,7 @@ def test_mongo_is_unhealthy_when_the_node_is_not_the_primary() -> None:
     status = MongoHealthCheck(cast("MongoClient[Any]", client)).run()
 
     assert status.healthy is False
+    assert status.detail.startswith("ServiceUnavailableError")
     assert "not the replica set primary" in status.detail
     client.server_info.assert_not_called()
 
@@ -185,6 +188,16 @@ def test_mongo_is_unhealthy_when_the_replica_set_is_not_initialised() -> None:
     status = MongoHealthCheck(cast("MongoClient[Any]", client)).run()
 
     assert status.healthy is False
+
+
+def test_mongo_is_unhealthy_when_no_server_answers() -> None:
+    client = MagicMock()
+    client.admin.command.side_effect = ServerSelectionTimeoutError("no servers found")
+
+    status = MongoHealthCheck(cast("MongoClient[Any]", client)).run()
+
+    assert status.healthy is False
+    assert status.detail.startswith("ServerSelectionTimeoutError")
 
 
 # --- RedisHealthCheck -------------------------------------------------------
@@ -205,12 +218,20 @@ def test_redis_reports_the_server_version() -> None:
 
 def test_redis_is_unhealthy_when_ping_fails() -> None:
     client = MagicMock()
-    client.ping.side_effect = ConnectionError("Connection refused")
+    client.ping.side_effect = RedisConnectionError("Connection refused")
 
     status = RedisHealthCheck(cast("Redis", client)).run()
 
     assert status.healthy is False
     assert status.detail == "ConnectionError: Connection refused"
+
+
+def test_redis_crashes_when_the_answer_has_an_unexpected_shape() -> None:
+    client = MagicMock()
+    client.info.return_value = {}
+
+    with pytest.raises(KeyError):
+        RedisHealthCheck(cast("Redis", client)).run()
 
 
 # --- HealthCheckRunner ------------------------------------------------------
@@ -255,7 +276,7 @@ def test_runner_reports_the_three_stores_in_order() -> None:
 def test_runner_keeps_going_when_one_store_is_down(
     probes: dict[str, Callable[[], str]],
 ) -> None:
-    probes["mongo"] = fail(TimeoutError("no primary"))
+    probes["mongo"] = fail(ServerSelectionTimeoutError("no primary"))
 
     statuses = {s.service: s for s in HealthCheckRunner(Settings.load()).run()}
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from adb.infrastructure.health.HealthCheck import HealthCheck
 
@@ -12,6 +13,7 @@ if TYPE_CHECKING:
 
 class MySQLHealthCheck(HealthCheck):
     service = "mysql"
+    failures = (SQLAlchemyError, OSError)
 
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
