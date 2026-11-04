@@ -1,2 +1,1 @@
-class ADBError(Exception):
-    """Base of all the project's exceptions."""
+class ADBError(Exception): ...
