@@ -12,14 +12,14 @@ from reldoc.infrastructure.health.RedisHealthCheck import RedisHealthCheck
 if TYPE_CHECKING:
     from reldoc.core.config.Settings import Settings
     from reldoc.infrastructure.health.HealthCheck import HealthCheck
-    from reldoc.infrastructure.health.HealthCheckStatus import HealthCheckStatus
+    from reldoc.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 
 
 class HealthCheckRunner:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
-    def run(self) -> list[HealthCheckStatus]:
+    def run(self) -> list[HealthCheckStatusDto]:
         pool_size = self._settings.app.pool_size
         with (
             MySQLConnection(self._settings.mysql, pool_size=pool_size) as engine,

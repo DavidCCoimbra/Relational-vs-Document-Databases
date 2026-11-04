@@ -4,7 +4,7 @@ from pydantic.dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
-class HealthCheckStatus:
+class HealthCheckStatusDto:
     service: str
     healthy: bool
     detail: str

@@ -15,7 +15,7 @@ from reldoc.core.config.Settings import Settings
 from reldoc.infrastructure.connections.Connection import Connection
 from reldoc.infrastructure.health.HealthCheck import HealthCheck
 from reldoc.infrastructure.health.HealthCheckRunner import HealthCheckRunner
-from reldoc.infrastructure.health.HealthCheckStatus import HealthCheckStatus
+from reldoc.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 from reldoc.infrastructure.health.MongoHealthCheck import MongoHealthCheck
 from reldoc.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
 from reldoc.infrastructure.health.RedisHealthCheck import RedisHealthCheck
@@ -99,11 +99,11 @@ def test_the_base_cannot_be_instantiated() -> None:
         HealthCheck()  # type: ignore[abstract]
 
 
-# --- HealthCheckStatus -----------------------------------------------------------
+# --- HealthCheckStatusDto -----------------------------------------------------------
 
 
 def test_a_status_cannot_be_changed() -> None:
-    status = HealthCheckStatus("mysql", True, "MySQL 8.4", 1.0)  # noqa: FBT003
+    status = HealthCheckStatusDto("mysql", True, "MySQL 8.4", 1.0)  # noqa: FBT003
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         status.healthy = False  # type: ignore[misc]
@@ -295,7 +295,7 @@ def test_runner_closes_every_connection(closed: list[str]) -> None:
 def test_runner_closes_every_connection_even_when_a_check_crashes(
     monkeypatch: pytest.MonkeyPatch, closed: list[str]
 ) -> None:
-    def crash(_self: HealthCheck) -> HealthCheckStatus:
+    def crash(_self: HealthCheck) -> HealthCheckStatusDto:
         raise RuntimeError
 
     monkeypatch.setattr(HealthCheck, "run", crash)

@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from typing import ClassVar
 
 from reldoc.core.bench.Stopwatch import Stopwatch
-from reldoc.infrastructure.health.HealthCheckStatus import HealthCheckStatus
+from reldoc.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 
 
 class HealthCheck(ABC):
@@ -15,7 +15,7 @@ class HealthCheck(ABC):
     @abstractmethod
     def probe(self) -> str: ...
 
-    def run(self) -> HealthCheckStatus:
+    def run(self) -> HealthCheckStatusDto:
         with Stopwatch() as sw:
             try:
                 detail = self.probe()
@@ -23,4 +23,4 @@ class HealthCheck(ABC):
             except self.failures as exc:
                 detail = f"{type(exc).__name__}: {exc}"
                 healthy = False
-        return HealthCheckStatus(self.service, healthy, detail, sw.elapsed_ms)
+        return HealthCheckStatusDto(self.service, healthy, detail, sw.elapsed_ms)
