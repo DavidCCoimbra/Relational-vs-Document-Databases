@@ -1,0 +1,224 @@
+name: adb-movies
+
+x-db-resources: &db-resources
+  cpus: ${DB_CPUS:-2}
+  cpuset: ${DB_CPUSET:-}
+  mem_limit: ${DB_MEMORY:-4g}
+
+x-observability: &observability
+  profiles: [observability]
+  cpus: 0.5
+  cpuset: ${AUX_CPUSET:-}
+  mem_limit: 512m
+
+
+x-healthcheck-timing: &healthcheck-timing
+  interval: 24h
+  timeout: 10s
+  retries: 3
+  start_period: 2m
+  start_interval: 2s
+
+services:
+  mysql:
+    image: mysql:8.4.13
+    <<: *db-resources
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-movies}
+      MYSQL_USER: ${MYSQL_USER:-adb}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      EXPORTER_PASSWORD: ${EXPORTER_PASSWORD:?run make env to generate EXPORTER_PASSWORD}
+    command:
+      - --innodb-buffer-pool-size=${DB_CACHE_GB:-1}G
+      - --innodb-buffer-pool-instances=1
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_bin
+      - ${MYSQL_BINLOG:---log-bin=binlog}
+      - --innodb-flush-log-at-trx-commit=${MYSQL_FLUSH_AT_COMMIT:-1}
+    ports:
+      - 127.0.0.1:${MYSQL_HOST_PORT:-3306}:3306
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/create-exporter.sh:/docker-entrypoint-initdb.d/10-create-exporter.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent]
+      <<: *healthcheck-timing
+
+  mongo:
+    image: mongo:8.2.12
+    <<: *db-resources
+    entrypoint: [sh, /usr/local/bin/adb-entrypoint.sh]
+    command:
+      - --replSet
+      - ${MONGO_REPLICA_SET:-rs0}
+      - --keyFile
+      - /etc/mongo-keyfile
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - ${DB_CACHE_GB:-1}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+      MONGO_REPLICA_KEY: ${MONGO_REPLICA_KEY:?run make env to generate MONGO_REPLICA_KEY}
+      MONGO_REPLICA_SET: ${MONGO_REPLICA_SET:-rs0}
+      MONGO_DATABASE: ${MONGO_DATABASE:-movies}
+      MONGO_USER: ${MONGO_USER:-adb}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+      EXPORTER_PASSWORD: ${EXPORTER_PASSWORD:?run make env to generate EXPORTER_PASSWORD}
+    ports:
+      - 127.0.0.1:${MONGO_HOST_PORT:-27017}:27017
+    volumes:
+      - mongo_data:/data/db
+      - ./docker/mongo/entrypoint.sh:/usr/local/bin/adb-entrypoint.sh:ro
+      - ./docker/mongo/create-app-user.js:/docker-entrypoint-initdb.d/10-create-app-user.js:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id: process.env.MONGO_REPLICA_SET, members: [{_id: 0, host: 'mongo:27017'}]}).ok };
+          if (!db.hello().isWritablePrimary) { quit(1) }"
+      <<: *healthcheck-timing
+
+  redis:
+    image: redis:8.10.3
+    cpuset: ${AUX_CPUSET:-}
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-512mb}
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    ports:
+      - 127.0.0.1:${REDIS_HOST_PORT:-6379}:6379
+    healthcheck:
+      test: [CMD-SHELL, redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG]
+      <<: *healthcheck-timing
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  bench:
+    build:
+      context: .
+      dockerfile: docker/bench/Dockerfile
+    profiles: [tools]
+    cpuset: ${BENCH_CPUSET:-}
+    user: ${BENCH_UID:-10001}:${BENCH_GID:-10001}
+    env_file: .env
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      ADB_DATA_DIR: /app/data
+      ADB_CODE_VERSION: ${ADB_CODE_VERSION:-unknown}
+      ADB_LEVEL: ${ADB_LEVEL:-}
+      ADB_SAMPLE_SEED: ${ADB_SAMPLE_SEED:-}
+      ADB_WORKLOAD_SEED: ${ADB_WORKLOAD_SEED:-}
+      ADB_MYSQL_BATCH_SIZE: ${ADB_MYSQL_BATCH_SIZE:-}
+      ADB_MONGO_BATCH_SIZE: ${ADB_MONGO_BATCH_SIZE:-}
+      ADB_DB_CPUS: ${DB_CPUS:-2}
+      ADB_DB_CPUSET: ${DB_CPUSET:-}
+      MONGO_DURABLE_WRITES: ${MONGO_DURABLE_WRITES:-true}
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./data:/app/data
+      - /sys/fs/cgroup/system.slice:/host/cgroup:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysqld-exporter:
+    <<: *observability
+    image: prom/mysqld-exporter:v0.21.0
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=exporter
+      - --collect.perf_schema.indexiowaits
+      - --collect.info_schema.tables
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${EXPORTER_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mongodb-exporter:
+    <<: *observability
+    image: percona/mongodb_exporter:0.54.0
+    command:
+      - --mongodb.uri=mongodb://exporter:${EXPORTER_PASSWORD}@mongo:27017/admin?directConnection=true
+      - --mongodb.direct-connect
+      - --compatible-mode
+      - --collector.diagnosticdata
+      - --collector.replicasetstatus
+      - --collector.indexstats
+      - --collector.dbstats
+      - --discovering-mode
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  cadvisor:
+    <<: *observability
+    image: ghcr.io/google/cadvisor:v0.60.6
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+
+  prometheus:
+    <<: *observability
+    image: prom/prometheus:v3.15.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    ports:
+      - 127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    <<: *observability
+    image: grafana/grafana:13.3.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run make env to generate GRAFANA_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - 127.0.0.1:${GRAFANA_HOST_PORT:-3000}:3000
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  mysql_data:
+  mongo_data:
+  prometheus_data:
+  grafana_data:
