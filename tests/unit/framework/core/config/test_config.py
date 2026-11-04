@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from pydantic_settings import BaseSettings
 
 from reldoc.framework.core.config.AppSettings import AppSettings
 from reldoc.framework.core.config.DataLevel import DataLevel
 from reldoc.framework.core.config.MongoSettings import MongoSettings
 from reldoc.framework.core.config.MySQLSettings import MySQLSettings
-from reldoc.framework.core.config.RedisSettings import RedisSettings
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.config.SettingsConfig import SettingsConfig
 from reldoc.framework.core.config.Target import Target
@@ -40,16 +40,23 @@ def test_counts_below_one_are_rejected(monkeypatch: pytest.MonkeyPatch, name: st
         AppSettings()
 
 
-def test_empty_variables_fall_back_to_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("REDIS_PORT", "")
+class SampleSettings(BaseSettings):
+    model_config = SettingsConfig.create("RELDOC_SAMPLE_")
 
-    assert RedisSettings().port == 6379
+    host: str = "localhost"
+    port: int = 6379
+
+
+def test_empty_variables_fall_back_to_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RELDOC_SAMPLE_PORT", "")
+
+    assert SampleSettings().port == 6379
 
 
 def test_unknown_variables_are_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("REDIS_SOMETHING_ELSE", "x")
+    monkeypatch.setenv("RELDOC_SAMPLE_SOMETHING_ELSE", "x")
 
-    assert RedisSettings().host == "localhost"
+    assert SampleSettings().host == "localhost"
 
 
 def test_settings_are_read_from_the_env_file(tmp_path: Path) -> None:
@@ -133,26 +140,6 @@ def test_passwords_never_show_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MONGO_PASSWORD", "s3cret")
 
     assert "s3cret" not in repr(MongoSettings())
-
-
-# --- RedisSettings ----------------------------------------------------------
-
-
-def test_redis_defaults() -> None:
-    redis = RedisSettings()
-
-    assert (redis.host, redis.port, redis.db) == ("localhost", 6379, 0)
-    assert redis.password.get_secret_value() == ""
-
-
-def test_redis_reads_its_own_prefix(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("REDIS_DB", "3")
-    monkeypatch.setenv("MYSQL_HOST", "not-for-redis")
-
-    redis = RedisSettings()
-
-    assert redis.db == 3
-    assert redis.host == "localhost"
 
 
 # --- DataLevel --------------------------------------------------------------
@@ -257,14 +244,12 @@ def test_batch_size_rejects_an_unknown_database() -> None:
 def test_load_reads_every_section_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MYSQL_HOST", "mysql")
     monkeypatch.setenv("MONGO_HOST", "mongo")
-    monkeypatch.setenv("REDIS_HOST", "redis")
     monkeypatch.setenv("RELDOC_WORKERS", "4")
 
     settings = Settings.load()
 
     assert settings.mysql.host == "mysql"
     assert settings.mongo.host == "mongo"
-    assert settings.redis.host == "redis"
     assert settings.app.workers == 4
 
 

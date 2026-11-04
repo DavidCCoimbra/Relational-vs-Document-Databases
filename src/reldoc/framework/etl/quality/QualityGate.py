@@ -23,7 +23,7 @@ class QualityGate:
         return GateReport(self.name, [check.check(tables) for check in self.checks])
 
     def enforce(self, tables: TableSet) -> GateReport:
-        """Evaluates and raises `QualityGateError` if any ERROR-severity check fails."""
+        """Evaluates and raises `QualityGateError` if any check fails."""
         report = self.evaluate(tables)
         if not report.passed:
             summary = "; ".join(f"{r.check}: {r.detail}" for r in report.failures)

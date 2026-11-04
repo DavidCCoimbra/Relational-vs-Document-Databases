@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, override
 
 from reldoc.framework.etl.quality.QualityCheckBase import QualityCheckBase
-from reldoc.framework.etl.quality.Severity import Severity
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -20,10 +19,8 @@ class ReferentialIntegrityCheck(QualityCheckBase):
         column: str,
         parent: str,
         parent_column: str,
-        *,
-        severity: Severity = Severity.ERROR,
     ) -> None:
-        super().__init__(table, severity=severity)
+        super().__init__(table)
         self.column = column
         self.parent = parent
         self.parent_column = parent_column

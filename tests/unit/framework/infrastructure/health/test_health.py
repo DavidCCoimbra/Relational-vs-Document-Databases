@@ -8,7 +8,6 @@ from unittest.mock import MagicMock
 
 import pytest
 from pymongo.errors import ServerSelectionTimeoutError
-from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy.exc import OperationalError
 
 from reldoc.framework.core.config.Settings import Settings
@@ -18,13 +17,11 @@ from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheck
 from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 from reldoc.framework.infrastructure.health.MongoHealthCheck import MongoHealthCheck
 from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
-from reldoc.framework.infrastructure.health.RedisHealthCheck import RedisHealthCheck
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from pymongo import MongoClient
-    from redis import Redis
     from sqlalchemy.engine import Engine
 
 _CLOCK = "reldoc.framework.core.bench.Stopwatch.perf_counter_ns"
@@ -200,40 +197,6 @@ def test_mongo_is_unhealthy_when_no_server_answers() -> None:
     assert status.detail.startswith("ServerSelectionTimeoutError")
 
 
-# --- RedisHealthCheck -------------------------------------------------------
-
-
-def test_redis_reports_the_server_version() -> None:
-    client = MagicMock()
-    client.info.return_value = {"redis_version": "8.2.1"}
-
-    status = RedisHealthCheck(cast("Redis", client)).run()
-
-    assert status.service == "redis"
-    assert status.healthy is True
-    assert status.detail == "Redis 8.2.1"
-    client.ping.assert_called_once_with()
-    client.info.assert_called_once_with("server")
-
-
-def test_redis_is_unhealthy_when_ping_fails() -> None:
-    client = MagicMock()
-    client.ping.side_effect = RedisConnectionError("Connection refused")
-
-    status = RedisHealthCheck(cast("Redis", client)).run()
-
-    assert status.healthy is False
-    assert status.detail == "ConnectionError: Connection refused"
-
-
-def test_redis_crashes_when_the_answer_has_an_unexpected_shape() -> None:
-    client = MagicMock()
-    client.info.return_value = {}
-
-    with pytest.raises(KeyError):
-        RedisHealthCheck(cast("Redis", client)).run()
-
-
 # --- HealthCheckRunner ------------------------------------------------------
 
 
@@ -243,9 +206,8 @@ def probes(monkeypatch: pytest.MonkeyPatch) -> dict[str, Callable[[], str]]:
     answers: dict[str, Callable[[], str]] = {
         "mysql": lambda: "MySQL 8.4",
         "mongo": lambda: "MongoDB 8.2",
-        "redis": lambda: "Redis 8.2",
     }
-    for check in (MySQLHealthCheck, MongoHealthCheck, RedisHealthCheck):
+    for check in (MySQLHealthCheck, MongoHealthCheck):
         service = check.service
         monkeypatch.setattr(check, "probe", lambda _self, s=service: answers[s]())
     return answers
@@ -266,10 +228,10 @@ def closed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 @pytest.mark.usefixtures("probes", "closed")
-def test_runner_reports_the_three_stores_in_order() -> None:
+def test_runner_reports_both_databases_in_order() -> None:
     statuses = HealthCheckRunner(Settings.load()).run()
 
-    assert [s.service for s in statuses] == ["mysql", "mongo", "redis"]
+    assert [s.service for s in statuses] == ["mysql", "mongo"]
     assert all(s.healthy for s in statuses)
 
 
@@ -282,14 +244,13 @@ def test_runner_keeps_going_when_one_store_is_down(
 
     assert statuses["mysql"].healthy is True
     assert statuses["mongo"].healthy is False
-    assert statuses["redis"].healthy is True
 
 
 @pytest.mark.usefixtures("probes")
 def test_runner_closes_every_connection(closed: list[str]) -> None:
     HealthCheckRunner(Settings.load()).run()
 
-    assert sorted(closed) == ["MongoConnection", "MySQLConnection", "RedisConnection"]
+    assert sorted(closed) == ["MongoConnection", "MySQLConnection"]
 
 
 def test_runner_closes_every_connection_even_when_a_check_crashes(
@@ -303,4 +264,4 @@ def test_runner_closes_every_connection_even_when_a_check_crashes(
     with pytest.raises(RuntimeError):
         HealthCheckRunner(Settings.load()).run()
 
-    assert sorted(closed) == ["MongoConnection", "MySQLConnection", "RedisConnection"]
+    assert sorted(closed) == ["MongoConnection", "MySQLConnection"]

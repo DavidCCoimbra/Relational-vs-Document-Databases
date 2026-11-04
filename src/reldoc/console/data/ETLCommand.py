@@ -41,16 +41,6 @@ class ETLCommand(CommandBase):
                 " if omitted); without the flag, runs sequentially"
             ),
         )
-        parser.add_argument(
-            "--reuse-parquet",
-            action="store_true",
-            help="skip the transform when this code version, seed and inputs made the set on disk",
-        )
-        parser.add_argument(
-            "--concurrent-loads",
-            action="store_true",
-            help="load both databases at once; for a rebuild, never for a measured load",
-        )
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
@@ -59,24 +49,17 @@ class ETLCommand(CommandBase):
             settings = replace(settings, app=app)
         stages = [PipelineStage(args.stage)] if args.stage else list(PipelineStage.all())
         if PipelineStage.LOAD not in stages:
-            PipelineFactory(settings).build(
-                engine=None, database=None, reuse_parquet=args.reuse_parquet
-            ).run(stages)
+            PipelineFactory(settings).build(engine=None, database=None).run(stages)
             return 0
         with Workbench(settings, min_pool_size=settings.app.workers) as workbench:
             pipeline = PipelineFactory(settings).build(
                 engine=workbench.mysql.engine,
                 database=workbench.mongo.database,
                 load_rounds=args.rounds,
-                reuse_parquet=args.reuse_parquet,
-                concurrent_loads=args.concurrent_loads,
             )
             manifest = pipeline.run(stages)
-        if manifest.reused_parquet:
-            sys.stdout.write("reused the Parquet set: same code version, seed, level and inputs\n")
-        note = "  (at the same time)" if manifest.concurrent_loads else ""
         for load in manifest.loads:
             sys.stdout.write(
-                f"round {load.load_round}  {load.target:<6}{load.elapsed_ns / 1e9:>9.2f} s{note}\n"
+                f"round {load.load_round}  {load.target:<6}{load.elapsed_ns / 1e9:>9.2f} s\n"
             )
         return 0

@@ -10,7 +10,6 @@ from reldoc.benchmark.concurrency.ConcurrencyOutcomeDto import ConcurrencyOutcom
 from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
-from reldoc.benchmark.concurrency.ThreadClientExecution import ThreadClientExecution
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
 from reldoc.benchmark.measurement.IMeasurement import IMeasurement
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
@@ -42,6 +41,7 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         duration_s: float,
         pause_s: float,
         observer: IRunObserver | None = None,
+        execution: IClientExecution | None = None,
         improvements: StoreImprovements | None = None,
         read_share: float = SimulatedClient.READ_SHARE,
     ) -> None:
@@ -51,6 +51,7 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         self._duration_s = duration_s
         self._pause_s = pause_s
         self._observer = observer
+        self._execution = execution
         self._improvements = improvements
         self._read_share = read_share
 
@@ -58,10 +59,8 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
     def run(self) -> ConcurrencyOutcomeDto:
         workbench, app = self._workbench, self._workbench.settings.app
         live = self._observer is not None
-        execution: IClientExecution = (
-            ThreadClientExecution()
-            if live
-            else ProcessClientExecution(workbench.settings, self._improvements)
+        execution = self._execution or ProcessClientExecution(
+            workbench.settings, self._improvements
         )
         data = WorkloadDataLoader.load(workbench.settings)
         stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}

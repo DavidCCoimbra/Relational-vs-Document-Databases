@@ -8,7 +8,9 @@ To add a command: create it in a subpackage and add it to `COMMANDS`.
 
 - `Kernel`: parses the terminal, loads the settings, configures logging, runs the command.
 - `CommandBase`: what every command declares (name, help, arguments) and implements (`run`).
-- `data/`, `measure/`, `tuning/`: the commands, by purpose.
+- `data/`, `measure/`, `tuning/`: the commands, by purpose. The commands of the extras live in
+  `reldoc.extras.console` and are registered here too: the console is the only part of the core
+  that may know the extras.
 """
 
 from __future__ import annotations
@@ -17,7 +19,6 @@ from typing import TYPE_CHECKING, NoReturn
 
 from reldoc.console.data.DoctorCommand import DoctorCommand
 from reldoc.console.data.ETLCommand import ETLCommand
-from reldoc.console.data.SampleCheckCommand import SampleCheckCommand
 from reldoc.console.data.SchemaSqlCommand import SchemaSqlCommand
 from reldoc.console.data.VerifyCommand import VerifyCommand
 from reldoc.console.Kernel import Kernel
@@ -25,15 +26,17 @@ from reldoc.console.measure.BenchAnalyticsCommand import BenchAnalyticsCommand
 from reldoc.console.measure.BenchConcurrencyCommand import BenchConcurrencyCommand
 from reldoc.console.measure.BenchImprovementsCommand import BenchImprovementsCommand
 from reldoc.console.measure.BenchIndexesCommand import BenchIndexesCommand
-from reldoc.console.measure.BenchIngestCommand import BenchIngestCommand
-from reldoc.console.measure.BenchThresholdsCommand import BenchThresholdsCommand
-from reldoc.console.measure.LostUpdateCommand import LostUpdateCommand
-from reldoc.console.measure.PreflightCommand import PreflightCommand
-from reldoc.console.measure.SettleCommand import SettleCommand
 from reldoc.console.measure.StorageCommand import StorageCommand
 from reldoc.console.tuning.IndexesCommand import IndexesCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
 from reldoc.console.tuning.PlansCommand import PlansCommand
+from reldoc.extras.console.data.SampleCheckCommand import SampleCheckCommand
+from reldoc.extras.console.measure.BenchIngestCommand import BenchIngestCommand
+from reldoc.extras.console.measure.BenchThresholdsCommand import BenchThresholdsCommand
+from reldoc.extras.console.measure.IndexBuildsCommand import IndexBuildsCommand
+from reldoc.extras.console.measure.LostUpdateCommand import LostUpdateCommand
+from reldoc.extras.console.measure.PreflightCommand import PreflightCommand
+from reldoc.extras.console.measure.SettleCommand import SettleCommand
 
 if TYPE_CHECKING:
     from reldoc.console.CommandBase import CommandBase
@@ -57,6 +60,7 @@ COMMANDS: tuple[CommandBase, ...] = (
     BenchConcurrencyCommand(),
     BenchAnalyticsCommand(),
     BenchIndexesCommand(),
+    IndexBuildsCommand(),
     BenchImprovementsCommand(),
     LostUpdateCommand(),
 )

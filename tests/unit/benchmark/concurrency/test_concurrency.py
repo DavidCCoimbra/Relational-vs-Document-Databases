@@ -12,7 +12,6 @@ from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
 from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
 from reldoc.benchmark.concurrency.ExecutionResultDto import ExecutionResultDto
 from reldoc.benchmark.concurrency.IClientExecution import IClientExecution
-from reldoc.benchmark.concurrency.LostUpdateMeasurement import LostUpdateMeasurement
 from reldoc.benchmark.concurrency.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
@@ -179,23 +178,7 @@ def test_the_users_are_deleted_even_when_the_run_fails() -> None:
     assert store.delete_user.call_count == 2
 
 
-# --- LostUpdateMeasurement --------------------------------------------------
-
-
-def test_the_atomic_increment_loses_nothing_and_the_count_is_restored() -> None:
-    counts = {MovieId(1): 42}
-    store = MagicMock(spec=IProbedStore)
-    store.movie_rating_count.side_effect = lambda movie: counts[movie]
-    store.set_rating_count_unsafely.side_effect = counts.__setitem__
-    store.increment_rating_count.side_effect = lambda movie: counts.__setitem__(
-        movie, counts[movie] + 1
-    )
-    outcome = LostUpdateMeasurement(
-        store, MovieId(1), target=Target.MYSQL, clients=4, increments=50
-    ).run()
-    assert outcome.expected == 200
-    assert outcome.atomic_lost == 0
-    assert counts[MovieId(1)] == 42
+# --- ProcessClientExecution -----------------------------------------------
 
 
 def test_clients_still_running_are_stopped_when_one_never_reports(

@@ -65,14 +65,6 @@ def test_no_staging_directory_is_left_behind(store: ParquetStore) -> None:
     assert [p.name for p in store.directory.parent.iterdir()] == ["clean"]
 
 
-def test_the_stamp_says_what_produced_the_set(store: ParquetStore) -> None:
-    assert store.stamp() is None
-
-    store.write(TABLES, stamp={"seed": 42, "level": "100k"})
-
-    assert store.stamp() == {"seed": 42, "level": "100k"}
-
-
 def test_describe_gives_the_same_evidence_as_write(store: ParquetStore) -> None:
     written = store.write(TABLES)
 

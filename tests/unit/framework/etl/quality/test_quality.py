@@ -9,7 +9,6 @@ from reldoc.framework.etl.quality.NotNullCheck import NotNullCheck
 from reldoc.framework.etl.quality.QualityGate import QualityGate
 from reldoc.framework.etl.quality.ReferentialIntegrityCheck import ReferentialIntegrityCheck
 from reldoc.framework.etl.quality.RowCountCheck import RowCountCheck
-from reldoc.framework.etl.quality.Severity import Severity
 from reldoc.framework.etl.quality.UniqueKeyCheck import UniqueKeyCheck
 
 MOVIES = pd.DataFrame({"movie_id": [1, 2, 3], "title": ["A", "B", None]})
@@ -32,12 +31,6 @@ def test_a_missing_column_fails_the_check_instead_of_raising() -> None:
 
     assert result.passed is False
     assert "column missing" in result.detail
-
-
-def test_the_result_keeps_the_severity_of_the_check() -> None:
-    result = NotEmptyCheck("people", severity=Severity.WARNING).check(TABLES)
-
-    assert result.severity is Severity.WARNING
 
 
 # --- the checks -------------------------------------------------------------
@@ -111,19 +104,6 @@ def test_a_gate_reports_every_check() -> None:
     assert report.gate == "raw"
     assert len(report.results) == 2
     assert report.passed is True
-
-
-def test_only_errors_fail_a_gate_warnings_are_only_recorded() -> None:
-    gate = QualityGate(
-        "clean",
-        [NotNullCheck("movies", ["title"], severity=Severity.WARNING), NotEmptyCheck("movies")],
-    )
-
-    report = gate.enforce(TABLES)
-
-    assert report.passed is True
-    assert [r.check for r in report.warnings] == ["not_null(movies[title])"]
-    assert report.failures == []
 
 
 def test_enforce_raises_with_every_failure_in_the_message() -> None:

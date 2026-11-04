@@ -127,8 +127,7 @@ def make_pipeline(  # noqa: PLR0913 - test builder with defaults
     extractors: Sequence[IExtractor] | None = None,
     loaders: Sequence[ILoader] | None = None,
     clean_checks: int = 3,
-    code_version: str = "v1",
-    **options: bool | int,
+    load_rounds: int = 1,
 ) -> Pipeline:
     return Pipeline(
         extractors=extractors
@@ -139,9 +138,9 @@ def make_pipeline(  # noqa: PLR0913 - test builder with defaults
         store=ParquetStore(tmp_path / "clean"),
         loaders=loaders or [FakeLoader(Target.MYSQL, log), FakeLoader(Target.MONGO, log)],
         manifests_dir=tmp_path / "manifests",
-        context=RunContext(seed=42, level=DataLevel.BASE, code_version=code_version),
+        context=RunContext(seed=42, level=DataLevel.BASE, code_version="v1"),
         clock=lambda: NOW,
-        **options,  # type: ignore[arg-type]
+        load_rounds=load_rounds,
     )
 
 
@@ -266,58 +265,6 @@ def test_each_round_rotates_which_target_loads_first(
     make_pipeline(tmp_path, raw_file, log, load_rounds=3).run()
 
     assert log == ["mysql", "mongo", "mongo", "mysql", "mysql", "mongo"]
-
-
-def test_concurrent_loads_are_flagged_and_listed_in_target_order(
-    tmp_path: Path, raw_file: Path, log: list[str]
-) -> None:
-    loaders = [FakeLoader(Target.MONGO, log), FakeLoader(Target.MYSQL, log)]
-
-    manifest = make_pipeline(tmp_path, raw_file, log, loaders=loaders, concurrent_loads=True).run()
-
-    assert manifest.concurrent_loads is True
-    assert [load.target for load in manifest.loads] == [Target.MYSQL, Target.MONGO]
-
-
-# --- reusing the Parquet ----------------------------------------------------
-
-
-def test_the_parquet_is_reused_when_code_seed_level_and_inputs_match(
-    tmp_path: Path, raw_file: Path, log: list[str]
-) -> None:
-    make_pipeline(tmp_path, raw_file, log).run([PipelineStage.TRANSFORM])
-    extractor = FakeExtractor("tmdb", {}, [raw_file])
-
-    manifest = make_pipeline(
-        tmp_path, raw_file, log, extractors=[extractor], reuse_parquet=True
-    ).run()
-
-    assert manifest.reused_parquet is True
-    assert extractor.calls == 0
-
-
-def test_the_parquet_is_not_reused_when_an_input_changes(
-    tmp_path: Path, raw_file: Path, log: list[str]
-) -> None:
-    make_pipeline(tmp_path, raw_file, log).run([PipelineStage.TRANSFORM])
-    raw_file.write_text("movie_id\n1\n2\n3\n", encoding="utf-8")
-
-    manifest = make_pipeline(tmp_path, raw_file, log, reuse_parquet=True).run()
-
-    assert manifest.reused_parquet is False
-
-
-def test_an_unknown_code_version_never_reuses_the_parquet(
-    tmp_path: Path, raw_file: Path, log: list[str]
-) -> None:
-    unknown = "unknown"
-    make_pipeline(tmp_path, raw_file, log, code_version=unknown).run([PipelineStage.TRANSFORM])
-
-    manifest = make_pipeline(
-        tmp_path, raw_file, log, code_version=unknown, reuse_parquet=True
-    ).run()
-
-    assert manifest.reused_parquet is False
 
 
 def test_stage_all_is_transform_then_load() -> None:

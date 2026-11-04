@@ -28,13 +28,10 @@ class BenchIndexesCommand(StateBenchCommandBase):
             metavar="N",
         )
         super().configure(parser)
-        parser.add_argument(
-            "--build-repeats", type=int, default=3, help="times each group is built from nothing"
-        )
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         with Workbench(settings, min_pool_size=max(args.clients)) as workbench:
-            change = IndexStateChange(workbench, args.groups, build_repeats=args.build_repeats)
+            change = IndexStateChange(workbench, args.groups)
             outcome = StateMeasurement(workbench, change, self._run_plan(args)).run()
             return self._print_states(outcome)

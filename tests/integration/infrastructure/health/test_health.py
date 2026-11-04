@@ -1,4 +1,4 @@
-"""Runs with the stack up (`docker compose up`): talks to the real MySQL, MongoDB and Redis."""
+"""Runs with the stack up (`docker compose up`): talks to the real MySQL and MongoDB."""
 
 from __future__ import annotations
 
@@ -8,14 +8,11 @@ import pytest
 from sqlalchemy import text
 
 from reldoc.framework.core.config.MySQLSettings import MySQLSettings
-from reldoc.framework.core.config.RedisSettings import RedisSettings
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.infrastructure.connections.MongoConnection import MongoConnection
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
-from reldoc.framework.infrastructure.connections.RedisConnection import RedisConnection
 from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
 from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
-from reldoc.framework.infrastructure.health.RedisHealthCheck import RedisHealthCheck
 
 pytestmark = pytest.mark.integration
 
@@ -27,7 +24,7 @@ def settings() -> Settings:
     return Settings.load()
 
 
-def test_all_three_stores_are_healthy(settings: Settings) -> None:
+def test_both_databases_are_healthy(settings: Settings) -> None:
     statuses = HealthCheckRunner(settings).run()
 
     unhealthy = {s.service: s.detail for s in statuses if not s.healthy}
@@ -39,7 +36,6 @@ def test_each_store_reports_its_version(settings: Settings) -> None:
 
     assert details["mysql"].startswith("MySQL 8.4")
     assert details["mongo"].startswith("MongoDB 8.2")
-    assert details["redis"].startswith("Redis ")
 
 
 def test_mongo_is_the_primary_of_the_configured_replica_set(settings: Settings) -> None:
@@ -64,16 +60,6 @@ def test_mysql_is_unhealthy_when_nothing_answers(settings: Settings) -> None:
 
     assert status.healthy is False
     assert "OperationalError" in status.detail
-
-
-def test_redis_is_unhealthy_when_nothing_answers(settings: Settings) -> None:
-    down = RedisSettings(host=settings.redis.host, port=_UNUSED_PORT)
-
-    with RedisConnection(down) as client:
-        status = RedisHealthCheck(client).run()
-
-    assert status.healthy is False
-    assert "ConnectionError" in status.detail
 
 
 # --- the connections do real work -------------------------------------------
@@ -108,15 +94,3 @@ def test_mongo_supports_transactions(settings: Settings) -> None:
             assert collection.count_documents({}) == 2
         finally:
             collection.drop()
-
-
-def test_redis_stores_and_reads_a_value(settings: Settings) -> None:
-    key = f"it:{uuid.uuid4().hex}"
-
-    with RedisConnection(settings.redis) as client:
-        try:
-            client.set(key, "value", ex=60)
-
-            assert client.get(key) == b"value"
-        finally:
-            client.delete(key)

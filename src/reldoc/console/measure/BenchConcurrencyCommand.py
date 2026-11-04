@@ -5,9 +5,10 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.concurrency.ConcurrencyMeasurement import ConcurrencyMeasurement
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
-from reldoc.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.CommandBase import CommandBase
+from reldoc.extras.benchmark.concurrency.ThreadClientExecution import ThreadClientExecution
+from reldoc.extras.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
 from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 
 if TYPE_CHECKING:
@@ -45,6 +46,7 @@ class BenchConcurrencyCommand(CommandBase):
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         observer = PrometheusRunObserver.serving() if args.metrics else None
+        execution = ThreadClientExecution() if args.metrics else None
         with Workbench(settings, min_pool_size=max(args.clients)) as workbench:
             outcome = ConcurrencyMeasurement(
                 workbench,
@@ -53,6 +55,7 @@ class BenchConcurrencyCommand(CommandBase):
                 duration_s=args.duration,
                 pause_s=args.pause,
                 observer=observer,
+                execution=execution,
                 improvements=StoreImprovements.all() if args.optimized else None,
                 read_share=args.read_share,
             ).run()

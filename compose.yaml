@@ -40,7 +40,7 @@ services:
       - 127.0.0.1:${MYSQL_HOST_PORT:-3306}:3306
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/mysql/create-exporter.sh:/docker-entrypoint-initdb.d/10-create-exporter.sh:ro
+      - ./docker/extras/mysql/create-exporter.sh:/docker-entrypoint-initdb.d/10-create-exporter.sh:ro
     healthcheck:
       test: [CMD-SHELL, mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent]
       <<: *healthcheck-timing
@@ -84,6 +84,7 @@ services:
 
   redis:
     image: redis:8.10.3
+    profiles: [extras]
     cpuset: ${AUX_CPUSET:-}
     command:
       - redis-server
@@ -140,8 +141,6 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
-      redis:
-        condition: service_healthy
 
   mysqld-exporter:
     <<: *observability
@@ -197,7 +196,7 @@ services:
     ports:
       - 127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090
     volumes:
-      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/extras/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
 
   grafana:
@@ -211,8 +210,8 @@ services:
     ports:
       - 127.0.0.1:${GRAFANA_HOST_PORT:-3000}:3000
     volumes:
-      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./docker/extras/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/extras/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana_data:/var/lib/grafana
     depends_on:
       - prometheus

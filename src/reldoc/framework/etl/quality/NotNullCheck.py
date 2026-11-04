@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, override
 
 from reldoc.framework.etl.quality.QualityCheckBase import QualityCheckBase
-from reldoc.framework.etl.quality.Severity import Severity
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -14,10 +13,8 @@ if TYPE_CHECKING:
 
 
 class NotNullCheck(QualityCheckBase):
-    def __init__(
-        self, table: str, columns: Sequence[str], *, severity: Severity = Severity.ERROR
-    ) -> None:
-        super().__init__(table, severity=severity)
+    def __init__(self, table: str, columns: Sequence[str]) -> None:
+        super().__init__(table)
         self.columns = list(columns)
 
     @property

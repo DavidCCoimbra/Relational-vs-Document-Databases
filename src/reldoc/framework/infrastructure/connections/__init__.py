@@ -7,5 +7,4 @@ helped by its connection settings.
 
 - `MySQLConnection`: a SQLAlchemy engine; also holds the shared table `metadata`.
 - `MongoConnection`: a client on the replica set, with an explicit write concern.
-- `RedisConnection`: the cache client.
 """

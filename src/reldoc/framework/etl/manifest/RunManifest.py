@@ -40,8 +40,6 @@ class RunManifest:
     gates: list[GateReport] = field(default_factory=list[GateReport])
     artifacts: list[StoredTableDto] = field(default_factory=list[StoredTableDto])
     loads: list[LoadRecordDto] = field(default_factory=list[LoadRecordDto])
-    reused_parquet: bool = False
-    concurrent_loads: bool = False
     finished_at: datetime | None = None
 
     def to_dict(self) -> dict[str, Any]:

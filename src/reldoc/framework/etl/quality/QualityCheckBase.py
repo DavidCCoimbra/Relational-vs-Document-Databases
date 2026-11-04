@@ -4,7 +4,6 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from reldoc.framework.etl.quality.CheckResultDto import CheckResultDto
-from reldoc.framework.etl.quality.Severity import Severity
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -13,9 +12,8 @@ if TYPE_CHECKING:
 
 
 class QualityCheckBase(ABC):
-    def __init__(self, table: str, *, severity: Severity = Severity.ERROR) -> None:
+    def __init__(self, table: str) -> None:
         self.table = table
-        self.severity = severity
 
     @property
     @abstractmethod
@@ -28,11 +26,9 @@ class QualityCheckBase(ABC):
     def check(self, tables: TableSet) -> CheckResultDto:
         df = tables.get(self.table)
         if df is None:
-            return CheckResultDto(
-                self.name, passed=False, detail="table missing", severity=self.severity
-            )
+            return CheckResultDto(self.name, passed=False, detail="table missing")
         try:
             passed, detail = self.evaluate(df, tables)
         except KeyError as exc:
             passed, detail = False, f"column missing: {exc}"
-        return CheckResultDto(self.name, passed=passed, detail=detail, severity=self.severity)
+        return CheckResultDto(self.name, passed=passed, detail=detail)

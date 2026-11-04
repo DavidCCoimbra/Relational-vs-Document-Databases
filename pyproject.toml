@@ -133,3 +133,19 @@ modules = ["reldoc.catalog", "reldoc.credits", "reldoc.ratings"]
 name = "The two adapters do not know each other"
 type = "independence"
 modules = ["reldoc.workload.mysql", "reldoc.workload.mongo"]
+
+[[tool.importlinter.contracts]]
+name = "The core does not know the extras"
+type = "forbidden"
+source_modules = [
+    "reldoc.benchmark",
+    "reldoc.bootstrap",
+    "reldoc.ingestion",
+    "reldoc.tuning",
+    "reldoc.workload",
+    "reldoc.catalog",
+    "reldoc.credits",
+    "reldoc.ratings",
+    "reldoc.framework",
+]
+forbidden_modules = ["reldoc.extras"]

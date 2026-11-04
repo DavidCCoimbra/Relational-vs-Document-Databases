@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import shutil
 from typing import TYPE_CHECKING, ClassVar
 
@@ -11,7 +10,7 @@ from reldoc.framework.etl.parquet.FileHash import FileHash
 from reldoc.framework.etl.parquet.StoredTableDto import StoredTableDto
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable
     from pathlib import Path
 
     from reldoc.framework.etl.contracts.TableSet import TableSet
@@ -22,7 +21,6 @@ class ParquetStore:
     """A directory with one Parquet file per table: the intermediate set."""
 
     SUFFIX: ClassVar[str] = ".parquet"
-    STAMP_FILE: ClassVar[str] = "set.json"
 
     def __init__(self, directory: Path, *, compression: Compression = "zstd") -> None:
         self.directory = directory
@@ -31,14 +29,10 @@ class ParquetStore:
     def path_of(self, name: str) -> Path:
         return self.directory / f"{name}{self.SUFFIX}"
 
-    def write(
-        self, tables: TableSet, *, stamp: Mapping[str, object] | None = None
-    ) -> list[StoredTableDto]:
+    def write(self, tables: TableSet) -> list[StoredTableDto]:
         """Replaces the whole set, or nothing: no tables from earlier runs are left behind.
 
         Writes to a temporary directory first, so a failure halfway leaves the previous set intact.
-        The optional `stamp` says what produced the set (level, seed, code version, inputs), so a
-        later run can tell whether the set is the one it would produce.
         """
         staging = self.directory.with_name(f".{self.directory.name}.tmp")
         shutil.rmtree(staging, ignore_errors=True)
@@ -50,19 +44,9 @@ class ParquetStore:
             stored.append(
                 StoredTableDto(name, self.path_of(name), len(df), FileHash.sha256(staged))
             )
-        if stamp is not None:
-            (staging / self.STAMP_FILE).write_text(json.dumps(stamp, indent=2), encoding="utf-8")
         shutil.rmtree(self.directory, ignore_errors=True)
         staging.rename(self.directory)
         return stored
-
-    def stamp(self) -> dict[str, object] | None:
-        """What produced the set on disk, if the set says."""
-        path = self.directory / self.STAMP_FILE
-        if not path.exists():
-            return None
-        loaded: dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
-        return loaded
 
     def describe(self, tables: TableSet) -> list[StoredTableDto]:
         """The same evidence as `write`, for a load that uses an already existing set."""

@@ -5,7 +5,7 @@ Why: `reldoc doctor` and the integration tests confirm the stack is ready before
 measured; a store that is down shows as unhealthy instead of crashing the run.
 
 - `HealthCheckBase`: runs a probe and turns the expected failures into an unhealthy status.
-- `MySQLHealthCheck`, `MongoHealthCheck`, `RedisHealthCheck`: the probe of each store.
+- `MySQLHealthCheck`, `MongoHealthCheck`: the probe of each database.
 - `HealthCheckRunner`: opens the three connections, runs the three checks, closes everything.
 - `HealthCheckStatusDto`: the result of one check.
 """

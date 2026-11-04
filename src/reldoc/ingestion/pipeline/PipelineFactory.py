@@ -61,12 +61,8 @@ class PipelineFactory:
         engine: Engine | None,
         database: Database[MongoDocument] | None,
         load_rounds: int = 1,
-        reuse_parquet: bool = False,
-        concurrent_loads: bool = False,
     ) -> Pipeline:
-        """No engine or database means no load into it: the transform stage needs neither.
-        `reuse_parquet` and `concurrent_loads` are for rebuilds between measurements, never for a
-        measured load."""
+        """No engine or database means no load into it: the transform stage needs neither."""
         app = self._app
         return Pipeline(
             extractors=[
@@ -95,8 +91,6 @@ class PipelineFactory:
                 batch_sizes={target: self._batch_size(target) for target in Target.all()},
             ),
             load_rounds=load_rounds,
-            reuse_parquet=reuse_parquet,
-            concurrent_loads=concurrent_loads,
         )
 
     @staticmethod
