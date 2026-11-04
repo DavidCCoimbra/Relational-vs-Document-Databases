@@ -1,9 +1,9 @@
 {
-  "uid": "adb-engines",
+  "uid": "reldoc-engines",
   "title": "Engines in detail",
   "description": "Why a result looks the way it does. Left and right pairs show the same concern; their numbers count different things unless stated.",
   "tags": [
-    "adb"
+    "reldoc"
   ],
   "schemaVersion": 39,
   "version": 1,
@@ -769,7 +769,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Updated by the server's statistics, so it can lag behind a change. Official figures come from adb bench-indexes.",
+      "description": "Updated by the server's statistics, so it can lag behind a change. Official figures come from reldoc bench-indexes.",
       "gridPos": {
         "x": 0,
         "y": 56,
@@ -815,7 +815,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "MongoDB compresses on disk, so compare this with MySQL carefully. Official figures come from adb bench-indexes.",
+      "description": "MongoDB compresses on disk, so compare this with MySQL carefully. Official figures come from reldoc bench-indexes.",
       "gridPos": {
         "x": 12,
         "y": 56,

@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from adb.core.config.AppSettings import AppSettings
-from adb.core.config.DataLevel import DataLevel
-from adb.core.config.MongoSettings import MongoSettings
-from adb.core.config.MySQLSettings import MySQLSettings
-from adb.core.config.RedisSettings import RedisSettings
-from adb.core.config.Settings import Settings
-from adb.core.config.SettingsConfig import SettingsConfig
-from adb.core.config.Target import Target
+from reldoc.core.config.AppSettings import AppSettings
+from reldoc.core.config.DataLevel import DataLevel
+from reldoc.core.config.MongoSettings import MongoSettings
+from reldoc.core.config.MySQLSettings import MySQLSettings
+from reldoc.core.config.RedisSettings import RedisSettings
+from reldoc.core.config.Settings import Settings
+from reldoc.core.config.SettingsConfig import SettingsConfig
+from reldoc.core.config.Target import Target
 
 # --- SettingsConfig -----------------------------------------------------------
 
@@ -69,7 +69,7 @@ def test_mysql_defaults_point_to_the_local_database() -> None:
         "localhost",
         3306,
         "movies",
-        "adb",
+        "reldoc",
     )
 
 
@@ -189,7 +189,7 @@ def test_app_defaults() -> None:
 
 
 def test_data_directories_derive_from_data_dir(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADB_DATA_DIR", "/srv/data")
+    monkeypatch.setenv("RELDOC_DATA_DIR", "/srv/data")
 
     app = AppSettings()
 
@@ -199,7 +199,7 @@ def test_data_directories_derive_from_data_dir(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_each_level_has_its_own_clean_directory(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADB_LEVEL", "1m")
+    monkeypatch.setenv("RELDOC_LEVEL", "1m")
 
     app = AppSettings()
 
@@ -208,8 +208,8 @@ def test_each_level_has_its_own_clean_directory(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_each_sample_seed_has_its_own_clean_directory(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADB_SAMPLE_SEED", "7")
-    monkeypatch.setenv("ADB_WORKLOAD_SEED", "")
+    monkeypatch.setenv("RELDOC_SAMPLE_SEED", "7")
+    monkeypatch.setenv("RELDOC_WORKLOAD_SEED", "")
 
     app = AppSettings()
 
@@ -218,7 +218,7 @@ def test_each_sample_seed_has_its_own_clean_directory(monkeypatch: pytest.Monkey
 
 
 def test_an_unknown_log_level_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADB_LOG_LEVEL", "VERBOSE")
+    monkeypatch.setenv("RELDOC_LOG_LEVEL", "VERBOSE")
 
     with pytest.raises(ValidationError):
         AppSettings()
@@ -250,7 +250,7 @@ def test_load_reads_every_section_from_the_environment(monkeypatch: pytest.Monke
     monkeypatch.setenv("MYSQL_HOST", "mysql")
     monkeypatch.setenv("MONGO_HOST", "mongo")
     monkeypatch.setenv("REDIS_HOST", "redis")
-    monkeypatch.setenv("ADB_WORKERS", "4")
+    monkeypatch.setenv("RELDOC_WORKERS", "4")
 
     settings = Settings.load()
 

@@ -34,7 +34,7 @@ build:
 	$(COMPOSE) build bench
 
 doctor:
-	$(BENCH) adb doctor
+	$(BENCH) reldoc doctor
 
 install:
 	uv sync --all-groups

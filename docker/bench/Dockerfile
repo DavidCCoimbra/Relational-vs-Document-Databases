@@ -24,4 +24,4 @@ RUN useradd --create-home --uid 10001 app && chown -R app /app && chmod -R a+rwX
 ENV HOME=/tmp
 USER app
 
-CMD ["adb", "doctor"]
+CMD ["reldoc", "doctor"]

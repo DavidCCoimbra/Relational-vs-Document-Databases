@@ -9,13 +9,14 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.pool import QueuePool
 
-from adb.core.config.MongoSettings import MongoSettings
-from adb.core.config.MySQLSettings import MySQLSettings
-from adb.core.config.RedisSettings import RedisSettings
-from adb.infrastructure.connections.Connection import Connection
-from adb.infrastructure.connections.MongoConnection import MongoConnection
-from adb.infrastructure.connections.MySQLConnection import MySQLConnection
-from adb.infrastructure.connections.RedisConnection import RedisConnection
+from reldoc.core.config.MongoSettings import MongoSettings
+from reldoc.core.config.MySQLSettings import MySQLSettings
+from reldoc.core.config.RedisSettings import RedisSettings
+from reldoc.core.Project import Project
+from reldoc.infrastructure.connections.Connection import Connection
+from reldoc.infrastructure.connections.MongoConnection import MongoConnection
+from reldoc.infrastructure.connections.MySQLConnection import MySQLConnection
+from reldoc.infrastructure.connections.RedisConnection import RedisConnection
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import URL, Engine
@@ -142,7 +143,7 @@ def engine_kwargs(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         captured.update(kwargs)
         return create_engine(url, **kwargs)
 
-    monkeypatch.setattr("adb.infrastructure.connections.MySQLConnection.create_engine", spy)
+    monkeypatch.setattr("reldoc.infrastructure.connections.MySQLConnection.create_engine", spy)
     return captured
 
 
@@ -205,7 +206,9 @@ def test_mongo_joins_the_replica_set_with_the_settings_credentials(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     mongo_client = MagicMock()
-    monkeypatch.setattr("adb.infrastructure.connections.MongoConnection.MongoClient", mongo_client)
+    monkeypatch.setattr(
+        "reldoc.infrastructure.connections.MongoConnection.MongoClient", mongo_client
+    )
     settings = MongoSettings(replica_set="rs9", auth_source="other", user="me", password="pw")  # type: ignore[arg-type]
 
     MongoConnection(settings, pool_size=POOL_SIZE).open()
@@ -214,7 +217,7 @@ def test_mongo_joins_the_replica_set_with_the_settings_credentials(
     assert kwargs["replicaSet"] == "rs9"
     assert kwargs["authSource"] == "other"
     assert (kwargs["username"], kwargs["password"]) == ("me", "pw")
-    assert kwargs["appname"] == "adb-movies"
+    assert kwargs["appname"] == Project.NAME
 
 
 def test_mongo_close_closes_the_client(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -243,7 +246,7 @@ def test_redis_uses_the_settings() -> None:
     with RedisConnection(settings) as client:
         kwargs = client.connection_pool.connection_kwargs
         assert (kwargs["host"], kwargs["port"], kwargs["db"]) == ("cache", 6380, 2)
-        assert kwargs["client_name"] == "adb-movies"
+        assert kwargs["client_name"] == Project.NAME
 
 
 def test_redis_sends_no_password_when_it_is_empty() -> None:

@@ -1,8 +1,8 @@
 {
-  "uid": "adb-overview",
+  "uid": "reldoc-overview",
   "title": "MySQL vs MongoDB",
   "tags": [
-    "adb"
+    "reldoc"
   ],
   "schemaVersion": 39,
   "version": 1,

@@ -1,4 +1,4 @@
-name: adb-movies
+name: reldoc-movies
 
 x-db-resources: &db-resources
   cpus: ${DB_CPUS:-2}
@@ -26,7 +26,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-movies}
-      MYSQL_USER: ${MYSQL_USER:-adb}
+      MYSQL_USER: ${MYSQL_USER:-reldoc}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
       EXPORTER_PASSWORD: ${EXPORTER_PASSWORD:?run make env to generate EXPORTER_PASSWORD}
     command:
@@ -48,7 +48,7 @@ services:
   mongo:
     image: mongo:8.2.12
     <<: *db-resources
-    entrypoint: [sh, /usr/local/bin/adb-entrypoint.sh]
+    entrypoint: [sh, /usr/local/bin/reldoc-entrypoint.sh]
     command:
       - --replSet
       - ${MONGO_REPLICA_SET:-rs0}
@@ -63,14 +63,14 @@ services:
       MONGO_REPLICA_KEY: ${MONGO_REPLICA_KEY:?run make env to generate MONGO_REPLICA_KEY}
       MONGO_REPLICA_SET: ${MONGO_REPLICA_SET:-rs0}
       MONGO_DATABASE: ${MONGO_DATABASE:-movies}
-      MONGO_USER: ${MONGO_USER:-adb}
+      MONGO_USER: ${MONGO_USER:-reldoc}
       MONGO_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
       EXPORTER_PASSWORD: ${EXPORTER_PASSWORD:?run make env to generate EXPORTER_PASSWORD}
     ports:
       - 127.0.0.1:${MONGO_HOST_PORT:-27017}:27017
     volumes:
       - mongo_data:/data/db
-      - ./docker/mongo/entrypoint.sh:/usr/local/bin/adb-entrypoint.sh:ro
+      - ./docker/mongo/entrypoint.sh:/usr/local/bin/reldoc-entrypoint.sh:ro
       - ./docker/mongo/create-app-user.js:/docker-entrypoint-initdb.d/10-create-app-user.js:ro
     healthcheck:
       test:
@@ -120,15 +120,15 @@ services:
       MONGO_PORT: "27017"
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      ADB_DATA_DIR: /app/data
-      ADB_CODE_VERSION: ${ADB_CODE_VERSION:-unknown}
-      ADB_LEVEL: ${ADB_LEVEL:-}
-      ADB_SAMPLE_SEED: ${ADB_SAMPLE_SEED:-}
-      ADB_WORKLOAD_SEED: ${ADB_WORKLOAD_SEED:-}
-      ADB_MYSQL_BATCH_SIZE: ${ADB_MYSQL_BATCH_SIZE:-}
-      ADB_MONGO_BATCH_SIZE: ${ADB_MONGO_BATCH_SIZE:-}
-      ADB_DB_CPUS: ${DB_CPUS:-2}
-      ADB_DB_CPUSET: ${DB_CPUSET:-}
+      RELDOC_DATA_DIR: /app/data
+      RELDOC_CODE_VERSION: ${RELDOC_CODE_VERSION:-unknown}
+      RELDOC_LEVEL: ${RELDOC_LEVEL:-}
+      RELDOC_SAMPLE_SEED: ${RELDOC_SAMPLE_SEED:-}
+      RELDOC_WORKLOAD_SEED: ${RELDOC_WORKLOAD_SEED:-}
+      RELDOC_MYSQL_BATCH_SIZE: ${RELDOC_MYSQL_BATCH_SIZE:-}
+      RELDOC_MONGO_BATCH_SIZE: ${RELDOC_MONGO_BATCH_SIZE:-}
+      RELDOC_DB_CPUS: ${DB_CPUS:-2}
+      RELDOC_DB_CPUSET: ${DB_CPUSET:-}
       MONGO_DURABLE_WRITES: ${MONGO_DURABLE_WRITES:-true}
     volumes:
       - ./src:/app/src

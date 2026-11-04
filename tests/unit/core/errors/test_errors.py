@@ -2,17 +2,17 @@ from __future__ import annotations
 
 import pytest
 
-from adb.core.errors.ADBError import ADBError
-from adb.core.errors.DuplicateRatingError import DuplicateRatingError
-from adb.core.errors.DuplicateRecordError import DuplicateRecordError
-from adb.core.errors.InvalidValueError import InvalidValueError
-from adb.core.errors.NotFoundError import NotFoundError
-from adb.core.errors.PipelineError import PipelineError
-from adb.core.errors.QualityGateError import QualityGateError
-from adb.core.errors.ServiceUnavailableError import ServiceUnavailableError
-from adb.core.errors.WorkloadError import WorkloadError
+from reldoc.core.errors.DuplicateRatingError import DuplicateRatingError
+from reldoc.core.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.core.errors.InvalidValueError import InvalidValueError
+from reldoc.core.errors.NotFoundError import NotFoundError
+from reldoc.core.errors.PipelineError import PipelineError
+from reldoc.core.errors.QualityGateError import QualityGateError
+from reldoc.core.errors.ReldocError import ReldocError
+from reldoc.core.errors.ServiceUnavailableError import ServiceUnavailableError
+from reldoc.core.errors.WorkloadError import WorkloadError
 
-_ALL: list[type[ADBError]] = [
+_ALL: list[type[ReldocError]] = [
     WorkloadError,
     PipelineError,
     DuplicateRatingError,
@@ -27,15 +27,15 @@ _ALL: list[type[ADBError]] = [
 @pytest.mark.parametrize(
     ("error", "parent"),
     [
-        (ADBError, Exception),
-        (WorkloadError, ADBError),
-        (PipelineError, ADBError),
+        (ReldocError, Exception),
+        (WorkloadError, ReldocError),
+        (PipelineError, ReldocError),
         (DuplicateRatingError, WorkloadError),
         (DuplicateRecordError, WorkloadError),
         (InvalidValueError, WorkloadError),
         (NotFoundError, WorkloadError),
         (QualityGateError, PipelineError),
-        (ServiceUnavailableError, ADBError),
+        (ServiceUnavailableError, ReldocError),
     ],
 )
 def test_hierarchy(error: type[Exception], parent: type[Exception]) -> None:
@@ -43,8 +43,8 @@ def test_hierarchy(error: type[Exception], parent: type[Exception]) -> None:
 
 
 @pytest.mark.parametrize("error", _ALL)
-def test_every_error_is_caught_as_an_adb_error(error: type[ADBError]) -> None:
-    with pytest.raises(ADBError):
+def test_every_error_is_caught_as_an_reldoc_error(error: type[ReldocError]) -> None:
+    with pytest.raises(ReldocError):
         raise error
 
 
@@ -59,8 +59,8 @@ def test_every_error_has_its_own_class_name() -> None:
     assert len(names) == len(set(names))
 
 
-@pytest.mark.parametrize("error", [ADBError, *_ALL])
-def test_every_error_is_documented(error: type[ADBError]) -> None:
+@pytest.mark.parametrize("error", [ReldocError, *_ALL])
+def test_every_error_is_documented(error: type[ReldocError]) -> None:
     assert error.__doc__
     assert error.__doc__.strip()
 

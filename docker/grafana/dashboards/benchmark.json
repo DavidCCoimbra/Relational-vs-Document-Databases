@@ -1,9 +1,9 @@
 {
-  "uid": "adb-benchmark",
+  "uid": "reldoc-benchmark",
   "title": "Benchmark live",
-  "description": "What the client sees during a run. Needs adb bench-concurrency --metrics, which is off for official results.",
+  "description": "What the client sees during a run. Needs reldoc bench-concurrency --metrics, which is off for official results.",
   "tags": [
-    "adb"
+    "reldoc"
   ],
   "schemaVersion": 39,
   "version": 1,
