@@ -22,6 +22,7 @@ data/raw/*
 data/clean/*
 data/manifests/*
 data/results/*
+data/code/*
 !data/**/.gitkeep
 
 # Logs of each run (the manifests keep what matters)

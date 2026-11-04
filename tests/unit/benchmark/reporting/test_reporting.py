@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
@@ -20,7 +21,7 @@ if TYPE_CHECKING:
 def test_a_manifest_is_saved_under_its_name_with_a_timestamp(tmp_path: Path) -> None:
     manifest = ManifestFile(tmp_path / "manifests", "preflight")
     manifest.save({"checks": []})
-    assert manifest.path.name.startswith("preflight-")
+    assert re.fullmatch(r"\d{4}_\d{2}_\d{2}_\d{6}_preflight\.json", manifest.path.name)
     assert json.loads(manifest.path.read_text(encoding="utf-8")) == {"checks": []}
 
 

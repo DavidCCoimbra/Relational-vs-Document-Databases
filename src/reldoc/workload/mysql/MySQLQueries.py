@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from sqlalchemy import TextClause, text
@@ -32,7 +33,7 @@ class MySQLQueries:
     _STORED_AVERAGE: ClassVar[str] = f"m.{StoredAverageSchema.FIELD}"
     # Left alone, the optimizer starts from the genre and sorts, never using the index. Starting
     # from `movies` reads the best movies first and stops at the limit: right for common genres,
-    # many more rows read for a rare one.
+    # many more rows read for a rare one. With a year or a language too, the optimizer chooses.
     _FROM_AVERAGE_INDEX: ClassVar[str] = (
         f"FROM movies m FORCE INDEX ({StoredAverageSchema.MYSQL_INDEX})"
     )
@@ -188,13 +189,16 @@ class MySQLQueries:
             params["genre"] = search.genre
         if search.year is not None:
             where.append("m.release_date >= :year_start AND m.release_date <= :year_end")
-            params["year_start"] = f"{search.year}-01-01"
-            params["year_end"] = f"{search.year}-12-31"
+            params["year_start"] = date(search.year, 1, 1)
+            params["year_end"] = date(search.year, 12, 31)
         if search.language is not None:
             where.append("m.original_language = :language")
             params["language"] = search.language
         if search.sort is MovieSort.AVERAGE_RATING:
-            sql = cls._ranked_by_average(where, stored_average=stored_average, joins=joins)
+            only_genre = search.year is None and search.language is None
+            sql = cls._ranked_by_average(
+                where, stored_average=stored_average, joins=joins, forced=only_genre
+            )
         else:
             sql = (
                 f"SELECT {cls._SUMMARY} {cls._FROM_MOVIES} {joins} {cls._where(where)}"
@@ -215,8 +219,15 @@ class MySQLQueries:
         return SqlStatementDto(text(sql), params)
 
     @classmethod
-    def _ranked_by_average(cls, where: list[str], *, stored_average: bool, joins: str) -> str:
+    def _ranked_by_average(
+        cls, where: list[str], *, stored_average: bool, joins: str, forced: bool = True
+    ) -> str:
         condition = cls._where(where)
+        if stored_average and not forced:
+            return (
+                f"SELECT {cls._SUMMARY} {cls._FROM_MOVIES} {joins} {condition}"
+                f" ORDER BY {cls._STORED_AVERAGE} DESC, m.movie_id LIMIT :limit"
+            )
         if stored_average:
             return (
                 f"{cls._SELECT_FROM_AVERAGE_INDEX} {cls._SUMMARY} {cls._FROM_AVERAGE_INDEX}"

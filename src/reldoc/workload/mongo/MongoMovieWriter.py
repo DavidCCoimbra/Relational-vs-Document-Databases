@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, ClassVar, cast, override
 
 from pymongo import UpdateOne
-from pymongo.errors import BulkWriteError, DuplicateKeyError
+from pymongo.errors import BulkWriteError, DuplicateKeyError, WriteError
+from pymongo.read_concern import ReadConcern
 
 from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
@@ -13,6 +14,7 @@ from reldoc.ratings.mongo.UsersCollection import UsersCollection
 from reldoc.workload.contracts.IMovieWriter import IMovieWriter
 from reldoc.workload.errors.DuplicateRatingError import DuplicateRatingError
 from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.mongo.MongoDocumentFactory import MongoDocumentFactory
 from reldoc.workload.mongo.MongoPipelines import MongoPipelines
@@ -37,6 +39,8 @@ if TYPE_CHECKING:
 
 class MongoMovieWriter(IMovieWriter):
     DUPLICATE_KEY: ClassVar[int] = 11000
+    VALIDATION_FAILED: ClassVar[int] = 121
+    READ_CONCERN: ClassVar[ReadConcern] = ReadConcern("snapshot")
 
     def __init__(
         self,
@@ -61,6 +65,9 @@ class MongoMovieWriter(IMovieWriter):
         except DuplicateKeyError as exc:
             msg = f"user {user_id}"
             raise DuplicateRecordError(msg) from exc
+        except WriteError as exc:
+            self._raise_if_invalid(exc)
+            raise
 
     @override
     def rate_movie(self, command: RateMovieCommand) -> None:
@@ -159,7 +166,20 @@ class MongoMovieWriter(IMovieWriter):
             operation(session)
 
         with self._client.start_session() as session:
-            session.with_transaction(counted)
+            try:
+                session.with_transaction(
+                    counted,
+                    read_concern=self.READ_CONCERN,
+                    write_concern=self._client.write_concern,
+                )
+            except WriteError as exc:
+                self._raise_if_invalid(exc)
+                raise
+
+    @classmethod
+    def _raise_if_invalid(cls, exc: WriteError) -> None:
+        if exc.code == cls.VALIDATION_FAILED:
+            raise InvalidValueError(str(exc.details or exc)) from exc
 
     def _adjust_totals(
         self,

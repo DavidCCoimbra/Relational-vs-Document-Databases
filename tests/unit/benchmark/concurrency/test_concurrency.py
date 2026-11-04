@@ -158,7 +158,7 @@ def test_the_runner_gives_each_client_its_own_user_and_seed_and_counts_only_succ
     users = [UserId(ClientRunner.RESERVED_USER_BASE + i) for i in range(3)]
     assert [job.user_id for job in execution.jobs] == users
     assert [job.seed for job in execution.jobs] == [100, 101, 102]
-    assert [c.args[0] for c in store.delete_user.call_args_list] == users
+    assert [c.args[0] for c in store.delete_user.call_args_list] == users + users
     assert outcome.operations == 27
     assert outcome.operations_per_s == 13.5
     assert outcome.errors == 3
@@ -176,7 +176,7 @@ def test_the_users_are_deleted_even_when_the_run_fails() -> None:
             store, DATA, clients=2, choice=MovieChoice.UNIFORM, duration_s=1.0, seed=1, block=0,
             measured=True, target=Target.MYSQL,
         )  # fmt: skip
-    assert store.delete_user.call_count == 2
+    assert store.delete_user.call_count == 4, "leftovers cleared before, the run's users after"
 
 
 # --- ProcessClientExecution -----------------------------------------------

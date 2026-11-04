@@ -105,3 +105,10 @@ def test_r9_has_a_spatial_index_in_each_database_and_keeps_it() -> None:
     assert [index.kind for index in group.mysql] == ["SPATIAL INDEX"]
     assert [index.keys for index in group.mongo] == [(("location", "2dsphere"),)]
     assert IndexGroupId.NEARBY_RATINGS in IndexCatalog.KEPT
+
+
+def test_the_movie_page_group_is_only_for_mysql() -> None:
+    [group] = IndexCatalog.selected([IndexGroupId.MOVIE_PAGE])
+
+    assert [index.table for index in group.mysql] == ["cast_credits", "crew_credits"]
+    assert group.mongo == ()

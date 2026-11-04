@@ -73,11 +73,13 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
             inputs=asdict(inputs),
             improvements=asdict(self._improvements) if self._improvements else None,
         )
+        BalancedOrder.require_even(self._runs)
         with report:
             for run in range(self._warmup + self._runs):
-                for target in BalancedOrder.alternated(Target.all(), run):
+                for target in BalancedOrder.alternated(Target.all(), run - self._warmup):
                     user = UserId(self.RESERVED_USER_BASE + run)
-                    steps = TimedSteps.of(stores[target], inputs, user)
+                    self._forget(stores[target], user)
+                    steps = TimedSteps.of(stores[target], inputs, user, seed=run)
                     try:
                         calls.extend(
                             self._call(step, target, run, meters[target]) for step in steps

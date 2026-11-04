@@ -2,8 +2,9 @@
 
     eval "$(python3 -I scripts/extras/thresholds_env.py --level 1m)"
 
-The latest `thresholds-*.json` of that level wins. Nothing is written anywhere: the sweep's result
-is data, and the commands that need it receive it in their environment.
+The latest `*_thresholds-*.json` of that level wins (the names start with the time). Nothing
+is written anywhere: the sweep's result is data, and the commands that need it receive it in
+their environment.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ MANIFESTS = Path("data/manifests")
 
 
 def latest_sweep(level: str) -> tuple[Path, dict[str, object]]:
-    candidates = sorted(MANIFESTS.glob("thresholds-*.json"), key=lambda p: p.stat().st_mtime)
+    candidates = sorted(MANIFESTS.glob("*_thresholds-*.json"), key=lambda p: p.name)
     for path in reversed(candidates):
         report = json.loads(path.read_text(encoding="utf-8"))
         if report.get("level") == level and report.get("status", "succeeded") == "succeeded":

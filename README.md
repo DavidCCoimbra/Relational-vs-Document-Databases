@@ -19,9 +19,11 @@ make up       # MySQL and MongoDB
 
 ## How to run
 
-Six levels, from what the class needs to the research campaign. Each runs on its own and
-resumes where it stopped (run it again to continue). Every report lands in `data/manifests/`,
-and each level keeps its progress and the log of every step in `data/manifests/level-N-<version>/`.
+Six levels, from what the class needs to the research campaign. Each runs on its own, and every
+run is a new session kept as history. A run that stopped halfway is continued by the next one,
+from the step where it stopped; `FRESH=1` starts over instead. Every report lands in
+`data/manifests/`, and each level keeps its progress and the log of every step in its session
+folder there.
 
 | Level | Command | Question it answers | Time | Machine |
 |---|---|---|---|---|
@@ -36,15 +38,21 @@ and each level keeps its progress and the log of every step in `data/manifests/l
 
 ## Reading the results
 
+Every name starts with the UTC time (`2026_11_04_201914_…`), like Laravel's migrations, so a
+plain listing of `data/manifests/`, `data/results/` or `data/code/` reads in the order things
+happened. A level's session, its results and the archive of its code share the time and the
+code version: `2026_11_04_201914_level-1_5bf7b6f18440`.
+
 Every level ends with its results in `data/results/`:
-- `level-N.md` holds the tables, side by side: the load times, the equivalence checks, the time of
+- `<session>.md` holds the tables, side by side: the load times, the equivalence checks, the time of
   each query and write before and after optimizing (with how much faster), storage,
   concurrency, and the index and improvement states. It is also printed when the level ends.
-- `level-N-figures/` holds the same as charts, in PDF (for the report) and PNG.
+- `<session>-figures/` holds the same as charts, in PDF (for the report) and PNG.
 
-`make summary` and `make figures` redo both from the latest reports at any time.
+`make summary` and `make figures` redo both from the latest reports at any time. `make clean`
+deletes every run's records (manifests, results, code archives, logs) and keeps the data.
 
-To watch a level as it runs, `make level-1 REALTIME=1` (or `level-2`) starts Prometheus and
+To watch a level as it runs, `make level-1 MONITORING=1` (or `level-2`) starts Prometheus and
 Grafana at http://localhost:3000. The exporters cost the databases some CPU, so those results
 are marked "not an official result", and the levels 3 to 6 refuse it.
 

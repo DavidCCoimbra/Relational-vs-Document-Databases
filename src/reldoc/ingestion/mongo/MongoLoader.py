@@ -31,6 +31,11 @@ class MongoLoader(BatchLoaderBase):
         return {name: self._database[name].count_documents({}) for name in MongoLoadPlan.SCHEMAS}
 
     @override
+    def _refresh_statistics(self) -> None:
+        for name in MongoLoadPlan.SCHEMAS:
+            self._database.command("planCacheClear", name)
+
+    @override
     def _create_schema(self) -> None:
         for name, schema in MongoLoadPlan.SCHEMAS.items():
             self._database.drop_collection(name)

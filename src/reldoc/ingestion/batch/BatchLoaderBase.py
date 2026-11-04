@@ -32,8 +32,16 @@ class BatchLoaderBase(ILoader):
         levels = self._levels or self._plan(tables)
         return {plan.name: len(plan.rows) for level in levels for plan in level}
 
+    @override
+    def finish(self) -> None:
+        self._refresh_statistics()
+        self._levels = []
+
     @abstractmethod
     def _create_schema(self) -> None: ...
+
+    @abstractmethod
+    def _refresh_statistics(self) -> None: ...
 
     @abstractmethod
     def _plan(self, tables: TableSet) -> list[list[TablePlanDto]]: ...

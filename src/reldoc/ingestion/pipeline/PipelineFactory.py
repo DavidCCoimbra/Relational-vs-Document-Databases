@@ -93,6 +93,7 @@ class PipelineFactory:
                 level=app.level,
                 code_version=app.code_version,
                 workers=app.workers,
+                session=app.session,
                 batch_sizes={target: self._batch_size(target) for target in Target.all()},
             ),
             load_rounds=load_rounds,

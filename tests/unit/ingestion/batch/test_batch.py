@@ -19,6 +19,7 @@ class FakeLoader(BatchLoaderBase):
         self.schemas = 0
         self.plans = 0
         self.batches: list[tuple[str, int]] = []
+        self.refreshed = False
 
     @property
     @override
@@ -32,6 +33,10 @@ class FakeLoader(BatchLoaderBase):
     @override
     def _create_schema(self) -> None:
         self.schemas += 1
+
+    @override
+    def _refresh_statistics(self) -> None:
+        self.refreshed = True
 
     @override
     def _plan(self, tables: TableSet) -> list[list[TablePlanDto]]:
@@ -75,3 +80,14 @@ def test_expected_counts_plan_on_their_own_without_prepare() -> None:
 
     assert loader.expected_counts({}) == {"a": 3, "b": 0}
     assert loader.schemas == 0
+
+
+def test_finishing_refreshes_statistics_and_lets_the_plan_go() -> None:
+    batch_loader = FakeLoader()
+    batch_loader.prepare({})
+
+    batch_loader.finish()
+
+    assert batch_loader.refreshed is True
+    batch_loader.expected_counts({})
+    assert batch_loader.plans == 2, "the plan was let go, so it is made again"

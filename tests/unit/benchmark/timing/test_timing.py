@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
+import pytest
+
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.timing.dtos.TimedCallDto import TimedCallDto
 from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasurement
@@ -11,14 +13,11 @@ from reldoc.benchmark.timing.TimedSteps import TimedSteps
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
-from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    import pytest
 
 INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38.72))
 MODULE = QueryTimingMeasurement.__module__
@@ -81,7 +80,6 @@ def test_each_run_alternates_the_databases_and_cleans_up_its_user(
     for target in Target.all():
         store = MagicMock(spec=IProbedStore)
         store.ratings_per_year.side_effect = recorder(order, target)
-        store.delete_user.side_effect = [None, NotFoundError.user(0)] * 2
         kit = MagicMock(target=target)
         kit.store.return_value = store
         kits.append(kit)
@@ -96,3 +94,17 @@ def test_each_run_alternates_the_databases_and_cleans_up_its_user(
     assert order == [first, second, second, first]
     assert {summary.runs for summary in outcome.summaries} == {2}
     assert len(outcome.summaries) == 13 * len(kits)
+
+
+def test_the_reads_change_order_each_run_but_the_writes_keep_theirs() -> None:
+    first = [step.operation for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9), seed=1)]
+    second = [step.operation for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9), seed=2)]
+
+    assert first[:9] != second[:9]
+    assert sorted(first[:9]) == [f"R{i}" for i in range(1, 10)]
+    assert first[9:] == second[9:] == ["W1", "W2", "W3", "W4"]
+
+
+def test_an_odd_number_of_runs_is_refused() -> None:
+    with pytest.raises(ValueError, match="even"):
+        QueryTimingMeasurement(MagicMock(kits=[]), runs=3, warmup=0, inputs=INPUTS).run()

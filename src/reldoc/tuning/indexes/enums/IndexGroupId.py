@@ -11,3 +11,4 @@ class IndexGroupId(IntEnum):
     USER_HISTORY = 3
     RATINGS_PER_YEAR = 4
     NEARBY_RATINGS = 5
+    MOVIE_PAGE = 6

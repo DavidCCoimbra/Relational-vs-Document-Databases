@@ -5,15 +5,19 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from reldoc.credits.CreditRules import CreditRules
+from reldoc.workload.errors.DuplicateRatingError import DuplicateRatingError
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
+from reldoc.workload.errors.NotFoundError import NotFoundError
+from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
 from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, UserId
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+from reldoc.workload.model.Rating import Rating
 from reldoc.workload.mysql.enums.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
@@ -43,8 +47,8 @@ def test_each_filter_adds_its_condition_and_parameter() -> None:
     assert "JOIN movie_genres" in text
     assert "g.name = :genre" in text
     assert "m.original_language = :language" in text
-    assert params["year_start"] == "1995-01-01"
-    assert params["year_end"] == "1995-12-31"
+    assert params["year_start"] == date(1995, 1, 1)
+    assert params["year_end"] == date(1995, 12, 31)
 
 
 def test_by_average_computes_it_unless_it_is_stored() -> None:
@@ -264,3 +268,47 @@ def test_r9_lets_the_spatial_index_narrow_then_measures_on_the_sphere() -> None:
 def test_a_new_user_is_written_with_its_location() -> None:
     assert "ST_GeomFromText(:location, 4326, 'axis-order=long-lat')" in str(MySQLQueries.ADD_USER)
     assert MySQLQueries.location(GeoPoint(-9.14, 38.72)) == "POINT(-9.14 38.72)"
+
+
+# --- Errors of the writes ----------------------------------------------------
+
+
+def integrity(code: int) -> IntegrityError:
+    return IntegrityError("INSERT", {}, SimpleNamespace(errno=code))  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (MySQLErrorCode.MISSING_PARENT, NotFoundError),
+        (MySQLErrorCode.DUPLICATE_KEY, DuplicateRatingError),
+        (3819, InvalidValueError),
+    ],
+)
+def test_a_failed_rating_says_what_went_wrong(code: int, expected: type[Exception]) -> None:
+    engine = MagicMock()
+    engine.begin.return_value.__enter__.return_value.execute.side_effect = integrity(code)
+    command = RateMovieCommand(UserId(1), MovieId(2), Rating(4.0), datetime(2026, 1, 1, tzinfo=UTC))
+
+    with pytest.raises(expected):
+        MySQLMovieWriter(engine, MagicMock()).rate_movie(command)
+
+
+def test_a_search_by_year_passes_dates_even_for_early_years() -> None:
+    _, params = sql(MovieSearchQuery(year=7))
+
+    assert params["year_start"] == date(7, 1, 1)
+
+
+def test_the_average_index_is_forced_only_when_the_genre_is_the_only_filter() -> None:
+    by_genre, _ = sql(
+        MovieSearchQuery(genre="Drama", sort=MovieSort.AVERAGE_RATING), stored_average=True
+    )
+    by_year, _ = sql(
+        MovieSearchQuery(genre="Drama", year=1995, sort=MovieSort.AVERAGE_RATING),
+        stored_average=True,
+    )
+
+    assert "FORCE INDEX" in by_genre
+    assert "FORCE INDEX" not in by_year
+    assert "DESC, m.movie_id" in by_year

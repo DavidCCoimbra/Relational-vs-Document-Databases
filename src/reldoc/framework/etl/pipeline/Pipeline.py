@@ -9,6 +9,7 @@ The stages can run in isolation: `TRANSFORM` produces the Parquet; `LOAD` reads 
 
 from __future__ import annotations
 
+import gc
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -17,6 +18,7 @@ from typing import TYPE_CHECKING
 from reldoc.framework.core.bench.Stopwatch import Stopwatch
 from reldoc.framework.core.errors.PipelineError import PipelineError
 from reldoc.framework.core.files.JsonFile import JsonFile
+from reldoc.framework.core.files.RecordName import RecordName
 from reldoc.framework.etl.manifest.dtos.InputFileDto import InputFileDto
 from reldoc.framework.etl.manifest.dtos.LoadRecordDto import LoadRecordDto
 from reldoc.framework.etl.manifest.dtos.RunManifestDto import RunManifestDto
@@ -77,6 +79,7 @@ class Pipeline:
             level=self._context.level,
             code_version=self._context.code_version,
             workers=self._context.workers,
+            session=self._context.session,
             batch_sizes=self._context.batch_sizes,
             stages=[stage for stage in PipelineStage.all() if stage in stages],
         )
@@ -93,10 +96,14 @@ class Pipeline:
         finally:
             manifest.finished_at = self._clock()
             path = JsonFile.save(
-                self._manifests_dir / f"{manifest.run_id}.json", manifest.to_dict()
+                self._manifests_dir / f"{self._file_name(manifest)}.json", manifest.to_dict()
             )
             logger.info("manifest written to %s", path)
         return manifest
+
+    @staticmethod
+    def _file_name(manifest: RunManifestDto) -> str:
+        return RecordName.of(f"etl_{manifest.run_id.rsplit('-', 1)[-1]}", manifest.started_at)
 
     @staticmethod
     def _utc_now() -> datetime:
@@ -162,6 +169,7 @@ class Pipeline:
         self, manifest: RunManifestDto, loader: ILoader, tables: TableSet, load_round: int
     ) -> None:
         loader.prepare(tables)
+        gc.collect()
         with Stopwatch() as sw:
             written = loader.load()
         counts = dict(loader.count())
@@ -173,3 +181,4 @@ class Pipeline:
         if counts != expected:
             msg = f"wrong counts in '{loader.target}': {counts}, expected {expected}"
             raise PipelineError(msg)
+        loader.finish()

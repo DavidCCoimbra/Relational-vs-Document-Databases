@@ -3,7 +3,7 @@
 # so the same tree gives the same version on any machine, from a clone or from the delivered ZIP.
 #
 #   scripts/code_version.sh                 # prints the version, 12 hex characters
-#   scripts/code_version.sh --archive DIR   # also saves the tree as DIR/<version>.tar.gz, once
+#   scripts/code_version.sh --archive DIR   # also saves the tree as DIR/<time>_<version>.tar.gz, once
 #
 # Tests, the report and the README cannot change a measurement, so they stay out. The .env stays
 # out too: it holds secrets, and the machine settings in it are saved with each run.
@@ -26,8 +26,10 @@ version="$(files | while IFS= read -r file; do sha256 "$file"; done | sha256 | c
 echo "$version"
 
 if [[ "${1:-}" == "--archive" ]]; then
-  archive="${2:?usage: code_version.sh --archive DIR}/$version.tar.gz"
-  if [[ ! -e "$archive" ]]; then
+  directory="${2:?usage: code_version.sh --archive DIR}"
+  # Once per version, named with the time first like every other record.
+  if ! compgen -G "$directory/*_$version.tar.gz" >/dev/null; then
+    archive="$directory/$(date -u +%Y_%m_%d_%H%M%S)_$version.tar.gz"
     mkdir -p "$(dirname "$archive")"
     files | tar -czf "$archive.tmp" -T -
     mv "$archive.tmp" "$archive"

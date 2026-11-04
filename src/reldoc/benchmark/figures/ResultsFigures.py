@@ -49,10 +49,10 @@ class ResultsFigures:
 
     def _query_times(self) -> Figure | None:
         before = ReportReadings.time_medians(
-            self._shelf.latest("time-*.json", lambda r: not ReportShelf.optimized(r))
+            self._shelf.latest("*_time-*.json", lambda r: not ReportShelf.optimized(r))
         )
         after = ReportReadings.time_medians(
-            self._shelf.latest("time-*.json", ReportShelf.optimized)
+            self._shelf.latest("*_time-*.json", ReportShelf.optimized)
         )
         if not before and not after:
             return None
@@ -96,7 +96,7 @@ class ResultsFigures:
 
     def _storage(self) -> Figure | None:
         sizes = {
-            label: ReportReadings.storage_mb(self._shelf.latest(f"storage-{label}-*.json"))
+            label: ReportReadings.storage_mb(self._shelf.latest(f"*_storage-{label}-*.json"))
             for label in ("baseline", "optimized")
         }
         if not any(sizes.values()):
@@ -120,10 +120,10 @@ class ResultsFigures:
     def _concurrency(self) -> Figure | None:
         states = {
             "before": ReportReadings.throughput(
-                self._shelf.latest("concurrency-*.json", lambda r: not ReportShelf.optimized(r))
+                self._shelf.latest("*_concurrency-*.json", lambda r: not ReportShelf.optimized(r))
             ),
             "after": ReportReadings.throughput(
-                self._shelf.latest("concurrency-*.json", ReportShelf.optimized)
+                self._shelf.latest("*_concurrency-*.json", ReportShelf.optimized)
             ),
         }
         choices = sorted({choice for state in states.values() for _, choice, _ in state})

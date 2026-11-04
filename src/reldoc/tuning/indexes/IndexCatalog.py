@@ -33,7 +33,7 @@ class IndexCatalog:
         IndexGroupDto(
             IndexGroupId.GENRE_AND_YEAR,
             "genre and year (R1, R2, R3)",
-            (MySQLIndexDto(f"{_P}movies_release", "movies", "release_date"),),
+            (MySQLIndexDto(f"{_P}movies_release", "movies", "release_date DESC, movie_id"),),
             (
                 MongoIndexDto(
                     f"{_P}movies_genre_release",
@@ -73,6 +73,17 @@ class IndexCatalog:
                     f"{_P}ratings_location", RatingsCollection.NAME, (("location", "2dsphere"),)
                 ),
             ),
+        ),
+        IndexGroupDto(
+            IndexGroupId.MOVIE_PAGE,
+            "movie page, MySQL only: Mongo keeps the cast in the movie (R6)",
+            (
+                MySQLIndexDto(
+                    f"{_P}cast_movie_order", "cast_credits", "movie_id, cast_order, person_id"
+                ),
+                MySQLIndexDto(f"{_P}crew_movie_job", "crew_credits", "movie_id, job"),
+            ),
+            (),
         ),
     )
 

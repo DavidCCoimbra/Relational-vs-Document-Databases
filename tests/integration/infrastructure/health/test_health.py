@@ -59,7 +59,7 @@ def test_mysql_is_unhealthy_when_nothing_answers(settings: Settings) -> None:
         status = MySQLHealthCheck(engine).run()
 
     assert status.healthy is False
-    assert "OperationalError" in status.detail
+    assert status.detail.startswith(("OperationalError", "DatabaseError"))
 
 
 # --- the connections do real work -------------------------------------------

@@ -13,7 +13,20 @@ fi
 if [[ -n "${RELDOC_SAMPLE_SEED:-}" && "${RELDOC_SAMPLE_SEED}" != 42 ]]; then
   SESSION_PREFIX="$SESSION_PREFIX-s$RELDOC_SAMPLE_SEED"
 fi
-SESSION="data/manifests/$SESSION_PREFIX-$VERSION"
+# Named with the time first, like the reports, so a listing reads in order. Every run is a new
+# session, kept as history, except one that stopped halfway: the latest session of the same level
+# and code version without a `finished` mark is resumed, unless FRESH=1 asks for a new one.
+SESSION_NAME=""
+if [[ "${FRESH:-0}" != 1 ]]; then
+  latest="$(find data/manifests -maxdepth 1 -type d -name "*_${SESSION_PREFIX}_${VERSION}" 2>/dev/null | sort | tail -1)"
+  if [[ -n "$latest" && ! -e "$latest/finished" ]]; then
+    SESSION_NAME="$(basename "$latest")"
+  fi
+fi
+if [[ -z "$SESSION_NAME" ]]; then
+  SESSION_NAME="$(date -u +%Y_%m_%d_%H%M%S)_${SESSION_PREFIX}_${VERSION}"
+fi
+SESSION="data/manifests/$SESSION_NAME"
 [[ "${RUN_DRY:-0}" == 1 ]] || mkdir -p "$SESSION"
 
 log() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$SESSION/progress.log"; }

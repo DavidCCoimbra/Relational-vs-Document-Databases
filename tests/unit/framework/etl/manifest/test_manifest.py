@@ -23,6 +23,7 @@ def manifest() -> RunManifestDto:
         level=DataLevel.BASE,
         code_version="test",
         workers=1,
+        session="2026_11_04_120000_level-1_abc",
         batch_sizes={},
         stages=list(PipelineStage.all()),
     )

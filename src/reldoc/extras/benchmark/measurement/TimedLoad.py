@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gc
 import time
 from typing import TYPE_CHECKING
 
@@ -28,6 +29,7 @@ class TimedLoad:
     ) -> TimedLoadDto:
         loader.prepare(tables)
         pause()
+        gc.collect()
         database_start, client_start = meter(), time.process_time()
         with Stopwatch() as sw:
             loader.load()
@@ -36,6 +38,7 @@ class TimedLoad:
         if counts != expected:
             msg = f"wrong counts in {label}: {counts}, expected {expected}"
             raise PipelineError(msg)
+        loader.finish()
         database_cpu = (
             None
             if database_start is None or database_end is None

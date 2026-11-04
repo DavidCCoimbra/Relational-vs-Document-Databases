@@ -5,12 +5,13 @@ from unittest.mock import MagicMock
 
 import pytest
 from bson import MaxKey, MinKey
-from pymongo.errors import BulkWriteError
+from pymongo.errors import BulkWriteError, WriteError
 
 from reldoc.credits.CreditRules import CreditRules
 from reldoc.credits.enums.CreditType import CreditType
 from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
 from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
 from reldoc.workload.model.commands.dtos.CastCreditDto import CastCreditDto
@@ -198,7 +199,7 @@ def test_r9_starts_from_the_ratings_near_the_point_with_one_lookup() -> None:
 def test_rating_a_movie_copies_the_users_location_into_the_rating() -> None:
     client, database = MagicMock(), MagicMock()
     session = client.start_session.return_value.__enter__.return_value
-    session.with_transaction.side_effect = lambda operation: operation(session)
+    session.with_transaction.side_effect = lambda operation, **_: operation(session)
     location = {"type": "Point", "coordinates": [-9.14, 38.72]}
     collections: dict[str, MagicMock] = {}
     database.__getitem__.side_effect = lambda name: collections.setdefault(name, MagicMock())
@@ -211,3 +212,17 @@ def test_rating_a_movie_copies_the_users_location_into_the_rating() -> None:
 
     [inserted] = collections["ratings"].insert_one.call_args.args
     assert inserted["location"] == location
+
+
+def test_a_document_the_validator_refuses_is_an_invalid_value() -> None:
+    refused = WriteError("Document failed validation", code=MongoMovieWriter.VALIDATION_FAILED)
+
+    with pytest.raises(InvalidValueError):
+        writer_failing_with(refused).add_movie(movie(2))
+
+
+def test_ratings_per_year_sort_by_date_first_so_the_index_can_cover_them() -> None:
+    pipeline = MongoPipelines.ratings_per_year()
+
+    assert pipeline[0] == {"$sort": {"rated_at": 1}}
+    assert "$group" in pipeline[2]

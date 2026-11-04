@@ -17,4 +17,5 @@ class RunContextDto:
     level: DataLevel
     code_version: str
     workers: int = 1
+    session: str = ""
     batch_sizes: Mapping[Target, int] = field(default_factory=dict[Target, int])

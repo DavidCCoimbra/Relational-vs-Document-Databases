@@ -31,6 +31,7 @@ class AppSettings(BaseSettings):
     workers: int = Field(1, ge=1)
     code_version: str = UNKNOWN_VERSION
     monitoring: bool = False
+    session: str = ""
 
     def batch_size(self, target: Target, workers: int) -> int:
         sizes = {

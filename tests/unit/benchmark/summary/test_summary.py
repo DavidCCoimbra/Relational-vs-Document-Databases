@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import TYPE_CHECKING, Any
 
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
@@ -12,10 +11,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def save(directory: Path, name: str, body: dict[str, Any], age: int = 0) -> None:
-    path = directory / name
-    path.write_text(json.dumps(body), encoding="utf-8")
-    os.utime(path, (1_000_000 + age, 1_000_000 + age))
+def save(directory: Path, name: str, body: dict[str, Any]) -> None:
+    (directory / name).write_text(json.dumps(body), encoding="utf-8")
 
 
 def timing(improvements: dict[str, bool] | None, mysql: float, mongo: float) -> dict[str, Any]:
@@ -31,8 +28,8 @@ def timing(improvements: dict[str, bool] | None, mysql: float, mongo: float) -> 
 
 
 def test_the_summary_puts_before_and_after_side_by_side(tmp_path: Path) -> None:
-    save(tmp_path, "time-100k-a.json", timing(None, 100.0, 50.0), age=1)
-    save(tmp_path, "time-100k-b.json", timing({"stored_average": True}, 10.0, 48.0), age=2)
+    save(tmp_path, "2026_11_04_100000_time-100k.json", timing(None, 100.0, 50.0))
+    save(tmp_path, "2026_11_04_100100_time-100k.json", timing({"stored_average": True}, 10.0, 48.0))
 
     markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
 
@@ -49,9 +46,9 @@ def test_the_loads_and_checks_come_from_the_etl_and_verify_reports(tmp_path: Pat
         "status": "succeeded",
         "loads": [{"target": "mysql", "elapsed_ns": 8e9}, {"target": "mongo", "elapsed_ns": 2e9}],
     }
-    save(tmp_path, "20261104T120000Z-r1.json", etl)
+    save(tmp_path, "2026_11_04_120000_etl_r1.json", etl)
     checks = [{"name": "counts", "passed": True, "detail": "equal"}]
-    save(tmp_path, "verify-1.json", {"checks": checks, "passed": True})
+    save(tmp_path, "2026_11_04_120100_verify.json", {"checks": checks, "passed": True})
 
     markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
 
@@ -61,7 +58,7 @@ def test_the_loads_and_checks_come_from_the_etl_and_verify_reports(tmp_path: Pat
 
 def test_a_failed_report_is_never_summarised(tmp_path: Path) -> None:
     failed = {**timing(None, 1.0, 1.0), "status": "failed"}
-    save(tmp_path, "time-100k-a.json", failed)
+    save(tmp_path, "2026_11_04_100000_time-100k.json", failed)
 
     assert "No reports yet" in ResultsSummary(ReportShelf(tmp_path)).markdown()
 
@@ -73,6 +70,53 @@ def test_a_change_under_ten_percent_reads_as_the_same() -> None:
 
 
 def test_a_result_watched_live_is_marked_as_not_official(tmp_path: Path) -> None:
-    save(tmp_path, "time-100k-a.json", {**timing(None, 1.0, 1.0), "monitoring": True})
+    save(
+        tmp_path, "2026_11_04_100000_time-100k.json", {**timing(None, 1.0, 1.0), "monitoring": True}
+    )
 
     assert "not an official result" in ResultsSummary(ReportShelf(tmp_path)).markdown()
+
+
+def test_the_latest_report_is_the_one_whose_name_comes_last(tmp_path: Path) -> None:
+    save(tmp_path, "2026_11_04_100000_time-100k.json", timing(None, 1.0, 1.0))
+    save(tmp_path, "2026_11_05_090000_time-100k.json", timing(None, 7.0, 7.0))
+
+    report = ReportShelf(tmp_path).latest("*_time-*.json")
+
+    assert report is not None
+    assert report["summary"][0]["p50_ms"] == 7.0
+
+
+def test_only_the_reports_of_one_session_are_paired(tmp_path: Path) -> None:
+    old = {**timing({"stored_average": True}, 1.0, 1.0), "session": "old"}
+    new = {**timing(None, 100.0, 50.0), "session": "new"}
+    save(tmp_path, "2026_11_04_100000_time-100k.json", old)
+    save(tmp_path, "2026_11_04_110000_time-100k.json", new)
+
+    shelf = ReportShelf(tmp_path)
+    markdown = ResultsSummary(shelf).markdown()
+
+    assert shelf.session == "new"
+    [row] = [line for line in markdown.splitlines() if line.startswith("| R9")]
+    assert row.count("| -") >= 2, "the optimized report of another session is never used"
+
+
+def test_both_mixes_of_a_state_benchmark_are_shown(tmp_path: Path) -> None:
+    rows = [{"state": [], "target": "mysql", "clients": 1, "operations_per_s": 10.0}]
+    for share, name in ((0.8, "2026_11_04_100000"), (0, "2026_11_04_110000")):
+        report = {"parameters": {"read_share": share}, "summary": rows}
+        save(tmp_path, f"{name}_indexes-100k.json", report)
+
+    markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
+
+    assert "Reads and writes." in markdown
+    assert "Writes only." in markdown
+
+
+def test_a_winner_within_ten_percent_is_about_the_same(tmp_path: Path) -> None:
+    save(tmp_path, "2026_11_04_100000_time-100k.json", timing(None, 10.0, 10.5))
+
+    markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
+
+    [row] = [line for line in markdown.splitlines() if line.startswith("| R9")]
+    assert row.rstrip(" |").endswith("about the same")

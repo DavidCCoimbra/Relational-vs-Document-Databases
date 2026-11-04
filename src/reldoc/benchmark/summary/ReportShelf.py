@@ -11,24 +11,32 @@ type Report = dict[str, Any]
 
 
 class ReportShelf:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, session: str | None = None) -> None:
         self._directory = directory
+        self.session = session if session is not None else self._newest_session()
 
     def latest(
         self, pattern: str, accept: Callable[[Report], bool] = lambda _: True
     ) -> Report | None:
-        for path in sorted(
-            self._directory.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True
-        ):
+        for path in sorted(self._directory.glob(pattern), key=lambda p: p.name, reverse=True):
             report: Report = json.loads(path.read_text(encoding="utf-8"))
-            if report.get("status", "succeeded") == "succeeded" and accept(report):
+            if (
+                report.get("status", "succeeded") == "succeeded"
+                and (not self.session or report.get("session") == self.session)
+                and accept(report)
+            ):
                 return report
         return None
 
+    def _newest_session(self) -> str:
+        for path in sorted(self._directory.glob("*.json"), key=lambda p: p.name, reverse=True):
+            session = json.loads(path.read_text(encoding="utf-8")).get("session")
+            if session:
+                return str(session)
+        return ""
+
     def latest_etl(self) -> Report | None:
-        return self.latest(
-            "*-*.json", lambda report: "run_id" in report and bool(report.get("loads"))
-        )
+        return self.latest("*_etl_*.json", lambda report: bool(report.get("loads")))
 
     @staticmethod
     def optimized(report: Report) -> bool:

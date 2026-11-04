@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, ClassVar
 
@@ -21,12 +22,16 @@ class TimedSteps:
     RESERVED_LOCATION: ClassVar[GeoPoint] = GeoPoint(0.0, 0.0)
 
     @classmethod
-    def of(cls, store: IMovieStore, inputs: PlanInputsDto, user: UserId) -> list[TimedStepDto]:
+    def of(
+        cls, store: IMovieStore, inputs: PlanInputsDto, user: UserId, *, seed: int | None = None
+    ) -> list[TimedStepDto]:
         movie = inputs.movie_id
         reads = [
             TimedStepDto(operation, call)
             for operation, call in PlannedOperations.of(store, inputs).items()
         ]
+        if seed is not None:
+            random.Random(seed).shuffle(reads)  # noqa: S311 - a repeatable order, not security
         return [
             *reads,
             TimedStepDto(

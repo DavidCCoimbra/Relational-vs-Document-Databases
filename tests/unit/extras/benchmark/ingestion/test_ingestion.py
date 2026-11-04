@@ -87,6 +87,10 @@ class FakeLoader(ILoader):
     def expected_counts(self, tables: TableSet) -> Mapping[str, int]:
         return {"movies": 3}
 
+    @override
+    def finish(self) -> None:
+        self.finished = True
+
 
 def test_every_load_becomes_a_sample_in_schedule_order() -> None:
     schedule = IngestionSchedule.build(

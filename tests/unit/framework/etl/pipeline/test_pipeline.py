@@ -76,6 +76,7 @@ class FakeLoader(ILoader):
         self._log = log
         self._wrong_counts = wrong_counts
         self.loaded: TableSet = {}
+        self.finished = False
 
     @property
     @override
@@ -99,6 +100,10 @@ class FakeLoader(ILoader):
     @override
     def expected_counts(self, tables: TableSet) -> Mapping[str, int]:
         return {name: len(df) for name, df in tables.items()}
+
+    @override
+    def finish(self) -> None:
+        self.finished = True
 
 
 # --- setup ------------------------------------------------------------------
@@ -184,7 +189,9 @@ def test_the_inputs_are_recorded_with_their_hash(
 def test_the_manifest_is_written_to_disk(tmp_path: Path, raw_file: Path, log: list[str]) -> None:
     manifest = make_pipeline(tmp_path, raw_file, log).run()
 
-    saved = json.loads((tmp_path / "manifests" / f"{manifest.run_id}.json").read_text("utf-8"))
+    [path] = (tmp_path / "manifests").glob("*.json")
+    saved = json.loads(path.read_text("utf-8"))
+    assert path.name == f"2026_11_04_120000_etl_{manifest.run_id.rsplit('-', 1)[-1]}.json"
     assert saved["status"] == "succeeded"
     assert manifest.run_id.startswith("20261104T120000Z-")
 
@@ -269,3 +276,24 @@ def test_each_round_rotates_which_target_loads_first(
 
 def test_stage_all_is_transform_then_load() -> None:
     assert PipelineStage.all() == (PipelineStage.TRANSFORM, PipelineStage.LOAD)
+
+
+def test_each_loader_is_finished_after_its_counts_are_checked(
+    tmp_path: Path, raw_file: Path, log: list[str]
+) -> None:
+    loaders = [FakeLoader(Target.MYSQL, log), FakeLoader(Target.MONGO, log)]
+
+    make_pipeline(tmp_path, raw_file, log, loaders=loaders).run()
+
+    assert all(loader.finished for loader in loaders)
+
+
+def test_a_loader_with_wrong_counts_is_never_finished(
+    tmp_path: Path, raw_file: Path, log: list[str]
+) -> None:
+    broken = FakeLoader(Target.MYSQL, log, wrong_counts=True)
+
+    with pytest.raises(PipelineError):
+        make_pipeline(tmp_path, raw_file, log, loaders=[broken]).run()
+
+    assert broken.finished is False

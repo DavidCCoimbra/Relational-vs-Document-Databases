@@ -31,6 +31,8 @@ def test_redis_stores_and_reads_a_value() -> None:
     key = f"it:{uuid.uuid4().hex}"
 
     with RedisConnection(RedisSettings()) as client:
+        if not RedisHealthCheck(client).run().healthy:
+            pytest.skip("Redis is an extra: start it with `make up-redis`")
         try:
             client.set(key, "value", ex=60)
 

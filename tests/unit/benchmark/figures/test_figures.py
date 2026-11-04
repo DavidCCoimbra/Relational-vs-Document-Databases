@@ -21,7 +21,7 @@ def test_each_figure_is_saved_as_pdf_and_png(tmp_path: Path) -> None:
             {"operation": "R1", "target": "mongo", "p50_ms": 5.0},
         ],
     }
-    (reports / "time-100k-a.json").write_text(json.dumps(timing), encoding="utf-8")
+    (reports / "2026_11_04_100000_time-100k.json").write_text(json.dumps(timing), encoding="utf-8")
 
     saved = ResultsFigures(ReportShelf(reports), tmp_path / "figures").draw()
 

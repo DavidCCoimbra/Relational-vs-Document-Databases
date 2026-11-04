@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import statistics
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
 from reldoc.benchmark.summary.ReportReadings import ReportReadings
 from reldoc.benchmark.summary.ReportShelf import ReportShelf
 from reldoc.framework.core.config.enums.Target import Target
+
+if TYPE_CHECKING:
+    from reldoc.benchmark.summary.ReportShelf import Report
 
 type Cells = list[str]
 
@@ -29,7 +33,9 @@ class ResultsSummary:
         body = (
             "\n\n".join(found) if found else "No reports yet: run a level first (`make level-1`)."
         )
-        return f"# Results\n\nSummarised at {datetime.now(UTC):%Y-%m-%d %H:%M} UTC.\n\n{body}\n"
+        session = f" Session {self._shelf.session}." if self._shelf.session else ""
+        stamp = f"Summarised at {datetime.now(UTC):%Y-%m-%d %H:%M} UTC.{session}"
+        return f"# Results\n\n{stamp}\n\n{body}\n"
 
     def _loads(self) -> str | None:
         etl = self._shelf.latest_etl()
@@ -43,7 +49,7 @@ class ResultsSummary:
         return f"## Ingestion\n\nLevel {etl['level']}, run {etl['run_id']}.\n\n{table}"
 
     def _verification(self) -> str | None:
-        report = self._shelf.latest("verify-*.json")
+        report = self._shelf.latest("*_verify.json")
         if report is None:
             return None
         checks = report["checks"]
@@ -53,8 +59,8 @@ class ResultsSummary:
         return f"## Equivalence\n\n{passed} of {len(checks)} checks passed.\n\n{table}"
 
     def _times(self) -> str | None:
-        before = self._shelf.latest("time-*.json", lambda r: not ReportShelf.optimized(r))
-        after = self._shelf.latest("time-*.json", ReportShelf.optimized)
+        before = self._shelf.latest("*_time-*.json", lambda r: not ReportShelf.optimized(r))
+        after = self._shelf.latest("*_time-*.json", ReportShelf.optimized)
         if before is None and after is None:
             return None
         medians = {
@@ -78,17 +84,17 @@ class ResultsSummary:
         header = ["Operation"]
         for target in Target.all():
             header += [f"{target.label} before", f"{target.label} after", f"{target.label} change"]
-        header.append("Faster, after")
+        header.append("Faster, after" if medians["after"] else "Faster")
         table = MarkdownTable.of(header, rows)
         watched = any(report and report.get("monitoring") for report in (before, after))
-        note = " Measured with real-time monitoring on: not an official result." if watched else ""
+        note = " Measured with monitoring on: not an official result." if watched else ""
         return (
             f"## Time of each query and write\n\nMedian in ms, one call at a time.{note}\n\n{table}"
         )
 
     def _storage(self) -> str | None:
         reports = {
-            label: self._shelf.latest(f"storage-{label}-*.json")
+            label: self._shelf.latest(f"*_storage-{label}-*.json")
             for label in ("baseline", "optimized")
         }
         if not any(reports.values()):
@@ -105,8 +111,8 @@ class ResultsSummary:
         return f"## Storage\n\nIn MB.\n\n{MarkdownTable.of(header, rows)}"
 
     def _concurrency(self) -> str | None:
-        before = self._shelf.latest("concurrency-*.json", lambda r: not ReportShelf.optimized(r))
-        after = self._shelf.latest("concurrency-*.json", ReportShelf.optimized)
+        before = self._shelf.latest("*_concurrency-*.json", lambda r: not ReportShelf.optimized(r))
+        after = self._shelf.latest("*_concurrency-*.json", ReportShelf.optimized)
         if before is None and after is None:
             return None
         throughput = {
@@ -132,13 +138,26 @@ class ResultsSummary:
         for target in Target.all():
             header += [f"{target.label} before", f"{target.label} after"]
         table = MarkdownTable.of(header, rows)
-        intro = "Operations per second, median of the measured runs."
+        watched = any(report and report.get("monitoring") for report in (before, after))
+        intro = "Operations per second, median of the measured runs." + (
+            " Measured with monitoring on: not an official result." if watched else ""
+        )
         return f"## Concurrent clients\n\n{intro}\n\n{table}"
 
     def _states(self, kind: str, title: str) -> str | None:
-        report = self._shelf.latest(f"{kind}-*.json")
-        if report is None or not report.get("summary"):
-            return None
+        mixes = {
+            "Reads and writes": lambda r: r.get("parameters", {}).get("read_share") != 0,
+            "Writes only": lambda r: r.get("parameters", {}).get("read_share") == 0,
+        }
+        tables = []
+        for mix, accept in mixes.items():
+            report = self._shelf.latest(f"*_{kind}-*.json", accept)
+            if report and report.get("summary"):
+                tables.append(f"{mix}.\n\n{self._state_table(report)}")
+        return f"## {title}\n\n" + "\n\n".join(tables) if tables else None
+
+    @staticmethod
+    def _state_table(report: Report) -> str:
         ops: dict[tuple[str, int], dict[str, float]] = {}
         for row in report["summary"]:
             state = "+".join(str(part) for part in row["state"]) or "none"
@@ -152,9 +171,7 @@ class ResultsSummary:
             for (state, clients), values in ops.items()
         ]
         header = ["In place", "Clients", *(f"{t.label} ops/s" for t in Target.all())]
-        read_share = report.get("parameters", {}).get("read_share")
-        mix = "writes only" if read_share == 0 else "reads and writes"
-        return f"## {title}\n\n{mix.capitalize()}.\n\n{MarkdownTable.of(header, rows)}"
+        return MarkdownTable.of(header, rows)
 
     @staticmethod
     def _faster(medians: dict[tuple[str, Target], float], operation: str) -> str:
@@ -162,4 +179,8 @@ class ResultsSummary:
         known = {target: value for target, value in times.items() if value is not None}
         if len(known) < len(times):
             return "-"
-        return min(known, key=lambda target: known[target]).label
+        fastest = min(known, key=lambda target: known[target])
+        slowest = max(known, key=lambda target: known[target])
+        if MarkdownTable.factor(known[slowest], known[fastest]) == "same":
+            return "about the same"
+        return fastest.label

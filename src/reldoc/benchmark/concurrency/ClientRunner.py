@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 from dataclasses import replace
 from typing import TYPE_CHECKING, ClassVar
 
@@ -10,6 +11,7 @@ from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
+from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import UserId
 
@@ -54,6 +56,9 @@ class ClientRunner:
     ) -> ConcurrencyResultDto:
         users = [UserId(self.RESERVED_USER_BASE + index) for index in range(clients)]
         created: list[UserId] = []
+        for user in users:
+            with contextlib.suppress(NotFoundError):
+                store.delete_user(user)
         try:
             for user in users:
                 store.add_user(user, self.RESERVED_LOCATION)

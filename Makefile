@@ -1,9 +1,10 @@
 .DEFAULT_GOAL := help
-.PHONY: help help-all summary figures level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
+.PHONY: clean reset-databases help help-all summary figures level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
 COMPOSE := docker compose
+PROJECT := reldoc-movies
 LATEX_IMAGE := texlive/texlive:TL2025-historic
 # What identifies the code behind every result, without git: a hash of every file that matters.
 export RELDOC_CODE_VERSION := $(shell scripts/code_version.sh)
@@ -20,25 +21,25 @@ help-all: ##! Every command, by section
 	@awk 'BEGIN {FS = ":.*##!? "} /^##@ / {printf "\n%s\n", substr($$0, 5)} \
 		/^[a-zA-Z0-9_-]+:.*##!? / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-##@ Run, in order: each level runs on its own, and resumes where it stopped
+##@ Run, in order: every run is a new session; one that stopped halfway resumes (FRESH=1 starts over)
 
-level-1: ##! Class, minutes: build, verify, time every query and write, optimize, time again (REALTIME=1 to watch)
-	bash scripts/run.sh 1 $(if $(REALTIME),--realtime)
+level-1: ##! Class, minutes: build, verify, time every query and write, optimize, time again (MONITORING=1 to watch)
+	FRESH=$(FRESH) bash scripts/run.sh 1 $(if $(MONITORING),--monitoring)
 
-level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after (REALTIME=1 to watch)
-	bash scripts/run.sh 2 $(if $(REALTIME),--realtime)
+level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after (MONITORING=1 to watch)
+	FRESH=$(FRESH) bash scripts/run.sh 2 $(if $(MONITORING),--monitoring)
 
 level-3: ##! Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update
-	bash scripts/run.sh 3 $(if $(REALTIME),--realtime)
+	FRESH=$(FRESH) bash scripts/run.sh 3 $(if $(MONITORING),--monitoring)
 
 level-4: ##! Each engine at its best, Linux: batch sizes, parallel and bulk loads, index builds
-	bash scripts/run.sh 4 $(if $(REALTIME),--realtime)
+	FRESH=$(FRESH) bash scripts/run.sh 4 $(if $(MONITORING),--monitoring)
 
 level-5: ##! Robustness, Linux: another sample seed, drift and cold cache, durability, cores, network
-	bash scripts/run.sh 5 $(if $(REALTIME),--realtime)
+	FRESH=$(FRESH) bash scripts/run.sh 5 $(if $(MONITORING),--monitoring)
 
 level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
-	bash scripts/run.sh 6 $(if $(REALTIME),--realtime)
+	FRESH=$(FRESH) bash scripts/run.sh 6 $(if $(MONITORING),--monitoring)
 
 summary: ##! The latest results as tables, also saved as Markdown in data/results
 	$(BENCH) reldoc summary $(ARGS)
@@ -86,6 +87,13 @@ down: ##! Stop the stack, keep the volumes
 reset: ##! Delete the stack and the volumes
 	$(COMPOSE) --profile observability --profile extras down --volumes --remove-orphans
 
+clean: ##! Delete every run's records (manifests, results, code archives, logs); keeps the data
+	rm -rf data/manifests/* data/results/* data/code/* logs/*
+
+reset-databases: ## Delete only MySQL and MongoDB with their data; the monitoring keeps running
+	$(COMPOSE) rm --stop --force mysql mongo
+	docker volume rm --force $(PROJECT)_mysql_data $(PROJECT)_mongo_data
+
 build: ##! Build the client image (bench)
 	$(COMPOSE) build bench
 
@@ -104,8 +112,8 @@ data-check: ## Check that the CSVs are exactly the ones used in the project
 	cd data/raw && if command -v sha256sum >/dev/null; then sha256sum -c ../raw.sha256; \
 	else shasum -a 256 -c ../raw.sha256; fi
 
-rebuild: ## Delete everything and recreate from scratch: stack, Parquet, both loads, verification
-	$(MAKE) reset up build
+rebuild: ## Recreate both databases from scratch: empty databases, Parquet, both loads, verification
+	$(MAKE) reset-databases up build
 	$(BENCH) reldoc etl
 	$(MAKE) verify
 

@@ -7,6 +7,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from reldoc.workload.contracts.IMovieWriter import IMovieWriter
 from reldoc.workload.errors.DuplicateRatingError import DuplicateRatingError
 from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
+from reldoc.workload.errors.InvalidValueError import InvalidValueError
 from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.mysql.enums.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLQueries import MySQLQueries
@@ -64,8 +65,10 @@ class MySQLMovieWriter(IMovieWriter):
         except IntegrityError as exc:
             if self._error_code(exc) == MySQLErrorCode.DUPLICATE_KEY:
                 raise DuplicateRatingError(str(command.user_id)) from exc
-            msg = f"user {command.user_id} or movie {command.movie_id}"
-            raise NotFoundError(msg) from exc
+            if self._error_code(exc) == MySQLErrorCode.MISSING_PARENT:
+                msg = f"user {command.user_id} or movie {command.movie_id}"
+                raise NotFoundError(msg) from exc
+            raise InvalidValueError(str(exc.orig)) from exc
 
     @override
     def update_rating(self, user_id: UserId, movie_id: MovieId, rating: Rating) -> None:
@@ -123,7 +126,9 @@ class MySQLMovieWriter(IMovieWriter):
             if self._error_code(exc) == MySQLErrorCode.DUPLICATE_KEY:
                 msg = f"movie {command.movie_id} or one of its credits"
                 raise DuplicateRecordError(msg) from exc
-            raise NotFoundError.cast_of(command.movie_id) from exc
+            if self._error_code(exc) == MySQLErrorCode.MISSING_PARENT:
+                raise NotFoundError.cast_of(command.movie_id) from exc
+            raise InvalidValueError(str(exc.orig)) from exc
 
     def _transaction(self, operation: Callable[[Connection], None]) -> None:
         def attempt() -> None:

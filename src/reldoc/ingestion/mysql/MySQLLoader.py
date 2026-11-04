@@ -47,6 +47,12 @@ class MySQLLoader(BatchLoaderBase):
         return written
 
     @override
+    def _refresh_statistics(self) -> None:
+        with self._engine.connect() as connection:
+            for table in MySQLSchema.tables():
+                connection.execute(text(f"ANALYZE TABLE {table.name}")).all()
+
+    @override
     def count(self) -> Mapping[str, int]:
         with self._engine.connect() as connection:
             return {

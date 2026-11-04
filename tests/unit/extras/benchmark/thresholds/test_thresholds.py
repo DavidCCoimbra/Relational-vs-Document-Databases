@@ -56,6 +56,10 @@ class FakeLoader(ILoader):
     def expected_counts(self, tables: TableSet) -> Mapping[str, int]:
         return {"movies": 3}
 
+    @override
+    def finish(self) -> None:
+        self.finished = True
+
 
 def test_the_sweep_saves_after_every_sample_and_alternates_the_targets() -> None:
     seen: list[int] = []

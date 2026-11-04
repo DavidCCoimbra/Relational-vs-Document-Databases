@@ -117,6 +117,8 @@ class MongoPipelines:
     @staticmethod
     def ratings_per_year() -> Pipeline:
         return [
+            {"$sort": {"rated_at": 1}},
+            {"$project": {"_id": 0, "rated_at": 1, "rating": 1}},
             {
                 "$group": {
                     "_id": {"$year": "$rated_at"},
@@ -129,12 +131,14 @@ class MongoPipelines:
 
     @classmethod
     def favorite_genres(cls, user_id: UserId, *, top: int) -> Pipeline:
+        """The user's movies in one array, so the join is a single query over all of them."""
         return [
             {"$match": cls.user_ratings(user_id)},
+            {"$group": {"_id": None, "movies": {"$push": "$_id.movie_id"}}},
             {
                 "$lookup": {
                     "from": MoviesCollection.NAME,
-                    "localField": "_id.movie_id",
+                    "localField": "movies",
                     "foreignField": "_id",
                     "as": "movie",
                     "pipeline": [{"$project": {"genres": 1}}],

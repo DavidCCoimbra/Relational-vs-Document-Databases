@@ -22,12 +22,12 @@ from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLCon
 
 class CatalogTables:
     @staticmethod
-    def _dictionary(name: str, key: str, length: int) -> Table:
+    def _dictionary(name: str, key: str, length: int, *, unique_name: bool = False) -> Table:
         return Table(
             name,
             MySQLConnection.metadata,
             Column(key, Integer, primary_key=True, autoincrement=False),
-            Column("name", String(length), nullable=False),
+            Column("name", String(length), nullable=False, unique=unique_name),
         )
 
     @staticmethod
@@ -42,7 +42,7 @@ class CatalogTables:
         )
 
     collections: ClassVar[Table] = _dictionary("collections", "collection_id", 255)
-    genres: ClassVar[Table] = _dictionary("genres", "genre_id", 64)
+    genres: ClassVar[Table] = _dictionary("genres", "genre_id", 64, unique_name=True)
     companies: ClassVar[Table] = _dictionary("companies", "company_id", 255)
     keywords: ClassVar[Table] = _dictionary("keywords", "keyword_id", 255)
 

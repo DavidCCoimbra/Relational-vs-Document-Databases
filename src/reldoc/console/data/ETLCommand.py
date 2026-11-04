@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import sys
 from dataclasses import replace
 from typing import TYPE_CHECKING, override
@@ -11,8 +12,6 @@ from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 from reldoc.ingestion.pipeline.PipelineFactory import PipelineFactory
 
 if TYPE_CHECKING:
-    import argparse
-
     from reldoc.framework.core.config.Settings import Settings
 
 
@@ -28,11 +27,14 @@ class ETLCommand(CommandBase):
             help="runs only this stage; by default, all of them",
         )
         parser.add_argument(
-            "--rounds", type=int, default=1, help="repetitions of the load, in rotating order"
+            "--rounds",
+            type=self.at_least_one,
+            default=1,
+            help="repetitions of the load, in rotating order",
         )
         parser.add_argument(
             "--parallel",
-            type=int,
+            type=self.at_least_one,
             nargs="?",
             const=AppSettings.DEFAULT_PARALLEL_WORKERS,
             metavar="N",
@@ -42,10 +44,20 @@ class ETLCommand(CommandBase):
             ),
         )
 
+    @staticmethod
+    def at_least_one(text: str) -> int:
+        value = int(text)
+        if value < 1:
+            msg = f"must be at least 1, got {value}"
+            raise argparse.ArgumentTypeError(msg)
+        return value
+
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         if args.parallel is not None:
-            app = settings.app.model_copy(update={"workers": args.parallel})
+            app = AppSettings.model_validate(
+                {**settings.app.model_dump(), "workers": args.parallel}
+            )
             settings = replace(settings, app=app)
         stages = [PipelineStage(args.stage)] if args.stage else list(PipelineStage.all())
         if PipelineStage.LOAD not in stages:

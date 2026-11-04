@@ -27,6 +27,7 @@ class RunManifestDto:
     level: DataLevel
     code_version: str
     workers: int
+    session: str
     batch_sizes: Mapping[Target, int]
     stages: list[PipelineStage]
     libraries: dict[str, str] = field(default_factory=LibraryVersions.current)

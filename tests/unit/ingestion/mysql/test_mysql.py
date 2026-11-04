@@ -142,3 +142,13 @@ def test_the_engine_is_never_touched_before_prepare() -> None:
     MySQLLoader(engine, batch_size=10, workers=1)
 
     assert not engine.mock_calls  # type: ignore[attr-defined]
+
+
+def test_finishing_refreshes_the_statistics_of_every_table() -> None:
+    mysql_loader, engine = loader(BulkLoad.NONE)
+
+    mysql_loader.finish()
+
+    connection = engine.connect.return_value.__enter__.return_value
+    analyzed = [str(c.args[0]) for c in connection.execute.call_args_list]
+    assert analyzed == [f"ANALYZE TABLE {table.name}" for table in MySQLSchema.tables()]

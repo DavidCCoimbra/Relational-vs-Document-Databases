@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     import pandas as pd
 
 COLLECTIONS = {"movies", "users", "ratings", "credits", "people"}
+COLLECTIONS_IN_ORDER = list(MongoLoadPlan.SCHEMAS)
 
 
 def test_the_plan_knows_the_five_collections_and_their_validators() -> None:
@@ -56,3 +57,12 @@ def test_load_inserts_every_document_in_batches(clean_tables: dict[str, pd.DataF
 
 def test_the_target_is_mongo() -> None:
     assert MongoLoader(MagicMock(), batch_size=1, workers=1).target is Target.MONGO
+
+
+def test_finishing_clears_the_plan_cache_of_every_collection() -> None:
+    database = MagicMock()
+
+    MongoLoader(database, batch_size=1, workers=1).finish()
+
+    cleared = [c.args for c in database.command.call_args_list]
+    assert cleared == [("planCacheClear", name) for name in COLLECTIONS_IN_ORDER]
