@@ -21,7 +21,7 @@ from reldoc.benchmark.states.StateSummarizer import StateSummarizer
 from reldoc.framework.core.config.enums.Target import Target
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
+    from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.scheduling.dtos.PlannedStateRunDto import PlannedStateRunDto
     from reldoc.benchmark.states.abstracts.StateChangeBase import StateChangeBase, Stores
     from reldoc.benchmark.states.dtos.RunPlanDto import RunPlanDto
@@ -146,7 +146,7 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
             }
 
     def _catalog_writes(
-        self, stores: Stores, data: WorkloadData, run: PlannedStateRunDto
+        self, stores: Stores, data: WorkloadDataDto, run: PlannedStateRunDto
     ) -> dict[str, Any]:
         seed = self._workbench.settings.app.workload_seed + run.block
         summaries = CatalogWritesMeasurement(

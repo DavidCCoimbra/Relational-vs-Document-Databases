@@ -8,8 +8,8 @@ from reldoc.credits.CreditRules import CreditRules
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class EmbedCreditsSubsetTransformer(ITransformer):
@@ -19,7 +19,7 @@ class EmbedCreditsSubsetTransformer(ITransformer):
         return "embed_credits_subset"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         cast = tables["named_cast"].sort_values(["movie_id", "order", "person_id", "character"])
 
         main_cast = (

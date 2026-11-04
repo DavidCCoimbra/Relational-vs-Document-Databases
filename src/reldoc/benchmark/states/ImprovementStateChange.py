@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Any, override
 
 from reldoc.benchmark.states.abstracts.StateChangeBase import StateChangeBase
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 from reldoc.workload.improvements.enums.Improvement import Improvement
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
 
 if TYPE_CHECKING:
     from reldoc.benchmark.states.abstracts.StateChangeBase import Stores
@@ -33,8 +33,8 @@ class ImprovementStateChange(StateChangeBase):
         return {"index_groups": list(IndexCatalog.KEPT)}
 
     @override
-    def improvements(self, state: State) -> StoreImprovements:
-        return StoreImprovements.from_numbers(state)
+    def improvements(self, state: State) -> StoreImprovementsDto:
+        return StoreImprovementsDto.from_numbers(state)
 
     @override
     def apply(self, state: State) -> Stores:

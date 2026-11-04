@@ -12,14 +12,14 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
-    from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
+    from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
     from reldoc.extras.benchmark.scheduling.dtos.PlannedIngestionRunDto import (
         PlannedIngestionRunDto,
     )
     from reldoc.framework.etl.contracts.ILoader import ILoader
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
-type LoaderFactory = Callable[[IngestionTarget, int], ILoader]
+type LoaderFactory = Callable[[IngestionTargetDto, int], ILoader]
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class IngestionBenchmark:
         *,
         pause_s: float,
         sleep: Callable[[float], None] = time.sleep,
-        cpu_meters: Mapping[IngestionTarget, CpuMeter] | None = None,
+        cpu_meters: Mapping[IngestionTargetDto, CpuMeter] | None = None,
     ) -> None:
         self._loader_factory = loader_factory
         self._pause_s = pause_s

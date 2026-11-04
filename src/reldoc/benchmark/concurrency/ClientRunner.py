@@ -3,18 +3,19 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
 from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
+from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
+from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 from reldoc.workload.model.Ids import UserId
 
 if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
+    from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
-    from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
     from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.enums.Target import Target
@@ -38,7 +39,7 @@ class ClientRunner:
     def run(  # noqa: PLR0913 - the parameters of a run, all keyword-only
         self,
         store: IProbedStore,
-        data: WorkloadData,
+        data: WorkloadDataDto,
         *,
         clients: int,
         choice: MovieChoice,
@@ -48,7 +49,7 @@ class ClientRunner:
         measured: bool,
         target: Target,
         read_share: float = SimulatedClient.READ_SHARE,
-    ) -> ConcurrencyResult:
+    ) -> ConcurrencyResultDto:
         users = [UserId(self.RESERVED_USER_BASE + index) for index in range(clients)]
         created: list[UserId] = []
         try:
@@ -62,7 +63,7 @@ class ClientRunner:
             before = store.contention()
             self._observer.run_started(target, choice.value, clients)
             execution = self._execution.run(store, jobs, self._observer, self._database_cpu)
-            contention = store.contention().since(before)
+            contention = ContentionDto.between(before, store.contention())
             if execution.retried_counted_by_clients:
                 retried = sum(item.retried for item in execution.outcomes)
                 contention = replace(contention, retried_transactions=retried)
@@ -75,7 +76,7 @@ class ClientRunner:
         wall = execution.wall_s
         errors = sum(outcome.errors for outcome in execution.outcomes)
         succeeded = len(samples) - errors
-        return ConcurrencyResult(
+        return ConcurrencyResultDto(
             target=target,
             clients=clients,
             choice=choice.value,

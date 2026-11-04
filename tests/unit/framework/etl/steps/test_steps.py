@@ -4,11 +4,11 @@ import numpy as np
 import pandas as pd
 
 from reldoc.framework.core.config.enums.DataLevel import DataLevel
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 from reldoc.framework.etl.steps.DriverRows import DriverRows
 from reldoc.framework.etl.steps.KeepTablesTransformer import KeepTablesTransformer
 
-CONTEXT = RunContext(seed=42, level=DataLevel.BASE, code_version="test")
+CONTEXT = RunContextDto(seed=42, level=DataLevel.BASE, code_version="test")
 
 
 def test_keep_tables_drops_the_intermediate_ones() -> None:

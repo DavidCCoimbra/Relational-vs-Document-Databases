@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -9,12 +8,11 @@ from reldoc.framework.etl.manifest.dtos.LoadRecordDto import LoadRecordDto
 from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.manifest.LibraryVersions import LibraryVersions
 from reldoc.framework.etl.parquet.dtos.StoredTableDto import StoredTableDto
-from reldoc.framework.etl.quality.GateReport import GateReport
+from reldoc.framework.etl.quality.dtos.GateReportDto import GateReportDto
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from datetime import datetime
-    from pathlib import Path
 
     from reldoc.framework.core.config.enums.DataLevel import DataLevel
     from reldoc.framework.core.config.enums.Target import Target
@@ -22,7 +20,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(slots=True)
-class RunManifest:
+class RunManifestDto:
     run_id: str
     started_at: datetime
     seed: int
@@ -37,19 +35,10 @@ class RunManifest:
     sources: list[str] = field(default_factory=list[str])
     inputs: list[InputFileDto] = field(default_factory=list[InputFileDto])
     transformers: list[str] = field(default_factory=list[str])
-    gates: list[GateReport] = field(default_factory=list[GateReport])
+    gates: list[GateReportDto] = field(default_factory=list[GateReportDto])
     artifacts: list[StoredTableDto] = field(default_factory=list[StoredTableDto])
     loads: list[LoadRecordDto] = field(default_factory=list[LoadRecordDto])
     finished_at: datetime | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
-
-    def write(self, directory: Path) -> Path:
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / f"{self.run_id}.json"
-        path.write_text(
-            json.dumps(self.to_dict(), indent=2, default=str, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-        return path

@@ -7,8 +7,8 @@ import pandas as pd
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class CleanMoviesTransformer(ITransformer):
@@ -18,7 +18,7 @@ class CleanMoviesTransformer(ITransformer):
         return "clean_movies"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         movies = tables["raw_movies"].copy()
         movies["movie_id"] = pd.to_numeric(movies["id"], errors="coerce")
         movies = movies.dropna(subset=["movie_id"]).drop_duplicates("movie_id")

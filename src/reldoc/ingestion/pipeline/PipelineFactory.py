@@ -9,7 +9,7 @@ from reldoc.credits.etl.BuildCreditsTransformer import BuildCreditsTransformer
 from reldoc.credits.etl.CreditsExtractor import CreditsExtractor
 from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
 from reldoc.framework.core.config.enums.Target import Target
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
 from reldoc.framework.etl.pipeline.Pipeline import Pipeline
 from reldoc.framework.etl.quality.NotEmptyCheck import NotEmptyCheck
@@ -83,7 +83,7 @@ class PipelineFactory:
             store=ParquetStore(app.clean_dir),
             loaders=self._loaders(engine, database),
             manifests_dir=app.manifests_dir,
-            context=RunContext(
+            context=RunContextDto(
                 seed=app.sample_seed,
                 level=app.level,
                 code_version=app.code_version,

@@ -6,7 +6,7 @@ from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
 from reldoc.credits.mongo.CreditsCollection import CreditsCollection
 from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
 from reldoc.ratings.mongo.UsersCollection import UsersCollection
-from reldoc.workload.concurrency.Contention import Contention
+from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 from reldoc.workload.contracts.IStoreProbe import IStoreProbe
 from reldoc.workload.errors.NotFoundError import NotFoundError
 
@@ -31,9 +31,9 @@ class MongoStoreProbe(IStoreProbe):
         )
 
     @override
-    def contention(self) -> Contention:
+    def contention(self) -> ContentionDto:
         status = self._database.client.admin.command("serverStatus")
-        return Contention(
+        return ContentionDto(
             self._conflicts.value(),
             aborted_transactions=int(status["transactions"]["totalAborted"]),
         )

@@ -9,7 +9,7 @@ from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.concurrency.ThreadClientExecution import ThreadClientExecution
 from reldoc.extras.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
     import argparse
@@ -56,7 +56,7 @@ class BenchConcurrencyCommand(CommandBase):
                 pause_s=args.pause,
                 observer=observer,
                 execution=execution,
-                improvements=StoreImprovements.all() if args.optimized else None,
+                improvements=StoreImprovementsDto.all() if args.optimized else None,
                 read_share=args.read_share,
             ).run()
         for result in outcome.results:

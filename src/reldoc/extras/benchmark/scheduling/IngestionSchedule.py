@@ -9,7 +9,7 @@ from reldoc.extras.benchmark.scheduling.dtos.PlannedIngestionRunDto import Plann
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
+    from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 
 
 class IngestionSchedule:
@@ -18,7 +18,7 @@ class IngestionSchedule:
     @classmethod
     def build(
         cls,
-        targets: Sequence[IngestionTarget],
+        targets: Sequence[IngestionTargetDto],
         parallel_modes: Sequence[int],
         *,
         blocks: int,

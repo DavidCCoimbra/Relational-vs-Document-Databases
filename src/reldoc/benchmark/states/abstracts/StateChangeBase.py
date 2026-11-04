@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from reldoc.bootstrap.Workbench import Workbench
     from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 type Stores = dict[Target, IProbedStore]
 
@@ -28,7 +28,7 @@ class StateChangeBase(ABC):
     def apply(self, state: State) -> Stores: ...
 
     @abstractmethod
-    def improvements(self, state: State) -> StoreImprovements | None: ...
+    def improvements(self, state: State) -> StoreImprovementsDto | None: ...
 
     @abstractmethod
     def restore(self) -> None: ...

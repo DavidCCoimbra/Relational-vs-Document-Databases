@@ -12,4 +12,6 @@ MongoDB, and the results, order included, must be identical in both.
 - `composition/`: what both implementations share.
 - `concurrency/`: retries and the counters of conflicts between clients.
 - `improvements/`: the optional query and schema improvements, off by default.
+
+Its supporting types live in `contracts/`.
 """

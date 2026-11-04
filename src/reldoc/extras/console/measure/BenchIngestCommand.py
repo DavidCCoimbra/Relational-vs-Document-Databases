@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
+from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 from reldoc.extras.benchmark.ingestion.IngestionMeasurement import IngestionMeasurement
-from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
 
 if TYPE_CHECKING:
     import argparse
@@ -49,9 +49,9 @@ class BenchIngestCommand(CommandBase):
             outcome = IngestionMeasurement(
                 workbench,
                 targets=(
-                    IngestionTarget.bulk_experiment()
+                    IngestionTargetDto.bulk_experiment()
                     if args.mysql_bulk
-                    else IngestionTarget.databases()
+                    else IngestionTargetDto.databases()
                 ),
                 modes=modes,
                 blocks=args.blocks,

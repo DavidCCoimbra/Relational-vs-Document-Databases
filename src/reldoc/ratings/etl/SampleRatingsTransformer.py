@@ -9,8 +9,8 @@ from reldoc.ratings.etl.RatingLinker import RatingLinker
 from reldoc.ratings.etl.UserSampler import UserSampler
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class SampleRatingsTransformer(ITransformer):
@@ -20,7 +20,7 @@ class SampleRatingsTransformer(ITransformer):
         return "sample_ratings"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         linked = RatingLinker.link(tables)
         sample = UserSampler.whole_users(linked.ratings, context.level.rating_target, context.seed)
 

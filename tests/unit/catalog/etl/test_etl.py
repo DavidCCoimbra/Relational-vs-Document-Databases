@@ -11,12 +11,12 @@ from reldoc.catalog.etl.CleanMoviesTransformer import CleanMoviesTransformer
 from reldoc.catalog.etl.TmdbCellParser import TmdbCellParser
 from reldoc.catalog.etl.TmdbExtractor import TmdbExtractor
 from reldoc.framework.core.config.enums.DataLevel import DataLevel
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-CONTEXT = RunContext(seed=42, level=DataLevel.BASE, code_version="test")
+CONTEXT = RunContextDto(seed=42, level=DataLevel.BASE, code_version="test")
 
 
 # --- TmdbExtractor ----------------------------------------------------------

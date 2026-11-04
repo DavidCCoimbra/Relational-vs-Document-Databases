@@ -1,6 +1,6 @@
 """The manifest of each pipeline run.
 
-What: `RunManifest` records what a run did: inputs and their hashes, gates, artifacts, loads,
+What: `RunManifestDto` records what a run did: inputs and their hashes, gates, artifacts, loads,
 library versions, status and errors. It is written as JSON for every run.
 Why: it is the evidence of reproducibility and of equivalence between the two databases.
 

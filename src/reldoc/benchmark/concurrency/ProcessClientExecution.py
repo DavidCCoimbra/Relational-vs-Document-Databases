@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.Settings import Settings
     from reldoc.workload.contracts.IProbedStore import IProbedStore
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,9 @@ logger = logging.getLogger(__name__)
 class ProcessClientExecution(IClientExecution):
     START_TIMEOUT_S: ClassVar[float] = 120.0
 
-    def __init__(self, settings: Settings, improvements: StoreImprovements | None = None) -> None:
+    def __init__(
+        self, settings: Settings, improvements: StoreImprovementsDto | None = None
+    ) -> None:
         self._settings = settings
         self._improvements = improvements
 
@@ -92,7 +94,7 @@ class ProcessClientExecution(IClientExecution):
     def _client(
         job: ClientJobDto,
         settings: Settings,
-        improvements: StoreImprovements | None,
+        improvements: StoreImprovementsDto | None,
         barrier: ProcessBarrier,
         outcomes: Queue[ClientOutcomeDto],
     ) -> None:

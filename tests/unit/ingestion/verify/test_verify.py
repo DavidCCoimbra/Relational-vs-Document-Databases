@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from typing import TYPE_CHECKING, override
 from unittest.mock import MagicMock
 
@@ -10,7 +9,6 @@ from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from pathlib import Path
 
     from reldoc.ingestion.verify.contracts.IVerifyReader import MovieFields, Totals
 
@@ -112,13 +110,13 @@ def test_stored_totals_that_drift_from_the_ratings_are_caught() -> None:
     assert check.passed is False
 
 
-def test_the_report_is_written_as_json(tmp_path: Path) -> None:
+def test_the_report_record_says_whether_it_passed() -> None:
     report = verifier(FakeReader(), FakeMongoReader([])).verify(seed=42)
 
-    saved = json.loads(report.write(tmp_path).read_text(encoding="utf-8"))
+    record = report.record()
 
-    assert saved["passed"] is True
-    assert saved["seed"] == 42
+    assert record["passed"] is True
+    assert record["seed"] == 42
 
 
 def test_a_person_in_two_roles_is_listed_once_as_in_mongodb() -> None:

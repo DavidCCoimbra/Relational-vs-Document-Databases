@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, ClassVar, override
 
 from sqlalchemy import text
 
-from reldoc.workload.concurrency.Contention import Contention
+from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 from reldoc.workload.contracts.IStoreProbe import IStoreProbe
 from reldoc.workload.errors.NotFoundError import NotFoundError
 
@@ -39,11 +39,11 @@ class MySQLStoreProbe(IStoreProbe):
             return int(connection.execute(query).scalar_one())
 
     @override
-    def contention(self) -> Contention:
+    def contention(self) -> ContentionDto:
         with self._read_engine.connect() as connection:
             rows = connection.execute(text("SHOW GLOBAL STATUS LIKE 'Innodb_row_lock_%'")).all()
         status: dict[str, str] = {row[0]: row[1] for row in rows}
-        return Contention(
+        return ContentionDto(
             self._conflicts.value(),
             lock_waits=int(status["Innodb_row_lock_waits"]),
             lock_wait_ms=int(status["Innodb_row_lock_time"]),

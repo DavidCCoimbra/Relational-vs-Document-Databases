@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
+from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 from reldoc.extras.benchmark.scheduling.BatchSchedule import BatchSchedule
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
 
@@ -19,7 +19,7 @@ def test_every_combination_appears_once_per_round() -> None:
 # --- IngestionSchedule ---------------------------------------------------------
 
 
-TARGETS = IngestionTarget.databases()
+TARGETS = IngestionTargetDto.databases()
 
 
 def test_ingestion_warms_up_every_mode_unmeasured() -> None:

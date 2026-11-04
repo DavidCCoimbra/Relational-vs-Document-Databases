@@ -93,7 +93,7 @@ def test_every_check_has_a_name_that_says_what_it_checks() -> None:
     )
 
 
-# --- QualityGate and GateReport ---------------------------------------------
+# --- QualityGate and GateReportDto ---------------------------------------------
 
 
 def test_a_gate_reports_every_check() -> None:

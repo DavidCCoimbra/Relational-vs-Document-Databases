@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
+    from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 
 
 @dataclass(frozen=True, slots=True)
 class PlannedIngestionRunDto:
     block: int
     workers: int
-    targets: tuple[IngestionTarget, ...]
+    targets: tuple[IngestionTargetDto, ...]
     measured: bool

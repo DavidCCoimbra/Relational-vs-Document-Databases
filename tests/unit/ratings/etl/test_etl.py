@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from reldoc.framework.core.config.enums.DataLevel import DataLevel
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 from reldoc.ratings.etl.MovieLensExtractor import MovieLensExtractor
 from reldoc.ratings.etl.RatingLinker import RatingLinker
 from reldoc.ratings.etl.SampleRatingsTransformer import SampleRatingsTransformer
@@ -38,8 +38,8 @@ def raw_tables() -> dict[str, pd.DataFrame]:
     }
 
 
-def context(level: DataLevel = DataLevel.FULL, seed: int = 42) -> RunContext:
-    return RunContext(seed=seed, level=level, code_version="test")
+def context(level: DataLevel = DataLevel.FULL, seed: int = 42) -> RunContextDto:
+    return RunContextDto(seed=seed, level=level, code_version="test")
 
 
 # --- MovieLensExtractor -----------------------------------------------------

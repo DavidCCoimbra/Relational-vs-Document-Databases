@@ -22,11 +22,11 @@ from reldoc.framework.core.config.enums.Target import Target
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
     from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
+    from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
     from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         pause_s: float,
         observer: IRunObserver | None = None,
         execution: IClientExecution | None = None,
-        improvements: StoreImprovements | None = None,
+        improvements: StoreImprovementsDto | None = None,
         read_share: float = SimulatedClient.READ_SHARE,
     ) -> None:
         self._workbench = workbench
@@ -79,7 +79,7 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
             blocks=self._blocks,
             seed=app.workload_seed,
         )
-        results: list[ConcurrencyResult] = []
+        results: list[ConcurrencyResultDto] = []
         engines: list[dict[str, object]] = []
         report = MeasurementReport(
             workbench,

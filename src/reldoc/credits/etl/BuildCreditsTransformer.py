@@ -9,8 +9,8 @@ from reldoc.credits.etl.CreditsParser import CreditsParser
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class BuildCreditsTransformer(ITransformer):
@@ -39,7 +39,7 @@ class BuildCreditsTransformer(ITransformer):
         return "build_credits"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         scope = set(tables["movie_links"]["movie_id"]) & set(tables["movie_totals"]["movie_id"])
         raw = tables["raw_credits"].drop_duplicates("id")
         raw = raw[raw["id"].isin(scope)]

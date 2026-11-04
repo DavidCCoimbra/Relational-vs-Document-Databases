@@ -5,17 +5,18 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from reldoc.framework.core.config.enums.DataLevel import DataLevel
+from reldoc.framework.core.files.JsonFile import JsonFile
+from reldoc.framework.etl.manifest.dtos.RunManifestDto import RunManifestDto
 from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.manifest.LibraryVersions import LibraryVersions
-from reldoc.framework.etl.manifest.RunManifest import RunManifest
 from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-def manifest() -> RunManifest:
-    return RunManifest(
+def manifest() -> RunManifestDto:
+    return RunManifestDto(
         run_id="20261104T120000Z-abcd1234",
         started_at=datetime(2026, 11, 4, 12, tzinfo=UTC),
         seed=42,
@@ -38,8 +39,9 @@ def test_the_library_versions_are_recorded() -> None:
     assert all(libraries.values())
 
 
-def test_write_saves_a_json_named_after_the_run(tmp_path: Path) -> None:
-    path = manifest().write(tmp_path / "manifests")
+def test_the_manifest_saves_as_json(tmp_path: Path) -> None:
+    built = manifest()
+    path = JsonFile.save(tmp_path / "manifests" / f"{built.run_id}.json", built.to_dict())
 
     assert path.name == "20261104T120000Z-abcd1234.json"
     saved = json.loads(path.read_text(encoding="utf-8"))

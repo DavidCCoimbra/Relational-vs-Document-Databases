@@ -11,7 +11,7 @@ from reldoc.credits.CreditRules import CreditRules
 from reldoc.credits.enums.CreditType import CreditType
 from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
 from reldoc.workload.errors.DuplicateRecordError import DuplicateRecordError
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
 from reldoc.workload.model.commands.dtos.CastCreditDto import CastCreditDto
 from reldoc.workload.model.commands.dtos.GenreDto import GenreDto
@@ -150,7 +150,7 @@ def test_a_summary_without_a_release_date_has_none() -> None:
 def writer_failing_with(error: Exception) -> MongoMovieWriter:
     client = MagicMock()
     client.start_session.return_value.__enter__.return_value.with_transaction.side_effect = error
-    return MongoMovieWriter(client, MagicMock(), ConflictCounter(), StoreImprovements())
+    return MongoMovieWriter(client, MagicMock(), ConflictCounter(), StoreImprovementsDto())
 
 
 def test_a_duplicate_credit_in_the_bulk_insert_is_a_duplicate_record() -> None:

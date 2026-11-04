@@ -16,10 +16,11 @@ from typing import TYPE_CHECKING
 
 from reldoc.framework.core.bench.Stopwatch import Stopwatch
 from reldoc.framework.core.errors.PipelineError import PipelineError
+from reldoc.framework.core.files.JsonFile import JsonFile
 from reldoc.framework.etl.manifest.dtos.InputFileDto import InputFileDto
 from reldoc.framework.etl.manifest.dtos.LoadRecordDto import LoadRecordDto
+from reldoc.framework.etl.manifest.dtos.RunManifestDto import RunManifestDto
 from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
-from reldoc.framework.etl.manifest.RunManifest import RunManifest
 from reldoc.framework.etl.parquet.FileHash import FileHash
 from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 
@@ -32,8 +33,8 @@ if TYPE_CHECKING:
     from reldoc.framework.etl.contracts.IExtractor import IExtractor
     from reldoc.framework.etl.contracts.ILoader import ILoader
     from reldoc.framework.etl.contracts.ITransformer import ITransformer
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
     from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
     from reldoc.framework.etl.quality.QualityGate import QualityGate
 
@@ -51,7 +52,7 @@ class Pipeline:
         store: ParquetStore,
         loaders: Sequence[ILoader],
         manifests_dir: Path,
-        context: RunContext,
+        context: RunContextDto,
         load_rounds: int = 1,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
@@ -66,10 +67,10 @@ class Pipeline:
         self._load_rounds = load_rounds
         self._clock = clock or self._utc_now
 
-    def run(self, stages: Collection[PipelineStage] = PipelineStage.all()) -> RunManifest:
+    def run(self, stages: Collection[PipelineStage] = PipelineStage.all()) -> RunManifestDto:
         """Runs the stages. The manifest is always written, also when the run fails."""
         started = self._clock()
-        manifest = RunManifest(
+        manifest = RunManifestDto(
             run_id=f"{started:%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:8]}",
             started_at=started,
             seed=self._context.seed,
@@ -91,7 +92,9 @@ class Pipeline:
             manifest.status = RunStatus.SUCCEEDED
         finally:
             manifest.finished_at = self._clock()
-            path = manifest.write(self._manifests_dir)
+            path = JsonFile.save(
+                self._manifests_dir / f"{manifest.run_id}.json", manifest.to_dict()
+            )
             logger.info("manifest written to %s", path)
         return manifest
 
@@ -99,7 +102,7 @@ class Pipeline:
     def _utc_now() -> datetime:
         return datetime.now(UTC)
 
-    def _run_stages(self, manifest: RunManifest, stages: Collection[PipelineStage]) -> None:
+    def _run_stages(self, manifest: RunManifestDto, stages: Collection[PipelineStage]) -> None:
         if PipelineStage.TRANSFORM in stages:
             clean = self._extract_and_transform(manifest)
         else:
@@ -112,7 +115,7 @@ class Pipeline:
             for loader in self._round_order(load_round):
                 self._load(manifest, loader, clean, load_round)
 
-    def _record_inputs(self, manifest: RunManifest) -> None:
+    def _record_inputs(self, manifest: RunManifestDto) -> None:
         for extractor in self._extractors:
             manifest.inputs.extend(
                 InputFileDto(extractor.source, str(path), FileHash.sha256(path))
@@ -126,7 +129,7 @@ class Pipeline:
         offset = load_round % len(self._loaders)
         return self._loaders[offset:] + self._loaders[:offset]
 
-    def _extract_and_transform(self, manifest: RunManifest) -> TableSet:
+    def _extract_and_transform(self, manifest: RunManifestDto) -> TableSet:
         raw: dict[str, pd.DataFrame] = {}
         self._record_inputs(manifest)
         for extractor in self._extractors:
@@ -156,7 +159,7 @@ class Pipeline:
         return self._store.read()
 
     def _load(
-        self, manifest: RunManifest, loader: ILoader, tables: TableSet, load_round: int
+        self, manifest: RunManifestDto, loader: ILoader, tables: TableSet, load_round: int
     ) -> None:
         loader.prepare(tables)
         with Stopwatch() as sw:

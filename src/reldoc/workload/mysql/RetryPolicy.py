@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import random
 import time
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from reldoc.workload.errors.InvalidValueError import InvalidValueError
@@ -11,18 +10,18 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-@dataclass(frozen=True, slots=True)
 class RetryPolicy:
     """Exponential backoff with jitter, as in MongoDB, but bounded by attempts."""
 
-    max_attempts: int = 20
-    first_delay_s: float = 0.005
-    max_delay_s: float = 0.1
-
-    def __post_init__(self) -> None:
-        if self.max_attempts < 1:
-            msg = f"max_attempts must be at least 1, not {self.max_attempts}"
+    def __init__(
+        self, max_attempts: int = 20, first_delay_s: float = 0.005, max_delay_s: float = 0.1
+    ) -> None:
+        if max_attempts < 1:
+            msg = f"max_attempts must be at least 1, not {max_attempts}"
             raise InvalidValueError(msg)
+        self.max_attempts = max_attempts
+        self.first_delay_s = first_delay_s
+        self.max_delay_s = max_delay_s
 
     def delay_limit(self, attempt: int) -> float:
         return min(self.max_delay_s, self.first_delay_s * 2.0**attempt)

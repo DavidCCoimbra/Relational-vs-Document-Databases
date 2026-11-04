@@ -10,7 +10,7 @@ from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 
 class MySQLMovieReader(IMovieReader):
-    def __init__(self, read_engine: Engine, improvements: StoreImprovements) -> None:
+    def __init__(self, read_engine: Engine, improvements: StoreImprovementsDto) -> None:
         self._engine = read_engine
         self._improvements = improvements
 

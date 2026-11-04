@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 
 if TYPE_CHECKING:
-    from reldoc.workload.concurrency.Contention import Contention
+    from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
     from reldoc.workload.contracts.IMovieReader import IMovieReader
     from reldoc.workload.contracts.IMovieWriter import IMovieWriter
     from reldoc.workload.contracts.IStoreProbe import IStoreProbe
@@ -87,7 +87,7 @@ class ComposedStoreBase(IProbedStore):
         return self._probe.total_mismatches()
 
     @override
-    def contention(self) -> Contention:
+    def contention(self) -> ContentionDto:
         return self._probe.contention()
 
     @override

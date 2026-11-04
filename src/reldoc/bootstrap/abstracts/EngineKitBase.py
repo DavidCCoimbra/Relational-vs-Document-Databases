@@ -10,7 +10,7 @@ from reldoc.tuning.average.contracts.IStoredAverage import IStoredAverage
 from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
 from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 type Plans = Mapping[str, Sequence[object]]
 
@@ -23,8 +23,8 @@ class EngineKitBase(ABC):
         self._pool_size = pool_size
         self._stores: list[IProbedStore] = []
 
-    def store(self, improvements: StoreImprovements | None = None) -> IProbedStore:
-        store = self._new_store(improvements or StoreImprovements())
+    def store(self, improvements: StoreImprovementsDto | None = None) -> IProbedStore:
+        store = self._new_store(improvements or StoreImprovementsDto())
         self._stores.append(store)
         return store
 
@@ -34,7 +34,7 @@ class EngineKitBase(ABC):
         self._close_connections()
 
     @abstractmethod
-    def _new_store(self, improvements: StoreImprovements) -> IProbedStore: ...
+    def _new_store(self, improvements: StoreImprovementsDto) -> IProbedStore: ...
 
     @abstractmethod
     def _close_connections(self) -> None: ...
@@ -51,7 +51,7 @@ class EngineKitBase(ABC):
     ) -> ILoader: ...
 
     @abstractmethod
-    def plans(self, inputs: PlanInputsDto, improvements: StoreImprovements | None) -> Plans: ...
+    def plans(self, inputs: PlanInputsDto, improvements: StoreImprovementsDto | None) -> Plans: ...
 
     @abstractmethod
     def hostname(self) -> str: ...

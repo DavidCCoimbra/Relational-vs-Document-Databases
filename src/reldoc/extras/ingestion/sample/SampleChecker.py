@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, ClassVar
 from reldoc.catalog.etl.CleanMoviesTransformer import CleanMoviesTransformer
 from reldoc.catalog.etl.TmdbExtractor import TmdbExtractor
 from reldoc.extras.ingestion.sample.dtos.SampleStatsDto import SampleStatsDto
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 from reldoc.ratings.etl.MovieLensExtractor import MovieLensExtractor
 from reldoc.ratings.etl.RatingLinker import RatingLinker
 from reldoc.ratings.etl.UserSampler import UserSampler
@@ -31,7 +31,7 @@ class SampleChecker:
         """The population first, then one row per seed. Reads the raw CSVs once."""
         raw_dir = self._settings.app.raw_dir
         raw = {**TmdbExtractor(raw_dir).extract(), **MovieLensExtractor(raw_dir).extract()}
-        context = RunContext(seed=0, level=level, code_version=self._settings.app.code_version)
+        context = RunContextDto(seed=0, level=level, code_version=self._settings.app.code_version)
         population = RatingLinker.link(CleanMoviesTransformer().transform(raw, context)).ratings
         rows = [self.describe(population, population, None)]
         rows.extend(

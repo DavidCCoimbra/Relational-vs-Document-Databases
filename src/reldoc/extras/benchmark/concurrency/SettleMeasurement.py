@@ -17,7 +17,7 @@ from reldoc.extras.benchmark.concurrency.dtos.SettleRoundDto import SettleRoundD
 
 if TYPE_CHECKING:
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +34,7 @@ class SettleMeasurement(IMeasurement[SettleOutcomeDto]):
         minutes: float = MINUTES,
         clients: int = CLIENTS,
         round_s: float = ROUND_S,
-        improvements: StoreImprovements | None = None,
+        improvements: StoreImprovementsDto | None = None,
     ) -> None:
         self._workbench = workbench
         self._minutes = minutes

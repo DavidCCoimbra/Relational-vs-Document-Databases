@@ -14,7 +14,7 @@ from reldoc.framework.core.errors.QualityGateError import QualityGateError
 from reldoc.framework.etl.contracts.IExtractor import IExtractor
 from reldoc.framework.etl.contracts.ILoader import ILoader
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 from reldoc.framework.etl.manifest.enums.RunStatus import RunStatus
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
 from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
@@ -65,7 +65,7 @@ class DoubleRatingsTransformer(ITransformer):
         return "double_ratings"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         ratings = tables["ratings"]
         return {**tables, "ratings": ratings.assign(rating=ratings["rating"] * 2)}
 
@@ -138,7 +138,7 @@ def make_pipeline(  # noqa: PLR0913 - test builder with defaults
         store=ParquetStore(tmp_path / "clean"),
         loaders=loaders or [FakeLoader(Target.MYSQL, log), FakeLoader(Target.MONGO, log)],
         manifests_dir=tmp_path / "manifests",
-        context=RunContext(seed=42, level=DataLevel.BASE, code_version="v1"),
+        context=RunContextDto(seed=42, level=DataLevel.BASE, code_version="v1"),
         clock=lambda: NOW,
         load_rounds=load_rounds,
     )

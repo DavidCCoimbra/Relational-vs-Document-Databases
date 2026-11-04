@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, override
 import pytest
 
 from reldoc.extras.benchmark.ingestion.dtos.IngestionSampleDto import IngestionSampleDto
+from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 from reldoc.extras.benchmark.ingestion.IngestionBenchmark import IngestionBenchmark
 from reldoc.extras.benchmark.ingestion.IngestionSummarizer import IngestionSummarizer
-from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.PipelineError import PipelineError
@@ -19,17 +19,17 @@ if TYPE_CHECKING:
 
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
-# --- IngestionTarget --------------------------------------------------------
+# --- IngestionTargetDto --------------------------------------------------------
 
 
 def test_a_database_is_named_after_its_target() -> None:
-    assert [target.name for target in IngestionTarget.databases()] == [
+    assert [target.name for target in IngestionTargetDto.databases()] == [
         t.value for t in Target.all()
     ]
 
 
 def test_the_bulk_experiment_is_mysql_with_every_shortcut() -> None:
-    names = [target.name for target in IngestionTarget.bulk_experiment()]
+    names = [target.name for target in IngestionTargetDto.bulk_experiment()]
     assert names[0] == Target.MYSQL.value
     assert names[1:] == [f"{Target.MYSQL}-{bulk}" for bulk in BulkLoad if bulk is not BulkLoad.NONE]
 
@@ -89,7 +89,9 @@ class FakeLoader(ILoader):
 
 
 def test_every_load_becomes_a_sample_in_schedule_order() -> None:
-    schedule = IngestionSchedule.build(IngestionTarget.databases(), [4], blocks=2, warmup=1, seed=1)
+    schedule = IngestionSchedule.build(
+        IngestionTargetDto.databases(), [4], blocks=2, warmup=1, seed=1
+    )
     pauses: list[float] = []
     benchmark = IngestionBenchmark(
         lambda *_: FakeLoader({"movies": 3}), pause_s=0.5, sleep=pauses.append
@@ -103,7 +105,9 @@ def test_every_load_becomes_a_sample_in_schedule_order() -> None:
 
 
 def test_a_wrong_count_stops_the_measurement() -> None:
-    schedule = IngestionSchedule.build(IngestionTarget.databases(), [], blocks=2, warmup=0, seed=1)
+    schedule = IngestionSchedule.build(
+        IngestionTargetDto.databases(), [], blocks=2, warmup=0, seed=1
+    )
     benchmark = IngestionBenchmark(
         lambda *_: FakeLoader({"movies": 2}), pause_s=0, sleep=lambda _: None
     )

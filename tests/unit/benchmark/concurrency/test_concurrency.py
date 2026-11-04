@@ -8,18 +8,19 @@ from unittest.mock import MagicMock
 import pytest
 
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
-from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
 from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
 from reldoc.benchmark.concurrency.dtos.ClientOutcomeDto import ClientOutcomeDto
+from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
 from reldoc.benchmark.concurrency.dtos.ExecutionResultDto import ExecutionResultDto
+from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
 from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
+from reldoc.benchmark.concurrency.MoviePicker import MoviePicker
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
-from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
 from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.ReldocError import ReldocError
-from reldoc.workload.concurrency.Contention import Contention
+from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 
@@ -29,20 +30,20 @@ if TYPE_CHECKING:
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.Settings import Settings
 
-DATA = WorkloadData(
+DATA = WorkloadDataDto(
     movies=tuple(MovieId(m) for m in range(1, 201)),
     popular_movies=tuple(MovieId(m) for m in range(200, 0, -1)),
     users=(UserId(1), UserId(2)),
     people=(PersonId(10), PersonId(11)),
 )
 
-# --- ConcurrencyResult ------------------------------------------------------
+# --- ConcurrencyResultDto ------------------------------------------------------
 
 
-def result(clients: int, client_cpu_cores: float, client_cpus: int) -> ConcurrencyResult:
-    return ConcurrencyResult(
+def result(clients: int, client_cpu_cores: float, client_cpus: int) -> ConcurrencyResultDto:
+    return ConcurrencyResultDto(
         Target.MYSQL, clients, "uniform", 0, measured=True, duration_s=1.0, operations=1,
-        operations_per_s=1.0, errors=0, contention=Contention(0),
+        operations_per_s=1.0, errors=0, contention=ContentionDto(0),
         client_cpu_cores=client_cpu_cores, client_cpus=client_cpus, database_cpu_cores=None,
         total_mismatches=0, by_kind=(),
     )  # fmt: skip
@@ -60,18 +61,18 @@ def test_the_record_carries_the_derived_fields() -> None:
     assert record["client_bound"] is False
 
 
-# --- WorkloadData -----------------------------------------------------------
+# --- WorkloadDataDto -----------------------------------------------------------
 
 
 def test_popular_choice_only_picks_the_hot_movies() -> None:
-    pick = DATA.movie_picker(MovieChoice.POPULAR, random.Random(1))
-    hot = set(DATA.popular_movies[: WorkloadData.HOT_MOVIES])
+    pick = MoviePicker.of(DATA, MovieChoice.POPULAR, random.Random(1))
+    hot = set(DATA.popular_movies[: MoviePicker.HOT_MOVIES])
     assert {pick() for _ in range(500)} <= hot
 
 
 def test_uniform_choice_reaches_the_whole_catalog() -> None:
-    pick = DATA.movie_picker(MovieChoice.UNIFORM, random.Random(1))
-    assert len({pick() for _ in range(2_000)}) > WorkloadData.HOT_MOVIES
+    pick = MoviePicker.of(DATA, MovieChoice.UNIFORM, random.Random(1))
+    assert len({pick() for _ in range(2_000)}) > MoviePicker.HOT_MOVIES
 
 
 # --- SimulatedClient --------------------------------------------------------
@@ -143,7 +144,7 @@ class FakeExecution(IClientExecution):
 
 def probed_store() -> MagicMock:
     store = MagicMock(spec=IProbedStore)
-    store.contention.return_value = Contention(0, lock_waits=0)
+    store.contention.return_value = ContentionDto(0, lock_waits=0)
     store.total_mismatches.return_value = 0
     return store
 

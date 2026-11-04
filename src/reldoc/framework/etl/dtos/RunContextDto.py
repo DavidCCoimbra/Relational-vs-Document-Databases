@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, slots=True)
-class RunContext:
+class RunContextDto:
     seed: int
     level: DataLevel
     code_version: str

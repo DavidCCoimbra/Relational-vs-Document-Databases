@@ -17,7 +17,7 @@ from reldoc.tuning.indexes.MySQLIndexManager import MySQLIndexManager
 from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.tuning.plans.MySQLPlanCapture import MySQLPlanCapture
 from reldoc.workload.contracts.IProbedStore import IProbedStore
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 from reldoc.workload.mysql.MySQLMovieStore import MySQLMovieStore
 
 
@@ -33,7 +33,7 @@ class MySQLEngineKit(EngineKitBase):
         return self._connection.open()
 
     @override
-    def _new_store(self, improvements: StoreImprovements) -> IProbedStore:
+    def _new_store(self, improvements: StoreImprovementsDto) -> IProbedStore:
         engine, read_engine = self._store_engines(self._pool_size)
         return MySQLMovieStore(engine, read_engine, improvements)
 
@@ -61,7 +61,7 @@ class MySQLEngineKit(EngineKitBase):
         return MySQLLoader(self.engine, batch_size=batch_size, workers=workers, bulk=bulk)
 
     @override
-    def plans(self, inputs: PlanInputsDto, improvements: StoreImprovements | None) -> Plans:
+    def plans(self, inputs: PlanInputsDto, improvements: StoreImprovementsDto | None) -> Plans:
         engine, read_engine = self._store_engines(1)
         store = MySQLMovieStore(engine, read_engine, improvements)
         try:

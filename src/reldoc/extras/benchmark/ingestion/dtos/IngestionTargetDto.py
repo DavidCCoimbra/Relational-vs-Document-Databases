@@ -7,7 +7,7 @@ from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 
 
 @dataclass(frozen=True, slots=True)
-class IngestionTarget:
+class IngestionTargetDto:
     target: Target
     bulk: BulkLoad = BulkLoad.NONE
 
@@ -16,9 +16,9 @@ class IngestionTarget:
         return self.target.value if self.bulk is BulkLoad.NONE else f"{self.target}-{self.bulk}"
 
     @classmethod
-    def databases(cls) -> tuple[IngestionTarget, ...]:
+    def databases(cls) -> tuple[IngestionTargetDto, ...]:
         return tuple(cls(target) for target in Target.all())
 
     @classmethod
-    def bulk_experiment(cls) -> tuple[IngestionTarget, ...]:
+    def bulk_experiment(cls) -> tuple[IngestionTargetDto, ...]:
         return tuple(cls(Target.MYSQL, bulk) for bulk in BulkLoad)

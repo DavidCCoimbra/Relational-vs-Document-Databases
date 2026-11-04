@@ -7,7 +7,7 @@ from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasuremen
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.framework.core.config.enums.Target import Target
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
     import argparse
@@ -44,7 +44,7 @@ class TimeCommand(CommandBase):
                 workbench,
                 runs=args.runs,
                 warmup=args.warmup,
-                improvements=StoreImprovements.all() if args.optimized else None,
+                improvements=StoreImprovementsDto.all() if args.optimized else None,
                 detailed=args.detailed,
             ).run()
         by_operation: dict[str, dict[Target, TimingSummaryDto]] = {}

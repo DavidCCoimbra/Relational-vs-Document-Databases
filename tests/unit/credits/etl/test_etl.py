@@ -12,12 +12,12 @@ from reldoc.credits.etl.CreditsExtractor import CreditsExtractor
 from reldoc.credits.etl.CreditsParser import CreditsParser, CreditsRow
 from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
 from reldoc.framework.core.config.enums.DataLevel import DataLevel
-from reldoc.framework.etl.contracts.RunContext import RunContext
+from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-CONTEXT = RunContext(seed=42, level=DataLevel.BASE, code_version="test")
+CONTEXT = RunContextDto(seed=42, level=DataLevel.BASE, code_version="test")
 
 
 def person(pid: int, name: str, gender: int, **extra: object) -> dict[str, object]:

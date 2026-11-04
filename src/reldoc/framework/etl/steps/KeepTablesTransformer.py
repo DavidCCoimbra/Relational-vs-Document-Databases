@@ -7,8 +7,8 @@ from reldoc.framework.etl.contracts.ITransformer import ITransformer
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class KeepTablesTransformer(ITransformer):
@@ -23,5 +23,5 @@ class KeepTablesTransformer(ITransformer):
         return "keep_tables"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         return {name: tables[name] for name in self._names}

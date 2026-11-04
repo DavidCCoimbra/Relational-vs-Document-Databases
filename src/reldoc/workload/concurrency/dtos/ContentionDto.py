@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
-class Contention:
+class ContentionDto:
     """MySQL mostly waits for locks; MongoDB aborts and retries. Each reports what applies to it,
     and `None` means the concept does not exist there."""
 
@@ -13,12 +13,13 @@ class Contention:
     lock_wait_ms: int | None = None
     aborted_transactions: int | None = None
 
-    def since(self, earlier: Contention) -> Contention:
-        return Contention(
-            self.retried_transactions - earlier.retried_transactions,
-            self._delta(self.lock_waits, earlier.lock_waits),
-            self._delta(self.lock_wait_ms, earlier.lock_wait_ms),
-            self._delta(self.aborted_transactions, earlier.aborted_transactions),
+    @classmethod
+    def between(cls, earlier: ContentionDto, later: ContentionDto) -> ContentionDto:
+        return cls(
+            later.retried_transactions - earlier.retried_transactions,
+            cls._delta(later.lock_waits, earlier.lock_waits),
+            cls._delta(later.lock_wait_ms, earlier.lock_wait_ms),
+            cls._delta(later.aborted_transactions, earlier.aborted_transactions),
         )
 
     @staticmethod

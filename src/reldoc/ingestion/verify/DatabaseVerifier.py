@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from reldoc.ingestion.verify.dtos.VerifyCheckDto import VerifyCheckDto
+from reldoc.ingestion.verify.dtos.VerifyReportDto import VerifyReportDto
 from reldoc.ingestion.verify.MongoVerifyReader import MongoVerifyReader
 from reldoc.ingestion.verify.MySQLVerifyReader import MySQLVerifyReader
-from reldoc.ingestion.verify.VerifyReport import VerifyReport
 
 if TYPE_CHECKING:
     from pymongo.database import Database
@@ -26,7 +26,7 @@ class DatabaseVerifier:
         self._mysql = MySQLVerifyReader(engine)
         self._mongo = MongoVerifyReader(database)
 
-    def verify(self, *, seed: int) -> VerifyReport:
+    def verify(self, *, seed: int) -> VerifyReportDto:
         """Each database is read on its own thread, so the comparison waits for the slower one
         and not for both in turn. Nothing is measured here, so the overlap costs nothing."""
         with ThreadPoolExecutor(2) as pool:
@@ -53,7 +53,7 @@ class DatabaseVerifier:
                     detail=f"{len(sample) - len(broken.result())} of {len(sample)} movies",
                 ),
             ]
-        return VerifyReport(datetime.now(UTC), seed, checks)
+        return VerifyReportDto(datetime.now(UTC), seed, checks)
 
     @classmethod
     def compare(cls, name: str, mysql: Any, mongo: Any) -> VerifyCheckDto:  # noqa: ANN401 - any comparable value

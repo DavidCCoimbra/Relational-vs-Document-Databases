@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from reldoc.framework.core.errors.QualityGateError import QualityGateError
-from reldoc.framework.etl.quality.GateReport import GateReport
+from reldoc.framework.etl.quality.dtos.GateReportDto import GateReportDto
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -19,10 +19,10 @@ class QualityGate:
         self.name = name
         self.checks = list(checks)
 
-    def evaluate(self, tables: TableSet) -> GateReport:
-        return GateReport(self.name, [check.check(tables) for check in self.checks])
+    def evaluate(self, tables: TableSet) -> GateReportDto:
+        return GateReportDto(self.name, [check.check(tables) for check in self.checks])
 
-    def enforce(self, tables: TableSet) -> GateReport:
+    def enforce(self, tables: TableSet) -> GateReportDto:
         """Evaluates and raises `QualityGateError` if any check fails."""
         report = self.evaluate(tables)
         if not report.passed:

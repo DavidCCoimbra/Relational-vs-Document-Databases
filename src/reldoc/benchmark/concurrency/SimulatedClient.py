@@ -6,6 +6,7 @@ import time
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, ClassVar
 
+from reldoc.benchmark.concurrency.MoviePicker import MoviePicker
 from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.framework.core.errors.ReldocError import ReldocError
@@ -17,8 +18,8 @@ from reldoc.workload.model.Rating import Rating
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
-    from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
     from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.workload.contracts.IMovieStore import IMovieStore
     from reldoc.workload.model.Ids import MovieId, UserId
@@ -41,7 +42,7 @@ class SimulatedClient:
     def __init__(  # noqa: PLR0913 - the parameters of a client, all keyword-only
         self,
         store: IMovieStore,
-        data: WorkloadData,
+        data: WorkloadDataDto,
         *,
         user_id: UserId,
         choice: MovieChoice,
@@ -57,7 +58,7 @@ class SimulatedClient:
         self._read_share = read_share
         self._observer = observer or NullRunObserver()
         self._rng = random.Random(seed)  # noqa: S311 - repeatable workload, not security
-        self._pick_movie = data.movie_picker(choice, self._rng)
+        self._pick_movie = MoviePicker.of(data, choice, self._rng)
         self._rated: list[MovieId] = []
         self.samples: list[SampleDto] = []
         self.errors = 0

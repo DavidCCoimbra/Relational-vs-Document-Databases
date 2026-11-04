@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from reldoc.benchmark.states.abstracts.StateChangeBase import Stores
     from reldoc.benchmark.states.State import State
     from reldoc.bootstrap.Workbench import Workbench
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 
 class IndexStateChange(StateChangeBase):
@@ -33,7 +33,7 @@ class IndexStateChange(StateChangeBase):
         return self._stores
 
     @override
-    def improvements(self, state: State) -> StoreImprovements | None:
+    def improvements(self, state: State) -> StoreImprovementsDto | None:
         return None
 
     @override

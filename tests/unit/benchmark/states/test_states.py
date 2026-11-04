@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
+from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
 from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
 from reldoc.benchmark.states.abstracts.StateChangeBase import StateChangeBase
@@ -8,7 +8,7 @@ from reldoc.benchmark.states.dtos.StateRunDto import StateRunDto
 from reldoc.benchmark.states.StateMeasurement import StateMeasurement
 from reldoc.benchmark.states.StateSummarizer import StateSummarizer
 from reldoc.framework.core.config.enums.Target import Target
-from reldoc.workload.concurrency.Contention import Contention
+from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 
 
 def test_states_are_cumulative_from_none() -> None:
@@ -16,8 +16,8 @@ def test_states_are_cumulative_from_none() -> None:
 
 
 def run(state: tuple[int, ...], ops: float, p50: float, *, measured: bool = True) -> StateRunDto:
-    result = ConcurrencyResult(
-        Target.MYSQL, 4, "uniform", 0, measured, 1.0, 1, ops, 1, Contention(0), 0.1, 4, None, 0,
+    result = ConcurrencyResultDto(
+        Target.MYSQL, 4, "uniform", 0, measured, 1.0, 1, ops, 1, ContentionDto(0), 0.1, 4, None, 0,
         (OperationSummaryDto("R1", 1, p50, p50, p50),),
     )  # fmt: skip
     return StateRunDto(state, result)

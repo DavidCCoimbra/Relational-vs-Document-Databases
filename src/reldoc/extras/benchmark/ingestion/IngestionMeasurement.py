@@ -7,9 +7,9 @@ from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.extras.benchmark.ingestion.dtos.IngestionOutcomeDto import IngestionOutcomeDto
+from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 from reldoc.extras.benchmark.ingestion.IngestionBenchmark import IngestionBenchmark
 from reldoc.extras.benchmark.ingestion.IngestionSummarizer import IngestionSummarizer
-from reldoc.extras.benchmark.ingestion.IngestionTarget import IngestionTarget
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
 from reldoc.framework.etl.parquet.ParquetStore import ParquetStore
 
@@ -26,7 +26,7 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
         self,
         workbench: Workbench,
         *,
-        targets: Sequence[IngestionTarget] | None = None,
+        targets: Sequence[IngestionTargetDto] | None = None,
         modes: Sequence[int],
         blocks: int,
         warmup: int,
@@ -34,7 +34,7 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
         common_batch_size: int | None,
     ) -> None:
         self._workbench = workbench
-        self._targets = targets or IngestionTarget.databases()
+        self._targets = targets or IngestionTargetDto.databases()
         self._modes = modes
         self._blocks = blocks
         self._warmup = warmup
@@ -79,11 +79,11 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
                 report.body["summary"] = [asdict(item) for item in summary]
         return IngestionOutcomeDto(samples, summary, report.path)
 
-    def _batch_size(self, target: IngestionTarget, workers: int) -> int:
+    def _batch_size(self, target: IngestionTargetDto, workers: int) -> int:
         app = self._workbench.settings.app
         return self._common_batch_size or app.batch_size(target.target, workers)
 
-    def _loader(self, target: IngestionTarget, workers: int) -> ILoader:
+    def _loader(self, target: IngestionTargetDto, workers: int) -> ILoader:
         size = self._batch_size(target, workers)
         kit = self._workbench.kit(target.target)
         return kit.loader(batch_size=size, workers=workers, bulk=target.bulk)

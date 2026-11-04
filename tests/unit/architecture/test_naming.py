@@ -53,11 +53,20 @@ ROLES: dict[str, str] = {
 }
 """Base or interface -> the suffix every class that extends it must end with."""
 
-PLAIN_DATACLASSES = {"RunContext"}
+KIND_FOLDERS: dict[str, tuple[str, ...]] = {
+    "interface": ("contracts",),
+    "abstract": ("abstracts",),
+    "dto": ("dtos", "results"),
+    "enum": ("enums",),
+}
+"""Each kind of supporting type -> the folders it may live in."""
 
 TRANSFER_SUFFIXES = ("Dto", "Command", "Query")
+
+VALUE_OBJECTS = {"Rating", "Settings"}
+"""Dataclasses that only carry data but are a value of the domain or the configuration, read
+everywhere by that name: `Rating(4.0)`, `Settings.load()`."""
 """A dataclass with no methods only carries data: a DTO, or the command or query of an operation."""
-"""Dataclasses without methods that are a context, not a transfer object."""
 
 
 class Module:
@@ -98,6 +107,17 @@ class Module:
                 names.add(target.attr)
         return names
 
+    @classmethod
+    def only_derived(cls, node_class: ast.ClassDef) -> bool:
+        """Only what describes its own data: properties, a record of itself, the check of its
+        fields (`__post_init__`) and named constructors (class or static methods)."""
+        allowed_decorators = {"property", "classmethod", "staticmethod"}
+        allowed_names = {"record", "to_dict", "__post_init__"}
+        return all(
+            cls.decorators(f) & allowed_decorators or f.name in allowed_names
+            for f in cls.methods(node_class)
+        )
+
     def only_type_aliases(self) -> bool:
         """`type X = ...` aliases, or `X = NewType("X", ...)` distinct types."""
         return any(
@@ -110,6 +130,21 @@ class Module:
             )
             for node in self.tree.body
         )
+
+    def kind(self) -> str:
+        if self.INTERFACE.match(self.path.stem):
+            return "interface"
+        if self.path.stem.endswith("Base"):
+            return "abstract"
+        if self.path.stem.endswith("Dto"):
+            return "dto"
+        if any(
+            base in {"Enum", "StrEnum", "IntEnum"}
+            for c in self.classes
+            for base in self.base_names(c)
+        ):
+            return "enum"
+        return "class"
 
 
 def modules() -> list[Module]:
@@ -185,19 +220,38 @@ def test_implementations_end_with_their_role() -> None:
     assert not violations, report(violations)
 
 
-def test_dto_means_a_dataclass_without_methods() -> None:
+def test_a_dto_is_a_dataclass_that_only_carries_data() -> None:
+    """A DTO may reshape its data (properties, `record()`), never act on anything else."""
     violations = []
     for m in MODULES:
         for cls in m.classes:
-            plain = "dataclass" in Module.decorators(cls) and not Module.methods(cls)
-            if cls.name.endswith("Dto") and not plain:
-                violations.append(f"{m.name}: {cls.name} must be a dataclass with no methods")
+            carrier = "dataclass" in Module.decorators(cls) and Module.only_derived(cls)
+            if cls.name.endswith("Dto") and not carrier:
+                violations.append(
+                    f"{m.name}: {cls.name} must be a dataclass that only carries data"
+                )
             if (
-                plain
+                carrier
                 and not cls.name.endswith(TRANSFER_SUFFIXES)
-                and cls.name not in PLAIN_DATACLASSES
+                and cls.name not in VALUE_OBJECTS
             ):
                 violations.append(f"{m.name}: {cls.name} only carries data: {cls.name}Dto")
+
+    assert not violations, report(violations)
+
+
+def test_each_kind_lives_in_its_folder() -> None:
+    """A package of one kind only is that kind's folder already (e.g. `ingestion/batch/`)."""
+    kinds: dict[Path, set[str]] = {}
+    for m in MODULES:
+        kinds.setdefault(m.path.parent, set()).add(m.kind())
+    violations = [
+        f"{m.name}: a {m.kind()} goes in {'/ or '.join(KIND_FOLDERS[m.kind()])}/"
+        for m in MODULES
+        if m.kind() in KIND_FOLDERS
+        and m.path.parent.name not in KIND_FOLDERS[m.kind()]
+        and len(kinds[m.path.parent]) > 1
+    ]
 
     assert not violations, report(violations)
 

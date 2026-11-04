@@ -8,4 +8,5 @@ Why: they sit at the bottom of the layers, so they depend on nothing else in the
 - `errors/`: the exception hierarchy, rooted at `ReldocError`.
 - `logs/`: one log line per event, in UTC, to stderr and `logs/run.log`.
 - `bench/`: the `Stopwatch` every measurement uses.
+- `files/`: `JsonFile`, how a record is saved to disk.
 """

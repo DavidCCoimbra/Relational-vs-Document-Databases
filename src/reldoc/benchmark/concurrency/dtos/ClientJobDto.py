@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
-    from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
     from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.model.Ids import UserId
 
@@ -18,4 +18,4 @@ class ClientJobDto:
     choice: MovieChoice
     duration_s: float
     read_share: float
-    data: WorkloadData
+    data: WorkloadDataDto

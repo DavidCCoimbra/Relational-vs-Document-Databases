@@ -4,8 +4,8 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class ITransformer(ABC):
@@ -14,4 +14,4 @@ class ITransformer(ABC):
     def name(self) -> str: ...
 
     @abstractmethod
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet: ...
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet: ...

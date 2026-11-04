@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from pymongo.database import Database
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
@@ -29,7 +29,9 @@ if TYPE_CHECKING:
 
 
 class MongoMovieReader(IMovieReader):
-    def __init__(self, database: Database[MongoDocument], improvements: StoreImprovements) -> None:
+    def __init__(
+        self, database: Database[MongoDocument], improvements: StoreImprovementsDto
+    ) -> None:
         self._movies = database[MoviesCollection.NAME]
         self._users = database[UsersCollection.NAME]
         self._ratings = database[RatingsCollection.NAME]

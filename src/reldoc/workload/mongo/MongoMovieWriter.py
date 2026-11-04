@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
     from reldoc.workload.concurrency.ConflictCounter import ConflictCounter
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
     from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
     from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
     from reldoc.workload.model.Ids import MovieId, UserId
@@ -42,7 +42,7 @@ class MongoMovieWriter(IMovieWriter):
         client: MongoClient[MongoDocument],
         database: Database[MongoDocument],
         conflicts: ConflictCounter,
-        improvements: StoreImprovements,
+        improvements: StoreImprovementsDto,
     ) -> None:
         self._client = client
         self._movies = database[MoviesCollection.NAME]

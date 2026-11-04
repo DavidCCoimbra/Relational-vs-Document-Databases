@@ -6,11 +6,11 @@ from typing import TYPE_CHECKING, Any, ClassVar
 if TYPE_CHECKING:
     from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
     from reldoc.framework.core.config.enums.Target import Target
-    from reldoc.workload.concurrency.Contention import Contention
+    from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 
 
 @dataclass(frozen=True, slots=True)
-class ConcurrencyResult:
+class ConcurrencyResultDto:
     CLIENT_BOUND_SHARE: ClassVar[float] = 0.8
 
     target: Target
@@ -22,7 +22,7 @@ class ConcurrencyResult:
     operations: int
     operations_per_s: float
     errors: int
-    contention: Contention
+    contention: ContentionDto
     client_cpu_cores: float
     client_cpus: int
     database_cpu_cores: float | None

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
     import argparse
@@ -29,7 +29,7 @@ class PlansCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        improvements = StoreImprovements.all() if args.optimized else None
+        improvements = StoreImprovementsDto.all() if args.optimized else None
         with Workbench(settings) as workbench:
             report = MeasurementReport(
                 workbench, f"plans-{args.label}", label=args.label, optimized=args.optimized

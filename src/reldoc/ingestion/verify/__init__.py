@@ -3,7 +3,7 @@
 What: `DatabaseVerifier` compares counts, rating totals and a sample of movies field by field,
 and checks the cast embedded in each MongoDB movie against the credits. It reads through one
 `IVerifyReader` per database (`MySQLVerifyReader`, `MongoVerifyReader`) and writes a
-`VerifyReport` of `VerifyCheckDto`.
+`VerifyReportDto` of `VerifyCheckDto`.
 Why: a comparison of two databases only means something if both hold the same data; this is the
 check run after every load.
 

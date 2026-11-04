@@ -8,7 +8,7 @@ from reldoc.benchmark.states.dtos.StateSummaryDto import StateSummaryDto
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.benchmark.concurrency.ConcurrencyResult import ConcurrencyResult
+    from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
     from reldoc.benchmark.states.dtos.StateRunDto import StateRunDto
     from reldoc.benchmark.states.State import State
     from reldoc.framework.core.config.enums.Target import Target
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 class StateSummarizer:
     @staticmethod
     def summarize(runs: Sequence[StateRunDto]) -> list[StateSummaryDto]:
-        groups: dict[tuple[State, Target, int], list[ConcurrencyResult]] = {}
+        groups: dict[tuple[State, Target, int], list[ConcurrencyResultDto]] = {}
         for run in runs:
             if run.result.measured:
                 key = (run.state, run.result.target, run.result.clients)

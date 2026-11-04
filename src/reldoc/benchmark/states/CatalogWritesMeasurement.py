@@ -15,7 +15,7 @@ from reldoc.workload.model.commands.dtos.GenreDto import GenreDto
 from reldoc.workload.model.Ids import GenreId, MovieId
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.WorkloadData import WorkloadData
+    from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.measurement.dtos.OperationSummaryDto import OperationSummaryDto
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.model.Ids import PersonId
@@ -28,7 +28,9 @@ class CatalogWritesMeasurement(IMeasurement[tuple["OperationSummaryDto", ...]]):
         GenreDto(GenreId(18), "Drama"),
     )
 
-    def __init__(self, store: IProbedStore, data: WorkloadData, *, count: int, seed: int) -> None:
+    def __init__(
+        self, store: IProbedStore, data: WorkloadDataDto, *, count: int, seed: int
+    ) -> None:
         self._store = store
         self._data = data
         self._count = count

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.concurrency.SettleMeasurement import SettleMeasurement
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
     import argparse
@@ -33,7 +33,7 @@ class SettleCommand(CommandBase):
                 workbench,
                 minutes=args.minutes,
                 clients=args.clients,
-                improvements=StoreImprovements.all() if args.optimized else None,
+                improvements=StoreImprovementsDto.all() if args.optimized else None,
             ).run()
         for item in outcome.rounds:
             sys.stdout.write(

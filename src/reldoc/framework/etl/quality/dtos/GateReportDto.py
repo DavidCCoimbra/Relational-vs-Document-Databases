@@ -6,7 +6,7 @@ from reldoc.framework.etl.quality.dtos.CheckResultDto import CheckResultDto
 
 
 @dataclass(frozen=True, slots=True)
-class GateReport:
+class GateReportDto:
     gate: str
     results: list[CheckResultDto] = field(default_factory=list[CheckResultDto])
 

@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from reldoc.bootstrap.Workbench import Workbench
     from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IProbedStore import IProbedStore
-    from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+    from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 
 class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
@@ -41,7 +41,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         *,
         runs: int = RUNS,
         warmup: int = WARMUP,
-        improvements: StoreImprovements | None = None,
+        improvements: StoreImprovementsDto | None = None,
         detailed: bool = False,
         inputs: PlanInputsDto | None = None,
     ) -> None:

@@ -8,8 +8,8 @@ from reldoc.catalog.etl.TmdbCellParser import TmdbCellParser
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:
-    from reldoc.framework.etl.contracts.RunContext import RunContext
     from reldoc.framework.etl.contracts.TableSet import TableSet
+    from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
 
 class BuildMoviesTransformer(ITransformer):
@@ -19,7 +19,7 @@ class BuildMoviesTransformer(ITransformer):
         return "build_movies"
 
     @override
-    def transform(self, tables: TableSet, context: RunContext) -> TableSet:
+    def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
         source = tables["clean_movies"].merge(tables["movie_links"], on="movie_id")
         source = source.merge(tables["movie_totals"], on="movie_id")
         source = source.sort_values("movie_id", ignore_index=True)

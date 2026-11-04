@@ -22,7 +22,7 @@ from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
 from reldoc.tuning.plans.MongoCommandListener import MongoCommandListener
 from reldoc.tuning.plans.MongoPlanCapture import MongoPlanCapture
 from reldoc.workload.contracts.IProbedStore import IProbedStore
-from reldoc.workload.improvements.StoreImprovements import StoreImprovements
+from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 from reldoc.workload.mongo.MongoMovieStore import MongoMovieStore
 
 
@@ -42,7 +42,7 @@ class MongoEngineKit(EngineKitBase):
         return self.client[self._settings.mongo.database]
 
     @override
-    def _new_store(self, improvements: StoreImprovements) -> IProbedStore:
+    def _new_store(self, improvements: StoreImprovementsDto) -> IProbedStore:
         client = MongoConnection(self._settings.mongo, pool_size=self._pool_size).open()
         return MongoMovieStore(client, self._settings.mongo.database, improvements)
 
@@ -66,7 +66,7 @@ class MongoEngineKit(EngineKitBase):
         return MongoLoader(self.database, batch_size=batch_size, workers=workers)
 
     @override
-    def plans(self, inputs: PlanInputsDto, improvements: StoreImprovements | None) -> Plans:
+    def plans(self, inputs: PlanInputsDto, improvements: StoreImprovementsDto | None) -> Plans:
         listener = MongoCommandListener()
         client = MongoConnection(self._settings.mongo, pool_size=1, listeners=[listener]).open()
         store = MongoMovieStore(client, self._settings.mongo.database, improvements)
