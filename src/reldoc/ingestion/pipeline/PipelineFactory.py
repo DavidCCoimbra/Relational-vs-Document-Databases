@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from reldoc.framework.core.config.enums.DataLevel import DataLevel
     from reldoc.framework.core.config.Settings import Settings
     from reldoc.framework.etl.contracts.ILoader import ILoader
+    from reldoc.framework.etl.contracts.ILoadObserver import ILoadObserver
     from reldoc.framework.etl.quality.abstracts.QualityCheckBase import QualityCheckBase
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
 
@@ -64,6 +65,7 @@ class PipelineFactory:
         engine: Engine | None,
         database: Database[MongoDocument] | None,
         load_rounds: int = 1,
+        observer: ILoadObserver | None = None,
     ) -> Pipeline:
         """No engine or database means no load into it: the transform stage needs neither."""
         app = self._app
@@ -86,7 +88,7 @@ class PipelineFactory:
             raw_gate=QualityGate("raw", [NotEmptyCheck(table) for table in self.RAW_TABLES]),
             clean_gate=QualityGate("clean", self.clean_checks(app.level)),
             store=ParquetStore(app.clean_dir),
-            loaders=self._loaders(engine, database),
+            loaders=self._loaders(engine, database, observer),
             manifests_dir=app.manifests_dir,
             context=RunContextDto(
                 seed=app.sample_seed,
@@ -126,18 +128,25 @@ class PipelineFactory:
         return checks
 
     def _loaders(
-        self, engine: Engine | None, database: Database[MongoDocument] | None
+        self,
+        engine: Engine | None,
+        database: Database[MongoDocument] | None,
+        observer: ILoadObserver | None,
     ) -> list[ILoader]:
         workers = self._app.workers
         loaders: list[ILoader] = []
 
         if engine is not None:
             batch = self._batch_size(Target.MYSQL)
-            loaders.append(MySQLLoader(engine, batch_size=batch, workers=workers))
+            loaders.append(
+                MySQLLoader(engine, batch_size=batch, workers=workers, observer=observer)
+            )
 
         if database is not None:
             batch = self._batch_size(Target.MONGO)
-            loaders.append(MongoLoader(database, batch_size=batch, workers=workers))
+            loaders.append(
+                MongoLoader(database, batch_size=batch, workers=workers, observer=observer)
+            )
 
         return loaders
 

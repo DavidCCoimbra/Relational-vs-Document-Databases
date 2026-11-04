@@ -16,3 +16,4 @@ class TimedCallDto:
     elapsed_ms: float
     database_cpu_ms: float | None = None
     rows: int | None = None
+    rows_read: int | None = None

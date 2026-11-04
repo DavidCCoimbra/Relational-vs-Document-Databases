@@ -9,6 +9,10 @@ if TYPE_CHECKING:
 
 
 class MySQLServerState:
+    ROWS_READ: ClassVar[TextClause] = text(
+        "SELECT VARIABLE_VALUE FROM performance_schema.global_status"
+        " WHERE VARIABLE_NAME = 'Innodb_rows_read'"
+    )
     VARIABLES: ClassVar[TextClause] = text(
         "SELECT @@log_bin, @@sync_binlog, @@innodb_flush_log_at_trx_commit,"
         " @@innodb_buffer_pool_size"
@@ -27,6 +31,10 @@ class MySQLServerState:
     def hostname(self) -> str:
         with self._engine.connect() as connection:
             return str(connection.execute(text("SELECT @@hostname")).scalar_one())
+
+    def rows_read(self) -> int:
+        with self._engine.connect() as connection:
+            return int(connection.execute(self.ROWS_READ).scalar_one())
 
     def read(self) -> dict[str, Any]:
         with self._engine.connect() as connection:

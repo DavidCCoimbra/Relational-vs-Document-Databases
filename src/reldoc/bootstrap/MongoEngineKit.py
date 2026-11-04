@@ -80,5 +80,9 @@ class MongoEngineKit(EngineKitBase):
         return MongoServerState(self.client).hostname()
 
     @override
+    def rows_read(self) -> int:
+        return MongoServerState(self.client).rows_read()
+
+    @override
     def server_state(self) -> dict[str, Any]:
         return MongoServerState(self.client).read()

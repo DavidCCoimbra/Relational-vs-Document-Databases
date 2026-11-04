@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
 from dataclasses import replace
 from typing import TYPE_CHECKING, override
 
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
+from reldoc.extras.benchmark.metrics.PrometheusLoadObserver import PrometheusLoadObserver
 from reldoc.framework.core.config.AppSettings import AppSettings
 from reldoc.framework.etl.pipeline.enums.PipelineStage import PipelineStage
 from reldoc.ingestion.pipeline.PipelineFactory import PipelineFactory
@@ -63,11 +65,20 @@ class ETLCommand(CommandBase):
         if PipelineStage.LOAD not in stages:
             PipelineFactory(settings).build(engine=None, database=None).run(stages)
             return 0
-        with Workbench(settings, min_pool_size=settings.app.workers) as workbench:
+        observer = (
+            PrometheusLoadObserver.pushing(settings.app.pushgateway)
+            if settings.app.monitoring
+            else None
+        )
+        with (
+            Workbench(settings, min_pool_size=settings.app.workers) as workbench,
+            observer or contextlib.nullcontext(),
+        ):
             pipeline = PipelineFactory(settings).build(
                 engine=workbench.mysql.engine,
                 database=workbench.mongo.database,
                 load_rounds=args.rounds,
+                observer=observer,
             )
             manifest = pipeline.run(stages)
         for load in manifest.loads:

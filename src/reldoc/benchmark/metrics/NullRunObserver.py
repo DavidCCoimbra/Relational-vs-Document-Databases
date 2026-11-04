@@ -17,3 +17,9 @@ class NullRunObserver(IRunObserver):
 
     @override
     def transactions_retried(self, target: str, count: int) -> None: ...
+
+    @override
+    def progress(self, phase: str, done: int, total: int) -> None: ...
+
+    @override
+    def work(self, target: str, kind: str, *, read: int | None, returned: int | None) -> None: ...

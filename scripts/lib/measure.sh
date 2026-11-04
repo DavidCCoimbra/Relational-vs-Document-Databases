@@ -31,31 +31,35 @@ SESSION="data/manifests/$SESSION_NAME"
 
 log() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$SESSION/progress.log"; }
 
+source scripts/lib/live.sh
+
 # Runs a step once. Run the level again and it continues from the first unfinished step.
-# With RUN_DRY=1 it only prints what it would run.
+# With RUN_DRY=1 it only prints what it would run; with STEP_COUNTING=1 it only lists it.
 step() {
-  local name="$1"
+  local name="$1" began
   shift
+  if [[ "${STEP_COUNTING:-0}" == 1 ]]; then
+    LIVE_ORDER+=("$name")
+    return
+  fi
   if [[ "${RUN_DRY:-0}" == 1 ]]; then
     printf '%-34s %s\n' "$name" "$*"
     return
   fi
   if [[ -e "$SESSION/$name.done" ]]; then
     log "skip   $name"
+    live_skipped "$name"
     return
   fi
   log "start  $name"
-  show_step "$name"
-  "$@" >"$SESSION/$name.log" 2>&1
+  live_started "$name"
+  began="$(date +%s)"
+  if ! "$@" >"$SESSION/$name.log" 2>&1; then
+    log "failed $name: see $SESSION/$name.log"
+    live_failed "$name"
+    exit 1
+  fi
   touch "$SESSION/$name.done"
   log "done   $name"
-}
-
-# With monitoring on, Grafana shows the step a level is on: the Pushgateway keeps only the latest.
-show_step() {
-  [[ "${RELDOC_MONITORING:-}" == true ]] || return 0
-  printf '# TYPE reldoc_level_step gauge\nreldoc_level_step{session="%s",step="%s"} %s\n' \
-    "$SESSION_NAME" "$1" "$(date +%s)" |
-    curl --silent --max-time 2 --data-binary @- \
-      "http://localhost:${PUSHGATEWAY_HOST_PORT:-9091}/metrics/job/reldoc_level" >/dev/null || true
+  live_done "$name" "$(($(date +%s) - began))"
 }

@@ -30,6 +30,10 @@ class MongoServerState:
     def hostname(self) -> str:
         return str(self._client.admin.command("serverStatus")["host"]).partition(":")[0]
 
+    def rows_read(self) -> int:
+        executor = self._client.admin.command("serverStatus")["metrics"]["queryExecutor"]
+        return int(executor["scannedObjects"])
+
     def read(self) -> dict[str, Any]:
         server = self._client.admin.command("serverStatus")
         wired_tiger = server["wiredTiger"]

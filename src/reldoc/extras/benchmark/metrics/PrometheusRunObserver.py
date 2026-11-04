@@ -1,98 +1,91 @@
 from __future__ import annotations
 
-import logging
-import threading
-from typing import TYPE_CHECKING, ClassVar, Self, override
+from typing import TYPE_CHECKING, ClassVar, override
 
-from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, push_to_gateway
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram
 
 from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
+from reldoc.extras.benchmark.metrics.abstracts.PushedMetricsBase import PushedMetricsBase
 from reldoc.framework.core.Project import Project
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-    from types import TracebackType
+    from reldoc.extras.benchmark.metrics.abstracts.PushedMetricsBase import Push
 
 _P = Project.NAME
 
-logger = logging.getLogger(__name__)
 
-
-class PrometheusRunObserver(IRunObserver):
-    GATEWAY: ClassVar[str] = "pushgateway:9091"
+class PrometheusRunObserver(PushedMetricsBase, IRunObserver):
     JOB: ClassVar[str] = f"{_P}_bench"
-    PUSH_EVERY_S: ClassVar[float] = 1.0
     LATENCY_BUCKETS: ClassVar[tuple[float, ...]] = (
         0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,
     )  # fmt: skip
 
     def __init__(
         self,
+        gateway: str,
+        *,
+        state: str = "baseline",
         registry: CollectorRegistry | None = None,
-        push: Callable[[CollectorRegistry], None] | None = None,
+        push: Push | None = None,
     ) -> None:
-        self._registry = registry or CollectorRegistry()
-        self._push = push or self._push_to_gateway
-        self._stop = threading.Event()
-        self._pusher: threading.Thread | None = None
-        self._unreachable = False
+        super().__init__(gateway, grouping={"state": state}, registry=registry, push=push)
+        r = self._registry
         self._clients = Gauge(
-            f"{_P}_run_clients",
-            "Clients running, 0 when idle",
-            ["target", "choice"],
-            registry=self._registry,
+            f"{_P}_run_clients", "Clients running, 0 when idle", ["target", "choice"], registry=r
         )
         self._operations = Counter(
-            f"{_P}_operations", "Operations that ended", ["target", "kind"], registry=self._registry
+            f"{_P}_operations", "Operations that ended", ["target", "kind"], registry=r
         )
         self._errors = Counter(
-            f"{_P}_operation_errors", "Operations that failed", ["target"], registry=self._registry
+            f"{_P}_operation_errors", "Operations that failed", ["target"], registry=r
         )
         self._latency = Histogram(
             f"{_P}_operation_seconds",
             "Latency seen by the client",
             ["target", "kind"],
             buckets=self.LATENCY_BUCKETS,
-            registry=self._registry,
+            registry=r,
         )
         self._last = Gauge(
             f"{_P}_last_call_seconds",
             "Latency of the latest call of each operation",
             ["target", "kind"],
-            registry=self._registry,
+            registry=r,
         )
         self._retried = Counter(
-            f"{_P}_retried_transactions",
-            "Transactions retried",
-            ["target"],
-            registry=self._registry,
+            f"{_P}_retried_transactions", "Transactions retried", ["target"], registry=r
+        )
+        self._done = Gauge(f"{_P}_progress_done", "Runs done in this phase", ["phase"], registry=r)
+        self._total = Gauge(f"{_P}_progress_total", "Runs in this phase", ["phase"], registry=r)
+        self._read = Gauge(
+            f"{_P}_rows_read",
+            "Rows or documents the engine read for the latest call",
+            ["target", "kind"],
+            registry=r,
+        )
+        self._returned = Gauge(
+            f"{_P}_rows_returned",
+            "Rows or documents the latest call returned",
+            ["target", "kind"],
+            registry=r,
         )
 
+    @property
+    @override
+    def job(self) -> str:
+        return self.JOB
+
     @classmethod
-    def pushing(cls) -> PrometheusRunObserver:
-        observer = cls()
-        observer._pusher = threading.Thread(target=observer._push_until_stopped, daemon=True)
-        observer._pusher.start()
+    def pushing(cls, gateway: str, *, state: str = "baseline") -> PrometheusRunObserver:
+        observer = cls(gateway, state=state)
+        observer.start()
         return observer
-
-    def __enter__(self) -> Self:
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        tb: TracebackType | None,
-    ) -> None:
-        self._stop.set()
-        if self._pusher is not None:
-            self._pusher.join()
-        self._push_once()
 
     @override
     def run_started(self, target: str, choice: str, clients: int) -> None:
         self._clients.labels(target, choice).set(clients)
         self._errors.labels(target)  # shows 0 failures rather than no data
+        self._retried.labels(target)
 
     @override
     def run_finished(self, target: str, choice: str) -> None:
@@ -110,20 +103,16 @@ class PrometheusRunObserver(IRunObserver):
     def transactions_retried(self, target: str, count: int) -> None:
         self._retried.labels(target).inc(count)
 
-    def _push_until_stopped(self) -> None:
-        while not self._stop.wait(self.PUSH_EVERY_S):
-            self._push_once()
+    @override
+    def progress(self, phase: str, done: int, total: int) -> None:
+        self._done.clear()
+        self._total.clear()
+        self._done.labels(phase).set(done)
+        self._total.labels(phase).set(total)
 
-    def _push_once(self) -> None:
-        try:
-            self._push(self._registry)
-        except OSError:
-            if not self._unreachable:
-                logger.warning(
-                    "the Pushgateway at %s does not answer: start it with make up-obs", self.GATEWAY
-                )
-            self._unreachable = True
-
-    @classmethod
-    def _push_to_gateway(cls, registry: CollectorRegistry) -> None:
-        push_to_gateway(cls.GATEWAY, job=cls.JOB, registry=registry)
+    @override
+    def work(self, target: str, kind: str, *, read: int | None, returned: int | None) -> None:
+        if read is not None:
+            self._read.labels(target, kind).set(read)
+        if returned is not None:
+            self._returned.labels(target, kind).set(returned)

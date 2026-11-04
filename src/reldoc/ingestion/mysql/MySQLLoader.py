@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
     from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
+    from reldoc.framework.etl.contracts.ILoadObserver import ILoadObserver
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 
@@ -26,9 +27,15 @@ class MySQLLoader(BatchLoaderBase):
     CHECKS_ON: ClassVar[TextClause] = text("SET SESSION foreign_key_checks = 1, unique_checks = 1")
 
     def __init__(
-        self, engine: Engine, *, batch_size: int, workers: int, bulk: BulkLoad = BulkLoad.NONE
+        self,
+        engine: Engine,
+        *,
+        batch_size: int,
+        workers: int,
+        bulk: BulkLoad = BulkLoad.NONE,
+        observer: ILoadObserver | None = None,
     ) -> None:
-        super().__init__(batch_size=batch_size, workers=workers)
+        super().__init__(batch_size=batch_size, workers=workers, observer=observer)
         self._engine = engine
         self._bulk = bulk
 

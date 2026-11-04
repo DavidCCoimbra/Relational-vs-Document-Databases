@@ -11,13 +11,22 @@ if TYPE_CHECKING:
     from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
 
 type WriteBatch = Callable[[str, Sequence[Row]], None]
+type BatchWritten = Callable[[str, int], None]
 
 
 class BatchWriter:
     """Batched writes, the same for both DBs."""
 
-    def __init__(self, write: WriteBatch, *, batch_size: int, workers: int) -> None:
-        self._write = write
+    def __init__(
+        self,
+        write: WriteBatch,
+        *,
+        batch_size: int,
+        workers: int,
+        written: BatchWritten | None = None,
+    ) -> None:
+        self._write_batch = write
+        self._written = written
         self._batch_size = batch_size
         self._workers = workers
 
@@ -42,6 +51,11 @@ class BatchWriter:
                 self._write_in_parallel(tasks)
             written.update({plan.name: len(plan.rows) for plan in level})
         return written
+
+    def _write(self, name: str, batch: Sequence[Row]) -> None:
+        self._write_batch(name, batch)
+        if self._written is not None:
+            self._written(name, len(batch))
 
     def _write_in_parallel(self, tasks: Sequence[tuple[str, Sequence[Row]]]) -> None:
         """Fork the other threads, compute in this one, join at the end: none idles.

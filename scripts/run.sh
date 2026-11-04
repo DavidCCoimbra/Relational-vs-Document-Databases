@@ -42,11 +42,8 @@ if [[ "$MONITORING" == --monitoring ]]; then
       curl --silent --fail "$grafana/api/health" >/dev/null && break
       sleep 1
     done
-    # Every run starts clean: nothing left in the Pushgateway, and the links open at this second.
+    live_wipe
     pushgateway="http://localhost:${PUSHGATEWAY_HOST_PORT:-9091}"
-    for job in reldoc_bench reldoc_level; do
-      curl --silent --max-time 2 -X DELETE "$pushgateway/metrics/job/$job" >/dev/null || true
-    done
     since="from=$(date +%s)000&to=now"
     cat <<LINKS
 watch it live (make down-obs to stop):
@@ -64,6 +61,9 @@ fi
 
 # Few client counts and short runs: enough for the before and after, in about an hour.
 ASSIGNMENT_CONCURRENCY="--clients 1 4 16 --duration 20"
+# Watched live, each timed call also reports the rows the database read for it (between calls,
+# outside the clock); the results are not official then anyway.
+DETAIL="$([[ "$MONITORING" == --monitoring ]] && echo " --detailed" || true)"
 
 # The results carry the session's name: the same time and code version as its reports.
 RESULTS="data/results/$SESSION_NAME"
@@ -71,10 +71,10 @@ RESULTS="data/results/$SESSION_NAME"
 level_1() {
   step 01-rebuild make rebuild
   step 02-answers make answers ARGS="--out $RESULTS-answers.md"
-  step 03-time make time
+  step 03-time make time ARGS="$DETAIL"
   step 04-optimize make optimize
   step 05-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
-  step 06-time-optimized make time ARGS="--optimized"
+  step 06-time-optimized make time ARGS="--optimized$DETAIL"
 }
 
 level_2() {
@@ -85,7 +85,7 @@ level_2() {
   step 10-storage-baseline make storage ARGS="--label baseline"
   step 11-plans-baseline make plans ARGS="--label baseline"
   step 12-answers-baseline make answers ARGS="--out $RESULTS-answers.md"
-  step 13-time-baseline make time
+  step 13-time-baseline make time ARGS="$DETAIL"
   step 14-concurrency-baseline make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY"
 
   step 20-indexes make bench-indexes
@@ -97,28 +97,39 @@ level_2() {
   step 31-storage-optimized make storage ARGS="--label optimized"
   step 32-plans-optimized make plans ARGS="--label optimized --optimized"
   step 33-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
-  step 34-time-optimized make time ARGS="--optimized"
+  step 34-time-optimized make time ARGS="--optimized$DETAIL"
   step 35-concurrency-optimized make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY --optimized"
   step 40-verify make verify
 }
 
-case "$LEVEL_NUMBER" in
-  1) level_1 ;;
-  2) level_2 ;;
-  3 | 4 | 5 | 6)
-    source scripts/extras/levels.sh
-    "level_$LEVEL_NUMBER"
-    ;;
-  *)
-    echo "no level $LEVEL_NUMBER: choose 1 to 6"
-    exit 1
-    ;;
-esac
+run_level() {
+  case "$LEVEL_NUMBER" in
+    1) level_1 ;;
+    2) level_2 ;;
+    3 | 4 | 5 | 6)
+      source scripts/extras/levels.sh
+      "level_$LEVEL_NUMBER"
+      ;;
+    *)
+      echo "no level $LEVEL_NUMBER: choose 1 to 6"
+      exit 1
+      ;;
+  esac
+}
+
+# Watched live, the level first lists its steps, so the dashboard can count them.
+if live_on; then
+  STEP_COUNTING=1 run_level
+  LIVE_ORDER+=(98-summary 99-figures)
+  live_expect
+  live_status starting
+fi
+run_level
 step 98-summary make summary ARGS="--out $RESULTS.md"
 step 99-figures make figures ARGS="--out $RESULTS-figures"
 if [[ "${RUN_DRY:-0}" != 1 ]]; then
   cat "$RESULTS.md"
   touch "$SESSION/finished"
-  show_step finished
+  live_finished
   log "finished: the results are in $RESULTS.md and $RESULTS-figures/"
 fi

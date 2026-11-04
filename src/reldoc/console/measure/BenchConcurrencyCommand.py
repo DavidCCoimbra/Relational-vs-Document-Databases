@@ -46,7 +46,12 @@ class BenchConcurrencyCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        observer = PrometheusRunObserver.pushing() if args.metrics else None
+        state = "optimized" if args.optimized else "baseline"
+        observer = (
+            PrometheusRunObserver.pushing(settings.app.pushgateway, state=state)
+            if args.metrics
+            else None
+        )
         execution = ThreadClientExecution() if args.metrics else None
         with (
             Workbench(settings, min_pool_size=max(args.clients)) as workbench,

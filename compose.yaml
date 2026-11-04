@@ -124,6 +124,7 @@ services:
       RELDOC_DATA_DIR: /app/data
       RELDOC_CODE_VERSION: ${RELDOC_CODE_VERSION:-unknown}
       RELDOC_MONITORING: ${RELDOC_MONITORING:-false}
+      RELDOC_PUSHGATEWAY: ${RELDOC_PUSHGATEWAY:-pushgateway:9091}
       RELDOC_SESSION: ${RELDOC_SESSION:-}
       RELDOC_LEVEL: ${RELDOC_LEVEL:-}
       RELDOC_SAMPLE_SEED: ${RELDOC_SAMPLE_SEED:-}
@@ -205,6 +206,8 @@ services:
   pushgateway:
     <<: *observability
     image: prom/pushgateway:v1.11.2
+    # The admin API lets a level wipe what the previous one pushed, so every run starts clean.
+    command: [--web.enable-admin-api]
     ports:
       - 127.0.0.1:${PUSHGATEWAY_HOST_PORT:-9091}:9091
 

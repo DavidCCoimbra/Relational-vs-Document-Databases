@@ -8,6 +8,7 @@ from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasuremen
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.extras.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
+from reldoc.extras.benchmark.metrics.PrometheusSnapshot import PrometheusSnapshot
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
@@ -41,8 +42,16 @@ class TimeCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        observer = PrometheusRunObserver.pushing() if settings.app.monitoring else None
+        state = "optimized" if args.optimized else "baseline"
+        monitoring = settings.app.monitoring
+        observer = (
+            PrometheusRunObserver.pushing(settings.app.pushgateway, state=state)
+            if monitoring
+            else None
+        )
         with Workbench(settings) as workbench, observer or contextlib.nullcontext():
+            if monitoring:
+                PrometheusSnapshot.indexes(workbench)
             outcome = QueryTimingMeasurement(
                 workbench,
                 runs=args.runs,

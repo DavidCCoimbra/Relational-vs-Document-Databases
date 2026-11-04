@@ -62,6 +62,10 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         workbench = self._workbench
         inputs = self._inputs or PlanInputsFinder.busiest(workbench.settings)
         stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}
+        readers: dict[Target, CpuMeter] = {
+            kit.target: kit.rows_read if self._detailed else DatabaseCpuMeter.unknown
+            for kit in workbench.kits
+        }
         meters: dict[Target, CpuMeter] = {
             kit.target: DatabaseCpuMeter.for_target(workbench, kit.target)
             if self._detailed
@@ -80,7 +84,10 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         )
         BalancedOrder.require_even(self._runs)
         with report:
-            for run in range(self._warmup + self._runs):
+            total = self._warmup + self._runs
+            for run in range(total):
+                phase = "warmup" if run < self._warmup else "measured"
+                self._observer.progress(f"time, {phase}", run + 1, total)
                 for target in BalancedOrder.alternated(Target.all(), run - self._warmup):
                     user = UserId(self.RESERVED_USER_BASE + run)
                     self._forget(stores[target], user)
@@ -88,7 +95,8 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
                     self._observer.run_started(target.value, self.KIND, 1)
                     try:
                         calls.extend(
-                            self._call(step, target, run, meters[target]) for step in steps
+                            self._call(step, target, run, meters[target], readers[target])
+                            for step in steps
                         )
                     finally:
                         self._forget(stores[target], user)
@@ -99,19 +107,26 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
                 report.body["calls"] = [asdict(call) for call in calls]
         return QueryTimingOutcomeDto(summaries, report.path)
 
-    def _call(self, step: TimedStepDto, target: Target, run: int, meter: CpuMeter) -> TimedCallDto:
+    def _call(
+        self, step: TimedStepDto, target: Target, run: int, meter: CpuMeter, reader: CpuMeter
+    ) -> TimedCallDto:
         if step.setup is not None:
             step.setup()
+        read_before = reader()
         cpu_before = meter()
         start = time.perf_counter_ns()
         result = step.call()
         elapsed_ms = (time.perf_counter_ns() - start) / 1e6
         cpu_after = meter()
+        read_after = reader()
         cpu_ms = None if cpu_before is None or cpu_after is None else (cpu_after - cpu_before) / 1e3
         rows = len(result) if self._detailed and isinstance(result, Sized) else None
+        rows_read = None if read_before is None or read_after is None else read_after - read_before
         self._observer.operation(target.value, step.operation, elapsed_ms / 1e3, failed=False)
+        if self._detailed:
+            self._observer.work(target.value, step.operation, read=rows_read, returned=rows)
         return TimedCallDto(
-            target, step.operation, run, run >= self._warmup, elapsed_ms, cpu_ms, rows
+            target, step.operation, run, run >= self._warmup, elapsed_ms, cpu_ms, rows, rows_read
         )
 
     @staticmethod

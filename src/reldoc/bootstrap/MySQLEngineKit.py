@@ -74,5 +74,9 @@ class MySQLEngineKit(EngineKitBase):
         return MySQLServerState(self.engine).hostname()
 
     @override
+    def rows_read(self) -> int:
+        return MySQLServerState(self.engine).rows_read()
+
+    @override
     def server_state(self) -> dict[str, Any]:
         return MySQLServerState(self.engine).read()

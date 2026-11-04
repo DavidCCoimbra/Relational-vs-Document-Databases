@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
+from unittest.mock import MagicMock
 
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.etl.batches.dtos.TablePlanDto import TablePlanDto
@@ -10,12 +11,13 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from reldoc.framework.etl.batches.dtos.TablePlanDto import Row
+    from reldoc.framework.etl.contracts.ILoadObserver import ILoadObserver
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 
 class FakeLoader(BatchLoaderBase):
-    def __init__(self) -> None:
-        super().__init__(batch_size=2, workers=1)
+    def __init__(self, observer: ILoadObserver | None = None) -> None:
+        super().__init__(batch_size=2, workers=1, observer=observer)
         self.schemas = 0
         self.plans = 0
         self.batches: list[tuple[str, int]] = []
@@ -91,3 +93,22 @@ def test_finishing_refreshes_statistics_and_lets_the_plan_go() -> None:
     assert batch_loader.refreshed is True
     batch_loader.expected_counts({})
     assert batch_loader.plans == 2, "the plan was let go, so it is made again"
+
+
+def test_the_observer_sees_the_plan_and_every_batch() -> None:
+    events: list[tuple[str, str, int]] = []
+    observer = MagicMock()
+    observer.planned.side_effect = lambda _target, table, rows: events.append(("plan", table, rows))
+    observer.written.side_effect = lambda _target, table, rows: events.append(
+        ("wrote", table, rows)
+    )
+    loader = FakeLoader(observer=observer)
+    loader.prepare({})
+
+    loader.load()
+
+    assert events == [("plan", "a", 3), ("plan", "b", 0), ("wrote", "a", 2), ("wrote", "a", 1)]
+
+
+def test_without_an_observer_no_callback_runs_inside_the_timed_load() -> None:
+    assert FakeLoader()._writer._written is None
