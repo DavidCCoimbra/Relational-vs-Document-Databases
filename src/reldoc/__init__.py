@@ -6,6 +6,7 @@ Why the layers: each one may only import the ones below it (checked by import-li
 
 - `framework/`: the reusable base; knows nothing about movies.
 - `catalog/`, `credits/`, `ratings/`: the three domains of the movie data.
+- `ingestion/`: samples the data, loads it into both databases and verifies them.
 - `bootstrap/`: creates and wires the pieces together.
 - `console/`: the `reldoc` command.
 """

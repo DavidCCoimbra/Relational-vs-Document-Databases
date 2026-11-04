@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, override
+
+from reldoc.framework.core.config.Target import Target
+from reldoc.framework.etl.batches.TablePlanDto import TablePlanDto
+from reldoc.ingestion.batch.BatchLoaderBase import BatchLoaderBase
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from reldoc.framework.etl.batches.TablePlanDto import Row
+    from reldoc.framework.etl.contracts.TableSet import TableSet
+
+
+class FakeLoader(BatchLoaderBase):
+    def __init__(self) -> None:
+        super().__init__(batch_size=2, workers=1)
+        self.schemas = 0
+        self.plans = 0
+        self.batches: list[tuple[str, int]] = []
+
+    @property
+    @override
+    def target(self) -> Target:
+        return Target.MYSQL
+
+    @override
+    def count(self) -> Mapping[str, int]:
+        return {}
+
+    @override
+    def _create_schema(self) -> None:
+        self.schemas += 1
+
+    @override
+    def _plan(self, tables: TableSet) -> list[list[TablePlanDto]]:
+        self.plans += 1
+        return [[TablePlanDto("a", [{"id": i} for i in range(3)])], [TablePlanDto("b", [])]]
+
+    @override
+    def _write(self, name: str, batch: Sequence[Row]) -> None:
+        self.batches.append((name, len(batch)))
+
+
+def test_prepare_creates_the_schema_and_plans_the_rows() -> None:
+    loader = FakeLoader()
+
+    loader.prepare({})
+
+    assert (loader.schemas, loader.plans) == (1, 1)
+    assert loader.batches == []
+
+
+def test_load_writes_the_planned_rows_in_batches() -> None:
+    loader = FakeLoader()
+    loader.prepare({})
+
+    written = loader.load()
+
+    assert written == {"a": 3, "b": 0}
+    assert loader.batches == [("a", 2), ("a", 1)]
+
+
+def test_expected_counts_reuse_the_plan_made_in_prepare() -> None:
+    loader = FakeLoader()
+    loader.prepare({})
+
+    assert loader.expected_counts({}) == {"a": 3, "b": 0}
+    assert loader.plans == 1
+
+
+def test_expected_counts_plan_on_their_own_without_prepare() -> None:
+    loader = FakeLoader()
+
+    assert loader.expected_counts({}) == {"a": 3, "b": 0}
+    assert loader.schemas == 0

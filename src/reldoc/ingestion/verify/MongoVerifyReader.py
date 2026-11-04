@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, override
+
+from reldoc.catalog.mongo.MoviesCollection import MoviesCollection
+from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.credits.mongo.CreditsCollection import CreditsCollection
+from reldoc.credits.mongo.CreditType import CreditType
+from reldoc.credits.mongo.PeopleCollection import PeopleCollection
+from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
+from reldoc.ratings.mongo.RatingsCollection import RatingsCollection
+from reldoc.ratings.mongo.UsersCollection import UsersCollection
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from pymongo.collection import Collection
+    from pymongo.database import Database
+
+    from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
+    from reldoc.ingestion.verify.IVerifyReader import MovieFields, Totals
+
+
+class MongoVerifyReader(IVerifyReader):
+    def __init__(self, database: Database[MongoDocument]) -> None:
+        self._database = database
+
+    @override
+    def counts(self) -> dict[str, int]:
+        collections = (
+            MoviesCollection,
+            UsersCollection,
+            RatingsCollection,
+            PeopleCollection,
+            CreditsCollection,
+        )
+        return {c.NAME: self._database[c.NAME].count_documents({}) for c in collections}
+
+    @override
+    def totals(self) -> dict[str, Totals]:
+        return {
+            "by_movie": self._grouped("movie_id"),
+            "by_user": self._grouped("user_id"),
+            "stored_movies": self._stored(self._database[MoviesCollection.NAME]),
+            "stored_users": self._stored(self._database[UsersCollection.NAME]),
+        }
+
+    @override
+    def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:
+        return {movie: self._movie(movie) for movie in sample}
+
+    def broken_embeddings(self, sample: Sequence[int]) -> list[int]:
+        """Movies whose embedded cast or directors are not what the `credits` collection says."""
+        return [movie for movie in sample if not self._embedding_matches(movie)]
+
+    def _movie(self, movie: int) -> MovieFields:
+        doc = self._database[MoviesCollection.NAME].find_one({"_id": movie})
+        if doc is None:
+            return {}
+
+        released = doc.get("release_date")
+
+        return {
+            "movie_id": doc["_id"],
+            "title": doc["title"],
+            "original_title": doc.get("original_title"),
+            "original_language": doc.get("original_language"),
+            "release_date": released.date().isoformat() if released else None,
+            "status": doc.get("status"),
+            "runtime": doc.get("runtime"),
+            "budget": doc.get("budget"),
+            "revenue": doc.get("revenue"),
+            "adult": doc.get("adult"),
+            "tmdb_vote_count": doc.get("tmdb_vote_count"),
+            "rating_count": doc["rating_count"],
+            "rating_sum": doc["rating_sum"],
+            "collection_id": doc["collection"]["id"] if "collection" in doc else None,
+            "genres": sorted(item["id"] for item in doc["genres"]),
+            "companies": sorted(item["id"] for item in doc["companies"]),
+            "keywords": sorted(item["id"] for item in doc["keywords"]),
+            "cast_people": sorted(self._credited(movie, {"type": CreditType.CAST.value})),
+            "directors": sorted(item["person_id"] for item in doc["directors"]),
+        }
+
+    def _embedding_matches(self, movie: int) -> bool:
+        doc = self._database[MoviesCollection.NAME].find_one(
+            {"_id": movie}, {"main_cast": 1, "directors": 1}
+        )
+
+        if doc is None:
+            return False
+
+        cast = self._credited(movie, {"type": CreditType.CAST.value})
+        directors = self._credited(movie, {"job": EmbedCreditsSubsetTransformer.DIRECTOR_JOB})
+        embedded_cast = {person["person_id"] for person in doc["main_cast"]}
+        embedded_directors = {person["person_id"] for person in doc["directors"]}
+
+        return embedded_cast <= cast and embedded_directors == directors
+
+    def _credited(self, movie: int, condition: MongoDocument) -> set[int]:
+        found = self._database[CreditsCollection.NAME].find(
+            {"movie_id": movie, **condition}, {"person_id": 1}
+        )
+
+        return {credit["person_id"] for credit in found}
+
+    def _grouped(self, field: str) -> Totals:
+        pipeline: list[MongoDocument] = [
+            {"$group": {"_id": f"$_id.{field}", "c": {"$sum": 1}, "s": {"$sum": "$rating"}}}
+        ]
+
+        ratings = self._database[RatingsCollection.NAME]
+
+        return {d["_id"]: (d["c"], float(d["s"])) for d in ratings.aggregate(pipeline)}
+
+    @staticmethod
+    def _stored(collection: Collection[MongoDocument]) -> Totals:
+        fields = {"rating_count": 1, "rating_sum": 1}
+
+        return {
+            d["_id"]: (d["rating_count"], float(d["rating_sum"]))
+            for d in collection.find({}, fields)
+        }

@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, override
+
+from sqlalchemy import text
+
+from reldoc.credits.etl.EmbedCreditsSubsetTransformer import EmbedCreditsSubsetTransformer
+from reldoc.ingestion.verify.IVerifyReader import IVerifyReader
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from sqlalchemy.engine import Connection, Engine
+
+    from reldoc.ingestion.verify.IVerifyReader import MovieFields, Totals
+
+
+class MySQLVerifyReader(IVerifyReader):
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+
+    @override
+    def counts(self) -> dict[str, int]:
+        with self._engine.connect() as connection:
+            return {
+                "movies": self._scalar(connection, "SELECT COUNT(*) FROM movies"),
+                "users": self._scalar(connection, "SELECT COUNT(*) FROM users"),
+                "ratings": self._scalar(connection, "SELECT COUNT(*) FROM ratings"),
+                "people": self._scalar(connection, "SELECT COUNT(*) FROM people"),
+                "credits": self._scalar(
+                    connection,
+                    "SELECT (SELECT COUNT(*) FROM cast_credits)"
+                    " + (SELECT COUNT(*) FROM crew_credits)",
+                ),
+            }
+
+    @override
+    def totals(self) -> dict[str, Totals]:
+        with self._engine.connect() as connection:
+            return {
+                "by_movie": self._totals(
+                    connection, "SELECT movie_id, COUNT(*), SUM(rating) FROM ratings GROUP BY 1"
+                ),
+                "by_user": self._totals(
+                    connection, "SELECT user_id, COUNT(*), SUM(rating) FROM ratings GROUP BY 1"
+                ),
+                "stored_movies": self._totals(
+                    connection, "SELECT movie_id, rating_count, rating_sum FROM movies"
+                ),
+                "stored_users": self._totals(
+                    connection, "SELECT user_id, rating_count, rating_sum FROM users"
+                ),
+            }
+
+    @override
+    def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:
+        with self._engine.connect() as connection:
+            return {movie: self._movie(connection, movie) for movie in sample}
+
+    def _movie(self, connection: Connection, movie: int) -> MovieFields:
+        row = (
+            connection.execute(
+                text(
+                    "SELECT movie_id, title, original_title, original_language, release_date,"
+                    " status, runtime, budget, revenue, adult, tmdb_vote_count, rating_count,"
+                    " rating_sum, collection_id FROM movies WHERE movie_id = :movie"
+                ),
+                {"movie": movie},
+            )
+            .mappings()
+            .one()
+        )
+        return {
+            **dict(row),
+            "adult": None if row["adult"] is None else bool(row["adult"]),
+            "rating_sum": float(row["rating_sum"]),
+            "release_date": str(row["release_date"]) if row["release_date"] else None,
+            "genres": self._ids(connection, "SELECT genre_id FROM movie_genres", movie),
+            "companies": self._ids(connection, "SELECT company_id FROM movie_companies", movie),
+            "keywords": self._ids(connection, "SELECT keyword_id FROM movie_keywords", movie),
+            "cast_people": self._ids(connection, "SELECT person_id FROM cast_credits", movie),
+            "directors": self._ids(
+                connection,
+                "SELECT person_id FROM crew_credits",
+                movie,
+                job=EmbedCreditsSubsetTransformer.DIRECTOR_JOB,
+            ),
+        }
+
+    @staticmethod
+    def _ids(connection: Connection, select: str, movie: int, job: str | None = None) -> list[int]:
+        where = " WHERE movie_id = :movie" + (" AND job = :job" if job else "")
+        rows = connection.execute(text(select + where), {"movie": movie, "job": job})
+        return sorted(row[0] for row in rows)
+
+    @staticmethod
+    def _scalar(connection: Connection, sql: str) -> int:
+        return int(connection.execute(text(sql)).scalar_one())
+
+    @staticmethod
+    def _totals(connection: Connection, sql: str) -> Totals:
+        rows: list[Any] = list(connection.execute(text(sql)))
+        return {int(row[0]): (int(row[1]), float(row[2])) for row in rows}

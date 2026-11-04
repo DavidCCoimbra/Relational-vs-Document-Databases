@@ -116,7 +116,7 @@ layers = [
     "(reldoc.console)",
     "(reldoc.benchmark)",
     "(reldoc.bootstrap)",
-    "(reldoc.loading) | (reldoc.tuning)",
+    "(reldoc.ingestion) | (reldoc.tuning)",
     "(reldoc.workload)",
     "(reldoc.catalog) | (reldoc.credits) | (reldoc.ratings)",
     "(reldoc.framework.etl)",

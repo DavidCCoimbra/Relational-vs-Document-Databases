@@ -11,7 +11,6 @@ if TYPE_CHECKING:
 
 
 class CreditsCollection:
-
     NAME: ClassVar[str] = "credits"
 
     SOURCES: ClassVar[dict[CreditType, str]] = {
