@@ -13,7 +13,7 @@ from reldoc.framework.core.config.MongoSettings import MongoSettings
 from reldoc.framework.core.config.MySQLSettings import MySQLSettings
 from reldoc.framework.core.config.RedisSettings import RedisSettings
 from reldoc.framework.core.Project import Project
-from reldoc.framework.infrastructure.connections.Connection import Connection
+from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
 from reldoc.framework.infrastructure.connections.MongoConnection import MongoConnection
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
 from reldoc.framework.infrastructure.connections.RedisConnection import RedisConnection
@@ -24,10 +24,10 @@ if TYPE_CHECKING:
 POOL_SIZE = 7
 
 
-# --- Connection (base) ------------------------------------------------------
+# --- ConnectionBase (base) --------------------------------------------------
 
 
-class FakeConnection(Connection[object]):
+class FakeConnection(ConnectionBase[object]):
     """Counts how many clients it creates and which ones it releases."""
 
     def __init__(self) -> None:
@@ -109,7 +109,7 @@ def test_with_closes_the_client_even_when_the_block_fails() -> None:
 
 def test_the_base_cannot_be_instantiated() -> None:
     with pytest.raises(TypeError):
-        Connection()  # type: ignore[abstract]
+        ConnectionBase()  # type: ignore[abstract]
 
 
 # --- MySQLConnection --------------------------------------------------------

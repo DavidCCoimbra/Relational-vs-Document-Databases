@@ -15,7 +15,7 @@ from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.config.SettingsConfig import SettingsConfig
 from reldoc.framework.core.config.Target import Target
 
-# --- SettingsConfig -----------------------------------------------------------
+# --- SettingsConfig ---------------------------------------------------------
 
 
 def test_config_uses_the_given_prefix_and_the_env_file() -> None:

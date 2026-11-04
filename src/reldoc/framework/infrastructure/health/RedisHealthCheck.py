@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING
 
 from redis.exceptions import RedisError
 
-from reldoc.framework.infrastructure.health.HealthCheck import HealthCheck
+from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
 
 if TYPE_CHECKING:
     from redis import Redis
 
 
-class RedisHealthCheck(HealthCheck):
+class RedisHealthCheck(HealthCheckBase):
     service = "redis"
     failures = (RedisError, OSError)
 

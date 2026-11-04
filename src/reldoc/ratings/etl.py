@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, override
 
 import pandas as pd
 
-from bda.etl.contracts import Extractor, Transformer
+from bda.etl.contracts import IExtractor, ITransformer
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from bda.etl.contracts import RunContext, TableSet
 
 
-class MovieLensExtractor(Extractor):
+class MovieLensExtractor(IExtractor):
     def __init__(self, raw_dir: Path) -> None:
         self._ratings = raw_dir / "ratings.csv"
         self._links = raw_dir / "links.csv"
@@ -74,7 +74,7 @@ def link_ratings(
     return links, raw[raw["movieId"].isin(to_tmdb)], to_tmdb
 
 
-class SampleRatings(Transformer):
+class SampleRatings(ITransformer):
     """Only counts what links 1:1 to the metadata; the rest would have no movie or be ambiguous."""
 
     @property

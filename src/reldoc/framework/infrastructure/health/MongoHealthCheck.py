@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from pymongo.errors import PyMongoError
 
 from reldoc.framework.core.errors.ServiceUnavailableError import ServiceUnavailableError
-from reldoc.framework.infrastructure.health.HealthCheck import HealthCheck
+from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
 
 if TYPE_CHECKING:
     from pymongo import MongoClient
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
 
 
-class MongoHealthCheck(HealthCheck):
+class MongoHealthCheck(HealthCheckBase):
     service = "mongo"
     failures = (PyMongoError, ServiceUnavailableError, OSError)
 

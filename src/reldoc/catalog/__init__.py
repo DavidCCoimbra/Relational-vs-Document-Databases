@@ -1,10 +1,8 @@
 """Catalog domain: movies and what describes them (genres, collections, companies, keywords).
 
-Source: TMDB metadata. Planned contents (F1/F2):
+Source: TMDB metadata.
 
-- `model.py`: domain models (`@dataclass(frozen=True, slots=True)`).
-- `etl.py`: extractor and transformers for this source.
-- `store.py`: port (abstract class) with the workload operations on this domain.
-- `mysql/`: schema (SQLAlchemy Core), loader and store adapter.
-- `mongo/`: `$jsonSchema` validator, loader and store adapter.
+- `etl/`: extractor and transformers for this source.
+- `mysql/`: schema (SQLAlchemy Core) and the conversion of the Parquet into rows.
+- `mongo/`: `$jsonSchema` validator and the conversion of the Parquet into documents.
 """

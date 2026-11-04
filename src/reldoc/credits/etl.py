@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, override
 
 import pandas as pd
 
-from bda.etl.contracts import Extractor, Transformer
+from bda.etl.contracts import IExtractor, ITransformer
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -26,7 +26,7 @@ PARALLEL_CUTOFF_MOVIES = 2_000
 """Below this, creating processes costs more than parsing. Chosen by `make bench-thresholds`."""
 
 
-class CreditsExtractor(Extractor):
+class CreditsExtractor(IExtractor):
     def __init__(self, raw_dir: Path) -> None:
         self._credits = raw_dir / "credits.csv"
 
@@ -86,7 +86,7 @@ def parse_all(
         return [*forked, *computed]
 
 
-class BuildCredits(Transformer):
+class BuildCredits(ITransformer):
     """Cast, crew and people of the in-scope movies."""
 
     @property
@@ -135,7 +135,7 @@ def _people(cast: pd.DataFrame, crew: pd.DataFrame) -> pd.DataFrame:
     return people
 
 
-class EmbedCreditsSubset(Transformer):
+class EmbedCreditsSubset(ITransformer):
     """The first 10 of the cast and the directors, for the movie page (ADR 0016)."""
 
     @property

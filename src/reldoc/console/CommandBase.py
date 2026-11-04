@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from reldoc.framework.core.config.Settings import Settings
 
 
-class Command(ABC):
+class CommandBase(ABC):
     name: ClassVar[str]
     help: ClassVar[str]
 

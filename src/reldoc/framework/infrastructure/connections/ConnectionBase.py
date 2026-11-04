@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from types import TracebackType
 
 
-class Connection[T](ABC):
+class ConnectionBase[T](ABC):
     def __init__(self) -> None:
         self._resource: T | None = None
 

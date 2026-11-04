@@ -5,13 +5,13 @@ from typing import TYPE_CHECKING
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from reldoc.framework.infrastructure.health.HealthCheck import HealthCheck
+from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
 
-class MySQLHealthCheck(HealthCheck):
+class MySQLHealthCheck(HealthCheckBase):
     service = "mysql"
     failures = (SQLAlchemyError, OSError)
 

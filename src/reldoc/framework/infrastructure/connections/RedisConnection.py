@@ -5,13 +5,13 @@ from typing import TYPE_CHECKING
 from redis import Redis
 
 from reldoc.framework.core.Project import Project
-from reldoc.framework.infrastructure.connections.Connection import Connection
+from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
 
 if TYPE_CHECKING:
     from reldoc.framework.core.config.RedisSettings import RedisSettings
 
 
-class RedisConnection(Connection["Redis"]):
+class RedisConnection(ConnectionBase["Redis"]):
     def __init__(self, settings: RedisSettings) -> None:
         super().__init__()
         self._settings = settings

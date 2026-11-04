@@ -12,8 +12,8 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy.exc import OperationalError
 
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.framework.infrastructure.connections.Connection import Connection
-from reldoc.framework.infrastructure.health.HealthCheck import HealthCheck
+from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
+from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
 from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
 from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 from reldoc.framework.infrastructure.health.MongoHealthCheck import MongoHealthCheck
@@ -35,7 +35,7 @@ def fake_clock(*readings: int) -> Callable[[], int]:
     return lambda: next(values)
 
 
-class FakeCheck(HealthCheck):
+class FakeCheck(HealthCheckBase):
     service = "fake"
     failures = (OSError,)
 
@@ -53,7 +53,7 @@ def fail(error: Exception) -> Callable[[], str]:
     return probe
 
 
-# --- HealthCheck.run --------------------------------------------------------
+# --- HealthCheckBase.run ----------------------------------------------------
 
 
 def test_a_probe_that_answers_is_healthy() -> None:
@@ -96,10 +96,10 @@ def test_the_latency_is_measured_even_when_the_probe_fails(
 
 def test_the_base_cannot_be_instantiated() -> None:
     with pytest.raises(TypeError):
-        HealthCheck()  # type: ignore[abstract]
+        HealthCheckBase()  # type: ignore[abstract]
 
 
-# --- HealthCheckStatusDto -----------------------------------------------------------
+# --- HealthCheckStatusDto ---------------------------------------------------
 
 
 def test_a_status_cannot_be_changed() -> None:
@@ -255,13 +255,13 @@ def probes(monkeypatch: pytest.MonkeyPatch) -> dict[str, Callable[[], str]]:
 def closed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Records the class of every connection that is closed."""
     names: list[str] = []
-    original = Connection.close
+    original = ConnectionBase.close
 
-    def spy(self: Connection[Any]) -> None:
+    def spy(self: ConnectionBase[Any]) -> None:
         names.append(type(self).__name__)
         original(self)
 
-    monkeypatch.setattr(Connection, "close", spy)
+    monkeypatch.setattr(ConnectionBase, "close", spy)
     return names
 
 
@@ -295,10 +295,10 @@ def test_runner_closes_every_connection(closed: list[str]) -> None:
 def test_runner_closes_every_connection_even_when_a_check_crashes(
     monkeypatch: pytest.MonkeyPatch, closed: list[str]
 ) -> None:
-    def crash(_self: HealthCheck) -> HealthCheckStatusDto:
+    def crash(_self: HealthCheckBase) -> HealthCheckStatusDto:
         raise RuntimeError
 
-    monkeypatch.setattr(HealthCheck, "run", crash)
+    monkeypatch.setattr(HealthCheckBase, "run", crash)
 
     with pytest.raises(RuntimeError):
         HealthCheckRunner(Settings.load()).run()

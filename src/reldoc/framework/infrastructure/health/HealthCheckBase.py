@@ -7,7 +7,7 @@ from reldoc.framework.core.bench.Stopwatch import Stopwatch
 from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 
 
-class HealthCheck(ABC):
+class HealthCheckBase(ABC):
     service: ClassVar[str]
     failures: ClassVar[tuple[type[Exception], ...]]
     """What means "the service is down". Anything else is a bug and is raised, not hidden."""

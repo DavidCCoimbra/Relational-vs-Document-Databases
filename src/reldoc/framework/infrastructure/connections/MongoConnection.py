@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 from pymongo import MongoClient
 
 from reldoc.framework.core.Project import Project
-from reldoc.framework.infrastructure.connections.Connection import Connection
+from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 type MongoDocument = dict[str, Any]
 
 
-class MongoConnection(Connection["MongoClient[MongoDocument]"]):
+class MongoConnection(ConnectionBase["MongoClient[MongoDocument]"]):
     def __init__(
         self,
         settings: MongoSettings,

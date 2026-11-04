@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from sqlalchemy import MetaData, create_engine
 
-from reldoc.framework.infrastructure.connections.Connection import Connection
+from reldoc.framework.infrastructure.connections.ConnectionBase import ConnectionBase
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from reldoc.framework.core.config.MySQLSettings import MySQLSettings
 
 
-class MySQLConnection(Connection["Engine"]):
+class MySQLConnection(ConnectionBase["Engine"]):
     metadata: ClassVar[MetaData] = MetaData()
 
     def __init__(

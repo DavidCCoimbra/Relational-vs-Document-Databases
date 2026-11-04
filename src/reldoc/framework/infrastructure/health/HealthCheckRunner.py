@@ -11,7 +11,7 @@ from reldoc.framework.infrastructure.health.RedisHealthCheck import RedisHealthC
 
 if TYPE_CHECKING:
     from reldoc.framework.core.config.Settings import Settings
-    from reldoc.framework.infrastructure.health.HealthCheck import HealthCheck
+    from reldoc.framework.infrastructure.health.HealthCheckBase import HealthCheckBase
     from reldoc.framework.infrastructure.health.HealthCheckStatusDto import HealthCheckStatusDto
 
 
@@ -26,7 +26,7 @@ class HealthCheckRunner:
             MongoConnection(self._settings.mongo, pool_size=pool_size) as mongo,
             RedisConnection(self._settings.redis) as redis,
         ):
-            checks: list[HealthCheck] = [
+            checks: list[HealthCheckBase] = [
                 MySQLHealthCheck(engine),
                 MongoHealthCheck(mongo),
                 RedisHealthCheck(redis),
