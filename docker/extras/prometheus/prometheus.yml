@@ -12,7 +12,9 @@ scrape_configs:
   - job_name: containers
     static_configs:
       - targets: [cadvisor:8080]
-  - job_name: bench
-    scrape_interval: 5s
+  # What the client pushes (every second) and the step a level is on; their labels are kept.
+  - job_name: pushgateway
+    scrape_interval: 2s
+    honor_labels: true
     static_configs:
-      - targets: [bench:9100]
+      - targets: [pushgateway:9091]

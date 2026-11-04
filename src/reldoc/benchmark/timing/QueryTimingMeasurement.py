@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, ClassVar, override
 
 from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
+from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
@@ -22,6 +23,7 @@ from reldoc.workload.errors.NotFoundError import NotFoundError
 from reldoc.workload.model.Ids import UserId
 
 if TYPE_CHECKING:
+    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.benchmark.timing.dtos.TimedStepDto import TimedStepDto
     from reldoc.bootstrap.Workbench import Workbench
@@ -34,6 +36,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
     RUNS: ClassVar[int] = 30
     WARMUP: ClassVar[int] = 3
     RESERVED_USER_BASE: ClassVar[int] = 9_200_000
+    KIND: ClassVar[str] = "time"
 
     def __init__(  # noqa: PLR0913 - the parameters of a measurement, all keyword-only
         self,
@@ -44,6 +47,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         improvements: StoreImprovementsDto | None = None,
         detailed: bool = False,
         inputs: PlanInputsDto | None = None,
+        observer: IRunObserver | None = None,
     ) -> None:
         self._workbench = workbench
         self._runs = runs
@@ -51,6 +55,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         self._improvements = improvements
         self._detailed = detailed
         self._inputs = inputs
+        self._observer = observer or NullRunObserver()
 
     @override
     def run(self) -> QueryTimingOutcomeDto:
@@ -80,12 +85,14 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
                     user = UserId(self.RESERVED_USER_BASE + run)
                     self._forget(stores[target], user)
                     steps = TimedSteps.of(stores[target], inputs, user, seed=run)
+                    self._observer.run_started(target.value, self.KIND, 1)
                     try:
                         calls.extend(
                             self._call(step, target, run, meters[target]) for step in steps
                         )
                     finally:
                         self._forget(stores[target], user)
+                        self._observer.run_finished(target.value, self.KIND)
             summaries = self.summarize(calls)
             report.body["summary"] = [asdict(summary) for summary in summaries]
             if self._detailed:
@@ -102,6 +109,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         cpu_after = meter()
         cpu_ms = None if cpu_before is None or cpu_after is None else (cpu_after - cpu_before) / 1e3
         rows = len(result) if self._detailed and isinstance(result, Sized) else None
+        self._observer.operation(target.value, step.operation, elapsed_ms / 1e3, failed=False)
         return TimedCallDto(
             target, step.operation, run, run >= self._warmup, elapsed_ms, cpu_ms, rows
         )

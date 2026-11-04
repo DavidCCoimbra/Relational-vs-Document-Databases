@@ -201,6 +201,13 @@ services:
       - ./docker/extras/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
 
+  # Short runs (a `time` takes seconds) end before Prometheus scrapes them: they push here instead.
+  pushgateway:
+    <<: *observability
+    image: prom/pushgateway:v1.11.2
+    ports:
+      - 127.0.0.1:${PUSHGATEWAY_HOST_PORT:-9091}:9091
+
   grafana:
     <<: *observability
     image: grafana/grafana:13.3.0

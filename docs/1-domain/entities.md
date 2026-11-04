@@ -5,22 +5,35 @@ The code is split into three domains, one per source:
 - **ratings**: users and their ratings;
 - **credits**: people, cast and crew.
 
-The table names below are MySQL's. MongoDB groups the same data into five collections; see the
-[data model](../5-databases/data-model.md).
+## Conceptual model
+
+Only the things of the domain and how they relate, with no keys, types or tables. The logical
+and physical models of each database are in the [data model](../5-databases/data-model.md).
 
 ```mermaid
 erDiagram
-    MOVIE ||--o{ RATING : "is rated in"
     USER ||--o{ RATING : gives
-    MOVIE ||--o{ CAST_CREDIT : has
-    MOVIE ||--o{ CREW_CREDIT : has
-    PERSON ||--o{ CAST_CREDIT : "acts in"
-    PERSON ||--o{ CREW_CREDIT : "works on"
-    MOVIE }o--o{ GENRE : "has (movie_genres)"
-    MOVIE }o--o{ KEYWORD : "has (movie_keywords)"
-    MOVIE }o--o{ COMPANY : "made by (movie_companies)"
+    MOVIE ||--o{ RATING : receives
+    USER ||--|| LOCATION : "lives at"
+    LOCATION }o--|| CITY : "is near"
+    MOVIE }o--o{ GENRE : "is of"
+    MOVIE }o--o{ KEYWORD : "is tagged with"
+    MOVIE }o--o{ COMPANY : "is produced by"
     MOVIE }o--o| COLLECTION : "belongs to"
+    MOVIE ||--o{ CREDIT : has
+    PERSON ||--o{ CREDIT : holds
+    CREDIT ||--o| CAST_ROLE : "is a"
+    CREDIT ||--o| CREW_JOB : "is a"
 ```
+
+How to read it:
+- a **user gives many ratings**, and a **movie receives many**; each rating links exactly one
+  user and one movie, once;
+- a **credit** is one person's part in one movie, either a **cast role** (a character, a billing
+  order) or a **crew job** (a department, a job); one person can hold several credits in the same
+  movie;
+- a **location** is a point near one of the big **cities**; the city is only used to generate it
+  and is not stored.
 
 ## Movie (catalog)
 

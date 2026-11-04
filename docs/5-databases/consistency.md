@@ -21,6 +21,95 @@ two. Sources:
 [MongoMovieWriter.py](../../src/reldoc/workload/mongo/MongoMovieWriter.py),
 [MySQLMovieStore.py](../../src/reldoc/workload/mysql/MySQLMovieStore.py).
 
+## W1 step by step
+
+Both start from the same call and end in the same state or the same domain error.
+
+**MySQL**: the totals first, then the insert.
+The insert's foreign keys take shared locks on the movie and the user. If two clients rated the
+same movie, both would then try to upgrade those locks to update the totals, and deadlock.
+Updating the totals first takes the exclusive locks at once.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Caller as caller, store.rate_movie(command)
+    participant W as MySQLMovieWriter
+    participant RP as RetryPolicy
+    participant DB as MySQL
+    Caller->>W: entry: rate_movie(command)
+    W->>RP: run(attempt)
+    loop until commit, or 20 attempts
+        RP->>DB: engine.begin()
+        W->>DB: UPDATE movies SET totals + 1, + score
+        alt 0 rows
+            W-->>Caller: exit: NotFoundError (movie), rolled back
+        end
+        W->>DB: UPDATE users SET totals + 1, + score
+        alt 0 rows
+            W-->>Caller: exit: NotFoundError (user), rolled back
+        end
+        W->>DB: INSERT INTO ratings
+        alt deadlock 1213 or lock wait 1205
+            DB-->>RP: error, rolled back
+            RP->>RP: count a conflict, back off with jitter, retry
+        else committed
+            DB-->>W: commit
+        end
+    end
+    alt IntegrityError 1062
+        W-->>Caller: exit: DuplicateRatingError
+    else IntegrityError 1452
+        W-->>Caller: exit: NotFoundError
+    else any other IntegrityError
+        W-->>Caller: exit: InvalidValueError
+    else
+        W-->>Caller: exit: None: rating and both totals committed
+    end
+```
+
+**MongoDB**: the user's location first, because the rating stores a copy of it.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Caller as caller, store.rate_movie(command)
+    participant W as MongoMovieWriter
+    participant S as session, read concern snapshot
+    participant DB as MongoDB replica set
+    Caller->>W: entry: rate_movie(command)
+    W->>S: start_session, with_transaction
+    loop the driver retries a transient write conflict
+        S->>DB: find_one users _id, location
+        alt no user
+            W-->>Caller: exit: NotFoundError (user), aborted
+        end
+        S->>DB: insert_one ratings, with the location copied
+        S->>DB: update_one movies inc totals
+        S->>DB: update_one users inc totals
+        alt 0 matched
+            W-->>Caller: exit: NotFoundError, aborted
+        end
+        alt write conflict
+            DB-->>S: transient error, aborted
+            S->>W: attempt again, counted as a conflict
+        else committed
+            DB-->>S: commit, w majority, journal
+        end
+    end
+    alt DuplicateKeyError 11000
+        W-->>Caller: exit: DuplicateRatingError
+    else WriteError 121, the validator
+        W-->>Caller: exit: InvalidValueError
+    else
+        W-->>Caller: exit: None: rating and both totals committed
+    end
+```
+
+Code: `rate_movie`, `_adjust_totals` and `_transaction` in
+[MySQLMovieWriter.py](../../src/reldoc/workload/mysql/MySQLMovieWriter.py) and
+[MongoMovieWriter.py](../../src/reldoc/workload/mongo/MongoMovieWriter.py).
+
 ## Stored totals
 
 `movies` and `users` keep `rating_count` and `rating_sum`, so averages never scan the ratings.
@@ -55,20 +144,12 @@ This lets one test suite and one benchmark run against either database.
 ([DatabaseVerifier.py](../../src/reldoc/ingestion/verify/DatabaseVerifier.py)), each database
 read on its own thread:
 
-1. counts of movies, users, ratings, people, credits
-2. ratings per movie
-3. ratings per user
-4. movie totals vs ratings, MySQL
-5. user totals vs ratings, MySQL
-6. movie totals vs ratings, MongoDB
-7. user totals vs ratings, MongoDB
-8. 200 sampled movies compared field by field
-9. every rating of those movies: value and time, to the second
-10. every credit of those movies: every field
-11. every user's location
-12. no rating with a stale copy of its user's location
-13. the embedded top 10 cast is exactly the first 10 credits in page order, and the
-    directors are all of them
+- counts (1); ratings per movie and per user (2, 3); stored totals against the ratings, in each
+  database (4 to 7);
+- 200 sampled movies field by field (8), with every rating, value and time to the second (9), and
+  every credit, every field (10);
+- every user's location (11); no rating with a stale copy of it (12); the embedded top 10 cast
+  exactly as the first 10 credits in page order, and all the directors (13).
 
 It runs after every load, and at the end of level 2.
 

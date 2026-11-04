@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import contextlib
 import sys
 from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasurement
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
+from reldoc.extras.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
@@ -39,13 +41,15 @@ class TimeCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        with Workbench(settings) as workbench:
+        observer = PrometheusRunObserver.pushing() if settings.app.monitoring else None
+        with Workbench(settings) as workbench, observer or contextlib.nullcontext():
             outcome = QueryTimingMeasurement(
                 workbench,
                 runs=args.runs,
                 warmup=args.warmup,
                 improvements=StoreImprovementsDto.all() if args.optimized else None,
                 detailed=args.detailed,
+                observer=observer,
             ).run()
         by_operation: dict[str, dict[Target, TimingSummaryDto]] = {}
         for summary in outcome.summaries:

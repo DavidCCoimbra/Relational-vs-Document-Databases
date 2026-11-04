@@ -42,7 +42,20 @@ if [[ "$MONITORING" == --monitoring ]]; then
       curl --silent --fail "$grafana/api/health" >/dev/null && break
       sleep 1
     done
-    echo "watch it live at $grafana (make down-obs to stop)"
+    # Every run starts clean: nothing left in the Pushgateway, and the links open at this second.
+    pushgateway="http://localhost:${PUSHGATEWAY_HOST_PORT:-9091}"
+    for job in reldoc_bench reldoc_level; do
+      curl --silent --max-time 2 -X DELETE "$pushgateway/metrics/job/$job" >/dev/null || true
+    done
+    since="from=$(date +%s)000&to=now"
+    cat <<LINKS
+watch it live (make down-obs to stop):
+  this run, step by step   $grafana/d/reldoc-benchmark?$since
+  the databases            $grafana/d/reldoc-overview?$since
+  inside each engine       $grafana/d/reldoc-engines?$since
+  raw metrics (Prometheus) http://localhost:${PROMETHEUS_HOST_PORT:-9090}
+  what the client pushed   $pushgateway
+LINKS
   fi
 elif [[ "${RUN_DRY:-0}" != 1 ]]; then
   # Without it, monitoring left on by an earlier run is stopped, so the reports are what they say.
@@ -106,5 +119,6 @@ step 99-figures make figures ARGS="--out $RESULTS-figures"
 if [[ "${RUN_DRY:-0}" != 1 ]]; then
   cat "$RESULTS.md"
   touch "$SESSION/finished"
+  show_step finished
   log "finished: the results are in $RESULTS.md and $RESULTS-figures/"
 fi

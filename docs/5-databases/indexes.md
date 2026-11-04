@@ -21,12 +21,61 @@ starts with `reldoc_`, so the managers never touch the schema's own indexes.
 
 | # | For | MySQL | MongoDB | Kept |
 |---|---|---|---|---|
-| 1 | FK parity (R8, R6 credits) | (none; the FKs already did it) | `credits(person_id)`, `credits(movie_id)` | yes |
+| 1 | FK parity (R8; `movie_id` also serves deleting a movie's credits) | (none; the FKs already did it) | `credits(person_id)`, `credits(movie_id)` | yes |
 | 2 | genre and year (R1–R3) | `movies(release_date DESC, movie_id)` | `movies(genres.name, release_date -1, _id)` | yes |
 | 3 | user history (R7) | `ratings(user_id, rated_at DESC, movie_id)` | `ratings(_id.user_id, rated_at -1, _id.movie_id)` | no |
 | 4 | ratings per year (R4), test only | `ratings(rated_at, rating)` | `ratings(rated_at, rating)` | no |
 | 5 | ratings near a point (R9) | `SPATIAL users(location)` | `ratings(location 2dsphere)` | yes |
 | 6 | movie page (R6), **MySQL only** | `cast_credits(movie_id, cast_order, person_id)`, `crew_credits(movie_id, job)` | (none: the cast is embedded) | no |
+
+## Which query uses which index
+
+Read left to right: a query (entry) goes through its group to the index each database uses
+(exit). Kept groups are bold green; the others stay in the catalog for `bench-indexes`. Groups
+1 and 6 are one-sided: each adds to one database what the other already has.
+
+```mermaid
+flowchart LR
+    R1(["entry: R1 genre + year"]):::entry
+    R2(["entry: R2, R3 genre by average"]):::entry
+    R4(["entry: R4 ratings per year"]):::entry
+    R6(["entry: R6 movie page"]):::entry
+    R7(["entry: R7 user history"]):::entry
+    R8(["entry: R8 filmography"]):::entry
+    R9(["entry: R9 nearby genres"]):::entry
+
+    G1["group 1, FK parity<br/>MongoDB only"]:::kept
+    G2["group 2, genre and year"]:::kept
+    G3["group 3, user history"]:::off
+    G4["group 4, ratings per year"]:::off
+    G5["group 5, near a point"]:::kept
+    G6["group 6, movie page<br/>MySQL only"]:::off
+    SA["stored average<br/>an improvement, not a group"]:::kept
+
+    R1 --> G2
+    R2 --> SA
+    R4 --> G4
+    R6 --> G6
+    R7 --> G3
+    R8 --> G1
+    R9 --> G5
+
+    G1 --> X1(["exit: MongoDB credits person_id<br/>MySQL: its FK index"]):::exit
+    G2 --> X2(["exit: MySQL movies release_date DESC, movie_id<br/>MongoDB movies genres.name, release_date, _id"]):::exit
+    G3 --> X3(["exit: both: ratings user_id, rated_at DESC, movie_id"]):::exit
+    G4 --> X4(["exit: both: ratings rated_at, rating"]):::exit
+    G5 --> X5(["exit: MySQL SPATIAL users location<br/>MongoDB 2dsphere ratings location"]):::exit
+    G6 --> X6(["exit: MySQL cast_credits movie_id, cast_order, person_id<br/>crew_credits movie_id, job"]):::exit
+    SA --> X7(["exit: MySQL imp_movies_average<br/>MongoDB imp_movies_genre_average"]):::exit
+
+    classDef entry fill:#d6f5d6,stroke:#2e7d32
+    classDef exit fill:#ffe0b2,stroke:#e65100
+    classDef kept fill:#c8e6c9,stroke:#1b5e20,stroke-width:3px,font-weight:bold
+    classDef off fill:#eeeeee,stroke:#9e9e9e,stroke-dasharray:4 3
+```
+
+R5 has no group: it reads one user's ratings through the primary key in both databases. R2
+and R3 also filter by genre, which group 2 serves in MongoDB.
 
 **Why these are kept (1, 2, 5)**
 - Group 1 is parity: without it, MongoDB scans all credits for R8. In level 1 it took R8 in

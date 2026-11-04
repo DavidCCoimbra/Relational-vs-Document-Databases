@@ -22,7 +22,9 @@ class FiguresCommand(CommandBase):
     @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--session", help="the session to read; by default the newest one")
-        parser.add_argument("--out", type=Path, help="the folder; by default data/results/figures")
+        parser.add_argument(
+            "--out", type=Path, help="the folder; by default data/results/<time>_figures"
+        )
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:

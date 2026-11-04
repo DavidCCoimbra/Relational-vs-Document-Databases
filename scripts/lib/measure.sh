@@ -45,7 +45,17 @@ step() {
     return
   fi
   log "start  $name"
+  show_step "$name"
   "$@" >"$SESSION/$name.log" 2>&1
   touch "$SESSION/$name.done"
   log "done   $name"
+}
+
+# With monitoring on, Grafana shows the step a level is on: the Pushgateway keeps only the latest.
+show_step() {
+  [[ "${RELDOC_MONITORING:-}" == true ]] || return 0
+  printf '# TYPE reldoc_level_step gauge\nreldoc_level_step{session="%s",step="%s"} %s\n' \
+    "$SESSION_NAME" "$1" "$(date +%s)" |
+    curl --silent --max-time 2 --data-binary @- \
+      "http://localhost:${PUSHGATEWAY_HOST_PORT:-9091}/metrics/job/reldoc_level" >/dev/null || true
 }

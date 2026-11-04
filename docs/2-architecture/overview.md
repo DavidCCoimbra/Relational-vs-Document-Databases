@@ -46,6 +46,51 @@ know each other; so do `catalog`, `credits` and `ratings`.
 Each package's `__init__.py` has a short *What / Why* docstring; it is the first thing to read
 before opening its classes. The deep dive into each layer is in [4-layers](../4-layers/).
 
+## Component view
+
+The layers above say what may import what. This view shows what talks to what at run time,
+from a command down to the databases.
+
+```mermaid
+flowchart TD
+    IN(["entry: reldoc command<br/>run by a make target in bench"]):::entry
+    IN --> K["Kernel<br/>loads Settings, logging"]
+    K --> CD["data commands<br/>etl, verify, doctor, schema-sql"]
+    K --> CM["measure commands<br/>time, answers, storage, bench-concurrency,<br/>bench-indexes, bench-improvements, summary, figures"]
+    K --> CT["tuning commands<br/>optimize, indexes, plans"]
+    K -.-> CX["extras commands<br/>bench-thresholds, bench-ingest, settle,<br/>lost-update, preflight, ..."]
+
+    CD & CM & CT & CX --> WB["Workbench<br/>bootstrap"]
+    WB --> KM["MySQLEngineKit"]
+    WB --> KG["MongoEngineKit"]
+
+    KM & KG --> STORE["store: IProbedStore<br/>reader + writer + probe"]
+    KM & KG --> IDX["index manager: IIndexManager"]
+    KM & KG --> AVG["stored average: IStoredAverage"]
+    CD --> PIPE["PipelineFactory + Pipeline<br/>MySQLLoader, MongoLoader"]
+    CD --> VER["DatabaseVerifier"]
+    CM --> MEAS["measurements: IMeasurement<br/>QueryTimingMeasurement, QueryAnswers, ..."]
+    MEAS --> STORE
+    MEAS --> REP["MeasurementReport"]
+
+    STORE & IDX & AVG & PIPE & VER --> DBS[("MySQL and MongoDB")]
+    REP --> OUT1(["exit: data/manifests/*.json"]):::exit
+    CM --> OUT2(["exit: data/results/*.md and figures"]):::exit
+    DBS --> OUT3(["exit: database state"]):::exit
+
+    classDef entry fill:#d6f5d6,stroke:#2e7d32
+    classDef exit fill:#ffe0b2,stroke:#e65100
+```
+
+- Every command reaches the databases through the
+  [`Workbench`](../../src/reldoc/bootstrap/Workbench.py). Each engine kit
+  ([`MySQLEngineKit`](../../src/reldoc/bootstrap/MySQLEngineKit.py),
+  [`MongoEngineKit`](../../src/reldoc/bootstrap/MongoEngineKit.py)) builds that database's store,
+  index manager and stored average behind the same contracts.
+- Above the kits, nothing names a database. The same measurement code runs on both.
+- The order in which these pieces are called, path by path, is in [code flow](code-flow.md).
+  Where the containers run is in [deployment](deployment.md).
+
 ## Two things the layering buys
 
 - **Same code for both databases.** The benchmark only knows the workload contract
@@ -58,10 +103,13 @@ before opening its classes. The deep dive into each layer is in [4-layers](../4-
 
 ```mermaid
 graph LR
-    make["make target"] --> compose["docker compose run bench"]
-    compose --> cli["reldoc &lt;command&gt;"]
+    make(["entry: make target"]):::entry --> compose["docker compose run bench"]
+    compose --> cli["reldoc command"]
     cli --> kernel["Kernel picks the command"]
     kernel --> wb["Workbench: MySQL + MongoDB"]
+    wb --> out(["exit: report, results, exit code"]):::exit
+    classDef entry fill:#d6f5d6,stroke:#2e7d32
+    classDef exit fill:#ffe0b2,stroke:#e65100
 ```
 
 - **Entry point.** `reldoc = "reldoc.console:run"` in
@@ -76,6 +124,8 @@ graph LR
 
 ## Read next
 
+- [Code flow](code-flow.md): the main commands, class by class.
+- [Deployment](deployment.md): the containers, ports and CPU sets.
 - [Conventions](conventions.md): how classes and folders are named.
 - [Import rules](import-rules.md): the four contracts that keep this diagram true.
 - [Data flow](../3-data-flow/pipeline.md): what happens to the data, end to end.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import sys
 from typing import TYPE_CHECKING, override
 
@@ -45,9 +46,12 @@ class BenchConcurrencyCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        observer = PrometheusRunObserver.serving() if args.metrics else None
+        observer = PrometheusRunObserver.pushing() if args.metrics else None
         execution = ThreadClientExecution() if args.metrics else None
-        with Workbench(settings, min_pool_size=max(args.clients)) as workbench:
+        with (
+            Workbench(settings, min_pool_size=max(args.clients)) as workbench,
+            observer or contextlib.nullcontext(),
+        ):
             outcome = ConcurrencyMeasurement(
                 workbench,
                 clients=args.clients,
