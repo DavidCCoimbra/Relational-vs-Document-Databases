@@ -152,6 +152,7 @@ services:
       context: .
       dockerfile: docker/bench/Dockerfile
     profiles: [ui]
+    cpuset: ${AUX_CPUSET:-}
     user: ${BENCH_UID:-10001}:${BENCH_GID:-10001}
     env_file: .env
     environment:

@@ -30,7 +30,7 @@ flowchart LR
 |---|---|---|
 | 1 | `make env` | creates `.env` from `.env.example`, with random passwords; never replaces an existing one |
 | 2 | `make install` | installs the Python dependencies on the host (for `make check` and the editor) |
-| 3 | `make data` | downloads the movies and the world cities from Kaggle (needs `~/.kaggle`), then checks their hashes |
+| 3 | `make data` | downloads the movies and the world cities from Kaggle, then checks their hashes; needs a Kaggle token (see "Getting the data" in the README) |
 | 4 | `make build` | builds the `bench` image |
 | 5 | `make level-1` | runs the whole class demo (see below) |
 

@@ -20,6 +20,30 @@ make build    # the client image
 make up       # MySQL and MongoDB
 ```
 
+### Getting the data
+
+`make data` downloads two Kaggle datasets into `data/raw/` and checks them against
+`data/raw.sha256`. It needs, once per machine:
+
+1. **uv** on the `PATH`. Install it with `curl -LsSf https://astral.sh/uv/install.sh | sh`,
+   then open a new terminal; `uvx --version` must answer.
+2. **A Kaggle API token.** On kaggle.com, sign in, then *Settings* → *API* → *Create New Token*.
+   Keep it in one of these places:
+   - a token string: save it in `~/.kaggle/access_token`, or export `KAGGLE_API_TOKEN=<token>`;
+   - a downloaded `kaggle.json`: move it to `~/.kaggle/kaggle.json`.
+
+   Then `chmod 600 ~/.kaggle/*`: the file is a secret, and the CLI refuses one others can read.
+3. **The rules of both datasets accepted** on their Kaggle pages ([movies](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset),
+   [cities](https://www.kaggle.com/datasets/marcobics/world-cities-database)) if Kaggle asks,
+   or the download answers 403.
+
+If `make data-check` reports a mismatch, the datasets changed upstream since the project was
+made; the results would not be comparable.
+
+On Linux, Docker must run without `sudo`: `sudo usermod -aG docker $USER`, then log out and in
+(`docker ps` must answer). The Makefile uses the native engine (`DOCKER_CONTEXT=default`), never
+Docker Desktop.
+
 ## How to run
 
 Six levels, from what the class needs to the research campaign. Each runs on its own, and every

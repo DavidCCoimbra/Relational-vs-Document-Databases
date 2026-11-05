@@ -24,8 +24,11 @@ fi
 write "$CPU/smt/control" "$smt"
 write "$CPU/intel_pstate/no_turbo" "$turbo_intel"   # Intel
 write "$CPU/cpufreq/boost" "$boost"                 # AMD and acpi-cpufreq
-for policy in "$CPU"/cpufreq/policy*/scaling_governor; do
-  [[ -e "$policy" ]] && echo "$governor" | sudo tee "$policy" >/dev/null
+# Only the CPUs still online: with SMT off the siblings are gone, and their policies refuse a write.
+for policy in "$CPU"/cpufreq/policy*; do
+  cpus="$(cat "$policy/affected_cpus" 2>/dev/null || true)"
+  [[ -n "$cpus" ]] || continue
+  echo "$governor" | sudo tee "$policy/scaling_governor" >/dev/null
 done
 echo "governor = $governor"
 echo "SMT now: $(cat "$CPU/smt/control" 2>/dev/null || echo unknown)"

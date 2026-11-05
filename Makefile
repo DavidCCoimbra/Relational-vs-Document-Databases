@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore
+.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -83,9 +83,16 @@ env: ##! Create .env from .env.example, with generated secrets (does not replace
 install: ##! Install the local dependencies and generate uv.lock
 	uv sync --all-groups
 
-data: ##! Download the movies and the GeoNames cities from Kaggle (needs ~/.kaggle) and check the hashes
-	uvx kaggle datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
-	uvx kaggle datasets download -d marcobics/world-cities-database -p data/raw --unzip
+# The Kaggle CLI needs `six` but does not declare it, so uvx adds it.
+KAGGLE := uvx --with six kaggle
+
+data: ##! Download the movies and the world cities from Kaggle (README: "Getting the data") and check the hashes
+	@if [ ! -f "$$HOME/.kaggle/kaggle.json" ] && [ ! -f "$$HOME/.kaggle/access_token" ] \
+		&& [ -z "$$KAGGLE_API_TOKEN" ] && [ -z "$$KAGGLE_KEY" ]; then \
+		echo "No Kaggle credentials: see \"Getting the data\" in the README"; exit 1; fi
+	mkdir -p data/raw
+	$(KAGGLE) datasets download -d rounakbanik/the-movies-dataset -p data/raw --unzip
+	$(KAGGLE) datasets download -d marcobics/world-cities-database -p data/raw --unzip
 	$(MAKE) data-check
 
 up: ##! Start MySQL and MongoDB and wait for the healthchecks
@@ -221,6 +228,9 @@ lost-update: ## Demonstrates the lost update, with no transaction, in both datab
 
 cpu-quiet: ## Linux, sudo: SMT off, turbo off, performance governor (what preflight expects) until reboot
 	bash scripts/extras/quiet_cpu.sh quiet
+
+cpu-check: ## Linux: every CPU must give the same answer, alone and under load (a degraded core shows)
+	python3 scripts/extras/cpu_check.py $(ARGS)
 
 cpu-restore: ## Linux, sudo: SMT, turbo and the default governor back
 	bash scripts/extras/quiet_cpu.sh restore

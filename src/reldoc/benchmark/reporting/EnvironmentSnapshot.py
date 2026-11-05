@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import platform
-import sys
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -33,8 +32,9 @@ class EnvironmentSnapshot:
 
     @staticmethod
     def client_cpus() -> set[int]:
-        if sys.platform == "linux":
-            return os.sched_getaffinity(0)
+        affinity = getattr(os, "sched_getaffinity", None)  # Linux only; the same check on any OS
+        if affinity is not None:
+            return set(affinity(0))
         return set(range(os.cpu_count() or 1))
 
     @staticmethod

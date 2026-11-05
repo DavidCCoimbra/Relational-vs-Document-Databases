@@ -17,6 +17,9 @@ fi
 # session, kept as history, except one that stopped halfway: the latest session of the same level
 # and code version without a `finished` mark is resumed, unless FRESH=1 asks for a new one.
 SESSION_NAME=""
+# A fresh clone has no data/manifests yet (it is ignored by git): without it, the search below
+# fails and, with `set -e`, ends the run before its first step.
+mkdir -p data/manifests
 if [[ "${FRESH:-0}" != 1 ]]; then
   latest="$(find data/manifests -maxdepth 1 -type d -name "*_${SESSION_PREFIX}_${VERSION}" 2>/dev/null | sort | tail -1)"
   if [[ -n "$latest" && ! -e "$latest/finished" ]]; then

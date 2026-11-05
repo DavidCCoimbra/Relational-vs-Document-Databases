@@ -97,15 +97,18 @@ The databases share the limits in the `x-db-resources` block:
 
 The containers can be pinned to separate cores, so the client never competes with the databases:
 
-| Variable | Pins |
-|---|---|
-| `DB_CPUSET` | `mysql` and `mongo` |
-| `BENCH_CPUSET` | the `bench` client |
-| `AUX_CPUSET` | monitoring and Redis |
+| Variable | Pins | On the i9-14900KF of the official runs (SMT off) |
+|---|---|---|
+| `DB_CORES` → `DB_CPUSET` | `mysql` and `mongo` | P-cores 0, 2, 4, 6 (the first 1, 2 or 4 of them) |
+| `BENCH_CPUSET` | the `bench` client | P-cores 8, 10 |
+| `AUX_CPUSET` | monitoring, Jaeger, the results app, Redis | E-cores 16–31 |
 
-The Linux helpers in [`scripts/extras/lib/linux.sh`](../../scripts/extras/lib/linux.sh) set
-`DB_CPUSET` for 1, 2 or 4 cores. They refuse a core that `BENCH_CPUSET` also uses, and check
-with `docker inspect` where the databases actually ran.
+What measures runs on the fast P-cores, apart from what only watches, on the E-cores. P-cores 12
+to 15 stay unused: they boost to 6.0 GHz, faster than the others, and one side on them would be
+unfair. The Linux helpers in [`scripts/extras/lib/linux.sh`](../../scripts/extras/lib/linux.sh)
+hold these defaults; another machine sets its own in `.env` (`lscpu -e` lists which CPUs are
+which). They refuse a core that `BENCH_CPUSET` also uses, and check with `docker inspect` where
+the databases actually ran. Levels 1 and 2 pin nothing: they run on any machine.
 
 ## Mac versus Linux
 
