@@ -8,6 +8,8 @@
 #   FRESH=1 scripts/run.sh 1     # or: make level-1 FRESH=1, a new session even after a stop
 #   RUN_DRY=1 scripts/run.sh 3   # only prints the steps
 #
+#   0  The assignment, fastest: build, verify, time every query and write, optimize, time again,
+#      with 10 runs each and no answers or figures
 #   1  Class, minutes: build, verify, time every query and write, optimize, time again
 #   2  Assignment, about an hour: plans, storage, concurrency and the cost on writes, before
 #      and after
@@ -19,7 +21,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-LEVEL_NUMBER="${1:?usage: scripts/run.sh 1|2|3|4|5|6 [--monitoring]}"
+LEVEL_NUMBER="${1:?usage: scripts/run.sh 0|1|2|3|4|5|6 [--monitoring]}"
 MONITORING="${2:-}"
 # A run watched live is a different session from one that is not: one never resumes the other.
 SESSION_PREFIX="level-$LEVEL_NUMBER$([[ "$MONITORING" == --monitoring ]] && echo -monitoring || true)"
@@ -77,6 +79,18 @@ DETAIL="$([[ "$MONITORING" == --monitoring ]] && echo " --detailed" || true)"
 # The results carry the session's name: the same time and code version as its reports.
 RESULTS="data/results/$SESSION_NAME"
 
+# Just what the assignment asks: the ETL working on 100k (with verify), and the time of each read
+# and write before and after the indexes. Ten measured runs instead of 30 (the baseline R10 in
+# MySQL takes seconds a call), no answers check and no figures: about half of level 1.
+QUICK_RUNS="--runs 10 --warmup 1"
+
+level_0() {
+  step 01-rebuild make rebuild
+  step 02-time make time ARGS="$QUICK_RUNS$DETAIL"
+  step 03-optimize make optimize
+  step 04-time-optimized make time ARGS="--optimized $QUICK_RUNS$DETAIL"
+}
+
 level_1() {
   step 01-rebuild make rebuild
   step 02-answers make answers ARGS="--out $RESULTS-answers.md"
@@ -113,6 +127,7 @@ level_2() {
 
 run_level() {
   case "$LEVEL_NUMBER" in
+    0) level_0 ;;
     1) level_1 ;;
     2) level_2 ;;
     3 | 4 | 5 | 6)
@@ -120,7 +135,7 @@ run_level() {
       "level_$LEVEL_NUMBER"
       ;;
     *)
-      echo "no level $LEVEL_NUMBER: choose 1 to 6"
+      echo "no level $LEVEL_NUMBER: choose 0 to 6"
       exit 1
       ;;
   esac
@@ -129,13 +144,14 @@ run_level() {
 # Watched live, the level first lists its steps, so the dashboard can count them.
 if live_on; then
   STEP_COUNTING=1 run_level
-  LIVE_ORDER+=(98-summary 99-figures)
+  LIVE_ORDER+=(98-summary)
+  ((LEVEL_NUMBER == 0)) || LIVE_ORDER+=(99-figures)
   live_expect
   live_status starting
 fi
 run_level
 step 98-summary make summary ARGS="--out $RESULTS.md"
-step 99-figures make figures ARGS="--out $RESULTS-figures"
+((LEVEL_NUMBER == 0)) || step 99-figures make figures ARGS="--out $RESULTS-figures"
 if [[ "${RUN_DRY:-0}" != 1 ]]; then
   cat "$RESULTS.md"
   touch "$SESSION/finished"

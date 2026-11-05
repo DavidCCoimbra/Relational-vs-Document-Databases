@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
+.PHONY: clean reset-databases help help-all summary figures ui ui-down level-0 level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -22,6 +22,9 @@ help-all: ##! Every command, by section
 		/^[a-zA-Z0-9_-]+:.*##!? / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 ##@ Run, in order: every run is a new session; one that stopped halfway resumes (FRESH=1 starts over)
+
+level-0: ##! The assignment, fastest (~4 min): build, verify, time reads and writes, optimize, again
+	FRESH=$(FRESH) bash scripts/run.sh 0 $(if $(MONITORING),--monitoring)
 
 level-1: ##! Class, minutes: build, verify, compare answers, time every query and write, optimize, again (MONITORING=1 to watch)
 	FRESH=$(FRESH) bash scripts/run.sh 1 $(if $(MONITORING),--monitoring)

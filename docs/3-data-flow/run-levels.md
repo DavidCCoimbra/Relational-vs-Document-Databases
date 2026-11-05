@@ -8,6 +8,7 @@ recipe for its own question, and none runs the ones below it.
 
 | Level | Question | Steps (in short) | Time |
 |---|---|---|---|
+| **0. Quick** | Just what the assignment asks | rebuild (with verify), time, optimize, time; 10 runs each, no answers or figures | ~4 min |
 | **1. Class** | Does it work, and what does each query and write cost? | rebuild, answers, time, optimize, answers, time | minutes |
 | **2. Assignment** | Everything, before and after optimizing | rebuild, 5 loads, verify; storage, plans, answers, time, concurrency; index groups and improvements (also writes only); optimize; the same again; verify | about 1 h |
 | **3. Fair method** | Are the numbers trustworthy? | level 2's measurements with a preflight check, settling, the database's CPU, more blocks, the lost update, pinned cores | about 3 h |
