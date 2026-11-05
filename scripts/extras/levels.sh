@@ -19,9 +19,10 @@ fair_method() { # fair_method [PREFIX]
   step "${p}12-storage-baseline" make storage ARGS="--label baseline"
   step "${p}13-plans-baseline" make plans ARGS="--label baseline"
   step "${p}14-settle-baseline" make settle
-  step "${p}15-time-baseline" make time ARGS="--detailed"
-  step "${p}16-concurrency-baseline" make bench-concurrency
-  step "${p}17-lost-update" make lost-update
+  step "${p}15-answers-baseline" make answers ARGS="--out $RESULTS-${p}answers.md"
+  step "${p}16-time-baseline" make time ARGS="--detailed"
+  step "${p}17-concurrency-baseline" make bench-concurrency
+  step "${p}18-lost-update" make lost-update
   step "${p}19-verify" make verify
 
   step "${p}20-indexes" make bench-indexes
@@ -35,8 +36,9 @@ fair_method() { # fair_method [PREFIX]
   step "${p}42-storage-optimized" make storage ARGS="--label optimized"
   step "${p}43-plans-optimized" make plans ARGS="--label optimized --optimized"
   step "${p}44-settle-optimized" make settle ARGS="--optimized"
-  step "${p}45-time-optimized" make time ARGS="--optimized --detailed"
-  step "${p}46-concurrency-2-cores" on_cores 2 make bench-concurrency ARGS="--optimized --blocks 4"
+  step "${p}45-answers-optimized" make answers ARGS="--optimized --out $RESULTS-${p}answers-optimized.md"
+  step "${p}46-time-optimized" make time ARGS="--optimized --detailed"
+  step "${p}47-concurrency-2-cores" on_cores 2 make bench-concurrency ARGS="--optimized --blocks 4"
   step "${p}49-verify" make verify
 }
 
@@ -140,8 +142,8 @@ level_6() {
     step "${data}-02-thresholds" make bench-thresholds ARGS="--skip-parse"
     fair_method "${data}-"
     if [[ "$data" != 1m ]]; then
-      step "${data}-47-concurrency-4-cores" on_cores 4 make bench-concurrency ARGS="--optimized --blocks 4"
-      step "${data}-48-back-to-2-cores" on_cores 2 docker compose up --detach --wait mysql mongo
+      step "${data}-50-concurrency-4-cores" on_cores 4 make bench-concurrency ARGS="--optimized --blocks 4"
+      step "${data}-51-back-to-2-cores" on_cores 2 docker compose up --detach --wait mysql mongo
     fi
   done
   unset RELDOC_LEVEL

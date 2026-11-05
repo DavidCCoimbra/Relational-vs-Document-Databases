@@ -44,6 +44,7 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | `make level-1` | does it work, and what does each query cost? Rebuild, verify, compare answers, time, optimize, compare and time again | minutes |
 | `make level-2` | everything the assignment asks: plans, storage, concurrency, the cost of each index group, before and after | ~1 h |
 | `make level-3` … `level-6` | extras on Linux: fair method, each engine at its best, robustness, scale | hours |
+| `make level-full` | every level, 1 to 6, one after the other; a stop resumes at the level that did not finish; `MAX=5` stops after level 5 | days |
 
 | Variable | Effect |
 |---|---|

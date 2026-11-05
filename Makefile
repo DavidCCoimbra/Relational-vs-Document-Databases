@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
+.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -40,6 +40,9 @@ level-5: ##! Robustness, Linux: another sample seed, drift and cold cache, durab
 
 level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
 	FRESH=$(FRESH) bash scripts/run.sh 6 $(if $(MONITORING),--monitoring)
+
+level-full: ##! Every level, 1 to 6, one after the other (MAX=5 stops at 5; 3 to 6 need Linux); resumes
+	FRESH=$(FRESH) MAX=$(MAX) bash scripts/run_full.sh
 
 summary: ##! The latest results as tables, also saved as Markdown in data/results
 	$(BENCH) reldoc summary $(ARGS)

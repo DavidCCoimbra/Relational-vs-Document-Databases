@@ -92,6 +92,17 @@ run it, instead of editing the JSON.
 - **Left on by mistake:** a normal run stops any monitoring an earlier run left on.
 - **Without it nothing changes:** every publisher is off, and the load runs no callback per batch.
 
+## All of them: `make level-full`
+
+`make level-full` runs levels 1 to 6 in order, each with its own session and results. The
+campaign is a session too (`level-full`, in `scripts/run_full.sh`): run it again after a stop and
+it skips the levels that finished and resumes the one that did not, from its own step. `MAX=5`
+stops after level 5 without closing the campaign, so a later `make level-full` goes on with
+level 6. Levels 3 to 6 need the Linux machine, so on a Mac it stops after level 2.
+
+Every level checks the answers: levels 1 and 2 run `answers` before and after optimizing, and the
+fair method of levels 3 and 6 does too, once per data level in level 6.
+
 ## Levels 3–6 on Linux
 
 They check that Docker runs on the native engine with Docker Desktop closed
