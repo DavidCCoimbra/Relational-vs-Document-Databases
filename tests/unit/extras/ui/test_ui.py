@@ -126,7 +126,12 @@ def render_page(page: str, manifests: str) -> None:
         "VerifyPage",
         "StepsPage",
         "ComparePage",
+        "HistoryPage",
         "MeasurementsPage",
+        "PlaygroundPage",
+        "WalkthroughPage",
+        "DocsPage",
+        "UmlPage",
     ],
 )
 def test_every_page_draws_a_session_without_errors(manifests: Path, page: str) -> None:
