@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight
+.PHONY: clean reset-databases help help-all summary figures ui ui-down level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -218,6 +218,12 @@ settle: ## Runs the mixed workload on both databases after a load, not counted
 
 lost-update: ## Demonstrates the lost update, with no transaction, in both databases
 	$(BENCH) reldoc lost-update
+
+cpu-quiet: ## Linux, sudo: SMT off, turbo off, performance governor (what preflight expects) until reboot
+	bash scripts/extras/quiet_cpu.sh quiet
+
+cpu-restore: ## Linux, sudo: SMT, turbo and the default governor back
+	bash scripts/extras/quiet_cpu.sh restore
 
 preflight: ## Checks everything that would spoil an official measurement
 	$(BENCH) reldoc preflight $(ARGS)
