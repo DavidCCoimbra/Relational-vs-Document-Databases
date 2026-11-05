@@ -1,6 +1,6 @@
 # workload
 
-The reads (R1–R9) and writes (W1–W4) of the application, written once per database.
+The reads (R1–R10) and writes (W1–W4) of the application, written once per database.
 
 ```mermaid
 flowchart LR

@@ -11,6 +11,7 @@ from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDt
 from reldoc.workload.model.results.MoviePageDto import MoviePageDto
 from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
 from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
+from reldoc.workload.model.results.NearbyPairDto import NearbyPairDto
 from reldoc.workload.model.results.PersonDto import PersonDto
 from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
 from reldoc.workload.model.results.UserStatsDto import UserStatsDto
@@ -34,6 +35,19 @@ class MySQLRowMapper:
     @staticmethod
     def nearby_genre(row: Row) -> NearbyGenreDto:
         return NearbyGenreDto(row.genre, row.total, float(row.rating_sum) / row.total, row.users)
+
+    @staticmethod
+    def nearby_pair(row: Row) -> NearbyPairDto:
+        return NearbyPairDto(
+            row.director_id,
+            row.director,
+            row.actor_id,
+            row.actor,
+            row.genre,
+            row.total,
+            float(row.rating_sum) / row.total,
+            row.users,
+        )
 
     @staticmethod
     def year_activity(row: Row) -> YearActivityDto:

@@ -23,11 +23,11 @@ INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38
 MODULE = QueryTimingMeasurement.__module__
 
 
-def test_the_steps_are_the_eight_reads_then_the_four_writes() -> None:
+def test_the_steps_are_the_ten_reads_then_the_four_writes() -> None:
     steps = TimedSteps.of(MagicMock(), INPUTS, UserId(9))
 
     assert [step.operation for step in steps] == [
-        *(f"R{i}" for i in range(1, 10)),
+        *(f"R{i}" for i in range(1, 11)),
         *(f"W{i}" for i in range(1, 5)),
     ]
 
@@ -93,16 +93,16 @@ def test_each_run_alternates_the_databases_and_cleans_up_its_user(
     first, second = Target.all()
     assert order == [first, second, second, first]
     assert {summary.runs for summary in outcome.summaries} == {2}
-    assert len(outcome.summaries) == 13 * len(kits)
+    assert len(outcome.summaries) == 14 * len(kits)
 
 
 def test_the_reads_change_order_each_run_but_the_writes_keep_theirs() -> None:
     first = [step.operation for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9), seed=1)]
     second = [step.operation for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9), seed=2)]
 
-    assert first[:9] != second[:9]
-    assert sorted(first[:9]) == [f"R{i}" for i in range(1, 10)]
-    assert first[9:] == second[9:] == ["W1", "W2", "W3", "W4"]
+    assert first[:10] != second[:10]
+    assert sorted(first[:10]) == sorted(f"R{i}" for i in range(1, 11))
+    assert first[10:] == second[10:] == ["W1", "W2", "W3", "W4"]
 
 
 def test_an_odd_number_of_runs_is_refused() -> None:

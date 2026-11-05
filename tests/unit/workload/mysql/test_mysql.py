@@ -17,6 +17,7 @@ from reldoc.workload.model.Ids import MovieId, UserId
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
 from reldoc.workload.model.Rating import Rating
 from reldoc.workload.mysql.enums.MySQLErrorCode import MySQLErrorCode
 from reldoc.workload.mysql.MySQLMovieWriter import MySQLMovieWriter
@@ -312,3 +313,16 @@ def test_the_average_index_is_forced_only_when_the_genre_is_the_only_filter() ->
     assert "FORCE INDEX" in by_genre
     assert "FORCE INDEX" not in by_year
     assert "DESC, m.movie_id" in by_year
+
+
+def test_r10_joins_seven_tables_from_the_users_near_a_point() -> None:
+    query = NearbyPairsQuery(GeoPoint(-9.14, 38.72), 100.0, min_ratings=3, limit=20)
+
+    statement = MySQLQueries.nearby_pairs(query)
+    sql = str(statement.sql)
+
+    assert sql.count(" JOIN ") == 7
+    assert "ST_Within(u.location, ST_Buffer(" in sql
+    assert "ca.cast_order = 0" in sql
+    assert f"cc.job = '{CreditRules.DIRECTOR_JOB}'" in sql
+    assert statement.params["limit"] == 20

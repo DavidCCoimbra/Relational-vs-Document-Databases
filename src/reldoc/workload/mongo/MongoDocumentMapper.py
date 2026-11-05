@@ -9,6 +9,7 @@ from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDt
 from reldoc.workload.model.results.MoviePageDto import MoviePageDto
 from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
 from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
+from reldoc.workload.model.results.NearbyPairDto import NearbyPairDto
 from reldoc.workload.model.results.PersonDto import PersonDto
 from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
 from reldoc.workload.model.results.UserStatsDto import UserStatsDto
@@ -39,6 +40,20 @@ class MongoDocumentMapper:
     def nearby_genre(row: MongoDocument) -> NearbyGenreDto:
         return NearbyGenreDto(
             row["_id"], row["total"], float(row["rating_sum"]) / row["total"], row["users"]
+        )
+
+    @staticmethod
+    def nearby_pair(row: MongoDocument) -> NearbyPairDto:
+        key = row["_id"]
+        return NearbyPairDto(
+            key["director_id"],
+            key["director"],
+            key["actor_id"],
+            key["actor"],
+            key["genre"],
+            row["total"],
+            float(row["rating_sum"]) / row["total"],
+            row["users"],
         )
 
     @staticmethod

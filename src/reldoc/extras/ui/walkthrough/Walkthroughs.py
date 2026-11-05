@@ -153,7 +153,7 @@ class Walkthroughs:
             S(
                 "TimedSteps",
                 "benchmark",
-                "Lists R1 to R9 and W1 to W4 as calls, with the untimed setup each write needs.",
+                "Lists R1 to R10 and W1 to W4 as calls, with the untimed setup each write needs.",
                 "The clock measures the call only, never its setup.",
                 f"{_R}benchmark.timing.TimedSteps:TimedSteps.of",
             ),

@@ -1097,11 +1097,11 @@
     },
     {
       "type": "barchart",
-      "title": "Reads R1–R9: latest call, before and after optimize (ms)",
+      "title": "Reads R1–R10: latest call, before and after optimize (ms)",
       "description": "Each read in both databases, before and after the indexes and improvements. Shorter is faster.",
       "targets": [
         {
-          "expr": "label_join(reldoc_last_call_seconds{kind=~\"R[0-9]\"} * 1000, \"series\", \" \", \"target\", \"state\")",
+          "expr": "label_join(reldoc_last_call_seconds{kind=~\"R[0-9]+\"} * 1000, \"series\", \" \", \"target\", \"state\")",
           "legendFormat": "",
           "refId": "A",
           "format": "table",

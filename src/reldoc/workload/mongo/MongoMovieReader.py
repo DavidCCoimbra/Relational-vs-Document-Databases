@@ -20,10 +20,12 @@ if TYPE_CHECKING:
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+    from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
     from reldoc.workload.model.results.MoviePageDto import MoviePageDto
     from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
     from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
+    from reldoc.workload.model.results.NearbyPairDto import NearbyPairDto
     from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
     from reldoc.workload.model.results.UserStatsDto import UserStatsDto
     from reldoc.workload.model.results.YearActivityDto import YearActivityDto
@@ -89,6 +91,11 @@ class MongoMovieReader(IMovieReader):
     def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]:
         rows = self._ratings.aggregate(MongoPipelines.nearby_genres(query))
         return [MongoDocumentMapper.nearby_genre(row) for row in rows]
+
+    @override
+    def nearby_pairs(self, query: NearbyPairsQuery) -> list[NearbyPairDto]:
+        rows = self._ratings.aggregate(MongoPipelines.nearby_pairs(query))
+        return [MongoDocumentMapper.nearby_pair(row) for row in rows]
 
     def _find_movies(self, match: Filter, sort: SortKeys, limit: int) -> list[MovieSummaryDto]:
         cursor = self._movies.find(match, MongoPipelines.SUMMARY_FIELDS).sort(sort).limit(limit)

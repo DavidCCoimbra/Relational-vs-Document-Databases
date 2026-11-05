@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from reldoc.workload.model.GeoPoint import GeoPoint
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+    from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
 
 _DIRECTOR = CreditRules.DIRECTOR_JOB
 _POINT = "ST_GeomFromText(:{}, 4326, 'axis-order=long-lat')"
@@ -106,6 +107,25 @@ class MySQLQueries:
         " GROUP BY g.genre_id, g.name HAVING COUNT(*) >= :min_ratings"
         " ORDER BY CAST(SUM(r.rating) AS DOUBLE) / COUNT(*) DESC, g.name"
     )
+    NEARBY_PAIRS: ClassVar[TextClause] = text(
+        "SELECT d.person_id AS director_id, d.name AS director,"  # noqa: S608 - fixed constants, no input
+        " a.person_id AS actor_id, a.name AS actor, g.name AS genre,"
+        " COUNT(*) AS total, SUM(r.rating) AS rating_sum, COUNT(DISTINCT r.user_id) AS users"
+        " FROM users u"
+        " JOIN ratings r ON r.user_id = u.user_id"
+        " JOIN movie_genres mg ON mg.movie_id = r.movie_id"
+        " JOIN genres g ON g.genre_id = mg.genre_id"
+        f" JOIN crew_credits cc ON cc.movie_id = r.movie_id AND cc.job = '{_DIRECTOR}'"
+        " JOIN people d ON d.person_id = cc.person_id"
+        " JOIN cast_credits ca ON ca.movie_id = r.movie_id AND ca.cast_order = 0"
+        " JOIN people a ON a.person_id = ca.person_id"
+        f" WHERE ST_Within(u.location, ST_Buffer({_POINT.format('center')}, :search_m))"
+        f" AND ST_Distance_Sphere(u.location, {_POINT.format('center')}) <= :radius_m"
+        " GROUP BY d.person_id, d.name, a.person_id, a.name, g.genre_id, g.name"
+        " HAVING COUNT(*) >= :min_ratings"
+        " ORDER BY CAST(SUM(r.rating) AS DOUBLE) / COUNT(*) DESC, COUNT(*) DESC,"
+        " d.person_id, a.person_id, g.name LIMIT :limit"
+    )
     NEARBY_SEARCH_MARGIN: ClassVar[float] = 1.02
     FILMOGRAPHY: ClassVar[TextClause] = text(
         "SELECT m.movie_id, m.title, credit.label, m.rating_count, m.rating_sum FROM ("
@@ -173,6 +193,17 @@ class MySQLQueries:
             "min_ratings": query.min_ratings,
         }
         return SqlStatementDto(cls.NEARBY_GENRES, params)
+
+    @classmethod
+    def nearby_pairs(cls, query: NearbyPairsQuery) -> SqlStatementDto:
+        params = {
+            "center": cls.location(query.center),
+            "radius_m": query.radius_m,
+            "search_m": query.radius_m * cls.NEARBY_SEARCH_MARGIN,
+            "min_ratings": query.min_ratings,
+            "limit": query.limit,
+        }
+        return SqlStatementDto(cls.NEARBY_PAIRS, params)
 
     @staticmethod
     def location(point: GeoPoint) -> str:

@@ -429,9 +429,9 @@ def build() -> dict[str, Any]:
     d.row("Each query and write, one call at a time (make time)")
     d.add(
         grouped_bars(
-            "Reads R1–R9: latest call, before and after optimize (ms)",
+            "Reads R1–R10: latest call, before and after optimize (ms)",
             "Each read in both databases, before and after the indexes and improvements. Shorter is faster.",
-            'label_join(reldoc_last_call_seconds{kind=~"R[0-9]"} * 1000, "series", " ", "target", "state")',
+            'label_join(reldoc_last_call_seconds{kind=~"R[0-9]+"} * 1000, "series", " ", "target", "state")',
             "kind",
             "series",
             ["MySQL before", "MySQL after", "MongoDB before", "MongoDB after"],

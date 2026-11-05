@@ -66,7 +66,7 @@ class IndexCatalog:
         ),
         IndexGroupDto(
             IndexGroupId.NEARBY_RATINGS,
-            "ratings near a point (R9)",
+            "ratings near a point (R9, R10)",
             (MySQLIndexDto(f"{_P}users_location", "users", "location", kind="SPATIAL INDEX"),),
             (
                 MongoIndexDto(

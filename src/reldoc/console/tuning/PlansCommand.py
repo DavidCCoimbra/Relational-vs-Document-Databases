@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 class PlansCommand(CommandBase):
     name = "plans"
-    help = "saves the execution plans of R1 to R9"
+    help = "saves the execution plans of R1 to R10"
 
     @override
     def configure(self, parser: argparse.ArgumentParser) -> None:

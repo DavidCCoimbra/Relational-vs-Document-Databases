@@ -80,6 +80,22 @@ filter.**
 - Index: group 5, `SPATIAL` on `users.location` and `2dsphere` on `ratings.location`.
 - Details in [spatial.md](spatial.md).
 
+**R10: director and lead actor pairs, by genre, best rated near a point. The same question as
+R9, much deeper: where the two data models differ most.**
+- MySQL: **7 joins**. `users` → `ratings` → `movie_genres` → `genres`, `crew_credits` (job
+  Director) → `people`, `cast_credits` (`cast_order = 0`) → `people`. The same spatial filter as
+  R9, `GROUP BY` director, actor and genre, `HAVING` at least 3, top 20 by average.
+- MongoDB: **1 `$lookup`**. `$geoWithin` on the ratings, one `$lookup` to the movie, then
+  everything else is already inside it: `$unwind` the embedded `main_cast` (keeping order 0),
+  `directors` and `genres`, `$group`, `$sort`, `$limit`.
+- Same answers: the verify proves the embedded directors are all of them and the embedded cast
+  is exactly the first ten, so both count the same pairs; `make answers` checks the result.
+- First reading, 100k, optimized, 6 runs (not an official measurement): MySQL about 200 ms,
+  MongoDB about 100 ms. The first heavy read where MongoDB wins, because the joins MySQL does at
+  read time were done once, at load time, when the movie document was built.
+- Index: group 5 (spatial). Group 6 (`cast_credits(movie_id, cast_order, …)`,
+  `crew_credits(movie_id, job)`) is a candidate to speed MySQL up; measure it before keeping it.
+
 ## Writes
 
 Every write is one transaction that also keeps the stored totals of the movie and the user in

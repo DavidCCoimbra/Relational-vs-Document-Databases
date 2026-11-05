@@ -43,7 +43,7 @@ flowchart LR
 |---|---|
 | [indexes/](indexes/) | the index groups by number, the kept ones, and one manager per database that sets them |
 | [average/](average/) | the stored average: MySQL as a generated column, Mongo as a field the writes keep |
-| [plans/](plans/) | the fixed inputs of R1–R9 (`PlanInputsFinder`), the calls (`PlannedOperations`) and the plan capture |
+| [plans/](plans/) | the fixed inputs of R1–R10 (`PlanInputsFinder`), the calls (`PlannedOperations`) and the plan capture |
 
 **How it connects outside:** it uses `workload` (stores, model, improvements), the Mongo
 collections and `framework` connections. `bootstrap` (the engine kits and `Workbench`),

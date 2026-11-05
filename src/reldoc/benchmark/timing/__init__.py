@@ -1,6 +1,6 @@
 """The time of each query and write, one call at a time.
 
-What: `QueryTimingMeasurement` runs every read (R1 to R9, with the fixed inputs of the plans) and
+What: `QueryTimingMeasurement` runs every read (R1 to R10, with the fixed inputs of the plans) and
 every write (W1 rates, W2 changes the rating, W3 deletes it, W4 deletes the user) in both
 databases, alternating which goes first over the measured runs (an even number), with warmup runs
 left out. The reads run in a new order each run, the same for both databases, so no read always

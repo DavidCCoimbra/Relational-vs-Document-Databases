@@ -1,6 +1,6 @@
 """Workload: the operations the study measures, the same in both databases.
 
-What: the nine reads (R1 to R9) and the writes (W1 to W4) an application of this data would
+What: the ten reads (R1 to R10) and the writes (W1 to W4) an application of this data would
 run, behind one contract, with one implementation per database.
 Why: the benchmark and the tests only know the contract, so the same code runs against MySQL and
 MongoDB, and the results, order included, must be identical in both.

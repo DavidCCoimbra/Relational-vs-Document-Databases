@@ -25,7 +25,7 @@ starts with `reldoc_`, so the managers never touch the schema's own indexes.
 | 2 | genre and year (R1–R3) | `movies(release_date DESC, movie_id)` | `movies(genres.name, release_date -1, _id)` | yes |
 | 3 | user history (R7) | `ratings(user_id, rated_at DESC, movie_id)` | `ratings(_id.user_id, rated_at -1, _id.movie_id)` | no |
 | 4 | ratings per year (R4), test only | `ratings(rated_at, rating)` | `ratings(rated_at, rating)` | no |
-| 5 | ratings near a point (R9) | `SPATIAL users(location)` | `ratings(location 2dsphere)` | yes |
+| 5 | ratings near a point (R9, R10) | `SPATIAL users(location)` | `ratings(location 2dsphere)` | yes |
 | 6 | movie page (R6), **MySQL only** | `cast_credits(movie_id, cast_order, person_id)`, `crew_credits(movie_id, job)` | (none: the cast is embedded) | no |
 
 ## Which query uses which index
@@ -43,6 +43,7 @@ flowchart LR
     R7(["entry: R7 user history"]):::entry
     R8(["entry: R8 filmography"]):::entry
     R9(["entry: R9 nearby genres"]):::entry
+    R10(["entry: R10 nearby director and actor pairs"]):::entry
 
     G1["group 1, FK parity<br/>MongoDB only"]:::kept
     G2["group 2, genre and year"]:::kept
@@ -59,6 +60,8 @@ flowchart LR
     R7 --> G3
     R8 --> G1
     R9 --> G5
+    R10 --> G5
+    R10 -.->|"candidate"| G6
 
     G1 --> X1(["exit: MongoDB credits person_id<br/>MySQL: its FK index"]):::exit
     G2 --> X2(["exit: MySQL movies release_date DESC, movie_id<br/>MongoDB movies genres.name, release_date, _id"]):::exit

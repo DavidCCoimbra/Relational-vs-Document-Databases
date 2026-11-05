@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from reldoc.workload.model.Ids import PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+    from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
 
 type Filter = dict[str, Any]
 type Pipeline = list[dict[str, Any]]
@@ -127,6 +128,66 @@ class MongoPipelines:
                 }
             },
             {"$sort": {"_id": 1}},
+        ]
+
+    @staticmethod
+    def nearby_pairs(query: NearbyPairsQuery) -> Pipeline:
+        """One join, to the movies: their genres, directors and lead actor are inside each."""
+        center = [query.center.longitude, query.center.latitude]
+        movie = "$movie"
+        return [
+            {
+                "$match": {
+                    "location": {"$geoWithin": {"$centerSphere": [center, query.radius_radians]}}
+                }
+            },
+            {
+                "$lookup": {
+                    "from": MoviesCollection.NAME,
+                    "localField": "_id.movie_id",
+                    "foreignField": "_id",
+                    "as": "movie",
+                    "pipeline": [{"$project": {"genres.name": 1, "directors": 1, "main_cast": 1}}],
+                }
+            },
+            {"$unwind": movie},
+            {"$unwind": f"{movie}.main_cast"},
+            {"$match": {"movie.main_cast.order": 0}},
+            {"$unwind": f"{movie}.directors"},
+            {"$unwind": f"{movie}.genres"},
+            {
+                "$group": {
+                    "_id": {
+                        "director_id": "$movie.directors.person_id",
+                        "director": "$movie.directors.name",
+                        "actor_id": "$movie.main_cast.person_id",
+                        "actor": "$movie.main_cast.name",
+                        "genre": "$movie.genres.name",
+                    },
+                    "total": {"$sum": 1},
+                    "rating_sum": {"$sum": "$rating"},
+                    "users": {"$addToSet": "$_id.user_id"},
+                }
+            },
+            {"$match": {"total": {"$gte": query.min_ratings}}},
+            {
+                "$project": {
+                    "total": 1,
+                    "rating_sum": 1,
+                    "users": {"$size": "$users"},
+                    "average": {"$divide": ["$rating_sum", "$total"]},
+                }
+            },
+            {
+                "$sort": {
+                    "average": DESCENDING,
+                    "total": DESCENDING,
+                    "_id.director_id": 1,
+                    "_id.actor_id": 1,
+                    "_id.genre": 1,
+                }
+            },
+            {"$limit": query.limit},
         ]
 
     @classmethod

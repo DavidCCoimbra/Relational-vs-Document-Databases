@@ -7,6 +7,7 @@ from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -28,6 +29,7 @@ class PlaygroundQueries:
         "R7": "R7 · a user's latest ratings",
         "R8": "R8 · a person's filmography",
         "R9": "R9 · genres rated near a point (spatial, 3 joins)",
+        "R10": "R10 · director and lead actor pairs near a point (spatial, 7 joins)",
     }
     INPUTS: ClassVar[dict[str, tuple[str, ...]]] = {
         "R1": ("genre", "year", "language", "limit"),
@@ -39,6 +41,7 @@ class PlaygroundQueries:
         "R7": ("user_id", "limit"),
         "R8": ("person_id",),
         "R9": ("longitude", "latitude", "radius_km", "nearby_min_ratings"),
+        "R10": ("longitude", "latitude", "radius_km", "nearby_min_ratings", "limit"),
     }
 
     @classmethod
@@ -63,6 +66,14 @@ class PlaygroundQueries:
             "R9": lambda s, i: s.nearby_genres(
                 NearbyGenresQuery(
                     GeoPoint(i.longitude, i.latitude), i.radius_km, min_ratings=i.nearby_min_ratings
+                )
+            ),
+            "R10": lambda s, i: s.nearby_pairs(
+                NearbyPairsQuery(
+                    GeoPoint(i.longitude, i.latitude),
+                    i.radius_km,
+                    min_ratings=i.nearby_min_ratings,
+                    limit=i.limit,
                 )
             ),
         }

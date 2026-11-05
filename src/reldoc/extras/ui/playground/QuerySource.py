@@ -20,6 +20,7 @@ class QuerySource:
         "R7": "user_history",
         "R8": "filmography",
         "R9": "nearby_genres",
+        "R10": "nearby_pairs",
         "W1": "rate_movie",
         "W2": "update_rating",
         "W3": "delete_rating",

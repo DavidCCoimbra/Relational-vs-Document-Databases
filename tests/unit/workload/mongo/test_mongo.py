@@ -21,6 +21,7 @@ from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import GenreId, MovieId, PersonId, UserId
 from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
 from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
 from reldoc.workload.model.Rating import Rating
 from reldoc.workload.mongo.MongoDocumentFactory import MongoDocumentFactory
 from reldoc.workload.mongo.MongoDocumentMapper import MongoDocumentMapper
@@ -226,3 +227,15 @@ def test_ratings_per_year_sort_by_date_first_so_the_index_can_cover_them() -> No
 
     assert pipeline[0] == {"$sort": {"rated_at": 1}}
     assert "$group" in pipeline[2]
+
+
+def test_r10_needs_one_join_because_the_rest_is_inside_the_movie() -> None:
+    query = NearbyPairsQuery(GeoPoint(-9.14, 38.72), 100.0, min_ratings=3, limit=20)
+
+    pipeline = MongoPipelines.nearby_pairs(query)
+    stages = [next(iter(stage)) for stage in pipeline]
+
+    assert stages.count("$lookup") == 1
+    assert stages[0] == "$match"
+    assert {"$match": {"movie.main_cast.order": 0}} in pipeline
+    assert pipeline[-1] == {"$limit": 20}

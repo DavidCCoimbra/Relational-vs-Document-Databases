@@ -15,11 +15,13 @@ if TYPE_CHECKING:
     from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
+    from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
     from reldoc.workload.model.Rating import Rating
     from reldoc.workload.model.results.FilmographyEntryDto import FilmographyEntryDto
     from reldoc.workload.model.results.MoviePageDto import MoviePageDto
     from reldoc.workload.model.results.MovieSummaryDto import MovieSummaryDto
     from reldoc.workload.model.results.NearbyGenreDto import NearbyGenreDto
+    from reldoc.workload.model.results.NearbyPairDto import NearbyPairDto
     from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
     from reldoc.workload.model.results.UserStatsDto import UserStatsDto
     from reldoc.workload.model.results.YearActivityDto import YearActivityDto
@@ -64,6 +66,10 @@ class ComposedStoreBase(IProbedStore):
     @override
     def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]:
         return self._reader.nearby_genres(query)
+
+    @override
+    def nearby_pairs(self, query: NearbyPairsQuery) -> list[NearbyPairDto]:
+        return self._reader.nearby_pairs(query)
 
     @override
     def add_user(self, user_id: UserId, location: GeoPoint) -> None:

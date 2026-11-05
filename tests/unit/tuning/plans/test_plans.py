@@ -23,8 +23,8 @@ if TYPE_CHECKING:
 INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38.72))
 
 
-def test_the_nine_reads_are_planned() -> None:
-    assert list(PlannedOperations.of(MagicMock(), INPUTS)) == [f"R{n}" for n in range(1, 10)]
+def test_the_ten_reads_are_planned() -> None:
+    assert list(PlannedOperations.of(MagicMock(), INPUTS)) == [f"R{n}" for n in range(1, 11)]
 
 
 def test_r9_looks_around_the_busiest_users_location() -> None:

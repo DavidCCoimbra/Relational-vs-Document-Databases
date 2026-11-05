@@ -27,6 +27,7 @@ READS: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
     ("user_history", (1,), {"limit": 10}),
     ("filmography", (31,), {}),
     ("nearby_genres", ("query",), {}),
+    ("nearby_pairs", ("query",), {}),
 ]
 WRITES: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
     ("add_user", (1, "location"), {}),
