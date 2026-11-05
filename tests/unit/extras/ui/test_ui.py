@@ -11,12 +11,17 @@ from unittest.mock import MagicMock
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from reldoc.extras.ui.library.DocLibrary import DocLibrary
+from reldoc.extras.ui.library.UmlDiagram import UmlDiagram
+from reldoc.extras.ui.library.UmlModel import UmlModel
 from reldoc.extras.ui.playground.dtos.PlaygroundInputsDto import PlaygroundInputsDto
 from reldoc.extras.ui.playground.PlaygroundQueries import PlaygroundQueries
 from reldoc.extras.ui.playground.QuerySource import QuerySource
 from reldoc.extras.ui.sessions.CodeArchive import CodeArchive
 from reldoc.extras.ui.sessions.SessionCatalog import SessionCatalog
 from reldoc.extras.ui.sessions.SessionReports import SessionReports
+from reldoc.extras.ui.walkthrough.WalkDiagram import WalkDiagram
+from reldoc.extras.ui.walkthrough.Walkthroughs import Walkthroughs
 
 SESSION = "2026_11_04_220611_level-1_9f6ae4b39926"
 OTHER = "2026_11_04_230000_level-1-monitoring_9f6ae4b39926"
@@ -188,3 +193,63 @@ def test_every_operation_shows_the_code_of_both_stores() -> None:
         mysql, mongo = QuerySource.of(operation)
         assert f"def {QuerySource.METHODS[operation]}" in mysql
         assert f"def {QuerySource.METHODS[operation]}" in mongo
+
+
+@pytest.mark.parametrize("flow", list(Walkthroughs.FLOWS))
+def test_every_step_of_a_walkthrough_shows_code_that_exists(flow: str) -> None:
+    steps = Walkthroughs.FLOWS[flow]
+
+    for step in steps:
+        if step.code is not None:
+            assert WalkDiagram.source(step), step.code
+    assert steps[0].layer == "entry"
+    assert steps[-1].layer == "exit"
+
+
+def test_the_diagram_lights_the_current_step_and_the_path_before_it() -> None:
+    steps = Walkthroughs.FLOWS[next(iter(Walkthroughs.FLOWS))]
+
+    dot = WalkDiagram.dot(steps, 2)
+
+    assert 'n2 [label="' in dot
+    assert '#ff7f0e", style="rounded,filled,bold"' in dot
+    assert 'n1 -> n2 [color="#ff7f0e"]' in dot
+    assert 'n2 -> n3 [color="#bdbdbd"]' in dot
+
+
+def test_a_doc_link_opens_in_the_app_and_a_code_link_shows_its_path(tmp_path: Path) -> None:
+    (tmp_path / "docs" / "a").mkdir(parents=True)
+    (tmp_path / "src" / "reldoc" / "pkg").mkdir(parents=True)
+    (tmp_path / "src" / "reldoc" / "pkg" / "README.md").write_text("# pkg", encoding="utf-8")
+    (tmp_path / "docs" / "a" / "page.md").write_text(
+        "See [other](../b.md#top) and [code](../../src/reldoc/pkg/X.py).\n\n"
+        "```mermaid\nflowchart LR\n  A --> B\n```\nAfter.",
+        encoding="utf-8",
+    )
+    (tmp_path / "docs" / "b.md").write_text("# b", encoding="utf-8")
+    library = DocLibrary(tmp_path)
+
+    blocks = library.blocks("docs/a/page.md")
+
+    assert library.pages() == ["docs/a/page.md", "docs/b.md", "src/reldoc/pkg/README.md"]
+    assert [kind for kind, _ in blocks] == ["markdown", "mermaid", "markdown"]
+    assert "[other](?doc=docs/b.md#top)" in blocks[0][1]
+    assert "code (`src/reldoc/pkg/X.py`)" in blocks[0][1]
+    assert blocks[1][1].startswith("flowchart LR")
+
+
+def test_the_class_diagram_is_read_from_the_code() -> None:
+    classes = UmlModel(APP.parents[2]).classes()
+    by_name = {c.name: c for c in classes}
+
+    assert by_name["IMovieReader"].kind == "interface"
+    assert by_name["ComposedStoreBase"].kind == "abstract"
+    assert by_name["AnswerDto"].kind == "dto"
+    assert "IMovieReader" in by_name["MySQLMovieReader"].parents
+    assert "Workbench" in by_name["QueryAnswers"].uses
+
+    diagram = UmlDiagram.of(classes, "workload/mysql")
+
+    assert diagram.startswith("classDiagram")
+    assert "IMovieReader <|-- MySQLMovieReader" in diagram
+    assert "class IMovieReader:::outside" in diagram

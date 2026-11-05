@@ -125,6 +125,7 @@ services:
       RELDOC_CODE_VERSION: ${RELDOC_CODE_VERSION:-unknown}
       RELDOC_MONITORING: ${RELDOC_MONITORING:-false}
       RELDOC_PUSHGATEWAY: ${RELDOC_PUSHGATEWAY:-pushgateway:9091}
+      RELDOC_TRACES: ${RELDOC_TRACES:-http://jaeger:4318/v1/traces}
       RELDOC_SESSION: ${RELDOC_SESSION:-}
       RELDOC_LEVEL: ${RELDOC_LEVEL:-}
       RELDOC_SAMPLE_SEED: ${RELDOC_SAMPLE_SEED:-}
@@ -172,6 +173,7 @@ services:
     volumes:
       - ./src:/app/src
       - ./data:/app/data
+      - ./docs:/app/docs:ro
 
   mysqld-exporter:
     <<: *observability
@@ -238,6 +240,13 @@ services:
     command: [--web.enable-admin-api]
     ports:
       - 127.0.0.1:${PUSHGATEWAY_HOST_PORT:-9091}:9091
+
+  # Each command of a watched run as a trace through the layers (http://localhost:16686).
+  jaeger:
+    <<: *observability
+    image: jaegertracing/jaeger:2.12.0
+    ports:
+      - 127.0.0.1:${JAEGER_HOST_PORT:-16686}:16686
 
   grafana:
     <<: *observability

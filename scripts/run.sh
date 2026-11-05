@@ -37,6 +37,7 @@ if [[ "$MONITORING" == --monitoring ]]; then
   export RELDOC_MONITORING=true
   if [[ "${RUN_DRY:-0}" != 1 ]]; then
     make up-obs
+    make ui >/dev/null
     grafana="http://localhost:${GRAFANA_HOST_PORT:-3000}"
     for _ in $(seq 60); do
       curl --silent --fail "$grafana/api/health" >/dev/null && break
@@ -46,12 +47,14 @@ if [[ "$MONITORING" == --monitoring ]]; then
     pushgateway="http://localhost:${PUSHGATEWAY_HOST_PORT:-9091}"
     since="from=$(date +%s)000&to=now"
     cat <<LINKS
-watch it live (make down-obs to stop):
+watch it live (make down-obs and make ui-down to stop):
   this run, step by step   $grafana/d/reldoc-benchmark?$since
   the databases            $grafana/d/reldoc-overview?$since
   inside each engine       $grafana/d/reldoc-engines?$since
   raw metrics (Prometheus) http://localhost:${PROMETHEUS_HOST_PORT:-9090}
   what the client pushed   $pushgateway
+  each command as a trace  http://localhost:${JAEGER_HOST_PORT:-16686}/search?service=reldoc
+  every session's results  http://localhost:${UI_HOST_PORT:-8501}  (How it works, Playground, Docs, UML)
 LINKS
   fi
 elif [[ "${RUN_DRY:-0}" != 1 ]]; then

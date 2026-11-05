@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from typing import TYPE_CHECKING, ClassVar
 
+from reldoc.extras.framework.tracing.LayerTracing import LayerTracing
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.logs.LoggingSetup import LoggingSetup
@@ -36,4 +37,7 @@ class Kernel:
         settings = Settings.load()
         LoggingSetup.configure(settings.app.log_level)
         handler: CommandBase = args.handler
+        if settings.app.monitoring:
+            tracing = LayerTracing(settings.app.traces, settings.app.session)
+            return tracing.run(handler.name, lambda: handler.run(settings, args))
         return handler.run(settings, args)

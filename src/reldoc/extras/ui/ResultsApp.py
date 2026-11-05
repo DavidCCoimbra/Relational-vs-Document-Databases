@@ -7,6 +7,7 @@ import streamlit as st
 from reldoc.extras.ui.sessions.SessionCatalog import SessionCatalog
 from reldoc.extras.ui.views.AnswersPage import AnswersPage
 from reldoc.extras.ui.views.ComparePage import ComparePage
+from reldoc.extras.ui.views.DocsPage import DocsPage
 from reldoc.extras.ui.views.HistoryPage import HistoryPage
 from reldoc.extras.ui.views.MeasurementsPage import MeasurementsPage
 from reldoc.extras.ui.views.OverviewPage import OverviewPage
@@ -14,7 +15,9 @@ from reldoc.extras.ui.views.PlaygroundPage import PlaygroundPage
 from reldoc.extras.ui.views.RecordsPage import RecordsPage
 from reldoc.extras.ui.views.StepsPage import StepsPage
 from reldoc.extras.ui.views.TimesPage import TimesPage
+from reldoc.extras.ui.views.UmlPage import UmlPage
 from reldoc.extras.ui.views.VerifyPage import VerifyPage
+from reldoc.extras.ui.views.WalkthroughPage import WalkthroughPage
 from reldoc.framework.core.config.AppSettings import AppSettings
 
 if TYPE_CHECKING:
@@ -27,6 +30,7 @@ if TYPE_CHECKING:
 class ResultsApp:
     PAGES: ClassVar[tuple[type[PageBase], ...]] = (
         OverviewPage,
+        WalkthroughPage,
         TimesPage,
         AnswersPage,
         VerifyPage,
@@ -36,6 +40,8 @@ class ResultsApp:
         MeasurementsPage,
         PlaygroundPage,
         RecordsPage,
+        DocsPage,
+        UmlPage,
     )
 
     def __init__(self) -> None:

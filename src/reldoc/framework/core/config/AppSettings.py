@@ -32,6 +32,7 @@ class AppSettings(BaseSettings):
     code_version: str = UNKNOWN_VERSION
     monitoring: bool = False
     pushgateway: str = "pushgateway:9091"
+    traces: str = "http://jaeger:4318/v1/traces"
     session: str = ""
 
     def batch_size(self, target: Target, workers: int) -> int:

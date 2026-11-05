@@ -1,0 +1,307 @@
+# ruff: noqa: E501 - the steps are sentences for people to read; wrapping them would not help
+from __future__ import annotations
+
+from typing import ClassVar
+
+from reldoc.extras.ui.walkthrough.dtos.WalkStepDto import WalkStepDto as S
+
+_R = "reldoc."
+
+
+class Walkthroughs:
+    FLOWS: ClassVar[dict[str, list[S]]] = {
+        "make rebuild: raw files to two verified databases": [
+            S(
+                "make rebuild",
+                "entry",
+                "The Makefile empties both databases, starts them, builds the client image and runs `reldoc etl` in the bench container.",
+                "Every comparison starts from the same empty state.",
+            ),
+            S(
+                "ETLCommand",
+                "console",
+                "Opens a Workbench for the engines and asks the factory for a pipeline.",
+                "Commands only wire things; no logic lives here.",
+                f"{_R}console.data.ETLCommand:ETLCommand.run",
+            ),
+            S(
+                "PipelineFactory",
+                "ingestion",
+                "Builds the pipeline: the extractors, transformers and gates of the three domains, and one loader per database.",
+                "The only class that knows all three domains, so the pipeline itself knows none.",
+                f"{_R}ingestion.pipeline.PipelineFactory:PipelineFactory.build",
+            ),
+            S(
+                "Pipeline",
+                "framework",
+                "Runs the stages in order and writes a manifest of everything it did, even when it fails.",
+                "It only knows contracts (IExtractor, ITransformer, ILoader), so a domain can change without touching it.",
+                f"{_R}framework.etl.pipeline.Pipeline:Pipeline.run",
+            ),
+            S(
+                "TmdbExtractor",
+                "catalog",
+                "Reads the raw TMDB movies as they are: no cleaning yet.",
+                "Extract and transform are apart so a bad file is caught by the raw gate, before any work.",
+                f"{_R}catalog.etl.TmdbExtractor:TmdbExtractor.extract",
+            ),
+            S(
+                "QualityGate (raw)",
+                "framework",
+                "Checks every raw table is there and not empty; stops the run otherwise.",
+                "A broken input must stop the pipeline, not produce a half-loaded database.",
+                f"{_R}framework.etl.quality.QualityGate:QualityGate.enforce",
+            ),
+            S(
+                "SampleRatingsTransformer",
+                "ratings",
+                "Draws the 100k ratings with a fixed seed, keeping only users and movies that exist.",
+                "The same seed gives the same sample on any machine.",
+                f"{_R}ratings.etl.SampleRatingsTransformer:SampleRatingsTransformer.transform",
+            ),
+            S(
+                "LocateUsersTransformer",
+                "ratings",
+                "Gives each user a point near one of the 100 biggest cities.",
+                "The data has no coordinates; the spatial query (R9) needs them.",
+                f"{_R}ratings.etl.LocateUsersTransformer:LocateUsersTransformer.transform",
+            ),
+            S(
+                "EmbedCreditsSubsetTransformer",
+                "credits",
+                "Keeps the first 10 of the cast and the directors, ready to embed in each movie document.",
+                "MongoDB reads a movie page in one document; the subset keeps it small.",
+                f"{_R}credits.etl.EmbedCreditsSubsetTransformer:EmbedCreditsSubsetTransformer.transform",
+            ),
+            S(
+                "ParquetStore",
+                "framework",
+                "Writes the clean tables as Parquet, the input of both loads.",
+                "Both databases load exactly the same files.",
+                f"{_R}framework.etl.parquet.ParquetStore:ParquetStore.write",
+            ),
+            S(
+                "BatchLoaderBase",
+                "ingestion",
+                "Creates the schema, plans the rows per table, then writes them in batches; only this part is timed.",
+                "One shared loop for both databases keeps the load fair.",
+                f"{_R}ingestion.batch.BatchLoaderBase:BatchLoaderBase.load",
+            ),
+            S(
+                "BatchWriter",
+                "framework",
+                "Writes level by level (parents before children), batches in parallel inside a level.",
+                "Foreign keys need the parents first; inside a level nothing depends on anything.",
+                f"{_R}framework.etl.batches.BatchWriter:BatchWriter.write_levels",
+            ),
+            S(
+                "finish",
+                "ingestion",
+                "After counting the rows, untimed: ANALYZE TABLE in MySQL, clear the plan cache in MongoDB.",
+                "Without fresh statistics the first measurement plans with stale numbers.",
+                f"{_R}ingestion.batch.BatchLoaderBase:BatchLoaderBase.finish",
+            ),
+            S(
+                "DatabaseVerifier",
+                "ingestion",
+                "Compares both databases: counts, totals, 200 movies field by field, their ratings and credits, locations, embedded copies.",
+                "A time is only worth comparing if both hold the same data.",
+                f"{_R}ingestion.verify.DatabaseVerifier:DatabaseVerifier.verify",
+            ),
+            S(
+                "verify report",
+                "exit",
+                "data/manifests/<time>_verify.json, and exit code 1 if any check fails.",
+                "The report says what was checked, so it can be repeated.",
+            ),
+        ],
+        "make time: each query and write, one call at a time": [
+            S(
+                "make time",
+                "entry",
+                "Runs `reldoc time` in the bench container; --optimized after `make optimize`.",
+                "One call at a time is what the assignment asks: the time of each query.",
+            ),
+            S(
+                "TimeCommand",
+                "console",
+                "Opens the Workbench and runs the measurement; with monitoring on, also pushes live metrics.",
+                "Live metrics are an extra and never run in an official measurement.",
+                f"{_R}console.measure.TimeCommand:TimeCommand.run",
+            ),
+            S(
+                "Workbench",
+                "bootstrap",
+                "Holds one engine kit per database: connections, stores, index managers.",
+                "Everything that talks to a database is built in one place.",
+                f"{_R}bootstrap.Workbench:Workbench.__init__",
+            ),
+            S(
+                "PlanInputsFinder",
+                "tuning",
+                "Picks the inputs: the most active user, the most rated movie, the busiest person, a center.",
+                "Fixed, meaningful inputs make every run comparable.",
+                f"{_R}tuning.plans.PlanInputsFinder:PlanInputsFinder.busiest",
+            ),
+            S(
+                "QueryTimingMeasurement",
+                "benchmark",
+                "For each run, alternates which database goes first, shuffles the reads, times each call, cleans its reserved user.",
+                "Order effects (warm caches, the scan of R4) must not favour one database.",
+                f"{_R}benchmark.timing.QueryTimingMeasurement:QueryTimingMeasurement.run",
+            ),
+            S(
+                "TimedSteps",
+                "benchmark",
+                "Lists R1 to R9 and W1 to W4 as calls, with the untimed setup each write needs.",
+                "The clock measures the call only, never its setup.",
+                f"{_R}benchmark.timing.TimedSteps:TimedSteps.of",
+            ),
+            S(
+                "MySQLMovieReader",
+                "workload",
+                "Answers the read with SQL: joins, indexes, the spatial functions for R9.",
+                "The relational side of the comparison.",
+                f"{_R}workload.mysql.MySQLMovieReader:MySQLMovieReader.nearby_genres",
+            ),
+            S(
+                "MongoMovieReader",
+                "workload",
+                "Answers the same read with a find or an aggregation pipeline.",
+                "The document side, adapted to how MongoDB stores the data.",
+                f"{_R}workload.mongo.MongoMovieReader:MongoMovieReader.nearby_genres",
+            ),
+            S(
+                "MeasurementReport",
+                "benchmark",
+                "Saves the report with the machine, both engines' state before and after, and the medians.",
+                "Enough to tell later how each number came about.",
+                f"{_R}benchmark.reporting.MeasurementReport:MeasurementReport.__exit__",
+            ),
+            S(
+                "time report",
+                "exit",
+                "data/manifests/<time>_time-100k.json; the medians and p95 printed.",
+                "The summary and the UI read it from there.",
+            ),
+        ],
+        "make answers: both databases answer the same": [
+            S(
+                "make answers",
+                "entry",
+                "Runs every read once in both databases.",
+                "A proof, not a measurement.",
+            ),
+            S(
+                "AnswersCommand",
+                "console",
+                "Runs QueryAnswers and writes the Markdown; exits with 1 if any answer differs.",
+                "A level stops on a difference: no time is reported for a wrong answer.",
+                f"{_R}console.measure.AnswersCommand:AnswersCommand.run",
+            ),
+            S(
+                "QueryAnswers",
+                "benchmark",
+                "Calls the same planned operations as the timing, in both stores.",
+                "What is proven equal is exactly what is timed.",
+                f"{_R}benchmark.answers.QueryAnswers:QueryAnswers.run",
+            ),
+            S(
+                "PlainValue",
+                "benchmark",
+                "Turns each result into plain values: dates as text, averages rounded.",
+                "Both databases divide in their own way; the last digits must not count as a difference.",
+                f"{_R}benchmark.answers.PlainValue:PlainValue.of",
+            ),
+            S(
+                "AnswersMarkdown",
+                "benchmark",
+                "Writes each answer once when both agree, side by side when they differ.",
+                "A difference must be seen at a glance.",
+                f"{_R}benchmark.answers.AnswersMarkdown:AnswersMarkdown.of",
+            ),
+            S(
+                "answers report",
+                "exit",
+                "data/results/<session>-answers.md and the JSON report.",
+                "The UI shows it in the Answers page.",
+            ),
+        ],
+        "make optimize: the final indexes and improvements": [
+            S(
+                "make optimize",
+                "entry",
+                "Puts the final physical design in place; ARGS=--off removes it.",
+                "Before and after are the same data with a different design.",
+            ),
+            S(
+                "Workbench.set_optimized",
+                "bootstrap",
+                "Asks each kit for its index manager and stored average.",
+                "One switch for both databases.",
+                f"{_R}bootstrap.Workbench:Workbench.set_optimized",
+            ),
+            S(
+                "MySQLIndexManager",
+                "tuning",
+                "Leaves exactly the kept groups (1, 2, 5) in place, only indexes named reldoc_*.",
+                "Never touches the indexes the schema owns.",
+                f"{_R}tuning.indexes.MySQLIndexManager:MySQLIndexManager.set_groups",
+            ),
+            S(
+                "MongoStoredAverage",
+                "tuning",
+                "Stores each movie's average and indexes it by genre and average.",
+                "R2 and R3 sort by it instead of computing it on every read.",
+                f"{_R}tuning.average.MongoStoredAverage:MongoStoredAverage.apply",
+            ),
+            S(
+                "refresh_statistics",
+                "tuning",
+                "ANALYZE TABLE in MySQL, so the planner knows the new indexes.",
+                "A new index the planner ignores helps no one.",
+                f"{_R}tuning.indexes.MySQLIndexManager:MySQLIndexManager.refresh_statistics",
+            ),
+            S(
+                "optimized databases",
+                "exit",
+                "Both databases in the after state; the index sizes printed.",
+                "`make time ARGS=--optimized` measures them next.",
+            ),
+        ],
+        "W1: rating a movie, a write in both databases": [
+            S(
+                "store.rate_movie(command)",
+                "entry",
+                "W1 in the timing, or a client in concurrency, rates a movie.",
+                "The write that touches the most: a rating and two stored totals.",
+            ),
+            S(
+                "MySQLMovieWriter",
+                "workload",
+                "Updates the movie and user totals first, then inserts the rating, in one transaction.",
+                "Totals first: two clients taking shared locks for the same movie would otherwise deadlock.",
+                f"{_R}workload.mysql.MySQLMovieWriter:MySQLMovieWriter.rate_movie",
+            ),
+            S(
+                "RetryPolicy",
+                "workload",
+                "Retries the transaction after a deadlock or lock wait, with backoff and jitter.",
+                "Under concurrency a conflict is normal; the write still succeeds.",
+                f"{_R}workload.mysql.RetryPolicy:RetryPolicy.run",
+            ),
+            S(
+                "MongoMovieWriter",
+                "workload",
+                "In a transaction: reads the user's location, inserts the rating with a copy of it, updates both totals.",
+                "The copy lets R9 find ratings near a point without a join to users.",
+                f"{_R}workload.mongo.MongoMovieWriter:MongoMovieWriter.rate_movie",
+            ),
+            S(
+                "committed rating",
+                "exit",
+                "The rating and both totals, or an error both databases name the same way.",
+                "`make verify` checks the totals still match the ratings.",
+            ),
+        ],
+    }

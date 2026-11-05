@@ -21,6 +21,7 @@ flowchart LR
                 GEXP["mongodb-exporter :9216"]
                 CADV["cadvisor :8080"]
                 PUSH["pushgateway :9091"]
+                JAEGER["jaeger :16686"]
                 PROM["prometheus"]
                 GRAF["grafana"]
             end
@@ -40,6 +41,7 @@ flowchart LR
     PROM -->|scrapes| MEXP & GEXP & CADV
     BENCH -->|"pushes every second<br/>MONITORING=1"| PUSH
     PROM -->|"scrapes every 2 s"| PUSH
+    BENCH -->|"traces, OTLP<br/>MONITORING=1"| JAEGER
     GRAF --> PROM
     MYSQL --- VOLS
     MONGO --- VOLS
@@ -59,7 +61,7 @@ flowchart LR
 | `mysql` | always | the relational database | `127.0.0.1:3306` |
 | `mongo` | always | the document database, a one-node replica set so transactions work | `127.0.0.1:27017` |
 | `bench` | `tools` | where `reldoc` runs; started and removed for each command | none |
-| `mysqld-exporter`, `mongodb-exporter`, `cadvisor`, `pushgateway`, `prometheus`, `grafana` | `observability` | live monitoring, never part of an official result. The client pushes its metrics to the Pushgateway, because a `time` ends in seconds, before Prometheus would scrape it | `9090`, `9091`, `3000` |
+| `mysqld-exporter`, `mongodb-exporter`, `cadvisor`, `pushgateway`, `prometheus`, `grafana`, `jaeger` | `observability` | live monitoring, never part of an official result. The client pushes its metrics to the Pushgateway, because a `time` ends in seconds, before Prometheus would scrape it. Jaeger keeps each command as a trace through the layers | `9090`, `9091`, `3000`, `16686` |
 | `redis` | `extras` | a planned cache, not part of the comparison | `127.0.0.1:6379` |
 
 Every published port is bound to `127.0.0.1` only, so nothing is reachable from outside the

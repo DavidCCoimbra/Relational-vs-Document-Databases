@@ -202,7 +202,7 @@ up-obs: ## Start Prometheus and Grafana (http://localhost:3000)
 	$(COMPOSE) --profile observability up --detach
 
 down-obs: ## Stop only the monitoring, as official measurements require
-	$(COMPOSE) --profile observability stop prometheus grafana pushgateway mysqld-exporter mongodb-exporter cadvisor
+	$(COMPOSE) --profile observability stop prometheus grafana pushgateway jaeger mysqld-exporter mongodb-exporter cadvisor
 
 bench-ingest: ## Measure ingestion, with sequential and parallel interleaved and a warmup
 	$(BENCH) reldoc bench-ingest $(ARGS)
