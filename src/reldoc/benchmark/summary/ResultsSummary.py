@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
 from reldoc.benchmark.summary.ReportReadings import ReportReadings
 from reldoc.benchmark.summary.ReportShelf import ReportShelf
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.framework.core.config.enums.Target import Target
 
 if TYPE_CHECKING:
@@ -93,7 +94,7 @@ class ResultsSummary:
             "before": ReportReadings.time_medians(before),
             "after": ReportReadings.time_medians(after),
         }
-        operations = list(dict.fromkeys(op for state in medians.values() for op, _ in state))
+        operations = OperationOrder.sort([op for state in medians.values() for op, _ in state])
         rows: list[Cells] = []
         for operation in operations:
             row = [operation]

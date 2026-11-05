@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.extras.ui.charts.ResultCharts import ResultCharts
 from reldoc.extras.ui.playground.QuerySource import QuerySource
 from reldoc.extras.ui.views.abstracts.PageBase import PageBase
@@ -97,6 +98,7 @@ class TimesPage(PageBase):
     @staticmethod
     def _table(times: pd.DataFrame, statistic: str) -> pd.DataFrame:
         wide = times.pivot_table(index="operation", columns="series", values=statistic)
+        wide = wide.loc[OperationOrder.sort(list(wide.index))]
         rows = []
         for operation, values in wide.iterrows():
             row: dict[str, object] = {"operation": operation}

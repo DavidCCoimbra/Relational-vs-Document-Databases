@@ -191,7 +191,8 @@ def grouped_bars(
         "type": "barchart",
         "title": title,
         "description": desc,
-        "targets": [query(expr, table=True)],
+        # Natural order (R1, R2, ..., R10), done by Prometheus: Grafana's sortBy sorts as text.
+        "targets": [query(f'sort_by_label({expr}, "{row_field}")', table=True)],
         "transformations": [
             {
                 "id": "groupingToMatrix",
@@ -201,7 +202,6 @@ def grouped_bars(
                     "valueField": "Value",
                 },
             },
-            {"id": "sortBy", "options": {"sort": [{"field": f"{row_field}\\{column_field}"}]}},
             {
                 "id": "organize",
                 "options": {"renameByName": {f"{row_field}\\{column_field}": row_field, **RENAME}},

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, override
 import pandas as pd
 import streamlit as st
 
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.extras.ui.charts.ResultCharts import ResultCharts
 from reldoc.extras.ui.views.abstracts.PageBase import PageBase
 
@@ -34,7 +35,7 @@ class HistoryPage(PageBase):
             st.info("No timings in the sessions of this level yet.")
             return
         history = pd.concat(frames).sort_values("session")
-        operation = st.selectbox("Query", sorted(set(history["operation"])))
+        operation = st.selectbox("Query", OperationOrder.sort(list(history["operation"])))
         chosen = history[history["operation"] == operation].copy()
         chosen["series"] = [
             ResultCharts.series_name(t, s)

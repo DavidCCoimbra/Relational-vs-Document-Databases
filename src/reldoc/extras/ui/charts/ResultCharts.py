@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING, ClassVar
 
 import altair as alt
 
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -30,7 +32,11 @@ class ResultCharts:
             alt.Chart(frame, title=title)
             .mark_bar()
             .encode(
-                y=alt.Y(f"{category}:N", title=None, sort=None),
+                y=alt.Y(
+                    f"{category}:N",
+                    title=None,
+                    sort=OperationOrder.sort([str(c) for c in frame[category]]),
+                ),
                 yOffset=alt.YOffset(f"{series}:N", sort=names),
                 x=alt.X(f"{value}:Q", title=value),
                 color=alt.Color(

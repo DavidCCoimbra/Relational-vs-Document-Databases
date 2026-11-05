@@ -86,6 +86,12 @@ and R3 also filter by genre, which group 2 serves in MongoDB.
 - Group 2 matches R1's filter and sort exactly, in each database's own order.
 - Group 5 is the spatial index the assignment requires.
 
+**Stable baselines without the spatial index.** Before `optimize`, MySQL plans R9 and R10 from
+the statistics `ANALYZE TABLE` samples. With the default 20 pages per index each rebuild got
+slightly different statistics and R10 changed plan (R9 too, more rarely), so the baseline moved
+from one session to the next. The MySQL service samples 1000 pages (`MYSQL_STATS_PAGES` in
+`compose.yaml`): three rebuilds in a row gave the same plans.
+
 **Why the others are not**
 
 These are the reasons in theory. The evidence is `make bench-indexes` (level 2), which measures

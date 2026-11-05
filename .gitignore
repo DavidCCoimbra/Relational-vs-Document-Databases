@@ -24,6 +24,10 @@ data/manifests/*
 data/results/*
 data/code/*
 !data/**/.gitkeep
+# Runs copied from another machine, their archives, and one-off diagnosis files
+data/20*/
+data/diagnose/
+/*.tgz
 
 # Logs of each run (the manifests keep what matters)
 logs/
@@ -32,6 +36,7 @@ logs/
 .idea/
 .vscode/
 .DS_Store
+._*
 
 
 # Screenshots and logs of the browser tool used while developing the UI

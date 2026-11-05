@@ -24,6 +24,12 @@ MONITORING="${2:-}"
 # A run watched live is a different session from one that is not: one never resumes the other.
 SESSION_PREFIX="level-$LEVEL_NUMBER$([[ "$MONITORING" == --monitoring ]] && echo -monitoring || true)"
 source scripts/lib/measure.sh
+# On Linux every level pins the databases, the client and the monitoring to their own cores, the
+# class levels included: unpinned, the databases can land on slower cores (E-cores on a hybrid
+# CPU) and the numbers change from run to run. A Mac's Docker runs in a VM; nothing to pin there.
+if [[ "$(uname -s)" == Linux ]]; then
+  source scripts/extras/lib/linux.sh
+fi
 # Every report a step writes says which session it belongs to, so the summary never mixes runs.
 export RELDOC_SESSION="$SESSION_NAME"
 

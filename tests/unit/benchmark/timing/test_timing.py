@@ -8,6 +8,7 @@ import pytest
 
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.timing.dtos.TimedCallDto import TimedCallDto
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasurement
 from reldoc.benchmark.timing.TimedSteps import TimedSteps
 from reldoc.framework.core.config.enums.Target import Target
@@ -130,3 +131,9 @@ def test_every_call_is_reported_to_the_observer(monkeypatch: pytest.MonkeyPatch)
     assert ("mysql", "R9") in reported
     assert ("mongo", "W4") in reported
     assert observer.run_started.call_count == observer.run_finished.call_count == 4
+
+
+def test_operations_are_ordered_by_kind_then_number_never_as_text() -> None:
+    shuffled = ["W2", "R10", "R2", "W1", "R1", "R9"]
+
+    assert OperationOrder.sort(shuffled) == ["R1", "R2", "R9", "R10", "W1", "W2"]

@@ -77,6 +77,9 @@ reported but not tuned at this level; level 4 compares bulk-load options.
 ## Caveats
 
 - Mac and Docker Desktop: the CPU is shared with the client and the OS.
+- Linux against Mac: compare ratios (MySQL ÷ MongoDB, before ÷ after), never milliseconds. The
+  Linux runs keep turbo and SMT off and pin each side to its cores, so their absolute times are
+  about twice the Mac's, with the same ratios.
 - One session only. Medians over 30 runs make the reads stable, but take differences under about
   10% as equal (the summary prints "same").
 - R4 and R7 have indexes in the catalog (groups 4 and 3) that are not kept. They are measured

@@ -340,7 +340,7 @@
       "description": "How long each step took, next to the last finished run of the same level.",
       "targets": [
         {
-          "expr": "label_replace(reldoc_level_step_seconds, \"run\", \"this run\", \"\", \"\") or label_replace(reldoc_level_step_expected_seconds, \"run\", \"last finished\", \"\", \"\")",
+          "expr": "sort_by_label(label_replace(reldoc_level_step_seconds, \"run\", \"this run\", \"\", \"\") or label_replace(reldoc_level_step_expected_seconds, \"run\", \"last finished\", \"\", \"\"), \"step\")",
           "legendFormat": "",
           "refId": "A",
           "format": "table",
@@ -359,16 +359,6 @@
             "columnField": "run",
             "rowField": "step",
             "valueField": "Value"
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "step\\run"
-              }
-            ]
           }
         },
         {
@@ -878,7 +868,7 @@
       "description": "How far each table is, in each database.",
       "targets": [
         {
-          "expr": "100 * sum by (target, table) (reldoc_load_rows_written_total) / sum by (target, table) (reldoc_load_rows_planned)",
+          "expr": "sort_by_label(100 * sum by (target, table) (reldoc_load_rows_written_total) / sum by (target, table) (reldoc_load_rows_planned), \"table\")",
           "legendFormat": "",
           "refId": "A",
           "format": "table",
@@ -897,16 +887,6 @@
             "columnField": "target",
             "rowField": "table",
             "valueField": "Value"
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "table\\target"
-              }
-            ]
           }
         },
         {
@@ -1101,7 +1081,7 @@
       "description": "Each read in both databases, before and after the indexes and improvements. Shorter is faster.",
       "targets": [
         {
-          "expr": "label_join(reldoc_last_call_seconds{kind=~\"R[0-9]+\"} * 1000, \"series\", \" \", \"target\", \"state\")",
+          "expr": "sort_by_label(label_join(reldoc_last_call_seconds{kind=~\"R[0-9]+\"} * 1000, \"series\", \" \", \"target\", \"state\"), \"kind\")",
           "legendFormat": "",
           "refId": "A",
           "format": "table",
@@ -1120,16 +1100,6 @@
             "columnField": "series",
             "rowField": "kind",
             "valueField": "Value"
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "kind\\series"
-              }
-            ]
           }
         },
         {
@@ -1690,7 +1660,7 @@
       "description": "Rows (MySQL) or documents (MongoDB) the engine read for the latest call, against what it returned. Far apart means a scan. Log scale.",
       "targets": [
         {
-          "expr": "label_join(label_replace(reldoc_rows_read{state=\"baseline\"}, \"what\", \"read\", \"\", \"\") or label_replace(reldoc_rows_returned{state=\"baseline\"}, \"what\", \"returned\", \"\", \"\"), \"series\", \" \", \"target\", \"what\")",
+          "expr": "sort_by_label(label_join(label_replace(reldoc_rows_read{state=\"baseline\"}, \"what\", \"read\", \"\", \"\") or label_replace(reldoc_rows_returned{state=\"baseline\"}, \"what\", \"returned\", \"\", \"\"), \"series\", \" \", \"target\", \"what\"), \"kind\")",
           "legendFormat": "",
           "refId": "A",
           "format": "table",
@@ -1709,16 +1679,6 @@
             "columnField": "series",
             "rowField": "kind",
             "valueField": "Value"
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "kind\\series"
-              }
-            ]
           }
         },
         {
@@ -1851,7 +1811,7 @@
       "description": "Rows (MySQL) or documents (MongoDB) the engine read for the latest call, against what it returned. Far apart means a scan. Log scale.",
       "targets": [
         {
-          "expr": "label_join(label_replace(reldoc_rows_read{state=\"optimized\"}, \"what\", \"read\", \"\", \"\") or label_replace(reldoc_rows_returned{state=\"optimized\"}, \"what\", \"returned\", \"\", \"\"), \"series\", \" \", \"target\", \"what\")",
+          "expr": "sort_by_label(label_join(label_replace(reldoc_rows_read{state=\"optimized\"}, \"what\", \"read\", \"\", \"\") or label_replace(reldoc_rows_returned{state=\"optimized\"}, \"what\", \"returned\", \"\", \"\"), \"series\", \" \", \"target\", \"what\"), \"kind\")",
           "legendFormat": "",
           "refId": "A",
           "format": "table",
@@ -1870,16 +1830,6 @@
             "columnField": "series",
             "rowField": "kind",
             "valueField": "Value"
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "kind\\series"
-              }
-            ]
           }
         },
         {

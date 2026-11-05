@@ -16,6 +16,7 @@ from reldoc.benchmark.scheduling.BalancedOrder import BalancedOrder
 from reldoc.benchmark.timing.dtos.QueryTimingOutcomeDto import QueryTimingOutcomeDto
 from reldoc.benchmark.timing.dtos.TimedCallDto import TimedCallDto
 from reldoc.benchmark.timing.dtos.TimingSummaryDto import TimingSummaryDto
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.benchmark.timing.TimedSteps import TimedSteps
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
@@ -154,4 +155,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
                     statistics.median(cpu) if cpu else None,
                 )
             )
-        return sorted(summaries, key=lambda s: (s.operation, Target.all().index(s.target)))
+        return sorted(
+            summaries,
+            key=lambda s: (OperationOrder.key(s.operation), Target.all().index(s.target)),
+        )

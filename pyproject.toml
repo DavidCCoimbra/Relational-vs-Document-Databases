@@ -47,6 +47,8 @@ packages = ["src/reldoc"]
 line-length = 100
 target-version = "py313"
 src = ["src", "tests"]
+# Runs, results and downloads, not code (and archives from a Mac can carry binary ._ files).
+extend-exclude = ["data"]
 
 [tool.ruff.lint]
 select = [

@@ -12,6 +12,7 @@ import numpy as np
 
 from reldoc.benchmark.summary.ReportReadings import ReportReadings
 from reldoc.benchmark.summary.ReportShelf import ReportShelf
+from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.framework.core.config.enums.Target import Target
 
 if TYPE_CHECKING:
@@ -56,7 +57,7 @@ class ResultsFigures:
         )
         if not before and not after:
             return None
-        operations = list(dict.fromkeys(op for state in (before, after) for op, _ in state))
+        operations = OperationOrder.sort([op for state in (before, after) for op, _ in state])
         series = [
             (f"{target.label} {label}", medians, target, alpha)
             for target in Target.all()

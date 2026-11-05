@@ -136,3 +136,17 @@ def test_the_answers_before_and_after_are_listed(tmp_path: Path) -> None:
 
     assert "Some answers DIFFER." in markdown
     assert "| R1    | same            | DIFFERENT      |" in markdown
+
+
+def test_r10_comes_after_r9_in_the_table(tmp_path: Path) -> None:
+    rows = [
+        {"operation": op, "target": t, "p50_ms": 1.0, "p95_ms": 1.0, "runs": 2}
+        for op in ("R1", "R10", "R2", "R9")
+        for t in ("mysql", "mongo")
+    ]
+    save(tmp_path, "2026_11_04_100000_time-100k.json", {"parameters": {}, "summary": rows})
+
+    markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
+
+    order = [line.split("|")[1].strip() for line in markdown.splitlines() if line.startswith("| R")]
+    assert order == ["R1", "R2", "R9", "R10"]
