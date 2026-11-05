@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, override
 import streamlit as st
 
 from reldoc.extras.ui.charts.ResultCharts import ResultCharts
+from reldoc.extras.ui.sessions.CodeArchive import CodeArchive
 from reldoc.extras.ui.views.abstracts.PageBase import PageBase
 
 if TYPE_CHECKING:
@@ -24,6 +25,7 @@ class ComparePage(PageBase):
             return
         st.markdown(f"**A**: `{session.name}` (the one chosen in the sidebar)")
         other = st.selectbox("**B**", others)
+        other_version = next(s.code_version for s in self._catalog.sessions() if s.name == other)
         a = self._reports(session.name).times()
         b = self._reports(other).times()
         if a.empty or b.empty:
@@ -51,3 +53,24 @@ class ComparePage(PageBase):
             width="stretch",
         )
         st.caption("On a laptop, differences under about 10% are run-to-run noise.")
+        self._code(session.code_version, other_version)
+
+    def _code(self, old: str, new: str) -> None:
+        st.subheader("What changed in the code")
+        if old == new:
+            st.info(f"Both sessions ran the same code ({old}).")
+            return
+        archive = CodeArchive(self._manifests_dir.parent / "code")
+        changes = archive.changes(old, new)
+        if not any(changes.values()):
+            st.info("The code archives of these versions are not in data/code.")
+            return
+        st.dataframe(
+            {kind: ", ".join(names) or "-" for kind, names in changes.items()},
+            width="stretch",
+        )
+        if changes["changed"]:
+            name = st.selectbox("Diff of", changes["changed"])
+            st.container(height=420).code(
+                archive.diff(old, new, name) or "(no text difference)", language="diff"
+            )

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import io
+import json
+import zipfile
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
@@ -17,6 +20,8 @@ class SessionReports:
     STATES: tuple[str, str] = ("before", "after")
 
     def __init__(self, manifests_dir: Path, session: str) -> None:
+        self._dir = manifests_dir
+        self._session = session
         self._shelf = ReportShelf(manifests_dir, session)
 
     def times(self) -> pd.DataFrame:
@@ -122,6 +127,34 @@ class SessionReports:
             for state, label in zip(self.STATES, ("baseline", "optimized"), strict=True)
             if (report := self._shelf.latest(f"*_plans-{label}-*.json")) is not None
         }
+
+    def machine(self) -> dict[str, Any]:
+        """Where the timing ran: the machine, the CPUs, and each engine's durability and cache."""
+        report = next(iter(self._by_state("*_time-*.json").values()), None)
+        if report is None:
+            return {}
+        engines = report.get("engines_before", {})
+        return {
+            **{f"machine · {k}": v for k, v in report.get("environment", {}).items()},
+            **{
+                f"{target} · {k}": v
+                for target, state in engines.items()
+                for k, v in state.items()
+                if k not in {"status", "cpu_usec"}
+            },
+        }
+
+    def archive(self) -> bytes:
+        """Every report of the session and its folder (steps, logs), as one ZIP."""
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(self._dir.glob("*.json")):
+                if json.loads(path.read_text(encoding="utf-8")).get("session") == self._session:
+                    archive.write(path, f"reports/{path.name}")
+            folder = self._dir / self._session
+            for path in sorted(folder.iterdir()) if folder.is_dir() else []:
+                archive.write(path, f"session/{path.name}")
+        return buffer.getvalue()
 
     def monitored(self) -> bool:
         return any(report.get("monitoring") for report in self._by_state("*_time-*.json").values())

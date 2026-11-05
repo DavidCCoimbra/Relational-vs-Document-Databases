@@ -7,8 +7,10 @@ import streamlit as st
 from reldoc.extras.ui.sessions.SessionCatalog import SessionCatalog
 from reldoc.extras.ui.views.AnswersPage import AnswersPage
 from reldoc.extras.ui.views.ComparePage import ComparePage
+from reldoc.extras.ui.views.HistoryPage import HistoryPage
 from reldoc.extras.ui.views.MeasurementsPage import MeasurementsPage
 from reldoc.extras.ui.views.OverviewPage import OverviewPage
+from reldoc.extras.ui.views.PlaygroundPage import PlaygroundPage
 from reldoc.extras.ui.views.RecordsPage import RecordsPage
 from reldoc.extras.ui.views.StepsPage import StepsPage
 from reldoc.extras.ui.views.TimesPage import TimesPage
@@ -30,7 +32,9 @@ class ResultsApp:
         VerifyPage,
         StepsPage,
         ComparePage,
+        HistoryPage,
         MeasurementsPage,
+        PlaygroundPage,
         RecordsPage,
     )
 

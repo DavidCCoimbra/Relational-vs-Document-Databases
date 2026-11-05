@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+import io
 import json
+import tarfile
+import zipfile
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from reldoc.extras.ui.playground.dtos.PlaygroundInputsDto import PlaygroundInputsDto
+from reldoc.extras.ui.playground.PlaygroundQueries import PlaygroundQueries
+from reldoc.extras.ui.playground.QuerySource import QuerySource
+from reldoc.extras.ui.sessions.CodeArchive import CodeArchive
 from reldoc.extras.ui.sessions.SessionCatalog import SessionCatalog
 from reldoc.extras.ui.sessions.SessionReports import SessionReports
 
@@ -133,3 +141,50 @@ def test_the_app_opens_on_the_newest_session(
     chosen = app.sidebar.selectbox[0].value
     assert chosen is not None
     assert chosen.name == OTHER
+
+
+def test_the_code_of_two_versions_says_what_changed(tmp_path: Path) -> None:
+    for version, files in (
+        ("aaa", {"a.py": "x = 1\n", "gone.py": ""}),
+        ("bbb", {"a.py": "x = 2\n", "new.py": ""}),
+    ):
+        source = tmp_path / version
+        source.mkdir()
+        for name, text in files.items():
+            (source / name).write_text(text, encoding="utf-8")
+        with tarfile.open(tmp_path / f"2026_11_04_000000_{version}.tar.gz", "w:gz") as archive:
+            for name in files:
+                archive.add(source / name, f"./{name}")
+    code = CodeArchive(tmp_path)
+
+    assert code.changes("aaa", "bbb") == {
+        "changed": ["a.py"],
+        "added": ["new.py"],
+        "removed": ["gone.py"],
+    }
+    assert "-x = 1\n+x = 2" in code.diff("aaa", "bbb", "a.py")
+
+
+def test_a_session_downloads_with_its_reports_and_logs_only(manifests: Path) -> None:
+    archive = zipfile.ZipFile(io.BytesIO(SessionReports(manifests, SESSION).archive()))
+
+    names = archive.namelist()
+    assert "session/progress.log" in names
+    assert "reports/2026_11_04_220700_time-100k.json" in names
+    assert "reports/2026_11_04_230100_time-100k.json" not in names, "another session's report"
+
+
+@pytest.mark.parametrize("operation", list(PlaygroundQueries.TITLES))
+def test_each_playground_query_asks_the_store_what_the_timing_asks(operation: str) -> None:
+    store = MagicMock()
+
+    PlaygroundQueries.call(operation)(store, PlaygroundInputsDto())
+
+    assert [c[0] for c in store.method_calls] == [QuerySource.METHODS[operation]]
+
+
+def test_every_operation_shows_the_code_of_both_stores() -> None:
+    for operation in QuerySource.METHODS:
+        mysql, mongo = QuerySource.of(operation)
+        assert f"def {QuerySource.METHODS[operation]}" in mysql
+        assert f"def {QuerySource.METHODS[operation]}" in mongo

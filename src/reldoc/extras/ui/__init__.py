@@ -12,4 +12,5 @@ shown in class, without changing how anything is measured.
 - `views/`: one page per question (not `pages/`: Streamlit would load that folder by itself).
 - `charts/`: the charts, in the same colours everywhere.
 - `records/`: a movie and a user, as each database stores them.
+- `playground/`: any read, run now in both databases, with what each received and planned.
 """

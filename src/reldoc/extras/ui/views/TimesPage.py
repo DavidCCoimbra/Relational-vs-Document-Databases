@@ -7,6 +7,7 @@ import streamlit as st
 
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
 from reldoc.extras.ui.charts.ResultCharts import ResultCharts
+from reldoc.extras.ui.playground.QuerySource import QuerySource
 from reldoc.extras.ui.views.abstracts.PageBase import PageBase
 
 if TYPE_CHECKING:
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
 class TimesPage(PageBase):
     title: ClassVar[str] = "Query times"
     icon: ClassVar[str] = ":material/timer:"
+    NOISY: ClassVar[float] = 1.5
 
     @override
     def render(self, session: SessionDto) -> None:
@@ -57,6 +59,35 @@ class TimesPage(PageBase):
         )
         st.subheader("Before and after, side by side")
         st.dataframe(self._table(times, statistic), hide_index=True, width="stretch")
+        st.subheader("Stability")
+        st.caption(
+            f"p95 against the median: above {self.NOISY:.1f}x, a few slow calls pull the tail;"
+            " read that operation's numbers with care."
+        )
+        stability = times.assign(spread=(times["p95_ms"] / times["p50_ms"]).round(2))
+        stability["noisy"] = stability["spread"] > self.NOISY
+        st.dataframe(
+            stability[["operation", "series", "p50_ms", "p95_ms", "spread", "noisy", "runs"]],
+            hide_index=True,
+            width="stretch",
+        )
+        st.download_button(
+            "Download these times as CSV",
+            times.drop(columns="series").to_csv(index=False),
+            file_name=f"{session.name}-times.csv",
+            mime="text/csv",
+        )
+        st.subheader("The code behind each operation")
+        operation = st.selectbox("Operation", list(QuerySource.METHODS))
+        mysql_code, mongo_code = QuerySource.of(operation)
+        left, right = st.columns(2)
+        left.markdown("**MySQL**")
+        left.container(height=420).code(mysql_code, language="python")
+        right.markdown("**MongoDB**")
+        right.container(height=420).code(mongo_code, language="python")
+        st.caption(
+            "To see the exact SQL and MongoDB command, and each plan, run it in the Playground."
+        )
         work = reports.work()
         if not work.empty:
             st.subheader("Rows read against rows returned (median per call)")

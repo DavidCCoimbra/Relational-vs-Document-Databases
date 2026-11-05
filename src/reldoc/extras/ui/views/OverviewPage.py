@@ -35,6 +35,22 @@ class OverviewPage(PageBase):
         cards[3].metric("Same answers", f"{sum(same)} of {len(same)}" if same else "-")
         if session.monitoring:
             st.warning("Measured with monitoring on: not an official result.")
+        st.download_button(
+            "Download this session (reports, steps, logs) as ZIP",
+            reports.archive(),
+            file_name=f"{session.name}.zip",
+            mime="application/zip",
+        )
+        machine = reports.machine()
+        if machine:
+            with st.expander("Where it ran: the machine and each engine's settings"):
+                st.dataframe(
+                    pd.DataFrame(
+                        {"setting": list(machine), "value": [str(v) for v in machine.values()]}
+                    ),
+                    hide_index=True,
+                    width="stretch",
+                )
         st.subheader("Every session")
         table = pd.DataFrame(
             [

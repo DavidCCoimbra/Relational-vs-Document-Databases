@@ -52,8 +52,10 @@ A level runs many commands in order, as one **session**, and leaves the results 
 
 `make ui` opens every session in a browser app at http://localhost:8501 (`make ui-down` stops
 it): query times before and after, the answers side by side, verify and the load, each step's
-log, two sessions compared, the level 2 measurements, and a movie and a user read live from both
-databases. `make summary` and `make figures` rebuild the readable results at any time. Both take
+log, two sessions compared (with what changed in the code), one query across sessions, the level 2
+measurements, a playground that runs any read with your inputs in both databases (with the exact
+SQL and MongoDB command each received, and its plan), and a movie and a user read live from both
+databases. Each session downloads as a ZIP, and its times as CSV. `make summary` and `make figures` rebuild the readable results at any time. Both take
 `ARGS="--session <name>"` to pick another session and `--out <path>` to choose where to write.
 
 ## Start, stop, clean
