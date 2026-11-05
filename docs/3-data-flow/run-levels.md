@@ -107,6 +107,11 @@ it skips the levels that finished and resumes the one that did not, from its own
 stops after level 5 without closing the campaign, so a later `make level-full` goes on with
 level 6. Levels 3 to 6 need the Linux machine, so on a Mac it stops after level 2.
 
+Every level that times the queries times them twice in the same session, apart (level 0 does not),
+and the summary's "Repeated timings" section compares the two medians and marks any that moved more
+than 10%. From level 2 up each timing takes 100 measured runs instead of 30 (30 at 10M and full rows
+in level 6, where the baseline R10 alone would take hours).
+
 Every level checks the answers: levels 1 and 2 run `answers` before and after optimizing, and the
 fair method of levels 3 and 6 does too, once per data level in level 6.
 

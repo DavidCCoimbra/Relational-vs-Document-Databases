@@ -150,3 +150,21 @@ def test_r10_comes_after_r9_in_the_table(tmp_path: Path) -> None:
 
     order = [line.split("|")[1].strip() for line in markdown.splitlines() if line.startswith("| R")]
     assert order == ["R1", "R2", "R9", "R10"]
+
+
+def test_a_timing_measured_twice_says_whether_it_repeated(tmp_path: Path) -> None:
+    def report(r9: float) -> dict[str, object]:
+        rows = [
+            {"operation": "R9", "target": t, "p50_ms": ms, "p95_ms": ms, "runs": 2}
+            for t, ms in (("mysql", r9), ("mongo", 100.0))
+        ]
+        return {"level": "100k", "parameters": {}, "summary": rows}
+
+    save(tmp_path, "2026_11_04_100000_time-100k.json", report(20.0))
+    save(tmp_path, "2026_11_04_110000_time-100k.json", report(30.0))
+
+    markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
+
+    assert "## Repeated timings" in markdown
+    assert "1 of 2 medians moved more than 10%" in markdown
+    assert "+50.0%" in markdown

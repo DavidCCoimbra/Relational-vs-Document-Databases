@@ -10,8 +10,8 @@ WRITES="--clients 1 8 --read-share 0 --duration 30 --blocks 4"
 # Level 2's measurements with method: a quiet machine checked first, every load settled before it
 # is measured, more blocks for the writes, the database's CPU with each call, the final design on
 # pinned cores. Also the body of level 6, once per data level (PREFIX keeps their steps apart).
-fair_method() { # fair_method [PREFIX]
-  local p="${1:-}"
+fair_method() { # fair_method [PREFIX] [TIME_RUNS]: each time measured twice, apart
+  local p="${1:-}" runs="${2-$LONG_RUNS}"
   use_thresholds "${RELDOC_LEVEL:-100k}"
 
   step "${p}10-rebuild-baseline" make rebuild
@@ -20,9 +20,10 @@ fair_method() { # fair_method [PREFIX]
   step "${p}13-plans-baseline" make plans ARGS="--label baseline"
   step "${p}14-settle-baseline" make settle
   step "${p}15-answers-baseline" make answers ARGS="--out $RESULTS-${p}answers.md"
-  step "${p}16-time-baseline" make time ARGS="--detailed"
+  step "${p}16-time-baseline" make time ARGS="--detailed $runs"
   step "${p}17-concurrency-baseline" make bench-concurrency
   step "${p}18-lost-update" make lost-update
+  step "${p}16-time-baseline-again" make time ARGS="--detailed $runs"
   step "${p}19-verify" make verify
 
   step "${p}20-indexes" make bench-indexes
@@ -37,8 +38,9 @@ fair_method() { # fair_method [PREFIX]
   step "${p}43-plans-optimized" make plans ARGS="--label optimized --optimized"
   step "${p}44-settle-optimized" make settle ARGS="--optimized"
   step "${p}45-answers-optimized" make answers ARGS="--optimized --out $RESULTS-${p}answers-optimized.md"
-  step "${p}46-time-optimized" make time ARGS="--optimized --detailed"
+  step "${p}46-time-optimized" make time ARGS="--optimized --detailed $runs"
   step "${p}47-concurrency-2-cores" on_cores 2 make bench-concurrency ARGS="--optimized --blocks 4"
+  step "${p}46-time-optimized-again" make time ARGS="--optimized --detailed $runs"
   step "${p}49-verify" make verify
 }
 
@@ -95,8 +97,9 @@ level_5() {
   local seed=(env RELDOC_SAMPLE_SEED=7)
   step 10-seed-rebuild "${seed[@]}" make rebuild-optimized
   step 11-seed-settle "${seed[@]}" make settle ARGS="--optimized"
-  step 12-seed-time "${seed[@]}" make time ARGS="--optimized --detailed"
+  step 12-seed-time "${seed[@]}" make time ARGS="--optimized --detailed $LONG_RUNS"
   step 13-seed-concurrency on_cores 2 "${seed[@]}" make bench-concurrency ARGS="--optimized --blocks 4"
+  step 12-seed-time-again "${seed[@]}" make time ARGS="--optimized --detailed $LONG_RUNS"
 
   step 20-drift-rebuild make rebuild
   step 21-drift-preflight make preflight
@@ -140,7 +143,13 @@ level_6() {
     export RELDOC_LEVEL="$data"
     step "${data}-01-rebuild-for-thresholds" make rebuild
     step "${data}-02-thresholds" make bench-thresholds ARGS="--skip-parse"
-    fair_method "${data}-"
+    # 100 runs of the baseline R10 at 10M or full rows would take hours; the default 30 there,
+    # unless RUNS asks for a number.
+    if [[ "$data" == 1m || -n "${RUNS:-}" ]]; then
+      fair_method "${data}-"
+    else
+      fair_method "${data}-" ""
+    fi
     if [[ "$data" != 1m ]]; then
       step "${data}-50-concurrency-4-cores" on_cores 4 make bench-concurrency ARGS="--optimized --blocks 4"
       step "${data}-51-back-to-2-cores" on_cores 2 docker compose up --detach --wait mysql mongo

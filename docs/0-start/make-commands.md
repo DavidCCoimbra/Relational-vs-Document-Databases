@@ -50,6 +50,7 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | Variable | Effect |
 |---|---|
 | `FRESH=1` | starts a new session even if the last one stopped halfway (by default it resumes it) |
+| `RUNS=N` | the measured runs of every timing in the level (even number); default 10 in level 0, 30 in level 1, 100 from level 2 |
 | `MONITORING=1` | levels 1 and 2 only: starts Grafana at http://localhost:3000 to watch the run; the results are marked "not official" |
 
 `make ui` opens every session in a browser app at http://localhost:8501 (`make ui-down` stops

@@ -24,28 +24,28 @@ help-all: ##! Every command, by section
 ##@ Run, in order: every run is a new session; one that stopped halfway resumes (FRESH=1 starts over)
 
 level-0: ##! The assignment, fastest (~4 min): build, verify, time reads and writes, optimize, again
-	FRESH=$(FRESH) bash scripts/run.sh 0 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 0 $(if $(MONITORING),--monitoring)
 
 level-1: ##! Class, minutes: build, verify, compare answers, time every query and write, optimize, again (MONITORING=1 to watch)
-	FRESH=$(FRESH) bash scripts/run.sh 1 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 1 $(if $(MONITORING),--monitoring)
 
 level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after (MONITORING=1 to watch)
-	FRESH=$(FRESH) bash scripts/run.sh 2 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 2 $(if $(MONITORING),--monitoring)
 
 level-3: ##! Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update
-	FRESH=$(FRESH) bash scripts/run.sh 3 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 3 $(if $(MONITORING),--monitoring)
 
 level-4: ##! Each engine at its best, Linux: batch sizes, parallel and bulk loads, index builds
-	FRESH=$(FRESH) bash scripts/run.sh 4 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 4 $(if $(MONITORING),--monitoring)
 
 level-5: ##! Robustness, Linux: another sample seed, drift and cold cache, durability, cores, network
-	FRESH=$(FRESH) bash scripts/run.sh 5 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 5 $(if $(MONITORING),--monitoring)
 
 level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
-	FRESH=$(FRESH) bash scripts/run.sh 6 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 6 $(if $(MONITORING),--monitoring)
 
 level-full: ##! Every level, 1 to 6, one after the other (MAX=5 stops at 5; 3 to 6 need Linux); resumes
-	FRESH=$(FRESH) MAX=$(MAX) bash scripts/run_full.sh
+	FRESH=$(FRESH) MAX=$(MAX) RUNS=$(RUNS) bash scripts/run_full.sh
 
 summary: ##! The latest results as tables, also saved as Markdown in data/results
 	$(BENCH) reldoc summary $(ARGS)

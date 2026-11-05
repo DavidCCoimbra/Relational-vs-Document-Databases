@@ -83,6 +83,23 @@ RESULTS="data/results/$SESSION_NAME"
 # and write before and after the indexes. Ten measured runs instead of 30 (the baseline R10 in
 # MySQL takes seconds a call), no answers check and no figures: about half of level 1.
 QUICK_RUNS="--runs 10 --warmup 1"
+# From level 2 up, the time of each query is measured over more runs, and every level that times
+# the queries times them again later in the same session: the summary compares the two medians
+# and marks any that moved more than 10%, so a number is only trusted once it repeats.
+LONG_RUNS="--runs 100 --warmup 5"
+# RUNS=N (make level-N RUNS=N, make level-full RUNS=N) sets the measured runs of every timing in
+# the level instead; balanced alternation needs an even number.
+LEVEL1_RUNS=""
+if [[ -n "${RUNS:-}" ]]; then
+  [[ "$RUNS" =~ ^[0-9]+$ ]] && ((RUNS > 0 && RUNS % 2 == 0)) || {
+    echo "RUNS must be an even number above 0, got '$RUNS'"
+    exit 1
+  }
+  QUICK_RUNS="--runs $RUNS --warmup 1"
+  LONG_RUNS="--runs $RUNS --warmup 5"
+  LEVEL1_RUNS=" --runs $RUNS"
+fi
+export RUNS
 
 level_0() {
   step 01-rebuild make rebuild
@@ -94,10 +111,12 @@ level_0() {
 level_1() {
   step 01-rebuild make rebuild
   step 02-answers make answers ARGS="--out $RESULTS-answers.md"
-  step 03-time make time ARGS="$DETAIL"
+  step 03-time make time ARGS="$LEVEL1_RUNS$DETAIL"
+  step 03-time-again make time ARGS="$LEVEL1_RUNS$DETAIL"
   step 04-optimize make optimize
   step 05-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
-  step 06-time-optimized make time ARGS="--optimized$DETAIL"
+  step 06-time-optimized make time ARGS="--optimized$LEVEL1_RUNS$DETAIL"
+  step 06-time-optimized-again make time ARGS="--optimized$LEVEL1_RUNS$DETAIL"
 }
 
 level_2() {
@@ -108,8 +127,9 @@ level_2() {
   step 10-storage-baseline make storage ARGS="--label baseline"
   step 11-plans-baseline make plans ARGS="--label baseline"
   step 12-answers-baseline make answers ARGS="--out $RESULTS-answers.md"
-  step 13-time-baseline make time ARGS="$DETAIL"
+  step 13-time-baseline make time ARGS="$LONG_RUNS$DETAIL"
   step 14-concurrency-baseline make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY"
+  step 13-time-baseline-again make time ARGS="$LONG_RUNS$DETAIL"
 
   step 20-indexes make bench-indexes
   step 21-indexes-writes make bench-indexes ARGS="--read-share 0"
@@ -120,8 +140,9 @@ level_2() {
   step 31-storage-optimized make storage ARGS="--label optimized"
   step 32-plans-optimized make plans ARGS="--label optimized --optimized"
   step 33-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
-  step 34-time-optimized make time ARGS="--optimized$DETAIL"
+  step 34-time-optimized make time ARGS="--optimized $LONG_RUNS$DETAIL"
   step 35-concurrency-optimized make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY --optimized"
+  step 34-time-optimized-again make time ARGS="--optimized $LONG_RUNS$DETAIL"
   step 40-verify make verify
 }
 

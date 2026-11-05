@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import statistics
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
 from reldoc.benchmark.summary.ReportReadings import ReportReadings
@@ -17,6 +17,9 @@ type Cells = list[str]
 
 
 class ResultsSummary:
+    REPEATS: ClassVar[int] = 2
+    REPEAT_TOLERANCE_PCT: ClassVar[int] = 10
+
     def __init__(self, shelf: ReportShelf) -> None:
         self._shelf = shelf
 
@@ -26,6 +29,7 @@ class ResultsSummary:
             self._verification(),
             self._answers(),
             self._times(),
+            self._repeats(),
             self._storage(),
             self._concurrency(),
             self._states("indexes", "Index groups, one at a time"),
@@ -117,6 +121,53 @@ class ResultsSummary:
         note = " Measured with monitoring on: not an official result." if watched else ""
         return (
             f"## Time of each query and write\n\nMedian in ms, one call at a time.{note}\n\n{table}"
+        )
+
+    def _repeats(self) -> str | None:
+        """Each time measured more than once in the session, first against last."""
+        groups: dict[tuple[str, str], list[Report]] = {}
+        for report in self._shelf.all("*_time-*.json"):
+            state = "after" if ReportShelf.optimized(report) else "before"
+            groups.setdefault((str(report.get("level", "")), state), []).append(report)
+        rows: list[Cells] = []
+        moved = 0
+        for (level, state), reports in groups.items():
+            if len(reports) < self.REPEATS:
+                continue
+            first = ReportReadings.time_medians(reports[0])
+            last = ReportReadings.time_medians(reports[-1])
+            for operation in OperationOrder.sort([op for op, _ in first]):
+                for target in Target.all():
+                    old, new = first.get((operation, target)), last.get((operation, target))
+                    if old is None or new is None or old <= 0:
+                        continue
+                    change = 100 * (new - old) / old
+                    flag = "MOVED" if abs(change) > self.REPEAT_TOLERANCE_PCT else "steady"
+                    moved += flag == "MOVED"
+                    rows.append(
+                        [
+                            level,
+                            state,
+                            operation,
+                            target.label,
+                            MarkdownTable.number(old),
+                            MarkdownTable.number(new),
+                            f"{change:+.1f}%",
+                            flag,
+                        ]
+                    )
+        if not rows:
+            return None
+        header = ["Data", "State", "Operation", "Database", "First", "Again", "Change", "Result"]
+        verdict = (
+            f"{moved} of {len(rows)} medians moved more than {self.REPEAT_TOLERANCE_PCT}%:"
+            " read those numbers with care."
+            if moved
+            else f"Every median repeated within {self.REPEAT_TOLERANCE_PCT}%."
+        )
+        return (
+            "## Repeated timings\n\nThe same timing, measured again later in the session"
+            f" (median, ms). {verdict}\n\n{MarkdownTable.of(header, rows)}"
         )
 
     def _storage(self) -> str | None:

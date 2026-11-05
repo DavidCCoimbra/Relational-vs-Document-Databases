@@ -28,6 +28,19 @@ class ReportShelf:
                 return report
         return None
 
+    def all(self, pattern: str, accept: Callable[[Report], bool] = lambda _: True) -> list[Report]:
+        """Every succeeded report of the session that matches, oldest first."""
+        found = []
+        for path in sorted(self._directory.glob(pattern), key=lambda p: p.name):
+            report: Report = json.loads(path.read_text(encoding="utf-8"))
+            if (
+                report.get("status", "succeeded") == "succeeded"
+                and (not self.session or report.get("session") == self.session)
+                and accept(report)
+            ):
+                found.append(report)
+        return found
+
     def _newest_session(self) -> str:
         for path in sorted(self._directory.glob("*.json"), key=lambda p: p.name, reverse=True):
             session = json.loads(path.read_text(encoding="utf-8")).get("session")
