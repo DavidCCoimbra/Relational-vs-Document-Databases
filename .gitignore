@@ -11,6 +11,9 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+.junie/
+.playwright-mcp/
+
 
 # Environment and secrets
 .env
