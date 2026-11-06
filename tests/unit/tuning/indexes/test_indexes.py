@@ -112,3 +112,19 @@ def test_the_movie_page_group_is_only_for_mysql() -> None:
 
     assert [index.table for index in group.mysql] == ["cast_credits", "crew_credits"]
     assert group.mongo == ()
+
+
+def test_no_catalog_index_can_take_over_a_foreign_keys_own_index() -> None:
+    """MySQL drops the index it made for a foreign key when another index starts with the same
+    column, and then that other index can never be dropped. So such a column needs its own."""
+    for group in IndexCatalog.GROUPS:
+        for index in group.mysql:
+            table = MySQLSchema.table(index.table)
+            first = index.columns.split(",")[0].split()[0]
+            in_foreign_key = any(fk.parent.name == first for fk in table.foreign_keys)
+            own_index = any(
+                [column.name for column in schema_index.columns] == [first]
+                for schema_index in table.indexes
+            )
+            primary = [column.name for column in table.primary_key.columns][:1] == [first]
+            assert not in_foreign_key or own_index or primary, f"{index.name}: {table.name}.{first}"
