@@ -4,13 +4,15 @@ Everything in this project starts with `make <command>` in a terminal at the pro
 `make` reads the [`Makefile`](../../Makefile): each command is a short recipe of Docker and
 Python calls, so you never need to type those yourself.
 
-`make` or `make help` lists the essential commands; `make help-all` lists all of them.
+The root Makefile is short. The targets live in [`make/`](../../make/), one file per area:
+`setup.mk`, `data.mk`, `run.mk`, `measure.mk`, `quality.mk`, `report.mk` and `extras.mk`.
+`make` or `make help` lists the essential commands; `make help-all` lists all of them, by area.
 
 ## How a command reaches the code
 
 ```mermaid
 flowchart LR
-    IN(["you: make time ARGS=--optimized"]):::entry --> MK[Makefile recipe]
+    IN(["you: make time ARGS=--optimized"]):::entry --> MK["make/*.mk recipe"]
     MK --> DC["docker compose run --rm bench"]
     DC --> CLI["reldoc time --optimized<br/>(inside the bench container)"]
     CLI --> DB[(MySQL and MongoDB)]
@@ -32,8 +34,8 @@ flowchart LR
 | 2 | `make install` | installs the Python dependencies on the host (for `make check` and the editor) |
 | 3 | `make data` | downloads the movies and the world cities from Kaggle, then checks their hashes; needs a Kaggle token (see "Getting the data" in the README) |
 | 4 | `make build` | builds the `bench` image |
-| 5 | `make level-0` | only what the assignment asks: rebuild and verify, then the time of every read and write before and after optimizing, 10 runs each, no answers check or figures | ~4 min |
-| `make level-1` | runs the whole class demo (see below) |
+| 5 | `make level-0` | only what the assignment asks: rebuild and verify, then the time of every read and write before and after optimizing, 10 runs each, no answers check; about 4 min |
+| 6 | `make level-1` | runs the whole class demo (see below) |
 
 ## Run a level: the recommended way
 
@@ -86,10 +88,10 @@ The ETL itself (`reldoc etl`) also takes `--parallel N` (4 workers if N is omitt
 
 | Command | What it does | `ARGS` flags |
 |---|---|---|
-| `make answers` | runs R1–R9 once in each database and compares the results; fails if any differ | `--optimized`, `--out <file.md>` |
+| `make answers` | runs R1–R10 once in each database and compares the results; fails if any differ | `--optimized`, `--out <file.md>` |
 | `make time` | the time of each query and write, one call at a time | `--optimized`, `--runs N` (even, default 30), `--warmup N` (default 3), `--detailed` (database CPU and rows per call) |
 | `make optimize` | puts the final indexes and improvements in place | `--off` goes back to the baseline |
-| `make plans` | saves the execution plans of R1–R9 | `--label baseline`, `--optimized` |
+| `make plans` | saves the execution plans of R1–R10 | `--label baseline`, `--optimized` |
 | `make storage` | saves the size of data and indexes | `--label baseline` |
 | `make bench-concurrency` | many clients at once against both databases | `--clients 1 4 16`, `--duration S`, `--blocks N` (even), `--pause S`, `--read-share 0` (writes only), `--optimized` |
 | `make bench-indexes` | the same workload with each index group alone | `--groups 1 2`, plus the flags above and `--warmup S`, `--catalog-writes N` |
@@ -108,6 +110,12 @@ only exists after optimizing.
 | `make check` | format check, lint, strict types, import rules and the unit tests; run it before every commit |
 | `make coverage` | the unit tests with the lines they do not reach |
 | `make test-integration` | the tests that need the databases up (`make up` first) |
+
+## Report
+
+| Command | What it does |
+|---|---|
+| `make paper` | compiles [`report/report.tex`](../../report/report.tex) to `report/report.pdf`, in a TeX Live container |
 
 ## Extras
 

@@ -42,10 +42,9 @@ Code: [`src/reldoc/console/`](../../src/reldoc/console/),
 | | `storage` | data and index sizes |
 | | `bench-concurrency` | concurrent clients |
 | | `bench-indexes`, `bench-improvements` | one index group or improvement at a time |
-| | `summary`, `figures` | the results of a session as Markdown and charts |
-| [tuning](../../src/reldoc/console/tuning/) | `indexes` | leave exactly these index groups |
-| | `optimize` | apply (or `--off` remove) the final design |
-| | `plans` | save the execution plans of R1 to R9 |
+| | `summary` | the results of a session as Markdown |
+| [tuning](../../src/reldoc/console/tuning/) | `optimize` | apply (or `--off` remove) the final design |
+| | `plans` | save the execution plans of R1 to R10 |
 
 The extras (`preflight`, `bench-ingest`, `settle`, `lost-update`) live in
 [`reldoc.extras.console`](../../src/reldoc/extras/console/). They are registered in the same
@@ -69,7 +68,7 @@ flowchart LR
 - `src/`, `tests/` and `data/` are mounted into the container. A code change takes effect on the
   next command, without `make build`. Rebuild only when the dependencies change.
 - The container gets its settings from `.env`, plus the variables in the `bench` service of
-  [`compose.yaml`](../../compose.yaml): the level, the seeds, the session, the code version and
+  [`compose.yaml`](../../compose.yaml): the seeds, the session, the code version and
   the database CPUs. The batch sizes are fixed in `AppSettings`.
 
 ## Design choices and why

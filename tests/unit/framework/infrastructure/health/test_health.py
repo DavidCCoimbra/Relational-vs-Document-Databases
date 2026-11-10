@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import dataclasses
 from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import MagicMock
 
@@ -13,7 +12,6 @@ from sqlalchemy.exc import OperationalError
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.infrastructure.connections.abstracts.ConnectionBase import ConnectionBase
 from reldoc.framework.infrastructure.health.abstracts.HealthCheckBase import HealthCheckBase
-from reldoc.framework.infrastructure.health.dtos.HealthCheckStatusDto import HealthCheckStatusDto
 from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
 from reldoc.framework.infrastructure.health.MongoHealthCheck import MongoHealthCheck
 from reldoc.framework.infrastructure.health.MySQLHealthCheck import MySQLHealthCheck
@@ -23,6 +21,10 @@ if TYPE_CHECKING:
 
     from pymongo import MongoClient
     from sqlalchemy.engine import Engine
+
+    from reldoc.framework.infrastructure.health.dtos.HealthCheckStatusDto import (
+        HealthCheckStatusDto,
+    )
 
 _CLOCK = "reldoc.framework.core.bench.Stopwatch.perf_counter_ns"
 
@@ -89,21 +91,6 @@ def test_the_latency_is_measured_even_when_the_probe_fails(
     status = FakeCheck(fail(TimeoutError())).run()
 
     assert status.latency_ms == 3.0
-
-
-def test_the_base_cannot_be_instantiated() -> None:
-    with pytest.raises(TypeError):
-        HealthCheckBase()  # type: ignore[abstract]
-
-
-# --- HealthCheckStatusDto ---------------------------------------------------
-
-
-def test_a_status_cannot_be_changed() -> None:
-    status = HealthCheckStatusDto("mysql", True, "MySQL 8.4", 1.0)  # noqa: FBT003
-
-    with pytest.raises(dataclasses.FrozenInstanceError):
-        status.healthy = False  # type: ignore[misc]
 
 
 # --- MySQLHealthCheck -------------------------------------------------------

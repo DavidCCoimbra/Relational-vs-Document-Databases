@@ -24,7 +24,7 @@ SESSION_PREFIX="level-$LEVEL_NUMBER"
 source scripts/lib/measure.sh
 # On Linux every level pins the databases and the client to their own cores, the
 # class levels included: unpinned, the databases can land on slower cores (E-cores on a hybrid
-# CPU) and the numbers change from run to run. A Mac's Docker runs in a VM; nothing to pin there.
+# CPU) and the numbers change from run to run. Not on Linux, nothing is pinned.
 if [[ "$(uname -s)" == Linux ]]; then
   source scripts/extras/lib/linux.sh
 fi

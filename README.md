@@ -2,7 +2,7 @@
 
 A comparative study of MySQL and MongoDB with the same data: TMDB movies and credits, MovieLens
 ratings (sampled to 100,000) and GeoNames cities (to place each user). Both databases are built,
-loaded, verified as equivalent, queried (R1 to R9) and written to (W1 to W4), then measured
+loaded, verified as equivalent, queried (R1 to R10) and written to (W1 to W4), then measured
 before and after the indexes and improvements chosen for each.
 
 This page shows how to run it. [`docs/`](docs/README.md) explains the domain, the architecture,
@@ -46,7 +46,7 @@ Docker Desktop.
 
 ## How to run
 
-Five levels, from what the class needs to the research campaign. Each runs on its own, and every
+Six levels (0 to 5), from what the class needs to the research campaign. Each runs on its own, and every
 run is a new session kept as history. A run that stopped halfway is continued by the next one,
 from the step where it stopped; `FRESH=1` starts over instead. Every report lands in
 `data/manifests/`, and each level keeps its progress and the log of every step in its session
@@ -54,6 +54,7 @@ folder there.
 
 | Level | Command | Question it answers | Time | Machine |
 |---|---|---|---|---|
+| 0. Quick | `make level-0` | Just what the assignment asks: verify, then the time of each query and write before and after optimizing, 10 runs each | about 4 min | any |
 | 1. Class | `make level-1` | Does it work, and what does each query and write cost, before and after optimizing? | minutes | any |
 | 2. Assignment | `make level-2` | Everything the assignment asks: plans, storage, concurrency and the cost of indexes on writes, before and after | about 1 h | any |
 | 3. Fair method | `make level-3` | Are the numbers trustworthy? Level 2 with a quiet machine, settled loads, more blocks, the database's CPU | about 3 h | Linux |
@@ -73,7 +74,7 @@ Every level ends with its results in `data/results/`:
 - `<session>.md` holds the tables, side by side: the load times, the equivalence checks, the time of
   each query and write before and after optimizing (with how much faster), storage,
   concurrency, and the index and improvement states. It is also printed when the level ends.
-- `<session>-answers.md` and `<session>-answers-optimized.md` hold what each query (R1 to R9)
+- `<session>-answers.md` and `<session>-answers-optimized.md` hold what each query (R1 to R10)
   returned in each database, side by side when they differ, before and after optimizing. A
   level stops if any answer differs: a time only counts if both answered the same.
 

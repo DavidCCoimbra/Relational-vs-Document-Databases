@@ -55,7 +55,7 @@ Each level ends with:
   - storage, concurrency, and the index and improvement states.
 
   It says which session it read.
-- **`<session>-answers.md`** and **`<session>-answers-optimized.md`**: what R1–R9 returned in each
+- **`<session>-answers.md`** and **`<session>-answers-optimized.md`**: what R1–R10 returned in each
   database ([`AnswersMarkdown`](../../src/reldoc/benchmark/answers/AnswersMarkdown.py)). When both
   agree, the answer is shown once; when they differ, MySQL and MongoDB are shown side by side. A
   level stops if any answer differs.
@@ -74,6 +74,6 @@ How a session is chosen ([`ReportShelf`](../../src/reldoc/benchmark/summary/Repo
 
 ## Cleaning up
 
-`make clean` deletes `data/manifests/*`, `data/results/*`, `data/code/*` and `logs/*`. It keeps
+`make clean` deletes `data/manifests/*`, `data/results/*` and `data/code/*`. It keeps
 the CSVs and the Parquet: the Parquet is rebuilt by every `make rebuild`, and the CSVs are the
 checked input.

@@ -14,7 +14,7 @@ below; the rest of the written assignment still counts.
 |---|---|---|
 | A dataset of **100,000 rows** (the ratings) | [`DataLevel.BASE`](../../src/reldoc/framework/core/config/enums/DataLevel.py) sets the target; the clean gate's `RowCountCheck` stops the ETL if the count is wrong ([`PipelineFactory`](../../src/reldoc/ingestion/pipeline/PipelineFactory.py)) | `make rebuild` |
 | An **ETL that works**, with no timing required | [`PipelineFactory`](../../src/reldoc/ingestion/pipeline/PipelineFactory.py) builds it; [`Pipeline`](../../src/reldoc/framework/etl/pipeline/Pipeline.py) runs it | `make rebuild`, see [pipeline](../3-data-flow/pipeline.md) |
-| **Timings of the R and W queries** in both databases | [`QueryTimingMeasurement`](../../src/reldoc/benchmark/timing/QueryTimingMeasurement.py): R1–R9 from [`PlannedOperations`](../../src/reldoc/tuning/plans/PlannedOperations.py), W1–W4 from [`TimedSteps`](../../src/reldoc/benchmark/timing/TimedSteps.py) | `make time`, `make time ARGS=--optimized` |
+| **Timings of the R and W queries** in both databases | [`QueryTimingMeasurement`](../../src/reldoc/benchmark/timing/QueryTimingMeasurement.py): R1–R10 from [`PlannedOperations`](../../src/reldoc/tuning/plans/PlannedOperations.py), W1–W4 from [`TimedSteps`](../../src/reldoc/benchmark/timing/TimedSteps.py) | `make time`, `make time ARGS=--optimized` |
 | A **Point data type with a spatial index** | MySQL `POINT SRID 4326` in [`GeographicPoint`](../../src/reldoc/ratings/mysql/GeographicPoint.py); MongoDB GeoJSON in [`GeoJsonPoint`](../../src/reldoc/ratings/mongo/GeoJsonPoint.py); the index is group 5 of [`IndexCatalog`](../../src/reldoc/tuning/indexes/IndexCatalog.py) | `make optimize`, then `make time ARGS=--optimized` (R9) |
 | **One large aggregation** (about three joins), adapted by each database | R9, "genres rated near a point": [`MySQLQueries.nearby_genres`](../../src/reldoc/workload/mysql/MySQLQueries.py) and [`MongoPipelines.nearby_genres`](../../src/reldoc/workload/mongo/MongoPipelines.py) | `make answers`, see [queries](../5-databases/queries.md) |
 | **Indexes adapted to each database** | [`IndexCatalog`](../../src/reldoc/tuning/indexes/IndexCatalog.py); the kept groups are `KEPT` (1, 2 and 5) | `make optimize`, see [indexes](../5-databases/indexes.md) |
@@ -81,7 +81,7 @@ The professor did not ask for this, but the comparison is not valid without it:
 - `make verify` ([`DatabaseVerifier`](../../src/reldoc/ingestion/verify/DatabaseVerifier.py))
   checks that the loaded data is equal;
 - `make answers` ([`QueryAnswers`](../../src/reldoc/benchmark/answers/QueryAnswers.py)) checks
-  that R1–R9 return equal answers.
+  that R1–R10 return equal answers.
 
 [Level 1](../3-data-flow/run-levels.md) runs both.
 

@@ -11,7 +11,7 @@ flowchart LR
     IN(["entry: make target on the host<br/>make up, make time, make level-1"]):::entry
     ENV[".env<br/>passwords, ports, CPU sets"]
 
-    subgraph host["Host: Mac with Docker Desktop, or Linux native engine"]
+    subgraph host["Host: Linux, native Docker engine"]
         subgraph net["compose network"]
             BENCH["bench<br/>profile tools<br/>python 3.13 + reldoc<br/>docker/bench/Dockerfile"]
             MYSQL[("mysql<br/>mysql:8.4.13<br/>InnoDB, utf8mb4_0900_bin")]
@@ -76,7 +76,7 @@ The containers can be pinned to separate cores, so the client never competes wit
 
 | Variable | Pins | On the i9-14900KF of the official runs (SMT off) |
 |---|---|---|
-| `DB_CORES` → `DB_CPUSET` | `mysql` and `mongo` | P-cores 0, 2, 4, 6 (the first 1, 2 or 4 of them) |
+| `DB_CORES` → `DB_CPUSET` | `mysql` and `mongo` | P-cores 0 and 2 |
 | `BENCH_CPUSET` | the `bench` client | P-cores 8, 10 |
 
 Both sides run on the fast P-cores. P-cores 12
@@ -84,17 +84,11 @@ to 15 stay unused: they boost to 6.0 GHz, faster than the others, and one side o
 unfair. The Linux helpers in [`scripts/extras/lib/linux.sh`](../../scripts/extras/lib/linux.sh)
 hold these defaults; another machine sets its own in `.env` (`lscpu -e` lists which CPUs are
 which). They refuse a core that `BENCH_CPUSET` also uses, and check with `docker inspect` where
-the databases actually ran. Levels 1 and 2 pin nothing: they run on any machine.
+the databases actually ran. On Linux every level pins them, levels 0 to 2 included:
+[`scripts/run.sh`](../../scripts/run.sh) loads these helpers on any Linux machine, so unpinned
+databases never land on slower cores. Elsewhere nothing is pinned.
 
-## Mac versus Linux
-
-| | Mac, Docker Desktop | Linux, native engine |
-|---|---|---|
-| Levels | 0 to 2 | 0 to 5 |
-| Databases | inside Docker Desktop's VM, sharing its CPUs with everything else | containers directly on the kernel, pinned to cores |
-| Use | class, development, trends | the official measurements |
-
-The Makefile sets `DOCKER_CONTEXT=default`, so commands use the native engine even if Docker
+The root Makefile sets `DOCKER_CONTEXT=default`, so commands use the native engine even if Docker
 Desktop made itself the default. Levels 3 to 5 call `docker_check`, which stops if the context
 is not `default` or Docker Desktop is running.
 

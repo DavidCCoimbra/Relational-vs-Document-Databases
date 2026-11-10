@@ -23,13 +23,13 @@ flowchart LR
     IN --> EX
     PQ --> MY & MO
     MY & MO --> VER["verify<br/>same data"]
-    MY & MO --> WL["workload<br/>R1–R9 reads, W1–W4 writes"]
+    MY & MO --> WL["workload<br/>R1–R10 reads, W1–W4 writes"]
     WL --> ANS["answers<br/>same results"]
     WL --> MEAS["measurements<br/>time, plans, storage, concurrency,<br/>index and improvement states"]
     OPT["optimize<br/>kept indexes, stored average"] -.->|"after state"| MY & MO
     VER & ANS & MEAS --> MAN[("data/manifests<br/>one JSON per step")]
-    MAN --> SUM["summary and figures"]
-    SUM --> OUT(["exit: data/results<br/>session.md, figures, answers"]):::exit
+    MAN --> SUM["summary"]
+    SUM --> OUT(["exit: data/results<br/>session.md, answers"]):::exit
     OUT -.-> DEF["defence playbook"]
     classDef entry fill:#d6f5d6,stroke:#2e7d32
     classDef exit fill:#ffe0b2,stroke:#e65100

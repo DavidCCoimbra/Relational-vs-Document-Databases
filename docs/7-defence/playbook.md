@@ -16,7 +16,7 @@ This is the fastest clue; start here when it is available.
 | 1 | `make check` | seconds | syntax, types (mypy strict), broken import rules, unit tests of queries, pipelines, writers, loaders, verify |
 | 2 | `make up` then `make doctor` | seconds | a database that does not start or answer, wrong settings |
 | 3 | `make rebuild` | ~1 min | the ETL: gates on the raw and clean data, load counts, then the `verify` checks |
-| 4 | `make answers` | seconds | a query that answers differently in the two databases, named R1–R9 |
+| 4 | `make answers` | seconds | a query that answers differently in the two databases, named R1–R10 |
 | 5 | `make test-integration` | seconds | R5 and R9 compared on several inputs, connections, transactions |
 | 6 | `make level-1` | ~3 min | the whole path, including writes and the optimized state |
 
@@ -43,7 +43,7 @@ passes but a number looks wrong, use `make plans` to compare the execution plans
 
 1. `make format && make check`: green.
 2. `make rebuild`: the verify passes all checks.
-3. `make answers`: 9 of 9 the same.
+3. `make answers`: 10 of 10 the same.
 4. Say what broke, where, and which check caught it. Being able to say that is what is graded.
 
 ## Worth knowing by heart

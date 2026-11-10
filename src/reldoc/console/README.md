@@ -19,7 +19,6 @@ flowchart LR
 
     subgraph tuning
         Optimize["OptimizeCommand"]
-        Indexes["IndexesCommand"]
         Plans["PlansCommand"]
     end
 
@@ -48,7 +47,7 @@ flowchart LR
 
     Kernel --> OUT1(["exit: exit code"]):::exit
     measure --> OUT2(["exit: reports in data/manifests"]):::exit
-    Summary --> OUT3(["exit: Markdown and charts<br/>in data/results"]):::exit
+    Summary --> OUT3(["exit: Markdown<br/>in data/results"]):::exit
     data --> OUT4(["exit: loaded and verified databases"]):::exit
 
     classDef entry fill:#d6f5d6,stroke:#2e7d32
@@ -60,7 +59,7 @@ flowchart LR
 | [`Kernel.py`](Kernel.py) | builds the parser from the command list, sets up logging, runs the chosen command |
 | [`abstracts/`](abstracts/) | `CommandBase`: a name, a help line, `configure` for the arguments, `run` |
 | [`data/`](data/) | build, load and check the data: `etl`, `verify`, `doctor`, `sql` |
-| [`tuning/`](tuning/) | indexes, the optimized state and execution plans |
+| [`tuning/`](tuning/) | the optimized state and execution plans |
 | [`measure/`](measure/) | the measurements and the readable results |
 
 The command list in [`__init__.py`](__init__.py) is the only place that registers the extra

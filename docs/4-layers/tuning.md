@@ -3,7 +3,7 @@
 What can make each database faster, and the evidence of what it changed. There are three parts:
 - the candidate indexes, in groups;
 - the stored average, an optional schema change;
-- the execution plans of R1 to R9, captured from the queries the stores really send.
+- the execution plans of R1 to R10, captured from the queries the stores really send.
 
 Code: [`src/reldoc/tuning/`](../../src/reldoc/tuning/)
 
@@ -47,7 +47,7 @@ database gets the index that suits its own query, so a group can be one-sided.
   restores the validator.
 
 **Plans** ([`plans/`](../../src/reldoc/tuning/plans/))
-- `PlannedOperations` runs R1 to R9 with fixed arguments: genre Drama, year 1995, at least 20
+- `PlannedOperations` runs R1 to R10 with fixed arguments: genre Drama, year 1995, at least 20
   ratings, limit 20, the top 5 genres, 100 km and at least 5 ratings for R9. `time`, `plans` and
   `answers` all use it, so they measure the same calls.
 - `PlanInputsFinder.busiest` picks the inputs from the clean Parquet: the user with the most
@@ -69,8 +69,6 @@ flowchart LR
 - [`OptimizeCommand`](../../src/reldoc/console/tuning/OptimizeCommand.py) calls
   `Workbench.set_optimized`. It prints the index sizes and names in each database. `--off`
   removes everything.
-- [`IndexesCommand`](../../src/reldoc/console/tuning/IndexesCommand.py) leaves any chosen groups
-  (`--groups 2 5`).
 - [`PlansCommand`](../../src/reldoc/console/tuning/PlansCommand.py) saves `plans-<label>`.
   `--optimized` explains the improved queries.
 
@@ -85,7 +83,7 @@ flowchart LR
   being timed.
 - **Statistics after every change.** After a load or an index change, MySQL plans on stale
   statistics until `ANALYZE` runs. Before this was fixed, it made the baseline look much slower
-  than it is. Today the loader, `optimize` and `indexes` all refresh the statistics.
+  than it is. Today the loader and `optimize` both refresh the statistics.
 
 More detail: why each group exists in [indexes](../5-databases/indexes.md), and the R9 index in
 [spatial](../5-databases/spatial.md).

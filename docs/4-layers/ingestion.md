@@ -57,8 +57,8 @@ sequenceDiagram
   Without it, MySQL kept the statistics of empty tables, the first queries were planned badly,
   and the baseline times were inflated.
 - Batch sizes, fixed in `AppSettings`: 10,000 rows for MySQL and 25,000 documents for MongoDB
-  when sequential; 10,000 and 5,000 with parallel workers. A batch-size sweep in the Linux
-  campaign chose the sequential ones.
+  when sequential; 10,000 and 5,000 with parallel workers. The sequential ones were chosen by a
+  sweep in the 2026-11 campaign, a sweep no longer in the code.
 - The load writes into the final schema with every check on, as an application would.
 
 **The verify** (`make verify`, also at the end of `make rebuild`) runs 13 checks. Each database

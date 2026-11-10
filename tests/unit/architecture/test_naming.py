@@ -17,12 +17,7 @@ import re
 from pathlib import Path
 from typing import ClassVar
 
-import pytest
-
 SOURCE = Path(__file__).parents[3] / "src" / "reldoc"
-
-PENDING: set[str] = set()
-"""Top-level packages not rebuilt yet: remove each one as it is done."""
 
 ROLES: dict[str, str] = {
     "IExtractor": "Extractor",
@@ -151,9 +146,7 @@ def modules() -> list[Module]:
     return [
         Module(path)
         for path in sorted(SOURCE.rglob("*.py"))
-        if path.name != "__init__.py"
-        and "__pycache__" not in path.parts
-        and path.relative_to(SOURCE).parts[0] not in PENDING
+        if path.name != "__init__.py" and "__pycache__" not in path.parts
     ]
 
 
@@ -254,9 +247,3 @@ def test_each_kind_lives_in_its_folder() -> None:
     ]
 
     assert not violations, report(violations)
-
-
-@pytest.mark.parametrize("package", sorted(PENDING))
-def test_pending_packages_still_exist(package: str) -> None:
-    """A package left in PENDING after it is gone would hide nothing: clean the list."""
-    assert (SOURCE / package).is_dir()

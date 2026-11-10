@@ -43,7 +43,7 @@ plan_steps() { # plan_steps COMMAND...
   STEP_PLANNING=1 "$@"
 }
 
-log() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$SESSION/progress.log"; }
+log() { printf '%s  %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$SESSION/progress.log"; }
 
 # Runs a step once. Run the level again and it continues from the first unfinished step.
 # With RUN_DRY=1 it only prints what it would run; with STEP_PLANNING=1 it only adds its name to

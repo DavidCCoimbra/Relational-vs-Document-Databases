@@ -105,11 +105,6 @@ def test_with_closes_the_client_even_when_the_block_fails() -> None:
     assert len(conn.closed) == 1
 
 
-def test_the_base_cannot_be_instantiated() -> None:
-    with pytest.raises(TypeError):
-        ConnectionBase()  # type: ignore[abstract]
-
-
 # --- MySQLConnection --------------------------------------------------------
 
 

@@ -1,4 +1,4 @@
-# Queries: R1–R9 and W1–W4
+# Queries: R1–R10 and W1–W4
 
 Both databases answer the same calls from one contract, `IMovieStore`. `make answers` proves
 the reads return the same results ([consistency.md](consistency.md)). The fixed inputs come from

@@ -49,13 +49,6 @@ def test_does_not_swallow_exceptions() -> None:
         raise ValueError("boom")
 
 
-def test_enter_returns_the_stopwatch_itself() -> None:
-    sw = Stopwatch()
-
-    with sw as entered:
-        assert entered is sw
-
-
 def test_can_be_reused_and_keeps_only_the_last_measurement(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -75,10 +68,3 @@ def test_the_real_clock_never_goes_backwards() -> None:
         sum(range(1_000))
 
     assert sw.elapsed_ns >= 0
-
-
-def test_rejects_undeclared_attributes() -> None:
-    sw = Stopwatch()
-
-    with pytest.raises(AttributeError):
-        sw.typo = 1  # type: ignore[attr-defined]

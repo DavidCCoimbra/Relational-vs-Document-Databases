@@ -32,15 +32,8 @@ data/20*/
 data/diagnose/
 /*.tgz
 
-# Logs of each run (the manifests keep what matters)
-logs/
-
 # Editors and OS
 .idea/
 .vscode/
 .DS_Store
 ._*
-
-
-# Screenshots and logs of the browser tool used while developing the UI
-.playwright-mcp/

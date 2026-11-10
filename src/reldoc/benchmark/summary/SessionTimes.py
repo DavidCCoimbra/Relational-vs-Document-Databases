@@ -11,10 +11,12 @@ if TYPE_CHECKING:
 class SessionTimes:
     LOG: ClassVar[str] = "progress.log"
     LINE: ClassVar[re.Pattern[str]] = re.compile(
-        r"^(?P<clock>\d{2}:\d{2}:\d{2})\s+(?P<event>start|done)\s+(?P<step>\S+)"
+        r"^(?:(?P<day>\d{4}-\d{2}-\d{2}) )?(?P<clock>\d{2}:\d{2}:\d{2})"
+        r"\s+(?P<event>start|done)\s+(?P<step>\S+)"
     )
     STARTED: ClassVar[re.Pattern[str]] = re.compile(r"^(?P<started>\d{4}_\d{2}_\d{2})_\d{6}_")
     DAY: ClassVar[str] = "%Y_%m_%d"
+    LOGGED_DAY: ClassVar[str] = "%Y-%m-%d"
 
     def __init__(self, started: dict[str, datetime], ended: dict[str, datetime]) -> None:
         self._started = started
@@ -34,10 +36,14 @@ class SessionTimes:
             found = cls.LINE.match(line)
             if found is None:
                 continue
-            moment = cls._moment(day, found["clock"])
-            while previous is not None and moment < previous:
-                day += timedelta(days=1)
-                moment += timedelta(days=1)
+            if found["day"]:
+                logged = datetime.strptime(found["day"], cls.LOGGED_DAY).replace(tzinfo=UTC)
+                moment = cls._moment(logged, found["clock"])
+            else:
+                moment = cls._moment(day, found["clock"])
+                if previous is not None and moment < previous:
+                    day += timedelta(days=1)
+                    moment += timedelta(days=1)
             previous = moment
             match found["event"]:
                 case "start":

@@ -1006,7 +1006,7 @@ that moved more than 10\%.
 
 \paragraph{The machine.} Intel i9-14900KF with SMT and turbo off and the \code{performance}
 governor; each database limited to 2 CPUs and pinned to two performance cores (0 and 2), the
-client to two others (8 and 10), monitoring off. \my: binlog on,
+client to two others (8 and 10). \my: binlog on,
 \code{innodb\_flush\_log\_at\_trx\_commit=1}, 1\,GB buffer pool. \mo: WiredTiger with a 1\,GB cache, journal on, \code{w: majority}, one-node replica set.
 Level 3 adds a \code{preflight} that refuses to measure on a noisy machine and a \code{settle} step
 that warms both caches before measuring.

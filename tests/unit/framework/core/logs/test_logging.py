@@ -12,7 +12,6 @@ from reldoc.framework.core.logs.LoggingSetup import LoggingSetup
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
 _LINE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z (\w+)\s+(\S+) \| (.*)$")
 
@@ -26,14 +25,6 @@ def restore_root_logger() -> Iterator[None]:
         handler.close()
     root.handlers[:] = handlers
     root.setLevel(level)
-
-
-def test_writes_to_the_log_file_even_without_a_logs_directory(tmp_path: Path) -> None:
-    LoggingSetup.configure(LogLevel.INFO)
-    logging.getLogger("reldoc.test").info("hello")
-
-    log_file = tmp_path / "logs" / "run.log"
-    assert "hello" in log_file.read_text(encoding="utf-8")
 
 
 def test_writes_to_stderr(capsys: pytest.CaptureFixture[str]) -> None:

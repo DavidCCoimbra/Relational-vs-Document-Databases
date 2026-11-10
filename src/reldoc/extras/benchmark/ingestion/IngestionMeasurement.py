@@ -31,7 +31,6 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
         blocks: int,
         warmup: int,
         pause_s: float,
-        common_batch_size: int | None,
     ) -> None:
         self._workbench = workbench
         self._targets = targets or IngestionTargetDto.databases()
@@ -39,7 +38,6 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
         self._blocks = blocks
         self._warmup = warmup
         self._pause_s = pause_s
-        self._common_batch_size = common_batch_size
 
     @override
     def run(self) -> IngestionOutcomeDto:
@@ -81,7 +79,7 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
 
     def _batch_size(self, target: IngestionTargetDto, workers: int) -> int:
         app = self._workbench.settings.app
-        return self._common_batch_size or app.batch_size(target.target, workers)
+        return app.batch_size(target.target, workers)
 
     def _loader(self, target: IngestionTargetDto, workers: int) -> ILoader:
         size = self._batch_size(target, workers)

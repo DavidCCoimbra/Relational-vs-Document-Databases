@@ -8,7 +8,8 @@
 #   RUN_DRY=1 scripts/run_full.sh  # only prints the levels
 #   MAX=2 scripts/run_full.sh      # or: make level-full MAX=2, levels 1 and 2 only
 #
-# Levels 3 to 5 need the Linux machine; on a Mac the campaign stops at level 3, after 1 and 2.
+# Levels 3 to 5 need the Linux machine: not on Linux, level 3 fails its Docker check, and the
+# campaign stops there with levels 1 and 2 done.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

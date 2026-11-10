@@ -111,6 +111,26 @@ def test_a_log_that_crosses_midnight_keeps_its_order(tmp_path: Path) -> None:
     assert log.durations() == {"01-rebuild": 120.0}
 
 
+def test_a_dated_log_resumed_days_later_keeps_its_days(tmp_path: Path) -> None:
+    session(
+        tmp_path,
+        "2026_11_10_100000_level-1_cccccccccccc",
+        [
+            "2026-11-10 10:00:00  start  01-rebuild  [1/4] 0%",
+            "2026-11-10 10:02:00  done   01-rebuild",
+            "2026-11-13 09:00:00  start  02-time  [2/4] 25%",
+        ],
+        done=["01-rebuild"],
+        finished=False,
+    )
+
+    shown = progress(tmp_path, datetime(2026, 11, 13, 9, 1, tzinfo=UTC))
+
+    assert shown.log.durations() == {"01-rebuild": 120.0}
+    assert shown.current == "02-time"
+    assert shown.elapsed() == 3 * 86400 - 3600 + 60
+
+
 def test_without_a_reference_the_steps_so_far_set_the_pace(tmp_path: Path) -> None:
     running_level(tmp_path)
 

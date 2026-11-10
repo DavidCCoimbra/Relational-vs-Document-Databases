@@ -22,7 +22,8 @@ R5, R7–R9; MongoDB for R1–R3, R6, R10 and the writes).
 ## Cold cache
 
 A cold start after a restart cost MySQL about 2.5%, and nothing drifted over time: at 100k all the
-data fits in the 1 GB cache. That is why the method measures warm.
+data fits in the 1 GB cache. That is why the method measures warm. That experiment is no longer
+in the code.
 
 ## Durability (writes only, ops/s)
 

@@ -42,11 +42,6 @@ class BenchIngestCommand(CommandBase):
         parser.add_argument(
             "--pause", type=float, default=self.PAUSE_S, help="seconds before each load"
         )
-        parser.add_argument(
-            "--batch-size",
-            type=int,
-            help="use this batch size in both databases, instead of the best of each",
-        )
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
@@ -59,7 +54,6 @@ class BenchIngestCommand(CommandBase):
                 blocks=args.blocks,
                 warmup=args.warmup,
                 pause_s=args.pause,
-                common_batch_size=args.batch_size,
             ).run()
         for item in outcome.summary:
             sys.stdout.write(

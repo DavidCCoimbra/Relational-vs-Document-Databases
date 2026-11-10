@@ -1,6 +1,6 @@
 # Workload
 
-The operations the study measures: nine reads (R1 to R9) and the writes (W1 to W4) that an
+The operations the study measures: ten reads (R1 to R10) and the writes (W1 to W4) that an
 application on this data would run. They sit behind one contract, with one implementation per
 database. Everything above this layer (benchmark, tests, answers) only knows the contract.
 
@@ -9,7 +9,7 @@ Code: [`src/reldoc/workload/`](../../src/reldoc/workload/)
 ## Main pieces
 
 **Contracts** ([`contracts/`](../../src/reldoc/workload/contracts/))
-- `IMovieReader`: R1 to R9. Both databases must return the same results, in the same order;
+- `IMovieReader`: R1 to R10. Both databases must return the same results, in the same order;
   ties break by id.
 - `IMovieWriter`: the writes. Each write is one transaction: the rating and both totals change
   together, or nothing changes.

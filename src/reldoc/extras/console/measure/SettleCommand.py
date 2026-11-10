@@ -19,7 +19,6 @@ class SettleCommand(CommandBase):
 
     @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("--minutes", type=float, default=SettleMeasurement.MINUTES)
         parser.add_argument("--clients", type=int, default=SettleMeasurement.CLIENTS)
         parser.add_argument(
             "--optimized", action="store_true", help="use the improvements, as the final design"
@@ -30,7 +29,6 @@ class SettleCommand(CommandBase):
         with Workbench(settings, min_pool_size=args.clients) as workbench:
             outcome = SettleMeasurement(
                 workbench,
-                minutes=args.minutes,
                 clients=args.clients,
                 improvements=self._improvements(args),
             ).run()

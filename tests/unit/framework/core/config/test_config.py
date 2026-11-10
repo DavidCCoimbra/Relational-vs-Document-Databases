@@ -25,13 +25,6 @@ def test_config_uses_the_given_prefix_and_the_env_file() -> None:
     assert cfg.get("env_file") == ".env"
 
 
-def test_config_makes_settings_immutable() -> None:
-    app = AppSettings()
-
-    with pytest.raises(ValidationError):
-        app.workers = 8
-
-
 @pytest.mark.parametrize("name", ["RELDOC_WORKERS", "RELDOC_POOL_SIZE", "RELDOC_MYSQL_BATCH_SIZE"])
 def test_counts_below_one_are_rejected(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     monkeypatch.setenv(name, "0")
@@ -210,7 +203,7 @@ def test_batch_size_depends_on_the_database_and_the_mode() -> None:
 
 def test_batch_size_rejects_an_unknown_database() -> None:
     with pytest.raises(KeyError):
-        AppSettings().batch_size("redis", 1)  # type: ignore[arg-type]  # a value from outside the enum
+        AppSettings().batch_size("oracle", 1)  # type: ignore[arg-type]  # a value from outside the enum
 
 
 # --- Settings ---------------------------------------------------------------

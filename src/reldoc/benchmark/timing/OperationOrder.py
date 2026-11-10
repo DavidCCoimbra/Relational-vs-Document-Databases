@@ -14,10 +14,10 @@ class OperationOrder:
     def key(cls, operation: str) -> tuple[int, int, str]:
         match = cls.NAME.match(operation)
         if match is None:
-            return (len(cls.KINDS), 0, operation)
+            return len(cls.KINDS), 0, operation
         kind, number = match.groups()
         rank = cls.KINDS.index(kind) if kind in cls.KINDS else len(cls.KINDS)
-        return (rank, int(number), operation)
+        return rank, int(number), operation
 
     @classmethod
     def sort(cls, operations: list[str]) -> list[str]:

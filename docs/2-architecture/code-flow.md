@@ -16,7 +16,7 @@ flowchart LR
 ```mermaid
 flowchart TD
     IN(["entry: make rebuild<br/>reads data/raw/*.csv"]):::entry
-    IN --> RESET["reset-databases, up, build<br/>Makefile"]
+    IN --> RESET["reset-databases, up, build<br/>make/setup.mk"]
     RESET --> ETL["ETLCommand<br/>console/data"]
     ETL --> WB["Workbench<br/>bootstrap"]
     ETL --> PF["PipelineFactory<br/>ingestion/pipeline"]
@@ -54,7 +54,7 @@ flowchart TD
     TC --> WB["Workbench<br/>MySQLEngineKit + MongoEngineKit"]
     TC --> QT["QueryTimingMeasurement<br/>benchmark/timing"]
     QT --> PIF["PlanInputsFinder<br/>tuning/plans: user, movie, person, center"]
-    QT --> TS["TimedSteps<br/>R1–R9 via PlannedOperations, then W1–W4"]
+    QT --> TS["TimedSteps<br/>R1–R10 via PlannedOperations, then W1–W4"]
     TS --> ST["MySQLMovieStore / MongoMovieStore<br/>reader, writer, probe"]
     ST --> DB[("MySQL / MongoDB")]
     QT --> MR["MeasurementReport<br/>benchmark/reporting"]

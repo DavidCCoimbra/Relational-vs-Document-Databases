@@ -49,10 +49,11 @@ Delete `extras/` and those console lines, and the core still builds, tests and r
 
 ## How extras plug in outside Python
 
-- **Scripts.** [`scripts/run.sh`](../../scripts/run.sh) runs levels 1 and 2 (core). Levels 3 to
+- **Scripts.** [`scripts/run.sh`](../../scripts/run.sh) runs levels 0 to 2 (core). Levels 3 to
   5 come from [`scripts/extras/levels.sh`](../../scripts/extras/levels.sh), with the Linux-only
   helpers (Docker checks, CPU pinning) in `scripts/extras/lib/`. See
   [run levels](../3-data-flow/run-levels.md).
 - **Compose profiles.** In [`compose.yaml`](../../compose.yaml) only `mysql` and `mongo` start
   by default. The `bench` service, where `reldoc` runs, is in `tools`.
-- **Make.** Extra targets have their own section, *Extras: beyond the assignment*, in `make help`.
+- **Make.** Extra targets live in [`make/extras.mk`](../../make/extras.mk), with their own
+  section, *Extras: beyond the assignment*, in `make help-all`.

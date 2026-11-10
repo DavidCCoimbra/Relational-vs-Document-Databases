@@ -31,7 +31,6 @@ from reldoc.console.measure.BenchIndexesCommand import BenchIndexesCommand
 from reldoc.console.measure.StorageCommand import StorageCommand
 from reldoc.console.measure.SummaryCommand import SummaryCommand
 from reldoc.console.measure.TimeCommand import TimeCommand
-from reldoc.console.tuning.IndexesCommand import IndexesCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
 from reldoc.console.tuning.PlansCommand import PlansCommand
 from reldoc.extras.console.measure.BenchIngestCommand import BenchIngestCommand
@@ -49,7 +48,6 @@ COMMANDS: tuple[CommandBase, ...] = (
     ETLCommand(),
     VerifyCommand(),
     SchemaSqlCommand(),
-    IndexesCommand(),
     OptimizeCommand(),
     PlansCommand(),
     StorageCommand(),

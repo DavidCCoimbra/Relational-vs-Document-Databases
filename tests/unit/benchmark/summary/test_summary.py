@@ -194,6 +194,25 @@ def test_each_step_and_the_whole_run_are_timed_across_midnight(tmp_path: Path) -
     assert SessionTimes.duration(times.total_seconds()) == "7m 30s"
 
 
+def test_a_dated_log_keeps_its_days_even_when_resumed_days_later(tmp_path: Path) -> None:
+    folder = level_folder(
+        tmp_path,
+        "2026_11_10_100000_level-1_abc",
+        [
+            "2026-11-10 10:00:00  start  01-rebuild",
+            "2026-11-10 10:02:00  done   01-rebuild",
+            "2026-11-13 09:00:00  start  02-time",
+            "2026-11-13 09:05:00  done   02-time",
+        ],
+    )
+
+    times = SessionTimes.read(folder)
+
+    assert times is not None
+    assert times.steps() == [("01-rebuild", 120.0), ("02-time", 300.0)]
+    assert times.total_seconds() == 3 * 86400 - 3600 + 300
+
+
 def test_the_summary_opens_with_the_time_of_the_run(tmp_path: Path) -> None:
     session = "2026_11_10_100000_level-1_abc"
     level_folder(tmp_path, session, ["10:00:00  start  01-rebuild", "11:02:00  done   01-rebuild"])

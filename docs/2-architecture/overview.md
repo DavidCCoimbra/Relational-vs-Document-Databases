@@ -13,7 +13,7 @@ graph TD
     bootstrap["bootstrap<br/>wires the concrete classes"]
     ingestion["ingestion<br/>loads, verifies"]
     tuning["tuning<br/>indexes, stored average, plans"]
-    workload["workload<br/>R1–R9, W1–W4, per database"]
+    workload["workload<br/>R1–R10, W1–W4, per database"]
     domains["catalog · credits · ratings<br/>the three data domains"]
     etl["framework.etl<br/>generic ETL"]
     infra["framework.infrastructure<br/>connections, health"]
@@ -35,11 +35,11 @@ know each other; so do `catalog`, `credits` and `ratings`.
 | [`framework/infrastructure`](../../src/reldoc/framework/infrastructure/) | MySQL and MongoDB connections, health checks | talking to the databases, the same way for both |
 | [`framework/etl`](../../src/reldoc/framework/etl/) | extract, quality gates, transform, Parquet, the `ILoader` contract, the pipeline and its manifest | a generic ETL that knows nothing about movies |
 | [`catalog`](../../src/reldoc/catalog/), [`credits`](../../src/reldoc/credits/), [`ratings`](../../src/reldoc/ratings/) | each source's ETL steps, its MySQL tables and its Mongo collections | one domain each; they never import each other |
-| [`workload`](../../src/reldoc/workload/) | the reads R1–R9 and writes W1–W4 behind one contract, a MySQL and a Mongo implementation | the operations the study measures |
+| [`workload`](../../src/reldoc/workload/) | the reads R1–R10 and writes W1–W4 behind one contract, a MySQL and a Mongo implementation | the operations the study measures |
 | [`ingestion`](../../src/reldoc/ingestion/) | the two loaders, the full ETL factory, the verify | first layer allowed to know all three domains |
 | [`tuning`](../../src/reldoc/tuning/) | index groups, the stored average, execution plans | what can make each database faster |
 | [`bootstrap`](../../src/reldoc/bootstrap/) | `Workbench` and one engine kit per database | the composition root: the only place that creates concrete classes |
-| [`benchmark`](../../src/reldoc/benchmark/) | timing, answers, concurrency, states, storage, summary, figures | measurements, each with its JSON report |
+| [`benchmark`](../../src/reldoc/benchmark/) | timing, answers, concurrency, states, storage, summary | measurements, each with its JSON report |
 | [`console`](../../src/reldoc/console/) | the commands of the `reldoc` CLI | translates arguments into calls, results into text |
 | [`extras`](../../src/reldoc/extras/) | everything beyond the assignment, in the same folder layout | see [core vs extras](core-vs-extras.md) |
 
@@ -56,8 +56,8 @@ flowchart TD
     IN(["entry: reldoc command<br/>run by a make target in bench"]):::entry
     IN --> K["Kernel<br/>loads Settings, logging"]
     K --> CD["data commands<br/>etl, verify, doctor, schema-sql"]
-    K --> CM["measure commands<br/>time, answers, storage, bench-concurrency,<br/>bench-indexes, bench-improvements, summary, figures"]
-    K --> CT["tuning commands<br/>optimize, indexes, plans"]
+    K --> CM["measure commands<br/>time, answers, storage, bench-concurrency,<br/>bench-indexes, bench-improvements, summary"]
+    K --> CT["tuning commands<br/>optimize, plans"]
     K -.-> CX["extras commands<br/>bench-ingest, settle,<br/>lost-update, preflight"]
 
     CD & CM & CT & CX --> WB["Workbench<br/>bootstrap"]
@@ -75,7 +75,7 @@ flowchart TD
 
     STORE & IDX & AVG & PIPE & VER --> DBS[("MySQL and MongoDB")]
     REP --> OUT1(["exit: data/manifests/*.json"]):::exit
-    CM --> OUT2(["exit: data/results/*.md and figures"]):::exit
+    CM --> OUT2(["exit: data/results/*.md"]):::exit
     DBS --> OUT3(["exit: database state"]):::exit
 
     classDef entry fill:#d6f5d6,stroke:#2e7d32
@@ -118,7 +118,8 @@ graph LR
   runs the chosen command from `COMMANDS` in [`console/__init__.py`](../../src/reldoc/console/__init__.py).
 - **Containers.** [`compose.yaml`](../../compose.yaml) starts `mysql` and `mongo`; the `bench`
   service (profile `tools`) is where `reldoc` runs, next to the databases, with its own CPU set.
-- **Make.** Every target in the [`Makefile`](../../Makefile) is a thin call: `make time` runs
+- **Make.** Every target lives in [`make/`](../../make/), one file per area (`time` is in
+  `make/measure.mk`), and is a thin call: `make time` runs
   `docker compose run --rm bench reldoc time`. `make help` lists them; the run levels chain them
   (see [run levels](../3-data-flow/run-levels.md)).
 

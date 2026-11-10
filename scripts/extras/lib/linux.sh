@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# The Linux machine of the official runs: the native Docker engine, the databases pinned to
-# chosen cores, and the batch sizes a sweep chose. Sourced by the levels 3 to 6, not run.
+# The Linux machine of the official runs: the native Docker engine and the databases pinned to
+# chosen cores. Sourced by scripts/run.sh on Linux, for every level, not run.
 
 docker_check() {
   is_dry_run && return
@@ -9,7 +9,8 @@ docker_check() {
 }
 
 # Where each part runs, on the machine of the official runs (Intel i9-14900KF, SMT off):
-# - the databases on P-cores 0, 2, 4, 6 (physical cores 0 to 3, 5.7 GHz), in this order;
+# - the databases on P-cores 0 and 2 (physical cores 0 and 1, 5.7 GHz), in this order;
+# - P-cores 4 and 6 left free, between the databases and the client;
 # - the measuring client on P-cores 8 and 10 (physical cores 4 and 5, 5.7 GHz);
 # - P-cores 12 to 15 unused: they boost to 6.0 GHz, and one side on them would be unfair.
 # Another machine sets its own in .env (DB_CORES as a list, BENCH_CPUSET as a Docker cpuset); `lscpu -e` shows which CPUs are which.
@@ -18,7 +19,7 @@ env_value() { # env_value NAME: its value in .env, or nothing; the shell's own v
 }
 DB_CORES="${DB_CORES:-$(env_value DB_CORES)}"
 BENCH_CPUSET="${BENCH_CPUSET:-$(env_value BENCH_CPUSET)}"
-DB_CORES="${DB_CORES:-0 2 4 6}"
+DB_CORES="${DB_CORES:-0 2}"
 BENCH_CPUSET="${BENCH_CPUSET:-8,10}"
 export BENCH_CPUSET
 

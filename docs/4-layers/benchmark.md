@@ -22,7 +22,7 @@ assignment live in `reldoc.extras` (see [core vs extras](../2-architecture/core-
 
 ## Timing
 
-`QueryTimingMeasurement` (`make time`) runs R1 to R9 and W1 to W4 in both databases, one call
+`QueryTimingMeasurement` (`make time`) runs R1 to R10 and W1 to W4 in both databases, one call
 at a time. By default it makes 3 warmup runs and 30 measured runs.
 - **Same calls.** The reads come from `PlannedOperations` with the `PlanInputsFinder` inputs (see
   [tuning](tuning.md#main-pieces)). `TimedSteps` lists them.
@@ -46,7 +46,7 @@ at a time. By default it makes 3 warmup runs and 30 measured runs.
 
 ## Answers
 
-`QueryAnswers` (`make answers`) runs R1 to R9 once in each database, with the same inputs as
+`QueryAnswers` (`make answers`) runs R1 to R10 once in each database, with the same inputs as
 `time`, and compares the two results.
 - `PlainValue` turns a result into plain JSON values:
   - dates become text;
@@ -125,4 +125,4 @@ flowchart LR
 | a reserved user or movie left behind | `_forget` in timing; the cleanup in `ClientRunner.run`; rerun the command |
 | the summary mixes old and new numbers | the `session` field in the reports; `ReportShelf`; `--session` |
 | `answers` reports DIFFERENT | the section in `<session>-answers.md`, then [workload](workload.md#when-something-breaks) |
-| a figure or section is missing | that report kind is missing in the session, or its `status` is `failed` |
+| a section is missing | that report kind is missing in the session, or its `status` is `failed` |

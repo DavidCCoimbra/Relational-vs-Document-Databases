@@ -154,7 +154,7 @@ read on its own thread:
 It runs after every load, and at the end of level 2.
 
 **`make answers`: the queries.**
-- It runs R1–R9 once in each database, with the same inputs as `time`.
+- It runs R1–R10 once in each database, with the same inputs as `time`.
 - It turns each result into plain values (dates as text, averages rounded to 6 decimals) and
   compares them.
 - It writes the answers side by side in `data/results/<session>-answers.md`.

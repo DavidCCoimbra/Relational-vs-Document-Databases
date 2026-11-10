@@ -23,7 +23,11 @@ MANIFESTS = Path("data/manifests")
 SESSION_NAME = re.compile(
     r"^(?P<started>\d{4}_\d{2}_\d{2}_\d{6})_(?P<prefix>.+)_(?P<version>[0-9a-f]+)$"
 )
-LOG_LINE = re.compile(r"^(?P<clock>\d{2}:\d{2}:\d{2})\s+(?P<event>\w+)\s+(?P<name>\S+)")
+# Each line starts with its UTC date and time; older logs have only the time.
+LOG_LINE = re.compile(
+    r"^(?:(?P<day>\d{4}-\d{2}-\d{2}) )?(?P<clock>\d{2}:\d{2}:\d{2})"
+    r"\s+(?P<event>\w+)\s+(?P<name>\S+)"
+)
 BAR_WIDTH = 40
 FINISHED_MARK = "finished"
 PLAN_FILE = "plan.txt"
@@ -52,10 +56,14 @@ class SessionLog:
                 continue
             hours, minutes, seconds = (int(part) for part in match["clock"].split(":"))
             clock = time(hours, minutes, seconds)
-            moment = datetime.combine(day.date(), clock, tzinfo=UTC) + offset
-            if previous is not None and moment < previous:
-                offset += timedelta(days=1)
-                moment += timedelta(days=1)
+            if match["day"]:
+                logged = datetime.strptime(match["day"], "%Y-%m-%d").replace(tzinfo=UTC)
+                moment = datetime.combine(logged.date(), clock, tzinfo=UTC)
+            else:
+                moment = datetime.combine(day.date(), clock, tzinfo=UTC) + offset
+                if previous is not None and moment < previous:
+                    offset += timedelta(days=1)
+                    moment += timedelta(days=1)
             previous = moment
             event, name = match["event"], match["name"].removesuffix(":")
             match event:
