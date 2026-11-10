@@ -10,7 +10,8 @@ and is short.
 
 The [interactive explainer](explainer/index.html) covers the same ground with steppers, toggles
 and charts. Open it in a browser; it needs no network. After a new run, refresh its numbers with
-`python3 scripts/explainer_data.py`.
+`python3 scripts/explainer_data.py`, and its code atlas after a class is added or moved with
+`python3 scripts/explainer_atlas.py`.
 
 ## Big picture
 

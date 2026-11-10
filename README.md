@@ -5,11 +5,13 @@ ratings (sampled to 100,000) and GeoNames cities (to place each user). Both data
 loaded, verified as equivalent, queried (R1 to R10) and written to (W1 to W4), then measured
 before and after the indexes and improvements chosen for each.
 
-This page shows how to run it. [`docs/`](docs/README.md) explains the domain, the architecture,
-the data flow, each layer, the comparison of the two databases, the results and the defence.
+The point of the study: with the same data, the same questions and the same machine, any
+difference measured comes from the engine and its data model (tables and joins against
+documents with embedded copies), and from what each one gains with its own tuning.
 
-For a guided, interactive tour, open [`docs/explainer/index.html`](docs/explainer/index.html) in a
-browser: it works offline and its numbers come from the reports in `data/manifests`.
+This page shows how to set it up and run it. [`docs/`](docs/README.md) explains the domain, the
+architecture, each layer, the results and the defence; [`docs/explainer/index.html`](docs/explainer/index.html)
+is the same, interactive, offline in a browser.
 
 ## Setup
 
@@ -66,48 +68,8 @@ folder there.
 
 `RUN_DRY=1 scripts/run.sh N` lists a level's steps without running them.
 
-## Reading the results
-
-Every name starts with the UTC time (`2026_11_04_201914_…`), like Laravel's migrations, so a
-plain listing of `data/manifests/`, `data/results/` or `data/code/` reads in the order things
-happened. A level's session, its results and the archive of its code share the time and the
-code version: `2026_11_04_201914_level-1_5bf7b6f18440`.
-
-Every level ends with its results in `data/results/`:
-- `<session>.md` holds the tables, side by side: the load times, the equivalence checks, the time of
-  each query and write before and after optimizing (with how much faster), storage,
-  concurrency, and the index and improvement states. It is also printed when the level ends.
-- `<session>-answers.md` and `<session>-answers-optimized.md` hold what each query (R1 to R10)
-  returned in each database, side by side when they differ, before and after optimizing. A
-  level stops if any answer differs: a time only counts if both answered the same.
-
-`make summary` redoes the tables from the latest reports at any time. `make clean`
-deletes every run's records (manifests, results, code archives, logs) and keeps the data.
-
-What level 1 leaves behind:
-- the ETL manifest, with the load time of each database;
-- the verification report (`verify-*.json`);
-- two timing reports (`time-*.json`), before and after optimizing, with the median and p95 of
-  each query and write.
-
-Level 2 adds:
-- the plans (`plans-*`) and the storage (`storage-*`), before and after;
-- the concurrency runs (`concurrency-*`);
-- the index and improvement states (`indexes-*`, `improvements-*`), with reads and writes-only.
-
-## One thing at a time
-
-`make help` shows the essentials (the levels, setup and checks); `make help-all` lists every
-command by section, for running one piece alone while you work on it. The most used:
-- `make rebuild` recreates both databases from scratch and verifies them;
-- `make time` times every query and write (`ARGS="--optimized --detailed"`);
-- `make answers` runs each query once in both databases and compares what they return;
-- `make optimize` applies the final indexes and improvements (`ARGS=--off` removes them);
-- `make plans`, `make storage`, `make bench-concurrency`, `make bench-indexes`;
-- `make check` runs the format, lint, type, architecture and unit-test checks.
-
-The measurements beyond the assignment are under "Extras" in `make help-all`; their code is in
-`src/reldoc/extras/`, and the core never imports it.
+Each level ends by printing its results, also kept in `data/results/<session>.md`. `make help`
+lists the other commands; [`docs/`](docs/README.md) explains every step and every number.
 
 ## Sources
 
