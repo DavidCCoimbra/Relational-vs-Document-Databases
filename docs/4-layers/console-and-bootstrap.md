@@ -37,6 +37,7 @@ Code: [`src/reldoc/console/`](../../src/reldoc/console/),
 | | `etl` | the pipeline; `--stage`, `--rounds`, `--parallel` |
 | | `verify` | the 13 equivalence checks |
 | | `schema-sql` | the MySQL schema as SQL |
+| | `schema-mongo` | the MongoDB collections and validators as a mongosh script |
 | [measure](../../src/reldoc/console/measure/) | `time` | each query and write, one call at a time |
 | | `answers` | each query once in both databases, answers compared |
 | | `storage` | data and index sizes |

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, override
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.ingestion.batch.BatchLoaderBase import BatchLoaderBase
 from reldoc.ingestion.mongo.MongoLoadPlan import MongoLoadPlan
+from reldoc.ingestion.mongo.MongoSchema import MongoSchema
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -45,12 +46,7 @@ class MongoLoader(BatchLoaderBase):
     def _create_schema(self) -> None:
         for name, schema in MongoLoadPlan.SCHEMAS.items():
             self._database.drop_collection(name)
-            self._database.create_collection(
-                name,
-                validator={"$jsonSchema": schema},
-                validationLevel="strict",
-                validationAction="error",
-            )
+            self._database.create_collection(name, **MongoSchema.options(schema))
 
     @override
     def _plan(self, tables: TableSet) -> list[list[TablePlanDto]]:

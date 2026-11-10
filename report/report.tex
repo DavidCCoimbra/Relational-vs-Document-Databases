@@ -844,9 +844,10 @@ movie and a user (W1--W3), or a user, all their ratings and the totals of every 
 breaks a constraint, a deadlock --- the whole transaction is rolled back and the workload raises
 one error type (\code{DuplicateRatingError}, \code{NotFoundError}, \code{InvalidValueError}),
 the same in both engines. \code{verify} then finds the stored totals equal to the ratings, which it
-could not if a failed write had left half of its changes. The project has no test written only to
-force a failure in the middle of a write and check what is left; \S\ref{sec:coverage} lists this
-as a gap.
+could not if a failed write had left half of its changes. Integration tests
+(\code{test\_writes.py}) force each failure in both engines and check that nothing is left. In each
+engine one case fails after a change: in MySQL a rating by a missing user, once the movie's totals
+are updated; in MongoDB a rating of a missing movie, once the rating is inserted.
 
 \begin{figure}[H]
   \centering
@@ -1622,7 +1623,7 @@ write. Every other number in this report uses full durability on both sides.
     \multicolumn{2}{@{}l}{\textbf{Goal 3 --- Queries, updates and transactions}} \\
     Documented queries and pipelines & Table~\ref{tab:workload}, Figure~\ref{fig:spatialpaths} \\
     Outputs and correctness checks & \code{answers}, R9 example (\S\ref{sec:workload}) \\
-    Insert, update, delete; transactions and rollback & W1--W4, Figure~\ref{fig:w1} \\
+    Insert, update, delete; transactions and rollback & W1--W4, Figure~\ref{fig:w1}, \code{test\_writes.py} \\
     Concurrency scripts and observed behaviour & \S\ref{sec:concurrency} \\
     \multicolumn{2}{@{}l}{\textbf{Goal 4 --- Indexes, plans and performance}} \\
     Existing and proposed indexes, justified & \S\ref{sec:indexes} \\
@@ -1637,9 +1638,6 @@ write. Every other number in this report uses full durability on both sides.
 
 \paragraph{Not fully met.}
 \begin{itemize}
-  \item \textbf{Rollback is shown by the design and by \code{verify}, not by a dedicated test.}
-        Every write runs in one transaction and a failed write leaves the totals right, but no test
-        forces a failure halfway through a write and inspects what remains.
   \item \textbf{The concurrency workload leaves out R4, R9 and R10}, so the behaviour of the heavy
         aggregations under concurrent load is not measured.
 \end{itemize}

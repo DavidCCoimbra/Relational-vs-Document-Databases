@@ -23,9 +23,10 @@ Code: [`src/reldoc/ingestion/`](../../src/reldoc/ingestion/)
 - [`mysql/`](../../src/reldoc/ingestion/mysql/):
   - `MySQLLoader`;
   - `MySQLLoadPlan`, the order of the 13 tables;
-  - `MySQLSchema`, every domain's tables in one metadata (also used by `make sql`).
-- [`mongo/`](../../src/reldoc/ingestion/mongo/): `MongoLoader` and `MongoLoadPlan`, the five
-  collections with their validators.
+  - `MySQLSchema`, every domain's tables in one metadata (also used by `make schemas`).
+- [`mongo/`](../../src/reldoc/ingestion/mongo/): `MongoLoader`, `MongoLoadPlan` (the five
+  collections with their validators) and `MongoSchema`, the validator options the loader uses
+  (also used by `make schemas`).
 - [`verify/`](../../src/reldoc/ingestion/verify/): `DatabaseVerifier`, with one `IVerifyReader`
   per database. It produces a `VerifyReportDto` made of `VerifyCheckDto`s.
 

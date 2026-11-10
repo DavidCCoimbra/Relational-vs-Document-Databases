@@ -1,0 +1,998 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage[colorlinks,urlcolor=fcul,linkcolor=black,citecolor=black]{hyperref}
+
+\definecolor{fcul}{HTML}{003A70}
+\definecolor{mysqlblue}{HTML}{1F77B4}
+\definecolor{mysqllight}{HTML}{9ECAE1}
+\definecolor{mongogreen}{HTML}{2CA02C}
+\definecolor{mongolight}{HTML}{A1D99B}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\textfloatsep}{8pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{3pt}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=single,
+  framerule=0.3pt,rulecolor=\color{black!30},aboveskip=6pt,belowskip=6pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\my}{MySQL}
+\newcommand{\mo}{MongoDB}
+
+\title{reldoc}
+\begin{document}
+
+% ------------------------------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \includegraphics[width=0.5\textwidth]{figures/fcul-logo.png}\par
+  \vspace{1.4cm}
+  {\large Bases de Dados Avançadas \textperiodcentered{} 2026/27\par}
+  \vspace{1.4cm}
+  {\color{fcul}\rule{\linewidth}{0.8pt}\par}
+  \vspace{0.5cm}
+  {\Huge\bfseries MySQL vs MongoDB\par}
+  \vspace{0.3cm}
+  {\Large The same movie data, modelled, loaded, verified\\and measured in both engines\par}
+  \vspace{0.5cm}
+  {\color{fcul}\rule{\linewidth}{0.8pt}\par}
+  \vspace{1.4cm}
+  {\large David Coimbra\par}
+  {\normalsize Student no.\ fc68024\par}
+  \vspace{1.2cm}
+  \begin{minipage}{0.88\linewidth}
+    \centering{\bfseries Abstract\par}\vspace{0.3cm}
+    \small\justifying
+    We compare MySQL~8.4 and MongoDB~8.2 on the same data: 100{,}000 MovieLens ratings with the TMDB
+    movies, credits and people they refer to, and a generated location for every user. A tested ETL
+    loads both databases from the same Parquet files, and two checks gate every number we report:
+    \code{verify} proves both databases hold the same data (13 checks), and \code{answers} proves the
+    ten reads return the same result in both. We time ten reads and four writes one call at a time,
+    before and after each database receives the indexes and improvements chosen for it, including a
+    point type with a spatial index and two large aggregations (3 and 7 joins in MySQL). On a pinned,
+    quiet Linux machine, over five measurement levels and about 20 hours, MongoDB wins the reads that
+    fetch one document or a range of them and every write, MySQL wins the reads that join or
+    aggregate many ratings, and the 7-join query shows the largest gap between the two models
+    (MongoDB $2.3\times$ faster, since its document already holds what MySQL joins). Indexes matter
+    more than the engine: one group each turns a 4.8\,s MySQL query into 0.43\,s and a 120\,ms MongoDB
+    query into 3.4\,ms.
+  \end{minipage}
+  \vfill
+  {\small Project \code{reldoc}, code version \code{0a66a68886fc}\par}
+  {\small Faculdade de Ciências da Universidade de Lisboa \textperiodcentered{} December 2026\par}
+\end{titlepage}
+
+% ------------------------------------------------------------------------------------------------
+
+
+\section{Introduction}
+
+The project compares MySQL and MongoDB on the same information: one dataset modelled as a
+relational database and as a document database, loaded into both, queried and changed the same
+way, and measured before and after each engine is tuned. The report follows the four goals of the
+assignment (Figure~\ref{fig:roadmap}); work beyond them is marked \emph{extra}.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\small},
+      g/.style={draw, rounded corners=3pt, fill=fcul!8, align=left, text width=34mm, inner sep=5pt,
+                minimum height=27mm},
+      a/.style={-{Stealth[length=2.5mm]}, thick, fcul}]
+    \node[g] (g1) at (0,0) {\textbf{Goal 1}\\Dataset and design\\[2pt]\scriptsize sources, ER diagram, relational schema, document model};
+    \node[g] (g2) at (4.4,0) {\textbf{Goal 2}\\Implementation and ingestion\\[2pt]\scriptsize ETL, loading, consistency, ingestion times};
+    \node[g] (g3) at (8.8,0) {\textbf{Goal 3}\\Queries, updates, transactions\\[2pt]\scriptsize R1--R10, W1--W4, spatial, rollback, concurrency};
+    \node[g] (g4) at (13.2,0) {\textbf{Goal 4}\\Indexes, plans, performance\\[2pt]\scriptsize baseline, indexes, plans, times, writes, storage};
+    \draw[a] (g1) -- (g2); \draw[a] (g2) -- (g3); \draw[a] (g3) -- (g4);
+    \node[font=\scriptsize, text=black!60] at (0,-1.75) {\S\ref{sec:goal1}};
+    \node[font=\scriptsize, text=black!60] at (4.4,-1.75) {\S\ref{sec:etl}};
+    \node[font=\scriptsize, text=black!60] at (8.8,-1.75) {\S\ref{sec:workload}};
+  \end{tikzpicture}}
+  \caption{The four goals and the section of each.}
+  \label{fig:roadmap}
+\end{figure}
+
+In class the scope was narrowed to what every project must show: 100{,}000 rows, an ETL that
+works, the time of every read and write, a \emph{point} type with a spatial index, one large
+aggregation of about three joins, and indexes adapted to each engine.
+
+Every number in this report was measured on one Linux machine (Intel i9-14900KF, Docker), with
+each database limited to two pinned cores and a 1\,GB cache, and the client on two other cores;
+Goal~4 describes the setup in full. The terms used are explained in the glossary
+(Appendix~\ref{sec:glossary}).
+
+% ================================================================================================
+\section{Goal 1 --- Dataset and design}\label{sec:goal1}
+
+\subsection{Data sources and sampling}\label{sec:data}
+
+Three public sources, checked by SHA-256:
+TMDB and MovieLens from
+\href{https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset}{\emph{The Movies Dataset}}
+(movies, genres, collections, companies, keywords, cast and crew; ratings of 0.5--5 stars and the
+MovieLens-to-TMDB link), and the GeoNames \code{cities15000} list from the
+\href{https://www.kaggle.com/datasets/marcobics/world-cities-database}{\emph{World Cities
+Database}}. With seed 42, whole users are drawn until there are exactly 100{,}000 ratings, so each
+user's history is complete; only the movies they rated are kept, with their credits (about
+10{,}300 movies, 1{,}092 users, 163{,}536 people, 408{,}729 credits). MovieLens has no locations,
+so each user gets a point near one of the 100 largest cities, drawn by population.
+
+\subsection{Application context and information needs}
+
+A movie-rating site: browse a genre by year or rating (R1--R3),
+open a movie page (R6) or a filmography (R8), see a user's profile and history (R5, R7), ask what
+the users near a point rate best (R9, R10) and how many ratings arrive each year (R4). Users rate,
+change and delete ratings and delete their account (W1--W4), and every write keeps the stored
+totals of the movie and the user right.
+
+\subsection{Entity-relationship diagram}
+
+A rating links one user and one movie, once
+(Figure~\ref{fig:er}); a credit is a person's part in a movie, either a cast role or a crew job.
+The hierarchy is the movie: it owns its genres, keywords, companies, collection and credits.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.86\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\small},
+      ent/.style={draw, thick, rectangle split, rectangle split parts=2, align=left, inner sep=3pt,
+                  rectangle split part fill={mysqllight!60,white}, minimum width=28mm},
+      rel/.style={draw, diamond, aspect=2.3, fill=orange!15, align=center, inner sep=1pt, font=\footnotesize},
+      l/.style={-, black!75},
+      card/.style={font=\footnotesize\bfseries, fill=white, inner sep=1pt}]
+    % ratings column
+    \node[ent] (user) at (0,7.2) {\textbf{USER}\nodepart{two}\underline{user\_id}};
+    \node[rel] (gives) at (0,5.6) {gives};
+    \node[ent] (rating) at (0,4.0) {\textbf{RATING}\nodepart{two}rating (0.5--5)\\rated\_at};
+    \node[rel] (receives) at (0,2.4) {receives};
+    \node[ent, rectangle split part fill={mysqllight,white}] (movie) at (0,0) {\textbf{MOVIE}\nodepart{two}\underline{movie\_id}\\movielens\_id, imdb\_id\\title, release\_date, runtime,\\budget, revenue, \ldots};
+    % location and city
+    \node[rel] (lives) at (-4.4,7.2) {lives at};
+    \node[ent] (loc) at (-8.6,7.2) {\textbf{LOCATION}\nodepart{two}longitude, latitude};
+    % catalog lists
+    \node[rel] (isof) at (-4.4,1.4) {is of};
+    \node[ent] (genre) at (-8.6,1.4) {\textbf{GENRE}\nodepart{two}\underline{genre\_id}, name};
+    \node[rel] (tag) at (-4.4,-0.2) {tagged with};
+    \node[ent] (keyword) at (-8.6,-0.2) {\textbf{KEYWORD}\nodepart{two}\underline{keyword\_id}, name};
+    \node[rel] (prod) at (-4.4,-1.8) {produced by};
+    \node[ent] (company) at (-8.6,-1.8) {\textbf{COMPANY}\nodepart{two}\underline{company\_id}, name};
+    \node[rel] (belongs) at (0,-3.0) {belongs to};
+    \node[ent] (coll) at (0,-4.7) {\textbf{COLLECTION}\nodepart{two}\underline{collection\_id}, name};
+    % credits
+    \node[rel] (has) at (4.4,0) {has};
+    \node[ent] (credit) at (8.4,0) {\textbf{CREDIT}\nodepart{two}\underline{credit\_id}};
+    \node[rel] (holds) at (8.4,2.4) {holds};
+    \node[ent] (person) at (8.4,4.4) {\textbf{PERSON}\nodepart{two}\underline{person\_id}\\name, gender};
+    \node[draw, isosceles triangle, shape border rotate=90, minimum height=7mm, fill=white, font=\footnotesize, inner sep=1pt] (isa) at (8.4,-2.0) {is a};
+    \node[ent] (cast) at (6.4,-4.2) {\textbf{CAST ROLE}\nodepart{two}character\\billing order};
+    \node[ent] (crew) at (10.4,-4.2) {\textbf{CREW JOB}\nodepart{two}department\\job};
+    % lines and cardinalities
+    \draw[l] (user) -- node[card, pos=0.35]{1} (gives) -- node[card, pos=0.65]{N} (rating);
+    \draw[l] (rating) -- node[card, pos=0.35]{N} (receives) -- node[card, pos=0.65]{1} (movie);
+    \draw[l] (user) -- node[card, pos=0.3]{1} (lives) -- node[card, pos=0.7]{1} (loc);
+    \draw[l] (movie) -- node[card, pos=0.3]{N} (isof) -- node[card, pos=0.75]{M} (genre);
+    \draw[l] (movie) -- node[card, pos=0.3]{N} (tag) -- node[card, pos=0.75]{M} (keyword);
+    \draw[l] (movie) -- node[card, pos=0.3]{N} (prod) -- node[card, pos=0.75]{M} (company);
+    \draw[l] (movie) -- node[card, pos=0.3]{N} (belongs) -- node[card, pos=0.7]{0..1} (coll);
+    \draw[l] (movie) -- node[card, pos=0.3]{1} (has) -- node[card, pos=0.7]{N} (credit);
+    \draw[l] (person) -- node[card, pos=0.35]{1} (holds) -- node[card, pos=0.65]{N} (credit);
+    \draw[l] (credit) -- (isa); \draw[l] (isa) -- (cast); \draw[l] (isa) -- (crew);
+  \end{tikzpicture}}
+  \caption{Entity-relationship diagram. Keys are underlined; a credit is a cast role or a crew job.}
+  \label{fig:er}
+\end{figure}
+
+\subsection{Relational schema}
+
+In \my{} (Figure~\ref{fig:mysql-logical}) every relationship is a foreign key, so a rating or a
+credit can never point to a movie, user or person that does not exist. Deleting a user also
+deletes their ratings (W4); nothing else is deleted along with its parent. A rating must be
+between 0.5 and 5, in half steps.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.8\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      tb/.style={draw, rectangle split, rectangle split parts=2, align=left, inner sep=2.5pt,
+                 rectangle split part fill={mysqllight!70,white}, minimum width=24mm},
+      l/.style={-, black!70}, card/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt}]
+    \node[tb] (movies) at (0,0) {\textbf{movies}\nodepart{two}PK movie\_id\\UK movielens\_id\\UK imdb\_id\\FK collection\_id\\title, release\_date, \ldots\\rating\_count, rating\_sum};
+    \node[tb] (users) at (0,6.2) {\textbf{users}\nodepart{two}PK user\_id\\rating\_count, rating\_sum\\location POINT};
+    \node[tb] (ratings) at (0,3.4) {\textbf{ratings}\nodepart{two}PK,FK user\_id\\PK,FK movie\_id\\rating, rated\_at};
+    \node[tb] (collections) at (0,-3.8) {\textbf{collections}\nodepart{two}PK collection\_id\\name};
+    \node[tb] (mg) at (-4.2,2.4) {\textbf{movie\_genres}\nodepart{two}PK,FK movie\_id\\PK,FK genre\_id};
+    \node[tb] (genres) at (-8.2,2.4) {\textbf{genres}\nodepart{two}PK genre\_id\\UK name};
+    \node[tb] (mc) at (-4.2,0) {\textbf{movie\_companies}\nodepart{two}PK,FK movie\_id\\PK,FK company\_id};
+    \node[tb] (companies) at (-8.2,0) {\textbf{companies}\nodepart{two}PK company\_id\\name};
+    \node[tb] (mk) at (-4.2,-2.4) {\textbf{movie\_keywords}\nodepart{two}PK,FK movie\_id\\PK,FK keyword\_id};
+    \node[tb] (keywords) at (-8.2,-2.4) {\textbf{keywords}\nodepart{two}PK keyword\_id\\name};
+    \node[tb] (cast) at (4.4,2) {\textbf{cast\_credits}\nodepart{two}PK credit\_id\\FK movie\_id\\FK person\_id\\character\_name, cast\_order};
+    \node[tb] (crew) at (4.4,-2) {\textbf{crew\_credits}\nodepart{two}PK credit\_id\\FK movie\_id\\FK person\_id\\department, job};
+    \node[tb] (people) at (8.4,0) {\textbf{people}\nodepart{two}PK person\_id\\name, gender};
+    \draw[l] (users) -- node[card, pos=0.25]{1} node[card, pos=0.8, right]{N, cascade} (ratings);
+    \draw[l] (ratings) -- node[card, pos=0.2]{N} node[card, pos=0.8]{1} (movies);
+    \draw[l] (movies) -- node[card, pos=0.15]{N} node[card, pos=0.85]{0..1} (collections);
+    \draw[l] (genres) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (mg);
+    \draw[l] (mg) -- node[card, pos=0.2]{N} node[card, pos=0.8]{1} (movies);
+    \draw[l] (companies) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (mc);
+    \draw[l] (mc) -- node[card, pos=0.2]{N} node[card, pos=0.8]{1} (movies);
+    \draw[l] (keywords) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (mk);
+    \draw[l] (mk) -- node[card, pos=0.2]{N} node[card, pos=0.8]{1} (movies);
+    \draw[l] (movies) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (cast);
+    \draw[l] (movies) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (crew);
+    \draw[l] (cast) -- node[card, pos=0.2]{N} node[card, pos=0.8]{1} (people);
+    \draw[l] (crew) -- node[card, pos=0.2]{N} node[card, pos=0.8]{1} (people);
+  \end{tikzpicture}}
+  \caption{Logical model in \my{}. PK primary key, FK foreign key, UK unique.}
+  \label{fig:mysql-logical}
+\end{figure}
+
+\subsection{Document model}\label{sec:models}
+
+In \mo{} (Figure~\ref{fig:mongo-logical}) each document is one aggregate: the movie nests what is
+read with it, the rest is referenced by id. Every collection has validation rules: no unknown
+fields, the same rating rule as \my, and at most ten cast members inside a movie.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.8\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      col/.style={draw, rectangle split, rectangle split parts=2, align=left, inner sep=2.5pt,
+                  rectangle split part fill={mongolight!80,white}, minimum width=26mm},
+      emb/.style={draw, rounded corners=1pt, fill=mongolight!25, align=left, inner sep=2.5pt,
+                  minimum width=34mm},
+      ref/.style={-{Stealth[length=2mm]}, dashed, black!70},
+      cp/.style={-{Stealth[length=2.4mm]}, very thick, orange!80!black},
+      lbl/.style={font=\tiny, fill=white, inner sep=1pt}]
+    \node[col] (movie) at (1.6,0) {\textbf{movie}\nodepart{two}\_id, title, dates, money, \ldots\\rating\_count, rating\_sum};
+    \node[emb] (g)  at (6.4,2.75) {genres: list of \{id, name\}};
+    \node[emb] (co) at (6.4,1.65) {companies: list of \{id, name\}};
+    \node[emb] (k)  at (6.4,0.55) {keywords: list of \{id, name\}};
+    \node[emb] (cl) at (6.4,-0.55) {collection: \{id, name\}};
+    \node[emb] (mc) at (6.4,-1.75) {main\_cast: top 10\\\{person\_id, name, character, order\}};
+    \node[emb] (d)  at (6.4,-2.95) {directors: list of \{person\_id, name\}};
+    \foreach \n in {g,co,k,cl,mc,d} \draw[black!70] (movie.east) -- (\n.west);
+    \node[draw, dashed, rounded corners=3pt, inner sep=6pt, fit=(movie)(g)(d),
+          label={[font=\scriptsize\bfseries]above:movies (one aggregate per document)}] (agg) {};
+    \node[col] (ratings) at (-3.4,1.6) {\textbf{ratings}\nodepart{two}\_id: \{user\_id, movie\_id\}\\rating, rated\_at\\location (copy)};
+    \node[col] (users) at (-8.2,1.6) {\textbf{users}\nodepart{two}\_id, rating totals\\location (GeoJSON)};
+    \node[col] (credits) at (-3.4,-2.2) {\textbf{credits}\nodepart{two}\_id = credit\_id, type\\movie\_id, person\_id\\character, order / department, job};
+    \node[col] (people) at (-8.2,-2.2) {\textbf{people}\nodepart{two}\_id, name, gender};
+    \draw[ref] (ratings) -- node[lbl]{movie\_id} (movie);
+    \draw[ref] (ratings.west) ++(0,-0.25) -- node[lbl, below]{user\_id} ($(users.east)+(0,-0.25)$);
+    \draw[ref] (credits) -- node[lbl]{movie\_id} (movie);
+    \draw[ref] (credits) -- node[lbl]{person\_id} (people);
+    \draw[cp] ($(users.east)+(0,0.25)$) -- node[lbl, above]{location copied} ($(ratings.west)+(0,0.25)$);
+    \draw[cp] (credits.south) |- node[lbl, pos=0.75, below]{first 10 cast copied} ($(agg.south)+(0,-0.4)$) -| ($(mc.south)+(-1.2,0)$);
+  \end{tikzpicture}}
+  \caption{Logical model in \mo{}: embedded, referenced and copied data.}
+  \label{fig:mongo-logical}
+\end{figure}
+
+
+Two real documents (shortened): a movie with what it embeds and its stored totals, and one of
+its ratings, keyed by user and movie, with the copy of the user's location.
+
+\noindent
+\begin{minipage}[t]{0.6\linewidth}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{movies}}]
+{ "_id": 862, "movielens_id": 1, "imdb_id": "tt0114709",
+  "title": "Toy Story", "original_language": "en",
+  "release_date": ISODate("1995-10-30"), "runtime": 81, ...,
+  "rating_count": 257, "rating_sum": 1001.5,
+  "collection": { "id": 10194, "name": "Toy Story Collection" },
+  "genres": [ { "id": 16, "name": "Animation" },
+              { "id": 35, "name": "Comedy" }, ... ],
+  "companies": [ { "id": 3, "name": "Pixar Animation Studios" } ],
+  "keywords": [ { "id": 931, "name": "jealousy" }, ... ],
+  "main_cast": [ { "person_id": 31, "name": "Tom Hanks",
+                   "character": "Woody (voice)", "order": 0 },
+                 ... ],
+  "directors": [ { "person_id": 7879, "name": "John Lasseter" } ] }
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{ratings}}]
+{ "_id": { "user_id": 512,
+           "movie_id": 862 },
+  "rating": 3.5,
+  "rated_at": ISODate(
+    "2004-10-14T02:33:06Z"),
+  "location": {
+    "type": "Point",
+    "coordinates": [ 139.711316,
+                     35.688643 ] } }
+\end{lstlisting}
+\end{minipage}
+
+\subsection{The same information in both}
+
+Figure~\ref{fig:mapping} maps every \my{} table to where the same data lives in \mo: seven tables
+fold into the movie document, and two copies (orange) exist only in \mo, kept in step by the
+writes and checked by \code{verify}.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.8\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      t/.style={draw, fill=mysqllight!50, minimum width=30mm, minimum height=4.6mm, inner sep=1.5pt},
+      c/.style={draw, fill=mongolight!60, minimum width=38mm, minimum height=4.6mm, inner sep=1.5pt},
+      m/.style={-{Stealth[length=1.8mm]}, black!60},
+      cp/.style={-{Stealth[length=1.8mm]}, thick, orange!80!black, dashed}]
+    \node[font=\small\bfseries] at (0,0.75) {\my{} tables};
+    \node[font=\small\bfseries] at (7.5,0.75) {\mo{} location};
+    \node[t] (t0) at (0,0) {movies};
+    \node[c, align=left] (c0) at (7.5,0) {movies (document)};
+    \draw[m] (t0.east) -- (c0.west);
+    \node[t] (t1) at (0,-0.7) {collections};
+    \node[c, align=left] (c1) at (7.5,-0.7) {\quad .collection \{id, name\}};
+    \draw[m] (t1.east) -- (c1.west);
+    \node[t] (t2) at (0,-1.4) {genres + movie\_genres};
+    \node[c, align=left] (c2) at (7.5,-1.4) {\quad .genres: list of \{id, name\}};
+    \draw[m] (t2.east) -- (c2.west);
+    \node[t] (t3) at (0,-2.1) {companies + movie\_companies};
+    \node[c, align=left] (c3) at (7.5,-2.1) {\quad .companies: list of \{id, name\}};
+    \draw[m] (t3.east) -- (c3.west);
+    \node[t] (t4) at (0,-2.8) {keywords + movie\_keywords};
+    \node[c, align=left] (c4) at (7.5,-2.8) {\quad .keywords: list of \{id, name\}};
+    \draw[m] (t4.east) -- (c4.west);
+    \node[t] (t5) at (0,-3.8) {cast\_credits};
+    \node[c, align=left] (c5) at (7.5,-3.8) {credits (type: cast)};
+    \draw[m] (t5.east) -- (c5.west);
+    \node[t] (t6) at (0,-4.5) {crew\_credits};
+    \node[c, align=left] (c6) at (7.5,-4.5) {credits (type: crew)};
+    \draw[m] (t6.east) -- (c6.west);
+    \node[t] (t7) at (0,-5.2) {people};
+    \node[c, align=left] (c7) at (7.5,-5.2) {people};
+    \draw[m] (t7.east) -- (c7.west);
+    \node[t] (t8) at (0,-6.2) {users};
+    \node[c, align=left] (c8) at (7.5,-6.2) {users};
+    \draw[m] (t8.east) -- (c8.west);
+    \node[t] (t9) at (0,-6.9) {ratings};
+    \node[c, align=left] (c9) at (7.5,-6.9) {ratings};
+    \draw[m] (t9.east) -- (c9.west);
+    \node[c, fill=orange!12] (mc) at (12.3,-3.0) {movies.main\_cast (top 10)};
+    \node[c, fill=orange!12] (md) at (12.3,-3.7) {movies.directors};
+    \node[c, fill=orange!12] (rl) at (12.3,-6.2) {ratings.location};
+    \draw[cp] (c5.east) -- (mc.west);
+    \draw[cp] (c6.east) -- (md.west);
+    \draw[cp] (c8.east) -- (rl.west);
+    \node[font=\scriptsize, text=orange!80!black] at (12.3,-2.35) {copies};
+  \end{tikzpicture}}
+  \caption{Where each \my{} table lives in \mo. Indented rows are embedded in the movie document;
+  dashed orange arrows are copies kept in step by the writes.}
+  \label{fig:mapping}
+\end{figure}
+
+\subsection{Design decisions}\label{sec:decisions}
+
+Each choice follows from the reads and writes that use it (Table~\ref{tab:choices}); the copies
+exist only in \mo{}, and \code{verify} checks them.
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth} X X@{}}
+    \toprule
+    Choice & Why & Cost \\
+    \midrule
+    \mo: embed genres, companies, keywords, collection & small, bounded, read with the movie; no joins in R1--R3, R6 & renaming a genre touches every movie with it \\
+    \mo: copy the top-10 cast and directors & the movie page (R6) is one \code{find\_one} & a second copy of credits to keep right \\
+    \mo: reference the full credits and the ratings & unbounded per movie and per user & R5, R7--R10 need a \code{\$lookup} \\
+    \mo: copy the user's location into each rating & spatial reads (R9, R10) start from the ratings with no join & W1 reads the user first \\
+    \my: a link table per many-to-many relationship & the normal form: each genre, keyword and company is stored once & R1--R3 join one more table \\
+    \my: the location as a \code{POINT} column in \code{users} & one per user, always read with the user; a spatial index can cover it & the spatial reads join the users \\
+    \my: one table per credit kind & cast and crew have different columns and no \code{NULL}s & R8 joins both with \code{UNION ALL} \\
+    Both: stored rating totals & averages never scan the ratings & every write updates them in its transaction \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Each modelling choice, its reason and its cost.}
+  \label{tab:choices}
+\end{table}
+
+% ================================================================================================
+\section{Goal 2 --- Implementation and ingestion}\label{sec:etl}
+
+\subsection{Implementation and pipeline}
+
+Everything runs in Docker Compose: \my, a one-node \mo{} replica set (so multi-document
+transactions work) and a client container with the Python package \code{reldoc}. One command
+empties both databases and runs the whole ETL
+(Figure~\ref{fig:etl}): extract the CSVs, transform them into six clean tables, check them, and
+load the same rows into both engines.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      src/.style={draw, rounded corners=2pt, fill=green!10, align=center, text width=22mm, minimum height=10mm, inner sep=2pt},
+      tr/.style={draw, rounded corners=2pt, fill=black!5, align=center, text width=22mm, minimum height=13mm, inner sep=2pt},
+      gt/.style={draw, rounded corners=2pt, fill=orange!15, align=center, text width=22mm, minimum height=13mm, inner sep=2pt},
+      a/.style={-{Stealth[length=1.8mm]}, black!70}]
+    % row 1: sources
+    \node[font=\small\bfseries, rotate=90] at (-1.75,0) {1. Extract};
+    \node[src] (s1) at (0,0) {TMDB movies\\45{,}466};
+    \node[src] (s2) at (2.7,0) {TMDB keywords\\46{,}419};
+    \node[src] (s3) at (5.4,0) {TMDB credits\\45{,}476};
+    \node[src] (s4) at (8.1,0) {MovieLens ratings\\26{,}024{,}289};
+    \node[src] (s5) at (10.8,0) {MovieLens links\\45{,}843};
+    \node[src] (s6) at (13.5,0) {GeoNames cities\\34{,}135};
+    \node[gt] (g1) at (16.4,0) {\textbf{raw gate}\\every source has rows};
+    \foreach \n in {s1,s2,s3,s4,s5,s6} \draw[a] (\n.south) -- ++(0,-0.35) -| (g1.south);
+    % row 2: transformers
+    \node[font=\small\bfseries, rotate=90] at (-1.75,-2.9) {2. Transform};
+    \node[tr] (t1) at (0,-2.9) {\textbf{clean\_movies}\\drop bad and repeated ids};
+    \node[tr] (t2) at (2.7,-2.9) {\textbf{sample\_ratings}\\link 1:1, whole users, seed 42\\\textbf{100{,}000 ratings}};
+    \node[tr] (t3) at (5.4,-2.9) {\textbf{locate\_users}\\100 largest cities, $\sigma$ 15\,km\\1{,}092 users};
+    \node[tr] (t4) at (8.1,-2.9) {\textbf{build\_movies}\\only rated movies\\10{,}300 movies};
+    \node[tr] (t5) at (10.8,-2.9) {\textbf{build\_credits}\\163{,}536 people\\408{,}729 credits};
+    \node[tr] (t6) at (13.5,-2.9) {\textbf{embed\_credits}\\top 10 cast and directors per movie};
+    \node[tr] (t7) at (16.4,-2.9) {\textbf{keep\_tables}\\6 clean tables};
+    \draw[a] (g1.south) -- ++(0,-0.3) -| (t1.north);
+    \draw[a] (t1)--(t2); \draw[a] (t2)--(t3); \draw[a] (t3)--(t4); \draw[a] (t4)--(t5); \draw[a] (t5)--(t6); \draw[a] (t6)--(t7);
+    % row 3: gate, parquet, load
+    \node[font=\small\bfseries, rotate=90] at (-1.75,-5.9) {3. Load};
+    \node[gt] (g2) at (0,-5.9) {\textbf{clean gate}\\unique keys, not null, FKs, exactly 100{,}000};
+    \node[draw, cylinder, shape border rotate=90, aspect=0.2, fill=black!5, align=center, text width=20mm, minimum height=13mm] (pq) at (3.2,-5.9) {Parquet\\6 files, replaced at once};
+    \node[draw, cylinder, shape border rotate=90, aspect=0.2, fill=mysqllight, align=center, text width=22mm, minimum height=12mm] (my) at (7.0,-5.2) {\textbf{MySQL}\\13 tables, 21.6\,s};
+    \node[draw, cylinder, shape border rotate=90, aspect=0.2, fill=mongolight, align=center, text width=22mm, minimum height=12mm] (mo) at (7.0,-6.65) {\textbf{MongoDB}\\5 collections, 4.0\,s};
+    \node[tr] (fin) at (10.8,-5.9) {\textbf{finish} (not timed)\\\code{ANALYZE TABLE}, plan cache cleared};
+    \node[gt] (ver) at (14.0,-5.9) {\textbf{verify}\\13 checks, both engines};
+    \draw[a] (t7.south) -- ++(0,-0.3) -| (g2.north);
+    \draw[a] (g2)--(pq); \draw[a] (pq)--(my); \draw[a] (pq)--(mo); \draw[a] (my)--(fin); \draw[a] (mo)--(fin); \draw[a] (fin)--(ver);
+  \end{tikzpicture}}
+  \caption{The whole ETL, with the row counts at each step (seed 42). A failing
+  gate stops the run before either database is touched; only the two loads are timed.}
+  \label{fig:etl}
+\end{figure}
+
+\subsection{Cleaning and transformation}
+
+TMDB rows with a non-numeric or repeated id are dropped; the lists TMDB keeps inside CSV cells
+(genres, companies, keywords, cast, crew) are parsed into rows; zero runtimes, budgets and
+revenues become missing values; dates and numbers get their types. Ratings are linked to TMDB
+through the table in MovieLens that gives each of its movies the TMDB id, sampled by whole users and given a location
+(\S\ref{sec:data}). The clean tables are written once to Parquet, a typed column file, and both
+databases load from those files. Two gates stop the run before any database is touched: every
+source must have rows, and the clean tables must have unique keys, no missing required values,
+no broken references and exactly 100{,}000 ratings.
+
+\subsection{Creating the databases}
+
+The loaders create the schema before loading, from the same definitions that write the two
+creation scripts: \code{sql/schema.sql} for \my{} and \code{mongo/collections.js} for \mo, which
+creates each collection with its \code{\$jsonSchema} validator and rejects any document that breaks
+it. The ratings in both:
+
+\noindent
+\begin{minipage}[t]{0.5\linewidth}
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{sql/schema.sql}}]
+CREATE TABLE ratings (
+  user_id INTEGER NOT NULL,
+  movie_id INTEGER NOT NULL,
+  rating NUMERIC(2, 1) NOT NULL,
+  rated_at DATETIME NOT NULL,
+  PRIMARY KEY (user_id, movie_id),
+  CONSTRAINT ratings_half_steps CHECK (rating
+    BETWEEN 0.5 AND 5 AND MOD(rating * 2, 1) = 0),
+  FOREIGN KEY(user_id) REFERENCES users (user_id)
+    ON DELETE CASCADE,
+  FOREIGN KEY(movie_id) REFERENCES movies (movie_id)
+    ON DELETE RESTRICT
+);
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{mongo/collections.js}, shortened}]
+db.createCollection("ratings", {
+  "validator": { "$jsonSchema": {
+    "bsonType": "object",
+    "additionalProperties": false,
+    "required": ["_id", "rating",
+                 "rated_at", "location"],
+    "properties": {
+      "_id": { "bsonType": "object",
+        "required": ["user_id", "movie_id"], ... },
+      "rating": { "bsonType": "double",
+        "minimum": 0.5, "maximum": 5,
+        "multipleOf": 0.5 },
+      "rated_at": { "bsonType": "date" },
+      "location": { ... a GeoJSON point ... } } } },
+  "validationLevel": "strict",
+  "validationAction": "error"
+});
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Loading and ingestion times}
+
+The loading method is the same in both engines:
+\begin{itemize}
+  \item \textbf{How:} the Python drivers insert batches read from the same Parquet files: one
+        multi-row \code{INSERT} per batch in \my, each batch its own transaction, and one
+        \code{insert\_many} per batch in \mo. No bulk tool (\code{LOAD DATA}, \code{mongoimport}):
+        the data goes in the way the application writes it.
+  \item \textbf{Order:} parents before children (people, users and dictionaries; then movies; then
+        ratings, credits and link tables), because of \my's foreign keys; keys, constraints and
+        validators stay on during the load.
+  \item \textbf{Batches:} one worker, each engine with its best batch size (Figure~\ref{fig:batches}).
+  \item \textbf{What is timed:} only the inserts. Extracting and transforming are done once for
+        both, in Python, so they say nothing about either database.
+  \item \textbf{After the load, untimed:} \my{} runs \code{ANALYZE TABLE} and \mo{} clears its plan
+        cache, so the first queries are not planned on the statistics of empty tables.
+\end{itemize}
+\mo{} loads about five times faster (Table~\ref{tab:ingest}): whole documents into 5 collections
+against rows into 13 tables, each with its own indexes.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}l rr@{}}
+    \toprule
+    Load of the whole dataset, one worker & \my & \mo \\
+    \midrule
+    one load & 21.6 s & 4.0 s \\
+    median of 5 loads & 19.3 s & 4.1 s \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ingestion time.}
+  \label{tab:ingest}
+\end{table}
+
+Each batch size was measured with one worker, four loads each (Figure~\ref{fig:batches}). Small
+batches cost a round trip each; above 10{,}000 rows neither engine gains, so each keeps its best
+size (10{,}000 rows for \my, 25{,}000 for \mo). With 25{,}000 for both the times are the same, so
+the gap between the engines does not come from the batch size.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.36\linewidth}
+    \centering\small
+    \begin{tabular}{@{}r rr@{}}
+      \toprule
+      Rows per batch & \my & \mo \\
+      \midrule
+      250 & 38.9 s & 17.7 s \\
+      500 & 29.8 s & 11.2 s \\
+      1{,}000 & 24.4 s & 7.3 s \\
+      2{,}500 & 21.2 s & 5.1 s \\
+      5{,}000 & 20.0 s & 4.4 s \\
+      10{,}000 & \textbf{19.5 s} & 4.2 s \\
+      25{,}000 & 19.5 s & \textbf{4.0 s} \\
+      50{,}000 & 19.8 s & 4.0 s \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.6\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[width=\linewidth, height=5.2cm, xmode=log, log basis x=10,
+          xlabel={rows per batch}, ylabel={load time (s)}, ymin=0, ymax=42,
+          xtick={250,1000,10000,50000}, xticklabels={250,1k,10k,50k},
+          tick label style={font=\scriptsize}, label style={font=\footnotesize},
+          legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east, draw=none},
+          grid=major, grid style={black!10}, mark size=1.6pt]
+        \addplot[thick, color=mysqlblue, mark=*] coordinates {(250,38.9) (500,29.8) (1000,24.4) (2500,21.2) (5000,20.0) (10000,19.5) (25000,19.5) (50000,19.8)};
+        \addplot[thick, color=mongogreen, mark=square*] coordinates {(250,17.7) (500,11.2) (1000,7.3) (2500,5.1) (5000,4.4) (10000,4.2) (25000,4.0) (50000,4.0)};
+        \legend{\my, \mo}
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+  \caption{Load time by batch size, one worker, median of 4 loads; in bold the size each engine
+  uses. Above 10{,}000 rows both curves are flat.}
+  \label{fig:batches}
+\end{figure}
+
+\paragraph{Parallel loads.} The load is fork-join, level by level. Within a level (for example
+all the ratings and credits) the batches are independent, an embarrassingly parallel task: the
+calling thread forks $w-1$ threads, all $w$ take batches from one shared queue until it is empty,
+so a fast thread takes more, and they join before the next level starts, which the foreign keys
+require. Threads are enough because each one mostly waits on the database. Sequential and parallel
+runs were interleaved (Table~\ref{tab:parallel}). \mo{} stays about five times faster at every
+worker count, and both stop gaining after 4 workers: each database has two cores, so more writers
+only queue.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}r rr rr@{}}
+    \toprule
+    Workers & \my & speedup & \mo & speedup \\
+    \midrule
+    1 & 19.6 s & 1.0$\times$ & 3.9 s & 1.0$\times$ \\
+    2 & 14.1 s & 1.4$\times$ & 2.6 s & 1.5$\times$ \\
+    4 & 12.1 s & 1.6$\times$ & 2.2 s & 1.8$\times$ \\
+    8 & 11.2 s & 1.75$\times$ & 2.1 s & 1.9$\times$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Parallel loads, median of 6 runs (18 for one worker).}
+  \label{tab:parallel}
+\end{table}
+
+\subsection{Consistency between the two databases}\label{sec:consistency}
+
+\code{verify}, the last step of every load, reads both databases and compares them: counts, the stored totals against the ratings, 200 sampled movies
+field by field, and the copies that exist only in \mo{} (Table~\ref{tab:verify}).
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{@{}l l@{}}
+    \toprule
+    Check & Compared \\
+    \midrule
+    counts of the five shared entities & 5 values \\
+    ratings per movie, \my{} vs \mo & 10{,}300 movies \\
+    ratings per user, \my{} vs \mo & 1{,}092 users \\
+    movie totals in \my{} vs its ratings & 10{,}300 movies \\
+    user totals in \my{} vs its ratings & 1{,}092 users \\
+    movie totals in \mo{} vs its ratings & 10{,}300 movies \\
+    user totals in \mo{} vs its ratings & 1{,}092 users \\
+    200 sampled movies, field by field & 200 movies \\
+    their ratings, value and time & 1{,}798 ratings \\
+    their credits, every field & 8{,}260 credits \\
+    user locations & 1{,}092 users \\
+    the location copied into each \mo{} rating & 0 stale copies \\
+    the embedded cast and directors vs the credits & 200 of 200 movies \\
+    \bottomrule
+  \end{tabular}
+  \caption{\code{verify}, the 13 checks: all passed after every load of the campaign.}\label{tab:verify}
+\end{table}
+
+\subsection{Reproducibility}
+
+The CSVs are checked against SHA-256 hashes, the sample and the locations use a fixed seed (42),
+and one command recreates both databases from scratch. Every run writes a JSON report with the
+code version, the machine, the settings and every measurement, and every table in this report is
+computed from those files. Every number comes from one campaign on the same Linux machine.
+
+Everything runs with Docker and \code{make}, which runs the named recipes of the project's
+Makefile; \code{make help} lists them all. The CSVs come from Kaggle, so \code{make data} needs a
+Kaggle API key.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\small},
+      st/.style={draw, rounded corners=3pt, fill=fcul!10, align=center, text width=29mm,
+                 minimum height=10mm, font=\small\bfseries},
+      cmd/.style={draw=black!25, rounded corners=2pt, fill=black!3, align=left, text width=29mm,
+                  inner sep=4pt, font=\scriptsize, anchor=north},
+      a/.style={-{Stealth[length=2.5mm]}, thick, fcul}]
+    \node[st] (s1) at (0,0) {Setup\\[-1pt]{\mdseries\scriptsize once}};
+    \node[st] (s2) at (3.4,0) {Database\\creation};
+    \node[st] (s3) at (6.8,0) {Data\\ingestion};
+    \node[st] (s4) at (10.2,0) {Query\\execution};
+    \node[st] (s5) at (13.6,0) {Performance\\tests};
+    \foreach \x/\y in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[a] (\x) -- (\y);
+    \node[cmd] at ($(s1.south)+(0,-0.25)$) {\code{make env install}\\\code{make data build}\\\code{make up}\\[2pt]{\color{black!60}secrets, CSVs, image; start the databases}};
+    \node[cmd] at ($(s2.south)+(0,-0.25)$) {\code{make rebuild}\\\code{make schemas}\\[2pt]{\color{black!60}create every table and collection; write the scripts}};
+    \node[cmd] at ($(s3.south)+(0,-0.25)$) {\code{make rebuild}\\[2pt]{\color{black!60}ETL, both loads, \code{verify}}};
+    \node[cmd] at ($(s4.south)+(0,-0.25)$) {\code{make answers}\\\code{make test-integration}\\[2pt]{\color{black!60}R1--R10 compared; W1--W4 and their rollback}};
+    \node[cmd] at ($(s5.south)+(0,-0.25)$) {\code{make level-2}\\\code{make level-3}\\\code{make level-4}\\\code{make summary}\\[2pt]{\color{black!60}before and after optimizing; up to 32 clients; parallel loads; the tables}};
+  \end{tikzpicture}}
+  \caption{The commands to reproduce the project, in order.}
+  \label{fig:reproduce}
+\end{figure}
+
+
+
+% ================================================================================================
+\section{Goal 3 --- Queries, updates and transactions}\label{sec:workload}
+
+\subsection{The workload}
+
+Both engines implement the same ten reads and four writes behind one interface, so every
+measurement calls the same operations on either engine. Table~\ref{tab:workload} lists them, the
+kind of query each one is, and how each engine answers it.
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}l p{0.18\linewidth} p{0.15\linewidth} X X@{}}
+    \toprule
+    & Question & Kind & \my & \mo \\
+    \midrule
+    R1 & movies of a genre in a year, newest first & filter, projection, sort & 2 joins, date range, newest 20 & one \code{find} on the embedded genres \\
+    R2 & a genre's movies by average & sort, aggregation & average computed and sorted & \code{\$project}, \code{\$sort} \\
+    R3 & the same, with at least 20 ratings & filter, sort & as R2 & as R2 \\
+    R4 & ratings per year & aggregation, grouping & group all ratings by year & \code{\$group} by year \\
+    R5 & a user's totals and favourite genres & related entities, grouping & ratings, movie\_genres, genres & one \code{\$lookup} to the movies \\
+    R6 & the movie page & related entities, projection & 4 queries (genres, cast, directors) & one \code{find\_one} \\
+    R7 & a user's last 20 ratings & related entities, sort & ratings joined to movies & \code{\_id} range, sort, \code{\$lookup} \\
+    R8 & a person's filmography & related entities & cast and crew credits, joined to movies & credits by person, \code{\$lookup} \\
+    R9 & genres rated near a point & spatial, 3 joins, grouping & 3 joins and a spatial filter & \code{\$geoWithin}, \code{\$lookup}, \code{\$group} \\
+    R10 & director and lead-actor pairs near a point & spatial, 7 joins, grouping & 7 joins and a spatial filter & \code{\$geoWithin}, \code{\$lookup}, unwind \\
+    \midrule
+    W1 & rate a movie & insert & add to the totals, insert the rating & insert the rating, \code{\$inc} the totals \\
+    W2 & change a rating & update & lock the rating, update, adjust totals & \code{find\_one\_and\_update}, adjust totals \\
+    W3 & delete a rating & delete & lock, delete, subtract & \code{find\_one\_and\_delete}, subtract \\
+    W4 & delete a user & delete & subtract from every movie, delete (FK cascade) & bulk-update totals, \code{delete\_many} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The workload. Every write changes several things and is one transaction.}
+  \label{tab:workload}
+\end{table}
+
+\subsection{The queries in both engines}
+
+Both engines store each user's location as a point on the WGS~84 sphere with a spatial index: a
+\code{POINT} with SRID 4326 and an R-tree in \my, a GeoJSON point with a \code{2dsphere} index in
+\mo, which copies it into every rating. Both use the same Earth radius, so they select the same
+users. R9 is the large aggregation the assignment asks for (Figure~\ref{fig:spatialpaths}); the
+full text of every query is in \code{MySQLQueries.py} and \code{MongoPipelines.py}.
+
+\noindent
+\begin{minipage}[t]{0.5\linewidth}
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\scriptsize,title={\footnotesize R9 in \my, shortened}]
+SELECT g.name AS genre, COUNT(*) AS total,
+       SUM(r.rating) AS rating_sum,
+       COUNT(DISTINCT r.user_id) AS users
+FROM users u
+JOIN ratings r ON r.user_id = u.user_id
+JOIN movie_genres mg ON mg.movie_id = r.movie_id
+JOIN genres g ON g.genre_id = mg.genre_id
+WHERE ST_Within(u.location,
+        ST_Buffer(:center, :search_m))
+  AND ST_Distance_Sphere(u.location, :center)
+        <= :radius_m
+GROUP BY g.genre_id, g.name
+HAVING COUNT(*) >= :min_ratings
+ORDER BY SUM(r.rating) / COUNT(*) DESC, g.name
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,title={\footnotesize R9 in \mo, shortened}]
+db.ratings.aggregate([
+ { $match: { location: { $geoWithin: {
+     $centerSphere: [center, radius] } } } },
+ { $lookup: { from: "movies",
+     localField: "_id.movie_id",
+     foreignField: "_id", as: "movie",
+     pipeline: [{ $project:
+       { "genres.name": 1 } }] } },
+ { $unwind: "$movie" },
+ { $unwind: "$movie.genres" },
+ { $group: { _id: "$movie.genres.name",
+     total: { $sum: 1 },
+     rating_sum: { $sum: "$rating" },
+     users: { $addToSet: "$_id.user_id" } } },
+ { $match: { total: { $gte: min_ratings } } },
+ { $project: { total: 1, rating_sum: 1,
+     users: { $size: "$users" }, average:
+     { $divide: ["$rating_sum", "$total"] } } },
+ { $sort: { average: -1, _id: 1 } } ])
+\end{lstlisting}
+\end{minipage}
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      s/.style={draw, rounded corners=2pt, fill=mysqllight!50, align=center, minimum height=8mm, inner sep=2pt},
+      d/.style={draw, rounded corners=2pt, fill=mongolight!60, align=center, minimum height=8mm, inner sep=2pt},
+      ep/.style={draw, rounded corners=2pt, fill=black!6, align=center, minimum height=8mm, inner sep=2pt},
+      a/.style={-{Stealth[length=1.8mm]}},
+      r10/.style={draw=orange!80!black, thick, dashed, rounded corners=3pt}]
+    \node[font=\small\bfseries, anchor=west] at (-0.6,1.0) {\my: joins};
+    \node[ep] (p1) at (0,0) {point\\100 km};
+    \node[s] (u) at (2.1,0) {users\\\tiny SPATIAL index};
+    \node[s] (r) at (4.3,0) {ratings\\\tiny by user (PK)};
+    \node[s] (mg) at (6.6,0) {movie\_genres};
+    \node[s] (g) at (8.7,0) {genres};
+    \node[ep] (gr) at (14.6,0) {group, filter,\\sort};
+    \draw[a] (p1) -- (u); \draw[a] (u) -- (r); \draw[a] (r) -- (mg); \draw[a] (mg) -- (g);
+    \draw[a] (g) -- (gr);
+    \node[s] (cc) at (6.6,-1.3) {crew\_credits\\\tiny job Director};
+    \node[s] (pd) at (8.7,-1.3) {people};
+    \node[s] (ca) at (10.8,-1.3) {cast\_credits\\\tiny order 0};
+    \node[s] (pa) at (12.8,-1.3) {people};
+    \draw[a, orange!80!black] (r) |- (cc); \draw[a, orange!80!black] (cc) -- (pd);
+    \draw[a, orange!80!black] (pd) -- (ca); \draw[a, orange!80!black] (ca) -- (pa);
+    \draw[a, orange!80!black] (pa) -| (gr);
+    \node[font=\scriptsize, text=orange!80!black] at (9.7,-2.0) {R10 only: 4 more joins (7 in all)};
+
+    \node[font=\small\bfseries, anchor=west] at (-0.6,-2.6) {\mo: one \code{\$lookup}};
+    \node[ep] (p2) at (0,-3.6) {point\\100 km};
+    \node[d] (rt) at (2.6,-3.6) {ratings\\\tiny 2dsphere index};
+    \node[d] (lk) at (5.6,-3.6) {\code{\$lookup} movie\\\tiny one per rating};
+    \node[d] (uw) at (9.4,-3.6) {unwind embedded genres\\\tiny R10 also: directors, main\_cast[0]};
+    \node[ep] (gr2) at (14.6,-3.6) {group, filter,\\sort};
+    \draw[a] (p2) -- (rt); \draw[a] (rt) -- (lk); \draw[a] (lk) -- (uw); \draw[a] (uw) -- (gr2);
+  \end{tikzpicture}}
+  \caption{R9 and R10 in each engine. \my{} starts from the users the spatial index finds and joins
+  outwards: three joins for R9, seven for R10. \mo{} starts from the ratings, whose copied
+  location is indexed, and joins once to the movie, which already holds genres, directors and cast.}
+  \label{fig:spatialpaths}
+\end{figure}
+
+\subsection{Equivalent results}
+
+\code{answers} runs every read once in each engine, turns the results into plain values (dates
+as text, averages rounded to 6 decimals) and compares them row by row; a run stops if any answer
+differs. All ten were the same in every run, before and after optimizing. R9 around the busiest
+user's city (100\,km), the same in both engines:
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}l rrr@{}}
+    \toprule
+    genre & ratings & average & users \\
+    \midrule
+    History     &   59 & 3.99 &  6 \\
+    Documentary &   27 & 3.98 &  3 \\
+    TV Movie    &   17 & 3.79 &  2 \\
+    \multicolumn{4}{c}{\ldots} \\
+    Comedy      & 1947 & 3.21 & 12 \\
+    Romance     &  623 & 3.21 & 12 \\
+    \bottomrule
+  \end{tabular}
+  \caption{R9's answer, the first and last rows of 19.}
+  \label{tab:r9}
+\end{table}
+
+\subsection{Writes, transactions and rollback}
+
+Besides W1--W4, the stores insert users and movies with their genres and cast. Each write is one
+transaction: \code{engine.begin()} in \my, retried on a deadlock or a lock-wait timeout, and
+\code{with\_transaction} in \mo, with a snapshot read and \code{w: majority}. Both engines raise
+the same error for the same failure (duplicate, missing parent, invalid value).
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      s/.style={draw, rounded corners=2pt, fill=mysqllight!50, align=center, minimum height=9mm, text width=24mm},
+      d/.style={draw, rounded corners=2pt, fill=mongolight!60, align=center, minimum height=9mm, text width=24mm},
+      e/.style={draw, rounded corners=2pt, fill=black!6, align=center, minimum height=9mm, text width=18mm},
+      a/.style={-{Stealth[length=1.8mm]}}]
+    \node[font=\small\bfseries, anchor=east] at (-1.4,0) {\my};
+    \node[e] (b1) at (0,0) {begin};
+    \node[s] (m1) at (3,0) {add to the movie's totals\\\tiny locks the movie row};
+    \node[s] (u1) at (6,0) {add to the user's totals};
+    \node[s] (i1) at (9,0) {insert the rating\\\tiny PK, FKs, CHECK};
+    \node[e] (c1) at (12,0) {commit\\\tiny binlog + redo flushed};
+    \draw[a] (b1)--(m1); \draw[a] (m1)--(u1); \draw[a] (u1)--(i1); \draw[a] (i1)--(c1);
+    \node[font=\small\bfseries, anchor=east] at (-1.4,-1.7) {\mo};
+    \node[e] (b2) at (0,-1.7) {begin\\\tiny snapshot};
+    \node[d] (l2) at (3,-1.7) {read the user's location};
+    \node[d] (i2) at (6,-1.7) {insert the rating\\\tiny with the location copy};
+    \node[d] (m2) at (9,-1.7) {\code{\$inc} the movie's and the user's totals};
+    \node[e] (c2) at (12,-1.7) {commit\\\tiny journal, \code{w: majority}};
+    \draw[a] (b2)--(l2); \draw[a] (l2)--(i2); \draw[a] (i2)--(m2); \draw[a] (m2)--(c2);
+    \node[draw, dashed, red!70!black, rounded corners=2pt, align=center, text width=30mm] (fail) at (15.6,-0.85)
+      {any step fails (duplicate, missing movie, invalid value, deadlock)\\$\Rightarrow$ roll back everything};
+    \draw[a, red!70!black, dashed] (c1.east) -- (fail);
+    \draw[a, red!70!black, dashed] (c2.east) -- (fail);
+  \end{tikzpicture}}
+  \caption{W1, rate a movie, as one transaction in each engine. \my{} updates the totals before the
+  insert so two clients rating the same movie lock rows in the same order and cannot deadlock.}
+  \label{fig:w1}
+\end{figure}
+
+Integration tests make each write fail on purpose, in both engines, and check that nothing is
+left (Table~\ref{tab:rollback}); the same tests check that W1--W4 commit whole when they succeed.
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    Failing write & Fails after a change in & Checked afterwards, in both \\
+    \midrule
+    rating that already exists & \my{} (totals updated) & the movie and the user read as before \\
+    rating by a user that does not exist & \my{} (movie totals updated) & the movie page reads as before; every total matches \\
+    rating of a movie that does not exist & \mo{} (rating inserted) & the user has no rating \\
+    movie with a person that does not exist & \my{} (movie inserted) & the movie does not exist \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Rollback, tested in both engines (\code{test\_writes.py}).}
+  \label{tab:rollback}
+\end{table}
+
+\subsection{Concurrent clients}\label{sec:concurrency}
+
+A script runs 1 to 32 clients at the same time against one engine, each in its own process,
+for 30\,s per block, alternating the engines. Each client does 80\% reads (R1--R3, R5--R8) and
+20\% writes (W1--W3) with its own user, but clients rate the same movies, so they compete for the
+same movie totals (Figure~\ref{fig:conflict}).
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.75\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      op/.style={draw, rounded corners=2pt, minimum height=6mm, inner sep=2pt, align=center},
+      a/.style={-{Stealth[length=1.6mm]}, black!50}]
+    \node[font=\small\bfseries, anchor=west] at (-2.4,1.0) {\my: the second writer waits};
+    \node[anchor=east] at (-0.2,0.3) {T1}; \node[anchor=east] at (-0.2,-0.5) {T2};
+    \node[op, fill=mysqllight, minimum width=40mm, anchor=west] at (0,0.3) {lock movie row, write};
+    \node[op, fill=black!8, minimum width=14mm, anchor=west] at (4.0,0.3) {commit};
+    \node[op, fill=red!12, minimum width=40mm, anchor=west] at (1.0,-0.5) {waits for the lock};
+    \node[op, fill=mysqllight, minimum width=32mm, anchor=west] at (5.4,-0.5) {write};
+    \node[op, fill=black!8, minimum width=14mm, anchor=west] at (8.6,-0.5) {commit};
+
+    \node[font=\small\bfseries, anchor=west] at (-2.4,-1.5) {\mo: the second writer aborts and retries};
+    \node[anchor=east] at (-0.2,-2.2) {T1}; \node[anchor=east] at (-0.2,-3.0) {T2};
+    \node[op, fill=mongolight, minimum width=40mm, anchor=west] at (0,-2.2) {write};
+    \node[op, fill=black!8, minimum width=14mm, anchor=west] at (4.0,-2.2) {commit};
+    \node[op, fill=mongolight, minimum width=26mm, anchor=west] at (1.0,-3.0) {write};
+    \node[op, fill=red!12, minimum width=18mm, anchor=west, font=\tiny] at (3.6,-3.0) {conflict: abort};
+    \node[op, fill=mongolight, minimum width=26mm, anchor=west] at (5.4,-3.0) {retry: write};
+    \node[op, fill=black!8, minimum width=14mm, anchor=west] at (8.0,-3.0) {commit};
+    \draw[a] (0,-3.7) -- node[below, font=\tiny]{time} (10,-3.7);
+  \end{tikzpicture}}
+  \caption{Two clients updating the same movie's totals. \my{} serialises them with a row lock;
+  \mo{} lets both run and aborts the later one, which the driver runs again.}
+  \label{fig:conflict}
+\end{figure}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{@{}r rr rr rr rr@{}}
+    \toprule
+    & \multicolumn{2}{c}{operations/s} & \multicolumn{2}{c}{read, median} & \multicolumn{2}{c}{W1, median / p95} & \my{} lock & \mo{} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Clients & \my & \mo & \my & \mo & \my & \mo & waits & retries \\
+    \midrule
+     1 &   509 &   927 & 0.8 ms & 0.4 ms &  5.9 / 6.5 ms &  2.3 / 6.3 ms &  0.0 &  0.0 \\
+     4 & 1{,}782 & 2{,}519 & 1.0 ms & 0.5 ms &  5.4 / 9.1 ms &  5.3 / 8.1 ms &  4.8 &  1.7 \\
+    16 & 2{,}701 & 3{,}629 & 3.8 ms & 1.6 ms & 10.8 / 17.6 ms & 12.8 / 25.2 ms & 14.5 & 15.2 \\
+    32 & 2{,}742 & 3{,}513 & 7.9 ms & 3.3 ms & 17.3 / 37.2 ms & 22.4 / 53.8 ms & 23.3 & 43.2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Concurrent clients, optimized, median of 8 blocks: throughput, response times, and
+  conflicts per 1{,}000 operations. No operation failed, and after every block every stored total
+  matched the ratings. From 16 clients both databases use all their 2 cores; at 32 the client's
+  own 2 cores also limit \my.}
+  \label{tab:concurrency}
+\end{table}
+
+\my{} makes the second writer \emph{wait} for the row lock: nothing is retried, but writes slow
+down as clients grow. \mo{} lets both run and \emph{aborts} the later one, which the driver runs
+again: at 32 clients its W1 tail is longer, but it still does more operations per second, because
+its reads stay faster. Neither engine returned an error, and after every block a consistency check
+found every stored total equal to the ratings (0 mismatches).
+
+% ================================================================================================
+\appendix
+\section{Glossary}\label{sec:glossary}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \toprule
+    Term & Meaning \\
+    \midrule
+    ETL & Extract, transform, load: read the source files, clean and reshape them, write them into the databases. \\
+    Parquet & A compressed, column-oriented file format that keeps each column's type. The ETL writes the clean tables to Parquet once; both databases load from the same files. \\
+    Quality gate & A set of checks between ETL stages (row counts, unique keys, foreign keys); if one fails, the run stops before any database is touched. \\
+    InnoDB, WiredTiger & The storage engines of \my{} and \mo: they store the data and the indexes on disk and cache them in memory (buffer pool, cache). \\
+    Embedding, reference & In \mo, data is either nested inside a document (embedded) or kept in another collection and pointed to by id (referenced). \\
+    \code{\$lookup} & \mo's aggregation stage that joins a document to documents of another collection. \\
+    Aggregation pipeline & \mo's way of querying in stages: filter, join, unwind lists, group, sort. \\
+    Replica set & A group of \mo{} servers holding the same data; this project runs one node, which is what multi-document transactions require. \\
+    Binlog, redo log, journal & The logs a database writes before confirming a write, so the write survives a crash. \\
+    \code{w: majority} & \mo{} confirms a write only after most replica-set members have it on disk. \\
+    B-tree, R-tree & The tree structures behind indexes: B-trees for ordered values, R-trees for shapes such as points. \\
+    \code{2dsphere}, SRID 4326 & \mo's index for points on the Earth's sphere; SRID 4326 is the identifier of the same coordinate system (WGS~84) in \my. \\
+    Execution plan & The steps a database chooses to answer a query (which index, which join order), shown by \code{EXPLAIN} and \code{explain}. \\
+    Median, p95 & Of all the times measured for one operation, the middle one, and the one that 95\% of calls stay under. \\
+    ops/s & Operations completed per second by all clients together. \\
+    Manifest & The JSON report each step writes, with its settings, machine and every sample. \\
+    \code{make} & Runs a named recipe of the project's Makefile (\code{make rebuild}, \code{make verify}, \ldots); \code{make help} lists them. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Terms used in this report.}\label{tab:glossary}
+\end{table}
+
+\end{document}

@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, NoReturn
 
 from reldoc.console.data.DoctorCommand import DoctorCommand
 from reldoc.console.data.ETLCommand import ETLCommand
+from reldoc.console.data.SchemaMongoCommand import SchemaMongoCommand
 from reldoc.console.data.SchemaSqlCommand import SchemaSqlCommand
 from reldoc.console.data.VerifyCommand import VerifyCommand
 from reldoc.console.Kernel import Kernel
@@ -48,6 +49,7 @@ COMMANDS: tuple[CommandBase, ...] = (
     ETLCommand(),
     VerifyCommand(),
     SchemaSqlCommand(),
+    SchemaMongoCommand(),
     OptimizeCommand(),
     PlansCommand(),
     StorageCommand(),

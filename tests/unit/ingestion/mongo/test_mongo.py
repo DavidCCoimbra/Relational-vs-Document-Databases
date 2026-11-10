@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.ingestion.mongo.MongoLoader import MongoLoader
 from reldoc.ingestion.mongo.MongoLoadPlan import MongoLoadPlan
+from reldoc.ingestion.mongo.MongoSchema import MongoSchema
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -17,6 +19,19 @@ COLLECTIONS_IN_ORDER = list(MongoLoadPlan.SCHEMAS)
 def test_the_plan_knows_the_five_collections_and_their_validators() -> None:
     assert set(MongoLoadPlan.SCHEMAS) == COLLECTIONS
     assert all(schema["bsonType"] == "object" for schema in MongoLoadPlan.SCHEMAS.values())
+
+
+def test_the_script_creates_every_collection_with_its_validator() -> None:
+    script = MongoSchema.create_js()
+
+    assert script.startswith("// Generated from the collections in the code")
+    for name, schema in MongoLoadPlan.SCHEMAS.items():
+        start = script.index(f'db.createCollection("{name}", ') + len(
+            f'db.createCollection("{name}", '
+        )
+        options = json.loads(script[start : script.index(");", start)])
+        assert options == MongoSchema.options(schema)
+        assert options["validationLevel"] == "strict"
 
 
 def test_the_levels_follow_the_same_order_as_mysql(clean_tables: dict[str, pd.DataFrame]) -> None:

@@ -21,6 +21,17 @@ two. Sources:
 [MongoMovieWriter.py](../../src/reldoc/workload/mongo/MongoMovieWriter.py),
 [MySQLMovieStore.py](../../src/reldoc/workload/mysql/MySQLMovieStore.py).
 
+**Tested in both databases** by
+[test_writes.py](../../tests/integration/workload/test_writes.py) (`make test-integration`, with
+the data loaded): W1 to W4 commit whole, and a write that fails halfway leaves no trace. Each
+database has a case that fails after a change:
+- **MySQL**, a rating by a missing user: the movie's totals are already updated when the user's
+  update finds no row; the movie page reads the same afterwards.
+- **MongoDB**, a rating of a missing movie: the rating is already inserted when the movie's
+  update finds no document; the user has no rating afterwards.
+
+A duplicate rating and a movie with a missing person roll back the same way.
+
 ## W1 step by step
 
 Both start from the same call and end in the same state or the same domain error.

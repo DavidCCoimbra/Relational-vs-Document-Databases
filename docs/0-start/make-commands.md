@@ -80,7 +80,7 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | `make load` | only the loads, from the existing Parquet | `ROUNDS=5` repeats them, in rotating order |
 | `make verify` | compares the contents of both databases: 13 checks, from the counts to every rating of 200 movies | |
 | `make data-check` | checks that the CSVs are exactly the project's | |
-| `make sql` | writes `sql/schema.sql` from the tables in the code | |
+| `make schemas` | writes the creation scripts from the code: `sql/schema.sql` (MySQL) and `mongo/collections.js` (MongoDB, runs in `mongosh`) | |
 
 The ETL itself (`reldoc etl`) also takes `--parallel N` (4 workers if N is omitted).
 

@@ -1,4 +1,4 @@
-.PHONY: data-check rebuild transform load verify sql
+.PHONY: data-check rebuild transform load verify schemas
 
 ##@ Data: ETL and verification
 
@@ -20,6 +20,7 @@ load: ## Only load the existing Parquet (ROUNDS=n to repeat)
 verify: ## Compare the contents of the two DBs
 	$(BENCH) reldoc verify
 
-sql: ## Generates sql/schema.sql from the tables in the code
-	mkdir -p sql
-	$(BENCH) reldoc schema-sql > sql/schema.sql
+schemas: ## Writes the creation scripts from the code: sql/schema.sql (MySQL), mongo/collections.js (MongoDB)
+	mkdir -p sql mongo
+	uv run reldoc schema-sql > sql/schema.sql
+	uv run reldoc schema-mongo > mongo/collections.js

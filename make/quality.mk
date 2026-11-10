@@ -17,4 +17,4 @@ coverage: ## Unit tests with a coverage report: to see what is not tested, not t
 	uv run pytest -m "not integration" --cov=reldoc --cov-report=term-missing
 
 test-integration: ## Integration tests inside bench, with the stack up
-	$(BENCH) pytest -m integration
+	$(BENCH) pytest -m integration tests/integration

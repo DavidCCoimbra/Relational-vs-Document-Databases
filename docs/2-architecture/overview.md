@@ -55,7 +55,7 @@ from a command down to the databases.
 flowchart TD
     IN(["entry: reldoc command<br/>run by a make target in bench"]):::entry
     IN --> K["Kernel<br/>loads Settings, logging"]
-    K --> CD["data commands<br/>etl, verify, doctor, schema-sql"]
+    K --> CD["data commands<br/>etl, verify, doctor, schema-sql, schema-mongo"]
     K --> CM["measure commands<br/>time, answers, storage, bench-concurrency,<br/>bench-indexes, bench-improvements, summary"]
     K --> CT["tuning commands<br/>optimize, plans"]
     K -.-> CX["extras commands<br/>bench-ingest, settle,<br/>lost-update, preflight"]
