@@ -8,6 +8,10 @@ The [project README](../README.md) shows how to install and run. These pages exp
 project does and why it is built this way. Read the folders in order; each page covers one topic
 and is short.
 
+The [interactive explainer](explainer/index.html) covers the same ground with steppers, toggles
+and charts. Open it in a browser; it needs no network. After a new run, refresh its numbers with
+`python3 scripts/explainer_data.py`.
+
 ## Big picture
 
 ```mermaid
@@ -43,7 +47,7 @@ orange); every flow diagram in these pages uses the same convention. A time only
 
 | Folder | Read it to learn | Pages |
 |---|---|---|
-| [0-start](0-start/) | every `make` command, what it does and its flags | [make commands](0-start/make-commands.md) |
+| [0-start](0-start/) | every `make` command, what it does and its flags; debugging tools | [make commands](0-start/make-commands.md), [debugging](0-start/debugging.md) |
 | [1-domain](1-domain/) | the problem before the code: what was asked, the data, the rules | [assignment](1-domain/assignment.md), [datasets](1-domain/datasets.md), [entities](1-domain/entities.md) |
 | [2-architecture](2-architecture/) | how the code is organised and which rules keep it that way | [overview](2-architecture/overview.md), [code flow](2-architecture/code-flow.md), [deployment](2-architecture/deployment.md), [conventions](2-architecture/conventions.md), [import rules](2-architecture/import-rules.md), [core vs extras](2-architecture/core-vs-extras.md) |
 | [3-data-flow](3-data-flow/) | the path from the raw files to the results | [pipeline](3-data-flow/pipeline.md), [run levels](3-data-flow/run-levels.md), [reports](3-data-flow/reports.md) |

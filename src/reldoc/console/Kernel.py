@@ -32,8 +32,17 @@ class Kernel:
         return parser
 
     def run(self, argv: Sequence[str] | None = None) -> int:
+        self._install_tracebacks()
         args = self.build_parser().parse_args(argv)
         settings = Settings.load()
         LoggingSetup.configure(settings.app.log_level)
         handler: CommandBase = args.handler
         return handler.run(settings, args)
+
+    @staticmethod
+    def _install_tracebacks() -> None:
+        try:
+            from rich.traceback import install  # noqa: PLC0415 - optional, a dev package
+        except ImportError:
+            return
+        install(show_locals=True)

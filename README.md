@@ -8,6 +8,9 @@ before and after the indexes and improvements chosen for each.
 This page shows how to run it. [`docs/`](docs/README.md) explains the domain, the architecture,
 the data flow, each layer, the comparison of the two databases, the results and the defence.
 
+For a guided, interactive tour, open [`docs/explainer/index.html`](docs/explainer/index.html) in a
+browser: it works offline and its numbers come from the reports in `data/manifests`.
+
 ## Setup
 
 Needs Docker, [uv](https://docs.astral.sh/uv/) and Kaggle credentials in `~/.kaggle`.
