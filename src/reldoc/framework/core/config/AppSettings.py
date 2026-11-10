@@ -33,14 +33,14 @@ class AppSettings(BaseSettings):
     session: str = ""
 
     def batch_size(self, target: Target, workers: int) -> int:
-        sizes = {
-            (Target.MYSQL, True): self.mysql_batch_size,
-            (Target.MONGO, True): self.mongo_batch_size,
-            (Target.MYSQL, False): self.mysql_parallel_batch_size,
-            (Target.MONGO, False): self.mongo_parallel_batch_size,
-        }
-
-        return sizes[target, workers == 1]
+        sequential = workers == 1
+        match target:
+            case Target.MYSQL:
+                return self.mysql_batch_size if sequential else self.mysql_parallel_batch_size
+            case Target.MONGO:
+                return self.mongo_batch_size if sequential else self.mongo_parallel_batch_size
+            case _:
+                raise KeyError(target)
 
     @property
     def raw_dir(self) -> Path:

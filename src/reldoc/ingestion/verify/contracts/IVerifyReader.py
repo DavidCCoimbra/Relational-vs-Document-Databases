@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -18,6 +18,11 @@ type CreditFields = dict[str, tuple[Any, ...]]
 
 
 class IVerifyReader(ABC):
+    BY_MOVIE: ClassVar[str] = "by_movie"
+    BY_USER: ClassVar[str] = "by_user"
+    STORED_MOVIES: ClassVar[str] = "stored_movies"
+    STORED_USERS: ClassVar[str] = "stored_users"
+
     @abstractmethod
     def counts(self) -> dict[str, int]:
         """Movies, users, ratings, people and credits, under the same names in both databases."""

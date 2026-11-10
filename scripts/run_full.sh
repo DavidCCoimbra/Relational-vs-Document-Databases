@@ -12,8 +12,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MAX="${MAX:-5}"
-[[ "$MAX" =~ ^[1-5]$ ]] || { echo "MAX must be a level from 1 to 5, got '$MAX'"; exit 1; }
+readonly LAST_LEVEL=5
+MAX="${MAX:-$LAST_LEVEL}"
+[[ "$MAX" =~ ^[1-${LAST_LEVEL}]$ ]] || {
+  echo "MAX must be a level from 1 to $LAST_LEVEL, got '$MAX'"
+  exit 1
+}
 
 SESSION_PREFIX="level-full"
 source scripts/lib/measure.sh
@@ -30,7 +34,7 @@ plan_steps every_level
 every_level
 [[ "${RUN_DRY:-0}" == 1 ]] && exit 0
 # Only the whole campaign is finished; one that stopped at MAX goes on from there next time.
-if ((MAX == 5)); then
+if ((MAX == LAST_LEVEL)); then
   touch "$SESSION/finished"
   log "finished: every level, each with its results in data/results"
 else

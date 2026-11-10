@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from reldoc.ingestion.verify.contracts.IVerifyReader import IVerifyReader
 from reldoc.ingestion.verify.dtos.VerifyCheckDto import VerifyCheckDto
 from reldoc.ingestion.verify.dtos.VerifyReportDto import VerifyReportDto
 from reldoc.ingestion.verify.MongoVerifyReader import MongoVerifyReader
@@ -33,7 +34,7 @@ class DatabaseVerifier:
             mysql_totals = pool.submit(self._mysql.totals)
             mongo_totals = pool.submit(self._mongo.totals)
             mysql, mongo = mysql_totals.result(), mongo_totals.result()
-            movies = sorted(mysql["stored_movies"])
+            movies = sorted(mysql[IVerifyReader.STORED_MOVIES])
             sample = random.Random(seed).sample(movies, min(self.SAMPLE_MOVIES, len(movies)))  # noqa: S311 - reproducible, not security
             mysql_movies = pool.submit(self._mysql.movies, sample)
             mongo_movies = pool.submit(self._mongo.movies, sample)
@@ -79,20 +80,20 @@ class DatabaseVerifier:
         return VerifyReportDto(datetime.now(UTC), seed, checks)
 
     @classmethod
-    def compare(cls, name: str, mysql: Any, mongo: Any) -> VerifyCheckDto:  # noqa: ANN401 - any comparable value
-        if mysql == mongo:
-            size = f"equal values: {len(mysql)}" if isinstance(mysql, dict | list) else f"{mysql}"
-            return VerifyCheckDto(name, passed=True, detail=size)
-        if isinstance(mysql, dict) and isinstance(mongo, dict):
-            keys = [key for key in mysql.keys() | mongo.keys() if mysql.get(key) != mongo.get(key)]
+    def compare(cls, name: str, left: Any, right: Any) -> VerifyCheckDto:  # noqa: ANN401 - any comparable value
+        if left == right:
+            detail = f"equal values: {len(left)}" if isinstance(left, dict | list) else f"{left}"
+            return VerifyCheckDto(name, passed=True, detail=detail)
+        if isinstance(left, dict) and isinstance(right, dict):
+            keys = [key for key in left.keys() | right.keys() if left.get(key) != right.get(key)]
             shown = {
-                str(key): (mysql.get(key), mongo.get(key))
+                str(key): (left.get(key), right.get(key))
                 for key in sorted(keys)[: cls.DIFFERENCES_SHOWN]
             }
             return VerifyCheckDto(
                 name, passed=False, detail=f"differences: {len(keys)}, e.g.: {shown}"
             )
-        return VerifyCheckDto(name, passed=False, detail=f"MySQL={mysql} MongoDB={mongo}")
+        return VerifyCheckDto(name, passed=False, detail=f"MySQL={left} MongoDB={right}")
 
     @classmethod
     def _totals_checks(
@@ -100,16 +101,30 @@ class DatabaseVerifier:
     ) -> list[VerifyCheckDto]:
         """Totals grouped from the ratings, against each other and against those stored."""
         return [
-            cls.compare("ratings per movie", mysql["by_movie"], mongo["by_movie"]),
-            cls.compare("ratings per user", mysql["by_user"], mongo["by_user"]),
             cls.compare(
-                "movie totals in MySQL vs ratings", mysql["stored_movies"], mysql["by_movie"]
-            ),
-            cls.compare("user totals in MySQL vs ratings", mysql["stored_users"], mysql["by_user"]),
-            cls.compare(
-                "movie totals in MongoDB vs ratings", mongo["stored_movies"], mongo["by_movie"]
+                "ratings per movie", mysql[IVerifyReader.BY_MOVIE], mongo[IVerifyReader.BY_MOVIE]
             ),
             cls.compare(
-                "user totals in MongoDB vs ratings", mongo["stored_users"], mongo["by_user"]
+                "ratings per user", mysql[IVerifyReader.BY_USER], mongo[IVerifyReader.BY_USER]
+            ),
+            cls.compare(
+                "movie totals in MySQL vs ratings",
+                mysql[IVerifyReader.STORED_MOVIES],
+                mysql[IVerifyReader.BY_MOVIE],
+            ),
+            cls.compare(
+                "user totals in MySQL vs ratings",
+                mysql[IVerifyReader.STORED_USERS],
+                mysql[IVerifyReader.BY_USER],
+            ),
+            cls.compare(
+                "movie totals in MongoDB vs ratings",
+                mongo[IVerifyReader.STORED_MOVIES],
+                mongo[IVerifyReader.BY_MOVIE],
+            ),
+            cls.compare(
+                "user totals in MongoDB vs ratings",
+                mongo[IVerifyReader.STORED_USERS],
+                mongo[IVerifyReader.BY_USER],
             ),
         ]

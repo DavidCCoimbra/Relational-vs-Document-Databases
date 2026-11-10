@@ -36,6 +36,10 @@ class SimulatedClient:
     REVISIT_SHARE: ClassVar[float] = 0.5
     RATING_VALUES: ClassVar[tuple[Rating, ...]] = tuple(Rating(v / 2) for v in range(1, 11))
     GENRES: ClassVar[tuple[str, ...]] = ("Drama", "Comedy", "Action", "Thriller", "Romance")
+    YEARS: ClassVar[tuple[int, int]] = (1980, 2015)
+    TOP_MIN_RATINGS: ClassVar[int] = 20
+    PAGE_LIMIT: ClassVar[int] = 20
+    TOP_GENRES: ClassVar[int] = 5
 
     def __init__(  # noqa: PLR0913 - the parameters of a client, all keyword-only
         self,
@@ -89,16 +93,18 @@ class SimulatedClient:
     def _read(self) -> tuple[str, Operation]:
         store, data, rng = self._store, self._data, self._rng
         movie, user, genre = self._pick_movie(), rng.choice(data.users), rng.choice(self.GENRES)
-        year, person = rng.randint(1980, 2015), rng.choice(data.people)
+        year, person = rng.randint(*self.YEARS), rng.choice(data.people)
         by_year = MovieSearchQuery(genre=genre, year=year)
         by_average = MovieSearchQuery(genre=genre, sort=MovieSort.AVERAGE_RATING)
         reads: dict[str, Operation] = {
             "R1": lambda: store.search_movies(by_year),
             "R2": lambda: store.search_movies(by_average),
-            "R3": lambda: store.top_movies_by_genre(genre, min_ratings=20, limit=20),
-            "R5": lambda: store.user_stats(user, top_genres=5),
+            "R3": lambda: store.top_movies_by_genre(
+                genre, min_ratings=self.TOP_MIN_RATINGS, limit=self.PAGE_LIMIT
+            ),
+            "R5": lambda: store.user_stats(user, top_genres=self.TOP_GENRES),
             "R6": lambda: store.movie_page(movie),
-            "R7": lambda: store.user_history(user, limit=20),
+            "R7": lambda: store.user_history(user, limit=self.PAGE_LIMIT),
             "R8": lambda: store.filmography(person),
         }
         kind = rng.choice(self.MIXED_READS)

@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
+from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
+
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
@@ -26,7 +28,7 @@ class ReportShelf:
         for path in sorted(self._directory.glob(pattern), key=lambda p: p.name, reverse=True):
             report: Report = json.loads(path.read_text(encoding="utf-8"))
             if (
-                report.get("status", "succeeded") == "succeeded"
+                report.get("status", MeasurementReport.SUCCEEDED) == MeasurementReport.SUCCEEDED
                 and (not self.session or report.get("session") == self.session)
                 and accept(report)
             ):
@@ -39,7 +41,7 @@ class ReportShelf:
         for path in sorted(self._directory.glob(pattern), key=lambda p: p.name):
             report: Report = json.loads(path.read_text(encoding="utf-8"))
             if (
-                report.get("status", "succeeded") == "succeeded"
+                report.get("status", MeasurementReport.SUCCEEDED) == MeasurementReport.SUCCEEDED
                 and (not self.session or report.get("session") == self.session)
                 and accept(report)
             ):

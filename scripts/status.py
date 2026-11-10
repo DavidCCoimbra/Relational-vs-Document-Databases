@@ -25,6 +25,10 @@ SESSION_NAME = re.compile(
 )
 LOG_LINE = re.compile(r"^(?P<clock>\d{2}:\d{2}:\d{2})\s+(?P<event>\w+)\s+(?P<name>\S+)")
 BAR_WIDTH = 40
+FINISHED_MARK = "finished"
+PLAN_FILE = "plan.txt"
+LOG_FILE = "progress.log"
+DONE_SUFFIX = ".done"
 
 
 @dataclass
@@ -96,20 +100,20 @@ class Session:
 
     @property
     def finished(self) -> bool:
-        return (self.path / "finished").exists()
+        return (self.path / FINISHED_MARK).exists()
 
     @property
     def log(self) -> SessionLog:
-        return SessionLog.read(self.path / "progress.log", self.started_at)
+        return SessionLog.read(self.path / LOG_FILE, self.started_at)
 
     def plan(self) -> list[str]:
-        plan = self.path / "plan.txt"
+        plan = self.path / PLAN_FILE
         if plan.exists():
             return [line for line in plan.read_text(encoding="utf-8").split() if line]
         return self.log.order
 
     def done(self) -> set[str]:
-        return {path.name.removesuffix(".done") for path in self.path.glob("*.done")}
+        return {path.name.removesuffix(DONE_SUFFIX) for path in self.path.glob(f"*{DONE_SUFFIX}")}
 
 
 @dataclass
@@ -232,7 +236,7 @@ def duration(seconds: float) -> str:
 
 def sessions(manifests: Path) -> list[Session]:
     folders = [path for path in manifests.iterdir() if path.is_dir()] if manifests.is_dir() else []
-    tracked = ("progress.log", "plan.txt")
+    tracked = (LOG_FILE, PLAN_FILE)
     return [Session(path) for path in sorted(folders) if any((path / f).exists() for f in tracked)]
 
 
@@ -252,10 +256,15 @@ def main() -> None:
     parser.add_argument("--line", action="store_true", help="one short line, for each step")
     args = parser.parse_args()
     every = sessions(args.manifests)
-    chosen = [s for s in every if s.name == args.session] if args.session else every[-1:]
-    if not chosen:
-        raise SystemExit(f"no session {args.session or ''} in {args.manifests}".replace("  ", " "))
-    progress = Progress(chosen[0], reference_for(chosen[0], every), datetime.now(UTC))
+    if args.session:
+        chosen = next((s for s in every if s.name == args.session), None)
+        if chosen is None:
+            raise SystemExit(f"no session {args.session} in {args.manifests}")
+    elif every:
+        chosen = every[-1]
+    else:
+        raise SystemExit(f"no session in {args.manifests}")
+    progress = Progress(chosen, reference_for(chosen, every), datetime.now(UTC))
     print(progress.line() if args.line else progress.report())
 
 

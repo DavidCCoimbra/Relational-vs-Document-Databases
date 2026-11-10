@@ -21,6 +21,8 @@ import sys
 import time
 from pathlib import Path
 
+SLOW_FACTOR = 1.15
+
 
 def work(rounds: int) -> str:
     digest = hashlib.sha256(b"reldoc").digest()
@@ -114,7 +116,7 @@ def main() -> int:
         if error or answer != reference:
             mark = f"WRONG ({error or 'different answer'})"
             bad.append(f"CPU {cpu}: {mark}, alone")
-        elif seconds is not None and seconds > median * 1.15:
+        elif seconds is not None and seconds > median * SLOW_FACTOR:
             mark = f"slow ({seconds / median:.2f}x the {group}-core median)"
             bad.append(f"CPU {cpu}: {mark}")
         print(f"  CPU {cpu:>2} {group}-core  {seconds or 0:6.2f} s  {mark}")

@@ -19,12 +19,13 @@ class DriverRows:
     @classmethod
     def _plain(cls, value: Any) -> Any:  # noqa: ANN401 - values of any column
         """No `pd.NA`, and lists instead of arrays."""
-        if isinstance(value, dict):
-            return {key: cls._plain(item) for key, item in value.items()}
-        if isinstance(value, np.ndarray):
-            return [cls._plain(item) for item in value.tolist()]
-        if isinstance(value, list | tuple):
-            return [cls._plain(item) for item in value]
-        if isinstance(value, np.number | np.bool_ | np.str_):
-            value = value.item()
+        match value:
+            case dict():
+                return {key: cls._plain(item) for key, item in value.items()}
+            case np.ndarray():
+                return [cls._plain(item) for item in value.tolist()]
+            case list() | tuple():
+                return [cls._plain(item) for item in value]
+            case np.number() | np.bool_() | np.str_():
+                value = value.item()
         return None if pd.isna(value) else value

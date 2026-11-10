@@ -45,10 +45,10 @@ class MongoVerifyReader(IVerifyReader):
     @override
     def totals(self) -> dict[str, Totals]:
         return {
-            "by_movie": self._grouped("movie_id"),
-            "by_user": self._grouped("user_id"),
-            "stored_movies": self._stored(self._database[MoviesCollection.NAME]),
-            "stored_users": self._stored(self._database[UsersCollection.NAME]),
+            self.BY_MOVIE: self._grouped("movie_id"),
+            self.BY_USER: self._grouped("user_id"),
+            self.STORED_MOVIES: self._stored(self._database[MoviesCollection.NAME]),
+            self.STORED_USERS: self._stored(self._database[UsersCollection.NAME]),
         }
 
     @override
@@ -170,18 +170,20 @@ class MongoVerifyReader(IVerifyReader):
 
     def _grouped(self, field: str) -> Totals:
         pipeline: list[MongoDocument] = [
-            {"$group": {"_id": f"$_id.{field}", "c": {"$sum": 1}, "s": {"$sum": "$rating"}}}
+            {"$group": {"_id": f"$_id.{field}", "count": {"$sum": 1}, "sum": {"$sum": "$rating"}}}
         ]
 
         ratings = self._database[RatingsCollection.NAME]
 
-        return {d["_id"]: (d["c"], float(d["s"])) for d in ratings.aggregate(pipeline)}
+        return {
+            doc["_id"]: (doc["count"], float(doc["sum"])) for doc in ratings.aggregate(pipeline)
+        }
 
     @staticmethod
     def _stored(collection: Collection[MongoDocument]) -> Totals:
         fields = {"rating_count": 1, "rating_sum": 1}
 
         return {
-            d["_id"]: (d["rating_count"], float(d["rating_sum"]))
-            for d in collection.find({}, fields)
+            doc["_id"]: (doc["rating_count"], float(doc["rating_sum"]))
+            for doc in collection.find({}, fields)
         }

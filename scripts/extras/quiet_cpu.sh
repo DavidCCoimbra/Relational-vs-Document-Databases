@@ -12,14 +12,14 @@ mode="${1:?usage: quiet_cpu.sh quiet|restore}"
 [[ "$(uname -s)" == Linux ]] || { echo "only on Linux: macOS does not expose SMT or turbo"; exit 1; }
 
 write() { # write FILE VALUE: only if the kernel has that setting
-  if [[ -w "$1" || -e "$1" ]]; then echo "$2" | sudo tee "$1" >/dev/null && echo "$1 = $2"; fi
+  if [[ -e "$1" ]]; then echo "$2" | sudo tee "$1" >/dev/null && echo "$1 = $2"; fi
 }
 
-if [[ "$mode" == quiet ]]; then
-  smt=off turbo_intel=1 boost=0 governor=performance
-else
-  smt=on turbo_intel=0 boost=1 governor=powersave
-fi
+case "$mode" in
+  quiet) smt=off turbo_intel=1 boost=0 governor=performance ;;
+  restore) smt=on turbo_intel=0 boost=1 governor=powersave ;;
+  *) echo "usage: quiet_cpu.sh quiet|restore, got '$mode'" >&2; exit 1 ;;
+esac
 
 write "$CPU/smt/control" "$smt"
 write "$CPU/intel_pstate/no_turbo" "$turbo_intel"   # Intel

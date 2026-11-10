@@ -58,11 +58,11 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         workbench = self._workbench
         inputs = self._inputs or PlanInputsFinder.busiest(workbench.settings)
         stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}
-        readers: dict[Target, CpuMeter] = {
+        rows_read_meters: dict[Target, CpuMeter] = {
             kit.target: kit.rows_read if self._detailed else DatabaseCpuMeter.unknown
             for kit in workbench.kits
         }
-        meters: dict[Target, CpuMeter] = {
+        cpu_meters: dict[Target, CpuMeter] = {
             kit.target: DatabaseCpuMeter.for_target(workbench, kit.target)
             if self._detailed
             else DatabaseCpuMeter.unknown
@@ -87,7 +87,9 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
                     steps = TimedSteps.of(stores[target], inputs, user, seed=run)
                     try:
                         calls.extend(
-                            self._call(step, target, run, meters[target], readers[target])
+                            self._call(
+                                step, target, run, cpu_meters[target], rows_read_meters[target]
+                            )
                             for step in steps
                         )
                     finally:
@@ -99,17 +101,22 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         return QueryTimingOutcomeDto(summaries, report.path)
 
     def _call(
-        self, step: TimedStepDto, target: Target, run: int, meter: CpuMeter, reader: CpuMeter
+        self,
+        step: TimedStepDto,
+        target: Target,
+        run: int,
+        cpu_meter: CpuMeter,
+        rows_read_meter: CpuMeter,
     ) -> TimedCallDto:
         if step.setup is not None:
             step.setup()
-        read_before = reader()
-        cpu_before = meter()
+        read_before = rows_read_meter()
+        cpu_before = cpu_meter()
         start = time.perf_counter_ns()
         result = step.call()
         elapsed_ms = (time.perf_counter_ns() - start) / 1e6
-        cpu_after = meter()
-        read_after = reader()
+        cpu_after = cpu_meter()
+        read_after = rows_read_meter()
         cpu_ms = None if cpu_before is None or cpu_after is None else (cpu_after - cpu_before) / 1e3
         rows = len(result) if self._detailed and isinstance(result, Sized) else None
         rows_read = None if read_before is None or read_after is None else read_after - read_before

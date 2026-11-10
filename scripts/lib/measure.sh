@@ -2,6 +2,7 @@
 # Shared by the levels: a session folder per level and code version, and resumable steps.
 # Sourced, not run.
 
+readonly DEFAULT_SAMPLE_SEED=42
 SESSION_PREFIX="${SESSION_PREFIX:-session}"
 # The code that produced the session's results, kept next to them (not on a dry run).
 if [[ "${RUN_DRY:-0}" == 1 ]]; then
@@ -10,7 +11,7 @@ else
   VERSION="$(scripts/code_version.sh --archive data/code)"
 fi
 # A sample seed other than the default gets its own sessions.
-if [[ -n "${RELDOC_SAMPLE_SEED:-}" && "${RELDOC_SAMPLE_SEED}" != 42 ]]; then
+if [[ -n "${RELDOC_SAMPLE_SEED:-}" && "${RELDOC_SAMPLE_SEED}" != "$DEFAULT_SAMPLE_SEED" ]]; then
   SESSION_PREFIX="$SESSION_PREFIX-s$RELDOC_SAMPLE_SEED"
 fi
 # Named with the time first, like the reports, so a listing reads in order. Every run is a new

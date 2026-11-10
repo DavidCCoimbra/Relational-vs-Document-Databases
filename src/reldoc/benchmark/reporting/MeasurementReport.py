@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Self
 
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 
 class MeasurementReport:
+    SUCCEEDED: ClassVar[str] = "succeeded"
+
     def __init__(self, workbench: Workbench, kind: str, **parameters: Any) -> None:  # noqa: ANN401 - JSON
         app = workbench.settings.app
         self._workbench = workbench
@@ -49,7 +51,7 @@ class MeasurementReport:
     ) -> None:
         self._manifest.save(
             {
-                "status": "succeeded" if exc is None else "failed",
+                "status": self.SUCCEEDED if exc is None else "failed",
                 "error": None if exc is None else f"{type(exc).__name__}: {exc}",
                 **self._header,
                 "engines_after": self._engines_after(),

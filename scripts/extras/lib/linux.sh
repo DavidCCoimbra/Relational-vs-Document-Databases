@@ -49,7 +49,7 @@ on_cores() { # on_cores COUNT COMMAND...: runs a command with the databases on t
 }
 
 check_cores() { # the cores the databases really ran on, from Docker, after the command
-  local expected actual
+  local expected actual service
   expected="$(cores "$1")"
   for service in mysql mongo; do
     actual="$(docker inspect "reldoc-movies-$service-1" --format '{{.HostConfig.CpusetCpus}}')"

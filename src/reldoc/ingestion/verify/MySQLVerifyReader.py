@@ -46,16 +46,16 @@ class MySQLVerifyReader(IVerifyReader):
     def totals(self) -> dict[str, Totals]:
         with self._engine.connect() as connection:
             return {
-                "by_movie": self._totals(
+                self.BY_MOVIE: self._totals(
                     connection, "SELECT movie_id, COUNT(*), SUM(rating) FROM ratings GROUP BY 1"
                 ),
-                "by_user": self._totals(
+                self.BY_USER: self._totals(
                     connection, "SELECT user_id, COUNT(*), SUM(rating) FROM ratings GROUP BY 1"
                 ),
-                "stored_movies": self._totals(
+                self.STORED_MOVIES: self._totals(
                     connection, "SELECT movie_id, rating_count, rating_sum FROM movies"
                 ),
-                "stored_users": self._totals(
+                self.STORED_USERS: self._totals(
                     connection, "SELECT user_id, rating_count, rating_sum FROM users"
                 ),
             }

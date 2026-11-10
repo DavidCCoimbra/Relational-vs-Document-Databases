@@ -1,5 +1,5 @@
 from dataclasses import asdict
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
 from reldoc.bootstrap.abstracts.EngineKitBase import EngineKitBase
 from reldoc.bootstrap.MongoEngineKit import MongoEngineKit
@@ -12,6 +12,8 @@ from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovem
 
 
 class Workbench:
+    UNKNOWN_TARGET: ClassVar[str] = "unknown target: {}"
+
     def __init__(self, settings: Settings, *, min_pool_size: int = 0) -> None:
         self.settings = settings
         pool_size = max(settings.app.pool_size, min_pool_size)
@@ -20,11 +22,13 @@ class Workbench:
         self.kits: tuple[EngineKitBase, ...] = (self.mysql, self.mongo)
 
     def kit(self, target: Target) -> EngineKitBase:
-        for kit in self.kits:
-            if kit.target == target:
-                return kit
-        msg = f"unknown target: {target}"
-        raise ValueError(msg)
+        match target:
+            case Target.MYSQL:
+                return self.mysql
+            case Target.MONGO:
+                return self.mongo
+            case _:
+                raise ValueError(self.UNKNOWN_TARGET.format(target))
 
     def capture_plans(self, improvements: StoreImprovementsDto | None = None) -> dict[str, Any]:
         inputs = PlanInputsFinder.busiest(self.settings)

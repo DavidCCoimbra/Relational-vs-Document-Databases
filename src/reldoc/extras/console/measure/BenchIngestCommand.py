@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, ClassVar, override
 
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
@@ -18,19 +18,30 @@ class BenchIngestCommand(CommandBase):
     name = "bench-ingest"
     help = "measures ingestion, with sequential and parallel interleaved"
 
+    MODES: ClassVar[tuple[int, ...]] = (2, 4, 8)
+    BLOCKS: ClassVar[int] = 6
+    WARMUP: ClassVar[int] = 1
+    PAUSE_S: ClassVar[float] = 5.0
+
     @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
             "--modes",
             type=int,
             nargs="*",
-            default=[2, 4, 8],
+            default=list(self.MODES),
             metavar="N",
             help="parallel worker counts; none for the 1-worker load only",
         )
-        parser.add_argument("--blocks", type=int, default=6, help="repetitions; must be even")
-        parser.add_argument("--warmup", type=int, default=1, help="runs per mode left out")
-        parser.add_argument("--pause", type=float, default=5.0, help="seconds before each load")
+        parser.add_argument(
+            "--blocks", type=int, default=self.BLOCKS, help="repetitions; must be even"
+        )
+        parser.add_argument(
+            "--warmup", type=int, default=self.WARMUP, help="runs per mode left out"
+        )
+        parser.add_argument(
+            "--pause", type=float, default=self.PAUSE_S, help="seconds before each load"
+        )
         parser.add_argument(
             "--batch-size",
             type=int,

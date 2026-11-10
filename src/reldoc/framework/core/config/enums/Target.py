@@ -9,11 +9,11 @@ class Target(StrEnum):
 
     @property
     def label(self) -> str:
-        labels = {
-            Target.MYSQL: "MySQL",
-            Target.MONGO: "MongoDB",
-        }
-        return labels[self]
+        match self:
+            case Target.MYSQL:
+                return "MySQL"
+            case Target.MONGO:
+                return "MongoDB"
 
     @classmethod
     def all(cls) -> tuple[Target, ...]:

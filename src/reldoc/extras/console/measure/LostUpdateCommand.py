@@ -20,13 +20,19 @@ class LostUpdateCommand(CommandBase):
 
     MOVIE: ClassVar[MovieId] = MovieId(862)
     """Toy Story: any movie would do, since its counter is restored afterwards."""
+    CLIENTS: ClassVar[int] = 8
+    INCREMENTS: ClassVar[int] = 200
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         with Workbench(settings) as workbench:
             for kit in workbench.kits:
                 result = LostUpdateMeasurement(
-                    kit.store(), self.MOVIE, target=kit.target, clients=8, increments=200
+                    kit.store(),
+                    self.MOVIE,
+                    target=kit.target,
+                    clients=self.CLIENTS,
+                    increments=self.INCREMENTS,
                 ).run()
                 sys.stdout.write(
                     f"{kit.target:<6} expected {result.expected}  "
