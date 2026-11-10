@@ -19,7 +19,7 @@ class BenchIngestCommand(CommandBase):
     help = "measures ingestion, with sequential and parallel interleaved"
 
     MODES: ClassVar[tuple[int, ...]] = (2, 4, 8)
-    BLOCKS: ClassVar[int] = 6
+    BLOCKS: ClassVar[int] = 30
     WARMUP: ClassVar[int] = 1
     PAUSE_S: ClassVar[float] = 5.0
 

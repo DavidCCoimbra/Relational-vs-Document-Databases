@@ -34,6 +34,7 @@ from reldoc.console.measure.SummaryCommand import SummaryCommand
 from reldoc.console.measure.TimeCommand import TimeCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
 from reldoc.console.tuning.PlansCommand import PlansCommand
+from reldoc.extras.console.measure.BenchBatchesCommand import BenchBatchesCommand
 from reldoc.extras.console.measure.BenchIngestCommand import BenchIngestCommand
 from reldoc.extras.console.measure.LostUpdateCommand import LostUpdateCommand
 from reldoc.extras.console.measure.PreflightCommand import PreflightCommand
@@ -54,6 +55,7 @@ COMMANDS: tuple[CommandBase, ...] = (
     PlansCommand(),
     StorageCommand(),
     PreflightCommand(),
+    BenchBatchesCommand(),
     BenchIngestCommand(),
     SettleCommand(),
     TimeCommand(),

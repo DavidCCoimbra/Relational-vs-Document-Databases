@@ -53,7 +53,8 @@ level_4() {
   step 00-build make build
   step 10-rebuild make rebuild
   step 11-preflight make preflight
-  step 12-ingestion make bench-ingest
+  step 12-batch-sizes make bench-batches
+  step 13-ingestion make bench-ingest
   step 19-verify make verify
 }
 

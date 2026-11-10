@@ -8,11 +8,11 @@ recipe for its own question, and none runs the ones below it.
 
 | Level | Question | Steps (in short) | Time |
 |---|---|---|---|
-| **0. Quick** | Just what the assignment asks | rebuild (with verify), time, optimize, time; 10 runs each, no answers check | ~4 min |
+| **0. Quick** | Just what the assignment asks | rebuild (with verify), time, optimize, time; 30 runs each, no answers check | ~6 min |
 | **1. Class** | Does it work, and what does each query and write cost? | rebuild, answers, time, optimize, answers, time | minutes |
-| **2. Assignment** | Everything, before and after optimizing | rebuild, 5 loads, verify; storage, plans, answers, time, concurrency; index groups and improvements (also writes only); optimize; the same again; verify | about 1 h |
+| **2. Assignment** | Everything, before and after optimizing | rebuild, 30 loads, verify; storage, plans, answers, time, concurrency; index groups and improvements (also writes only); optimize; the same again; verify | about 1 h |
 | **3. Fair method** | Are the numbers trustworthy? | level 2's measurements with a preflight check, settling, the database's CPU, more blocks, the lost update, pinned cores | about 3 h |
-| **4. Loading** | How much does a parallel load gain in each database? | rebuild, preflight, sequential against parallel loads interleaved (`bench-ingest`), verify | about 35 min |
+| **4. Loading** | Which batch size, and how much does a parallel load gain in each database? | rebuild, preflight, each batch size with one worker, 30 loads each (`bench-batches`), sequential against parallel loads interleaved, 30 blocks (`bench-ingest`), verify | about 4.5 h |
 | **5. Robustness** | Do the conclusions survive other conditions? | another sample seed (7), and each layer of durability on the writes | about 3.5 h |
 
 The exact steps are in [`scripts/run.sh`](../../scripts/run.sh) (levels 0–2) and
@@ -111,4 +111,4 @@ fair method of level 3 does too.
 They check that Docker runs on the native engine with Docker Desktop closed
 ([`scripts/extras/lib/linux.sh`](../../scripts/extras/lib/linux.sh)). They pin the databases to
 chosen cores and refuse cores the client also uses. Every load uses the fixed batch sizes in
-`AppSettings`, chosen by a sweep in the 2026-11 campaign, a sweep no longer in the code.
+`AppSettings`, chosen by a measurement of each batch size (`make bench-batches`, part of level 4).

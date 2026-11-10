@@ -120,7 +120,7 @@ only exists after optimizing.
 ## Extras
 
 Beyond the assignment, see [core vs extras](../2-architecture/core-vs-extras.md):
-`bench-ingest`, `settle`, `lost-update`, `preflight`. Each lists its own flags with
+`bench-batches`, `bench-ingest`, `settle`, `lost-update`, `preflight`. Each lists its own flags with
 `make shell` and then `reldoc <command> --help`.
 
 ## When in doubt

@@ -1,6 +1,9 @@
-.PHONY: bench-ingest settle lost-update preflight cpu-quiet cpu-restore
+.PHONY: bench-batches bench-ingest settle lost-update preflight cpu-quiet cpu-restore
 
 ##@ Extras: beyond the assignment
+
+bench-batches: ## Load time of each batch size, one worker, both databases interleaved
+	$(BENCH) reldoc bench-batches $(ARGS)
 
 bench-ingest: ## Measure ingestion, with sequential and parallel interleaved and a warmup
 	$(BENCH) reldoc bench-ingest $(ARGS)

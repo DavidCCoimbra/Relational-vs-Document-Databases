@@ -5,7 +5,7 @@ what it extends.
 
 ```mermaid
 flowchart LR
-    IN1(["entry: console/__init__ registers the extra commands<br/>make bench-ingest, settle, lost-update, preflight"]):::entry
+    IN1(["entry: console/__init__ registers the extra commands<br/>make bench-batches, bench-ingest, settle, lost-update, preflight"]):::entry
     IN3(["entry: scripts/extras, levels 3–5"]):::entry
 
     subgraph x_console["extras/console"]

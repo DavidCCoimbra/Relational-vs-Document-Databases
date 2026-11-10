@@ -7,6 +7,7 @@ settle, whether the machine is quiet), not about MySQL against MongoDB.
 
 - `ingestion/`: load times, sequential against parallel, in balanced blocks (the ETL's own
   manifest already has the time of each load).
+- `batches/`: the load time of each batch size, and the best one for each database.
 - `measurement/`: `TimedLoad`, one load timed with its counts checked.
 - `concurrency/`: the settle runs and the lost update.
 - `scheduling/`: the order of the ingestion runs.

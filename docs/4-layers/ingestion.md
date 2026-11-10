@@ -59,7 +59,7 @@ sequenceDiagram
   and the baseline times were inflated.
 - Batch sizes, fixed in `AppSettings`: 10,000 rows for MySQL and 25,000 documents for MongoDB
   when sequential; 10,000 and 5,000 with parallel workers. The sequential ones were chosen by a
-  sweep in the 2026-11 campaign, a sweep no longer in the code.
+  measurement of each batch size (`make bench-batches`, part of level 4).
 - The load writes into the final schema with every check on, as an application would.
 
 **The verify** (`make verify`, also at the end of `make rebuild`) runs 13 checks. Each database

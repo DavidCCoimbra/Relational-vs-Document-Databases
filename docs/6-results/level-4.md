@@ -6,8 +6,8 @@ How much does a parallel load gain in each database? `verify` 13 of 13 after eve
 ## Batch sizes
 
 A batch-size sweep in this campaign chose **10,000 rows per batch for MySQL and 25,000 for
-MongoDB** for a sequential load. These are now the fixed defaults in `AppSettings`, and the sweep is
-no longer in the code.
+MongoDB** for a sequential load. These are now the fixed defaults in `AppSettings`; the
+measurement is `make bench-batches`, a step of level 4.
 
 ## Parallel loads (median of 6 runs, 18 for one worker)
 
