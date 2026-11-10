@@ -89,7 +89,7 @@ The professor did not ask for this, but the comparison is not valid without it:
 
 Two kinds:
 
-- **The rest of the written assignment, in the core, run by level 2:** ingestion times (the five
+- **The rest of the written assignment, in the core, run by level 2:** ingestion times (30
   loads), query plans (`make plans`), storage (`make storage`), concurrent clients
   (`make bench-concurrency`), and the cost of each index group and improvement, also on writes
   (`make bench-indexes`, `make bench-improvements`). These are Goal 2 to 4 deliverables, not

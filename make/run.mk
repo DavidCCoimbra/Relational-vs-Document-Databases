@@ -2,7 +2,7 @@
 
 ##@ Run, in order: every run is a new session; one that stopped halfway resumes (FRESH=1 starts over)
 
-level-0: ##! The assignment, fastest (~4 min): build, verify, time reads and writes, optimize, again
+level-0: ##! The assignment, fastest (~6 min): build, verify, time reads and writes, optimize, again
 	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 0
 
 level-1: ##! Class, minutes: build, verify, compare answers, time every query and write, optimize, again

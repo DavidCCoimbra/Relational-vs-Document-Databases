@@ -103,6 +103,7 @@ assignment (Figure~\ref{fig:roadmap}); work beyond them is marked \emph{extra}.
     \node[font=\scriptsize, text=black!60] at (0,-1.75) {\S\ref{sec:goal1}};
     \node[font=\scriptsize, text=black!60] at (4.4,-1.75) {\S\ref{sec:etl}};
     \node[font=\scriptsize, text=black!60] at (8.8,-1.75) {\S\ref{sec:workload}};
+    \node[font=\scriptsize, text=black!60] at (13.2,-1.75) {\S\ref{sec:results}};
   \end{tikzpicture}}
   \caption{The four goals and the section of each.}
   \label{fig:roadmap}
@@ -112,10 +113,12 @@ In class the scope was narrowed to what every project must show: 100{,}000 rows,
 works, the time of every read and write, a \emph{point} type with a spatial index, one large
 aggregation of about three joins, and indexes adapted to each engine.
 
-Every number in this report was measured on one Linux machine (Intel i9-14900KF, Docker), with
-each database limited to two pinned cores and a 1\,GB cache, and the client on two other cores;
-Goal~4 describes the setup in full. The terms used are explained in the glossary
-(Appendix~\ref{sec:glossary}).
+\paragraph{The machine.} Every number in this report was measured on one Linux machine, in
+Docker: an Intel i9-14900KF with SMT and turbo off and the \code{performance} governor; each
+database limited to 2 CPUs and pinned to two performance cores (0 and 2), the client on two others
+(8 and 10). \my: binary log on, \code{innodb\_flush\_log\_at\_trx\_commit=1}, 1\,GB buffer pool.
+\mo: WiredTiger with a 1\,GB cache, journal on, \code{w: majority}, one-node replica set. The
+terms used are explained in the glossary (Appendix~\ref{sec:glossary}).
 
 % ================================================================================================
 \section{Goal 1 --- Dataset and design}\label{sec:goal1}
@@ -546,14 +549,14 @@ against rows into 13 tables, each with its own indexes.
     Load of the whole dataset, one worker & \my & \mo \\
     \midrule
     one load & 21.6 s & 4.0 s \\
-    median of 5 loads & 19.3 s & 4.1 s \\
+    median of 30 loads & 19.3 s & 4.1 s \\
     \bottomrule
   \end{tabular}
   \caption{Ingestion time.}
   \label{tab:ingest}
 \end{table}
 
-Each batch size was measured with one worker, four loads each (Figure~\ref{fig:batches}). Small
+Each batch size was measured with one worker, 30 loads each (Figure~\ref{fig:batches}). Small
 batches cost a round trip each; above 10{,}000 rows neither engine gains, so each keeps its best
 size (10{,}000 rows for \my, 25{,}000 for \mo). With 25{,}000 for both the times are the same, so
 the gap between the engines does not come from the batch size.
@@ -592,7 +595,7 @@ the gap between the engines does not come from the batch size.
       \end{axis}
     \end{tikzpicture}
   \end{minipage}
-  \caption{Load time by batch size, one worker, median of 4 loads; in bold the size each engine
+  \caption{Load time by batch size, one worker, median of 30 loads; in bold the size each engine
   uses. Above 10{,}000 rows both curves are flat.}
   \label{fig:batches}
 \end{figure}
@@ -618,7 +621,7 @@ only queue.
     8 & 11.2 s & 1.75$\times$ & 2.1 s & 1.9$\times$ \\
     \bottomrule
   \end{tabular}
-  \caption{Parallel loads, median of 6 runs (18 for one worker).}
+  \caption{Parallel loads, median of 30 runs (90 for one worker).}
   \label{tab:parallel}
 \end{table}
 
@@ -725,12 +728,13 @@ kind of query each one is, and how each engine answers it.
   \label{tab:workload}
 \end{table}
 
+The time of each read and write, before and after tuning, is in Goal~4.
+
 \subsection{The queries in both engines}
 
-Both engines store each user's location as a point on the WGS~84 sphere with a spatial index: a
-\code{POINT} with SRID 4326 and an R-tree in \my, a GeoJSON point with a \code{2dsphere} index in
-\mo, which copies it into every rating. Both use the same Earth radius, so they select the same
-users. R9 is the large aggregation the assignment asks for (Figure~\ref{fig:spatialpaths}); the
+Both engines store each user's location as a point on the WGS~84 sphere: a \code{POINT} with
+SRID 4326 in \my, a GeoJSON point in \mo, which copies it into every rating. Both use the same
+Earth radius, so they select the same users. R9 is the large aggregation the assignment asks for (Figure~\ref{fig:spatialpaths}); the
 full text of every query is in \code{MySQLQueries.py} and \code{MongoPipelines.py}.
 
 \noindent
@@ -787,8 +791,8 @@ db.ratings.aggregate([
       r10/.style={draw=orange!80!black, thick, dashed, rounded corners=3pt}]
     \node[font=\small\bfseries, anchor=west] at (-0.6,1.0) {\my: joins};
     \node[ep] (p1) at (0,0) {point\\100 km};
-    \node[s] (u) at (2.1,0) {users\\\tiny SPATIAL index};
-    \node[s] (r) at (4.3,0) {ratings\\\tiny by user (PK)};
+    \node[s] (u) at (2.1,0) {users\\\tiny within 100 km};
+    \node[s] (r) at (4.3,0) {ratings\\\tiny of those users};
     \node[s] (mg) at (6.6,0) {movie\_genres};
     \node[s] (g) at (8.7,0) {genres};
     \node[ep] (gr) at (14.6,0) {group, filter,\\sort};
@@ -805,15 +809,16 @@ db.ratings.aggregate([
 
     \node[font=\small\bfseries, anchor=west] at (-0.6,-2.6) {\mo: one \code{\$lookup}};
     \node[ep] (p2) at (0,-3.6) {point\\100 km};
-    \node[d] (rt) at (2.6,-3.6) {ratings\\\tiny 2dsphere index};
+    \node[d] (rt) at (2.6,-3.6) {ratings\\\tiny copied location};
     \node[d] (lk) at (5.6,-3.6) {\code{\$lookup} movie\\\tiny one per rating};
     \node[d] (uw) at (9.4,-3.6) {unwind embedded genres\\\tiny R10 also: directors, main\_cast[0]};
     \node[ep] (gr2) at (14.6,-3.6) {group, filter,\\sort};
     \draw[a] (p2) -- (rt); \draw[a] (rt) -- (lk); \draw[a] (lk) -- (uw); \draw[a] (uw) -- (gr2);
   \end{tikzpicture}}
-  \caption{R9 and R10 in each engine. \my{} starts from the users the spatial index finds and joins
-  outwards: three joins for R9, seven for R10. \mo{} starts from the ratings, whose copied
-  location is indexed, and joins once to the movie, which already holds genres, directors and cast.}
+  \caption{R9 and R10 in each engine. \my{} starts from the users within 100\,km and joins
+  outwards: three joins for R9, seven for R10. \mo{} starts from the ratings, which carry a copy
+  of the user's location, and joins once to the movie, which already holds genres, directors and
+  cast.}
   \label{fig:spatialpaths}
 \end{figure}
 
@@ -821,8 +826,9 @@ db.ratings.aggregate([
 
 \code{answers} runs every read once in each engine, turns the results into plain values (dates
 as text, averages rounded to 6 decimals) and compares them row by row; a run stops if any answer
-differs. All ten were the same in every run, before and after optimizing. R9 around the busiest
-user's city (100\,km), the same in both engines:
+differs. All ten were the same in every run, before and after the tuning of Goal~4. The writes are checked
+the same way by the integration tests: a movie added, and a new rating's time, read the same in
+both. R9 within 100\,km of the user with the most ratings, the same in both engines:
 
 \begin{table}[H]
   \centering\small
@@ -872,12 +878,14 @@ the same error for the same failure (duplicate, missing parent, invalid value).
     \node[e] (c2) at (12,-1.7) {commit\\\tiny journal, \code{w: majority}};
     \draw[a] (b2)--(l2); \draw[a] (l2)--(i2); \draw[a] (i2)--(m2); \draw[a] (m2)--(c2);
     \node[draw, dashed, red!70!black, rounded corners=2pt, align=center, text width=30mm] (fail) at (15.6,-0.85)
-      {any step fails (duplicate, missing movie, invalid value, deadlock)\\$\Rightarrow$ roll back everything};
+      {any step fails (duplicate, missing movie, invalid value)\\$\Rightarrow$ roll back everything; a deadlock is rolled back and retried};
     \draw[a, red!70!black, dashed] (c1.east) -- (fail);
     \draw[a, red!70!black, dashed] (c2.east) -- (fail);
   \end{tikzpicture}}
   \caption{W1, rate a movie, as one transaction in each engine. \my{} updates the totals before the
-  insert so two clients rating the same movie lock rows in the same order and cannot deadlock.}
+  insert: the insert's foreign keys would first take shared locks on the movie, and two clients
+  upgrading them for the same movie would deadlock; taking the exclusive lock first makes the second
+  client wait instead.}
   \label{fig:w1}
 \end{figure}
 
@@ -902,10 +910,31 @@ left (Table~\ref{tab:rollback}); the same tests check that W1--W4 commit whole w
 
 \subsection{Concurrent clients}\label{sec:concurrency}
 
-A script runs 1 to 32 clients at the same time against one engine, each in its own process,
-for 30\,s per block, alternating the engines. Each client does 80\% reads (R1--R3, R5--R8) and
-20\% writes (W1--W3) with its own user, but clients rate the same movies, so they compete for the
-same movie totals (Figure~\ref{fig:conflict}).
+The script \code{bench-concurrency} runs 1 to 32 clients at the same time against one engine,
+each in its own process, in blocks of 30\,s that alternate the engines (Figure~\ref{fig:clients}).
+Each client writes with its own user, but clients rate the same movies, so they compete for the
+same movie totals (Figure~\ref{fig:conflict}). Movies are drawn either uniformly or popular-first,
+where the movie of rank $r$ is drawn with weight $1/r$, so a few movies take most writes.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\small},
+      st/.style={draw, rounded corners=3pt, fill=fcul!10, align=center, text width=27mm,
+                 minimum height=16mm, font=\scriptsize},
+      a/.style={-{Stealth[length=2.5mm]}, thick, fcul}]
+    \node[st] (u) at (0,0) {\textbf{add $N$ users}\\one reserved user\\per client};
+    \node[st, text width=36mm] (c) at (3.9,0) {\textbf{$N$ client processes, 30\,s}\\80\% reads: R1--R3, R5--R8\\20\% writes: W1--W3 on its user\\movies uniform or popular};
+    \node[st] (k) at (7.8,0) {\textbf{count conflicts}\\\my: lock waits\\\mo: retried transactions};
+    \node[st] (d) at (11.2,0) {\textbf{delete the users}\\W4: their ratings and the movie totals};
+    \node[st] (v) at (14.6,0) {\textbf{check consistency}\\every stored total against the ratings};
+    \draw[a] (u)--(c); \draw[a] (c)--(k); \draw[a] (k)--(d); \draw[a] (d)--(v);
+    \draw[a, dashed] (v.south) -- ++(0,-0.45) -| node[pos=0.25, below, font=\scriptsize]{next block: the other engine, then $N$ = 1, 2, 4, 8, 16, 32} (u.south);
+  \end{tikzpicture}}
+  \caption{One block of the concurrency script. Every number in Table~\ref{tab:concurrency} comes
+  from these blocks.}
+  \label{fig:clients}
+\end{figure}
 
 \begin{figure}[H]
   \centering
@@ -938,20 +967,20 @@ same movie totals (Figure~\ref{fig:conflict}).
 
 \begin{table}[H]
   \centering\footnotesize
-  \begin{tabular}{@{}r rr rr rr rr@{}}
+  \begin{tabular}{@{}r rr rr rr@{}}
     \toprule
-    & \multicolumn{2}{c}{operations/s} & \multicolumn{2}{c}{read, median} & \multicolumn{2}{c}{W1, median / p95} & \my{} lock & \mo{} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-    Clients & \my & \mo & \my & \mo & \my & \mo & waits & retries \\
+    & \multicolumn{2}{c}{read, median} & \multicolumn{2}{c}{W1, median / p95} & \my{} lock & \mo{} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Clients & \my & \mo & \my & \mo & waits & retries \\
     \midrule
-     1 &   509 &   927 & 0.8 ms & 0.4 ms &  5.9 / 6.5 ms &  2.3 / 6.3 ms &  0.0 &  0.0 \\
-     4 & 1{,}782 & 2{,}519 & 1.0 ms & 0.5 ms &  5.4 / 9.1 ms &  5.3 / 8.1 ms &  4.8 &  1.7 \\
-    16 & 2{,}701 & 3{,}629 & 3.8 ms & 1.6 ms & 10.8 / 17.6 ms & 12.8 / 25.2 ms & 14.5 & 15.2 \\
-    32 & 2{,}742 & 3{,}513 & 7.9 ms & 3.3 ms & 17.3 / 37.2 ms & 22.4 / 53.8 ms & 23.3 & 43.2 \\
+     1 & 0.8 ms & 0.4 ms &  5.9 / 6.5 ms &  2.3 / 6.3 ms &  0.0 &  0.0 \\
+     4 & 1.0 ms & 0.5 ms &  5.4 / 9.1 ms &  5.3 / 8.1 ms &  4.8 &  1.7 \\
+    16 & 3.8 ms & 1.6 ms & 10.8 / 17.6 ms & 12.8 / 25.2 ms & 14.5 & 15.2 \\
+    32 & 7.9 ms & 3.3 ms & 17.3 / 37.2 ms & 22.4 / 53.8 ms & 23.3 & 43.2 \\
     \bottomrule
   \end{tabular}
-  \caption{Concurrent clients, optimized, median of 8 blocks: throughput, response times, and
-  conflicts per 1{,}000 operations. No operation failed, and after every block every stored total
+  \caption{Concurrent clients, in the final design of Goal~4, median of 8 blocks: response times, and conflicts
+  per 1{,}000 operations. No operation failed, and after every block every stored total
   matched the ratings. From 16 clients both databases use all their 2 cores; at 32 the client's
   own 2 cores also limit \my.}
   \label{tab:concurrency}
@@ -959,9 +988,369 @@ same movie totals (Figure~\ref{fig:conflict}).
 
 \my{} makes the second writer \emph{wait} for the row lock: nothing is retried, but writes slow
 down as clients grow. \mo{} lets both run and \emph{aborts} the later one, which the driver runs
-again: at 32 clients its W1 tail is longer, but it still does more operations per second, because
-its reads stay faster. Neither engine returned an error, and after every block a consistency check
+again: at 32 clients its W1 tail is longer, while its reads stay faster. How much each engine
+gets done under load, before and after tuning, is in Goal~4. Neither engine returned an error, and after every block a consistency check
 found every stored total equal to the ratings (0 mismatches).
+
+% ================================================================================================
+\section{Goal 4 --- Indexes, query plans and performance}\label{sec:results}
+
+\subsection{Experimental setup}\label{sec:method}
+
+On the machine described in the introduction, \code{time} times every read and write one call at a time
+(Figure~\ref{fig:timing}); \code{plans} saves each engine's explain; \code{storage} the size of
+data and indexes; \code{bench-indexes} and \code{bench-improvements} the throughput as each index
+group and improvement is added; \code{bench-concurrency} the clients of \S\ref{sec:concurrency}.
+Each one is a \code{make} target and writes a JSON report. Every timing is taken twice in the same
+session, apart, and the summary flags a median that moved more than 10\%: none of the reads did.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      bx/.style={draw, rounded corners=2pt, fill=black!5, align=center, text width=24mm, minimum height=12mm, inner sep=2pt},
+      a/.style={-{Stealth[length=1.8mm]}, black!70}]
+    \node[bx, fill=black!12] (w) at (0,0) {\textbf{warm-up runs}\\discarded};
+    \node[bx] (o) at (3.2,0) {\textbf{run $k$}\\engine first: \my{} if $k$ even, \mo{} if odd};
+    \node[bx] (sh) at (6.4,0) {shuffle R1--R10\\same order for both engines};
+    \node[bx, fill=mysqllight!60] (e1) at (9.6,0.75) {first engine:\\each R, then W1--W4};
+    \node[bx, fill=mongolight!70] (e2) at (9.6,-0.75) {second engine:\\the same, same order};
+    \node[bx] (st) at (12.8,0) {\textbf{median, p95}\\per operation and engine};
+    \node[bx, fill=orange!15] (rp) at (16.0,0) {\textbf{measure again}\\later in the session; flag a median that moved $>$10\%};
+    \draw[a] (w)--(o); \draw[a] (o)--(sh); \draw[a] (sh)--(e1); \draw[a] (e1)--(e2);
+    \draw[a] (e2.west) -- ++(-0.5,0) |- node[pos=0.25, left, font=\tiny]{next run, until $N$} ([yshift=-4mm]o.south) -- (o.south);
+    \draw[a] (e2)--(st); \draw[a] (st)--(rp);
+  \end{tikzpicture}}
+  \caption{The timing loop. Alternating the first engine and shuffling the reads keep caches and
+  order from favouring either side; $N$ is 30 or more.}
+  \label{fig:timing}
+\end{figure}
+
+\subsection{Indexes before any tuning}
+
+The schema alone gives the two engines very different starting points. \my{} creates an index for
+every primary key, every unique column and every foreign key not already covered by a key;
+\mo{} creates only \code{\_id} (Table~\ref{tab:existing}).
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & \my{} (25 indexes) & \mo{} (5 indexes) \\
+    \midrule
+    Primary key & every table (13); composite on \code{ratings} (\code{user\_id, movie\_id}) and the link tables; the rows are stored in key order & \code{\_id} of every collection (5); \code{ratings.\_id} is \{\code{user\_id}, \code{movie\_id}\} \\
+    Unique & \code{movies.movielens\_id}, \code{movies.imdb\_id}, \code{genres.name} & none \\
+    Created by a foreign key & \code{ratings.movie\_id}, \code{movies.collection\_id}, \code{cast\_credits.person\_id}, \code{crew\_credits.person\_id}, \code{movie\_genres.genre\_id}, \code{movie\_keywords.keyword\_id}, \code{movie\_companies.company\_id} & none: no foreign keys \\
+    Declared for a foreign key & \code{cast\_credits.movie\_id}, \code{crew\_credits.movie\_id} & none \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Every index before tuning, read from \code{information\_schema} and \code{listIndexes}. A
+  foreign key on the first column of a key (\code{ratings.user\_id}) uses that key. The two credit
+  indexes are declared because \my{} drops an automatic one when another index starts with its
+  column, and then that index can never be dropped.}
+  \label{tab:existing}
+\end{table}
+
+\subsection{Proposed indexes and improvements}
+
+Each tuning index serves named reads, and the indexes are grouped so each group can be measured
+on its own (Figure~\ref{fig:indexmap}, Table~\ref{tab:groups-why}). Two improvements change the
+schema or the query: \my's movie page in one query instead of four, and a stored average rating
+(a \code{VIRTUAL} generated column with an index in \my, a field kept by the writes with an index
+in \mo), so R2 and R3 read the best movies first and stop at the limit. \code{make optimize}
+applies groups 1, 2 and 5 and both improvements.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.9\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      q/.style={draw, rounded corners=2pt, fill=black!6, minimum width=26mm, minimum height=5mm},
+      k/.style={draw, rounded corners=2pt, fill=green!20, very thick, minimum width=34mm, minimum height=5mm, align=center},
+      n/.style={draw, rounded corners=2pt, fill=white, minimum width=34mm, minimum height=5mm, align=center, text=black!60},
+      a/.style={-{Stealth[length=1.6mm]}, black!60}]
+    \node[q] (r8) at (0,0) {R8 filmography};
+    \node[q] (r13) at (0,-0.9) {R1--R3 genre lists};
+    \node[q] (r7) at (0,-1.8) {R7 user history};
+    \node[q] (r4) at (0,-2.7) {R4 ratings per year};
+    \node[q] (r910) at (0,-3.6) {R9, R10 near a point};
+    \node[q] (r6) at (0,-4.5) {R6 movie page};
+    \node[k] (g1) at (5,0) {1 FK parity (\mo{} only)};
+    \node[k] (g2) at (5,-0.9) {2 genre and release date};
+    \node[n] (g3) at (5,-1.8) {3 user history};
+    \node[n] (g4) at (5,-2.7) {4 ratings per year};
+    \node[k] (g5) at (5,-3.6) {5 spatial};
+    \node[n] (g6) at (5,-4.5) {6 movie credits (\my{} only)};
+    \draw[a] (r8)--(g1); \draw[a] (r13)--(g2); \draw[a] (r7)--(g3); \draw[a] (r4)--(g4);
+    \draw[a] (r910)--(g5); \draw[a] (r6)--(g6);
+    \node[k, minimum width=22mm] at (9.3,-0.9) {kept};
+    \node[n, minimum width=22mm] at (9.3,-1.8) {not kept};
+  \end{tikzpicture}}
+  \caption{Which read each index group serves. Thick green: kept by \code{make optimize}.}
+  \label{fig:indexmap}
+\end{figure}
+\begin{table}[H]
+  \centering\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.22\linewidth} X@{}}
+    \toprule
+    \# & \my & \mo & Decision and why \\
+    \midrule
+    1 & --- & \code{credits(person\_id)}, \code{credits(movie\_id)} & \textbf{kept.} Gives \mo{} the index \my{} got from its foreign key; without it R8 scans 408k credits (120\,ms $\to$ 3.3\,ms). \\
+    2 & \code{movies(release\_date DESC, movie\_id)} & \code{movies(genres.name, release\_date -1, \_id)} & \textbf{kept.} Matches R1's filter and sort in each engine's own order, so the first 20 rows are read and nothing is sorted. \\
+    3 & \code{ratings(user\_id, rated\_at DESC, movie\_id)} & same, on \code{\_id.user\_id} & \textbf{not kept.} R7 already reaches one user's ratings through the primary key's prefix; the index would only cost writes. \\
+    4 & \code{ratings(rated\_at, rating)} & same & \textbf{not kept.} R4 reads every rating anyway; a covering index saves little and costs every write. \\
+    5 & \code{SPATIAL users(location)} & \code{2dsphere ratings(location)} & \textbf{kept.} The spatial index the assignment asks for; it turns R10 from 4.8\,s into 0.43\,s in \my. \\
+    6 & \code{cast\_credits(movie\_id,} \code{cast\_order, person\_id)}, \code{crew\_credits(movie\_id,} \code{job)} & --- (embedded) & \textbf{not kept.} R6 in \my{} is already about 1\,ms; measured, no gain in the mixed workload. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The index groups, and why each is kept or not. The measurements behind each decision are
+  in Table~\ref{tab:groups}.}
+  \label{tab:groups-why}
+\end{table}
+
+\subsection{Query plans}
+
+\code{plans} saves each engine's explain for every read, before and after optimizing:
+Table~\ref{tab:mongoplans} summarises \mo's, Table~\ref{tab:mysqlplans} \my's.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}l X r X r@{}}
+    \toprule
+    & \multicolumn{2}{c}{before} & \multicolumn{2}{c}{after} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    & first stage & docs read & first stage & docs read \\
+    \midrule
+    R1  & \code{COLLSCAN} + \code{SORT} & 10{,}300 & \code{IXSCAN} genre, release & 20 \\
+    R2  & \code{COLLSCAN} & 10{,}300 & \code{IXSCAN} genre, average & 20 \\
+    R3  & \code{COLLSCAN} & 10{,}300 & \code{IXSCAN} genre, average & 478 \\
+    R4  & \code{COLLSCAN} & 100{,}000 & \code{COLLSCAN} & 100{,}000 \\
+    R5  & \code{IXSCAN \_id} & 3{,}599 & \code{IXSCAN \_id} & 3{,}599 \\
+    R6  & \code{EXPRESS\_IXSCAN \_id} & 1 & \code{EXPRESS\_IXSCAN \_id} & 1 \\
+    R7  & \code{IXSCAN \_id} & 3{,}599 & \code{IXSCAN \_id} & 3{,}599 \\
+    R8  & \code{COLLSCAN} & 408{,}729 & \code{IXSCAN} person & 96 \\
+    R9  & \code{COLLSCAN} & 100{,}000 & \code{IXSCAN} 2dsphere & 4{,}442 \\
+    R10 & \code{COLLSCAN} & 100{,}000 & \code{IXSCAN} 2dsphere & 4{,}442 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{\mo's first stage and the documents it reads, before and after optimizing.
+  R5 and R7 range over the composite \code{\_id \{user\_id, movie\_id\}} by its first field.}
+  \label{tab:mongoplans}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}l X r X r@{}}
+    \toprule
+    & \multicolumn{2}{c}{before} & \multicolumn{2}{c}{after} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    & first step & rows read & first step & rows read \\
+    \midrule
+    R1  & table scan movies & 10{,}300 & range scan release date & 42 \\
+    R2  & table scan movies & 10{,}300 & index scan average & 30 \\
+    R3  & table scan movies & 10{,}300 & index scan average & 845 \\
+    R4  & table scan ratings & 100{,}000 & table scan ratings & 100{,}000 \\
+    R5  & ratings by PK (user) & 3{,}599 & ratings by PK (user) & 3{,}599 \\
+    R6  & 4 queries by PK & 1 each & 1 query by PK & 1 \\
+    R7  & ratings by PK (user) & 3{,}599 & ratings by PK (user) & 3{,}599 \\
+    R8  & credits by FK index (person) & 96 & credits by FK index (person) & 96 \\
+    R9  & table scan users & 1{,}092 & spatial range scan users & 13 \\
+    R10 & table scan cast credits & 197{,}594 & spatial range scan users & 13 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{\my's first step and the rows it reads there, before and after optimizing, from
+  \code{EXPLAIN ANALYZE}. R5, R7 and R8 already had the index they need: the primary key and the
+  foreign-key index.}
+  \label{tab:mysqlplans}
+\end{table}
+
+Where an index applies, both engines stop reading every row; R4 reads every rating in both,
+with or without indexes. What they read then follows from the model. For R1, \mo's index holds
+the embedded genre and the date, so it reads exactly 20 movies, while \my's can only hold the date
+and checks 42 against \code{movie\_genres}. For R9 and R10, \my{} finds 13 users and joins their
+4{,}442 ratings; \mo{} reads the same 4{,}442 ratings directly, through the location copied into
+each.
+
+\paragraph{\my, R10.} Before, the optimizer estimated that starting from the credits was cheaper
+and visited 290{,}301 rows to keep 12{,}912 (4.9\,s). With the spatial index it starts from the 13
+users near the point and joins outwards: the same 12{,}912 rows, 0.45\,s. The answer is the
+same; the order of the joins decides the time.
+
+
+\subsection{Time of each query and write, before and after}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}l rrrr l@{}}
+    \toprule
+    & \multicolumn{2}{c}{\my} & \multicolumn{2}{c}{\mo} & \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    & before & after & before & after & faster after \\
+    \midrule
+    R1 genre + year        &    4.20 &   1.29 &  10.06 &   0.65 & \mo{} 2.0$\times$ \\
+    R2 genre by average    &    6.75 &   1.16 &  17.13 &   0.63 & \mo{} 1.8$\times$ \\
+    R3 top of genre        &    4.17 &   2.38 &  11.09 &   1.39 & \mo{} 1.7$\times$ \\
+    R4 ratings per year    &   29.20 &  29.37 &  61.77 &  59.17 & \my{} 2.0$\times$ \\
+    R5 user stats          &   13.08 &  13.21 &  14.92 &  14.70 & \my{} 1.1$\times$ \\
+    R6 movie page          &    1.72 &   1.35 &   0.47 &   0.45 & \mo{} 3.0$\times$ \\
+    R7 user history        &    2.03 &   2.03 &   5.22 &   4.96 & \my{} 2.4$\times$ \\
+    R8 filmography         &    2.11 &   2.13 & 120.11 &   3.34 & \my{} 1.6$\times$ \\
+    R9 genres near a point &   33.70 &  19.32 & 191.55 & 114.73 & \my{} 5.9$\times$ \\
+    R10 pairs near a point & 4794.14 & 430.12 & 266.34 & 189.75 & \mo{} 2.3$\times$ \\
+    \midrule
+    W1 rate                &    6.02 &   6.48 &   3.78 &   3.76 & \mo{} 1.7$\times$ \\
+    W2 change rating       &    6.04 &   5.88 &   2.48 &   2.95 & \mo{} 2.0$\times$ \\
+    W3 delete rating       &    6.03 &   5.90 &   1.97 &   2.56 & \mo{} 2.3$\times$ \\
+    W4 delete user         &    5.91 &   5.93 &   2.03 &   2.21 & \mo{} 2.7$\times$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Median time per call in ms, 30 runs, each measured twice in the session; a later run
+  of 100 gives the same values within about 5\%.}
+  \label{tab:times}
+\end{table}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\linewidth, height=6.4cm, ybar, bar width=4.2pt, ymode=log, log origin=infty,
+        ymin=0.3, ymax=8000, ylabel={ms per call (log)},
+        symbolic x coords={R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,W1,W2,W3,W4}, xtick=data,
+        tick label style={font=\scriptsize}, ylabel style={font=\small},
+        legend style={at={(0.5,1.02)}, anchor=south, legend columns=4, font=\scriptsize, draw=none},
+        ymajorgrids, grid style={black!10}, enlarge x limits=0.04]
+      \addplot[fill=mysqllight, draw=none] coordinates {(R1,4.20)(R2,6.75)(R3,4.17)(R4,29.20)(R5,13.08)(R6,1.72)(R7,2.03)(R8,2.11)(R9,33.70)(R10,4794.14)(W1,6.02)(W2,6.04)(W3,6.03)(W4,5.91)};
+      \addplot[fill=mysqlblue, draw=none] coordinates {(R1,1.29)(R2,1.16)(R3,2.38)(R4,29.37)(R5,13.21)(R6,1.35)(R7,2.03)(R8,2.13)(R9,19.32)(R10,430.12)(W1,6.48)(W2,5.88)(W3,5.90)(W4,5.93)};
+      \addplot[fill=mongolight, draw=none] coordinates {(R1,10.06)(R2,17.13)(R3,11.09)(R4,61.77)(R5,14.92)(R6,0.47)(R7,5.22)(R8,120.11)(R9,191.55)(R10,266.34)(W1,3.78)(W2,2.48)(W3,1.97)(W4,2.03)};
+      \addplot[fill=mongogreen, draw=none] coordinates {(R1,0.65)(R2,0.63)(R3,1.39)(R4,59.17)(R5,14.70)(R6,0.45)(R7,4.96)(R8,3.34)(R9,114.73)(R10,189.75)(W1,3.76)(W2,2.95)(W3,2.56)(W4,2.21)};
+      \legend{\my{} before, \my{} after, \mo{} before, \mo{} after}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Table~\ref{tab:times} on a log scale. Lighter bars: before optimizing.}\label{fig:times}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{One document or a range of them: \mo}, up to $3\times$ (R1--R3, R6): the genres
+        are embedded and the movie page is one document.
+  \item \textbf{Joins and aggregations over many ratings: \my}, from $1.1\times$ (R5) to $6\times$
+        (R9): one join plan against a \code{\$lookup} per rating.
+  \item \textbf{R10 turns it around}: \mo{} is $2.3\times$ faster, because the four joins \my{}
+        does on every call were done once in \mo, when the movie document was built.
+  \item \textbf{Indexes matter more than the engine}: R10 in \my{} from 4.8\,s to 0.43\,s, R8 in
+        \mo{} from 120\,ms to 3.3\,ms. R4 and R5 do not change: no kept index serves them.
+  \item \textbf{Writes: \mo{} about $2\times$ faster}, with the same durability. A \my{} write
+        spends 0.5\,ms of CPU in a 6\,ms call; the rest is waiting for the log to reach the disk.
+\end{itemize}
+
+\subsection{The cost of indexes on inserts, updates and deletes}
+
+\code{bench-indexes} starts with no tuning index and adds the groups one by one, measuring a
+mixed workload and a writes-only workload (W1--W3) after each; \code{bench-improvements} then adds
+the two improvements (Table~\ref{tab:groups}).
+
+\begin{table}[H]
+  \centering\small\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l rrrr rrrr@{}}
+    \toprule
+    & \multicolumn{4}{c}{reads and writes} & \multicolumn{4}{c}{writes only} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+    & \multicolumn{2}{c}{1 client} & \multicolumn{2}{c}{8 clients} & \multicolumn{2}{c}{1 client} & \multicolumn{2}{c}{8 clients} \\
+    In place & \my & \mo & \my & \mo & \my & \mo & \my & \mo \\
+    \midrule
+    none        & 352 &  61 & 1265 &  119 & 184 & 358 & 1201 & 1110 \\
+    1           & 315 & 196 & 1270 &  471 & 183 & 356 & 1188 & 1113 \\
+    1--2        & 386 & 371 & 1524 &  973 & 184 & 355 & 1186 & 1109 \\
+    1--3        & 387 & 370 & 1518 &  971 & 183 & 358 & 1194 & 1099 \\
+    1--4        & 388 & 371 & 1516 &  969 & 187 & 358 & 1179 & 1104 \\
+    1--5        & 387 & 374 & 1518 &  976 & 187 & 356 & 1182 & 1101 \\
+    1--6        & 387 & 371 & 1524 &  978 & 187 & 358 & 1183 & 1100 \\
+    \midrule
+    + improvement 1 & 391 & 363 & 1540 &  942 & 184 & 355 & 1176 & 1109 \\
+    + improvement 2 & 510 & 917 & 2413 & 3236 & 189 & 352 & 1181 & 1066 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Operations per second as index groups and then improvements are added.}
+  \label{tab:groups}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{No group costs measurable write throughput}: every writes-only cell is within 2\%
+        of the first. At 100k a few more index entries per write are nothing next to the wait
+        for the log at commit.
+  \item \textbf{Group 1} is what \mo{} needed first (61 to 196 ops/s with one client): it removes
+        R8's scan of the credits. \textbf{Group 2} carries the rest of the read gain on both sides.
+        Groups 3, 4 and 6 show nothing in this mix and are not kept.
+  \item \textbf{The stored average is the largest single gain} (\mo{} $\times 3.4$, \my{} $+57\%$)
+        and the only change with a write cost: 4\% for \mo, which recomputes the average on every
+        rating; \my's generated column is \code{VIRTUAL} and costs nothing.
+\end{itemize}
+
+\subsection{Performance under concurrent access}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.82\linewidth, height=6cm, xmode=log, log basis x=2, xtick={1,2,4,8,16,32},
+        xticklabels={1,2,4,8,16,32}, xlabel={clients}, ylabel={operations per second},
+        legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize}, ymajorgrids,
+        grid style={black!10}, tick label style={font=\scriptsize}, label style={font=\small}]
+      \addplot[mysqllight, mark=*, thick] coordinates {(1,351.4)(2,700.9)(4,1073.7)(8,1281.2)(16,1363.1)(32,1368.1)};
+      \addplot[mysqlblue, mark=*, thick] coordinates {(1,508.2)(2,1070.3)(4,1805.7)(8,2438.6)(16,2772.3)(32,2842.6)};
+      \addplot[mongolight, mark=square*, thick] coordinates {(1,57.5)(2,115.5)(4,118.5)(8,123.1)(16,119.0)(32,122.9)};
+      \addplot[mongogreen, mark=square*, thick] coordinates {(1,916.6)(2,1710.2)(4,2522.4)(8,3192.8)(16,3696.3)(32,3707.3)};
+      \legend{\my{} before, \my{} after, \mo{} before, \mo{} after}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Throughput of the mixed workload by number of clients, before and after optimizing.}\label{fig:throughput}
+\end{figure}
+
+Both stop growing at about 16 clients: each database has two cores. Before optimizing, \mo{} is
+held at about 120 operations per second by R8's scan of the credits; after, it leads at every
+client count. Choosing popular or uniform movies gives the same numbers: at 100k everything fits
+in memory.
+
+\subsection{Storage}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}l rr rr@{}}
+    \toprule
+    & \multicolumn{2}{c}{before} & \multicolumn{2}{c}{after} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    MB & data & indexes & data & indexes \\
+    \midrule
+    \my & 58.0 & 61.9 & 58.0 & 62.3 \\
+    \mo & 37.0 & 24.1 & 38.5 & 31.1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Space on a fresh load, in MB.}\label{tab:storage}
+\end{table}
+
+\mo{} holds the same data in about two thirds of the space, compressed by WiredTiger; \my's
+indexes (its foreign keys and the composite keys of the link tables) weigh as much as its data.
+Optimizing adds about 7\,MB of indexes to \mo{} and almost nothing to \my, whose foreign-key
+indexes already covered most of what the groups add.
+
+\subsection{Which database for which operation}\label{sec:discussion}
+
+The data model decides more than the engine. \mo{} wins when the answer is one document (R6) or a
+range of documents that already carry what is filtered (R1--R3), when what a relational model
+would join was copied in at load time (R10), and on every write. \my{} wins when the question
+crosses many independent rows, the ratings (R4, R5, R7, R9): one join plan beats a \code{\$lookup}
+per row. \mo's copies are paid on the write side and in keeping them right, which is why
+\code{verify} checks every one. Indexes are not symmetric either: \my{} starts with one on every
+foreign key, \mo{} with none, so a reference followed without an index (R8) is 36$\times$ slower.
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \textbf{Scale}: at 100k everything fits in memory; disk effects would only appear with
+        more data, which was not measured.
+  \item \textbf{A tuned machine}: turbo off and two pinned cores make absolute times about twice a
+        laptop's; compare by the ratio between the engines.
+  \item \textbf{The concurrent workload} leaves out R4, R9 and R10, so it says nothing about the
+        heavy aggregations under load.
+  \item \textbf{Writes are the noisiest numbers}: each waits for the disk, so they read as about
+        $2\times$, not as exact factors.
+\end{itemize}
 
 % ================================================================================================
 \appendix

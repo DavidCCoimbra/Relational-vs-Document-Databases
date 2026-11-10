@@ -8,7 +8,7 @@
 #   RUN_DRY=1 scripts/run.sh 3   # only prints the steps
 #
 #   0  The assignment, fastest: build, verify, time every query and write, optimize, time again,
-#      with 10 runs each and no answers check
+#      with 30 runs each and no answers check
 #   1  Class, minutes: build, verify, time every query and write, optimize, time again
 #   2  Assignment, about an hour: plans, storage, concurrency and the cost on writes, before
 #      and after
@@ -40,7 +40,7 @@ RESULTS="data/results/$SESSION_NAME"
 # Just what the assignment asks: the ETL working on 100k (with verify), and the time of each read
 # and write before and after the indexes. Ten measured runs instead of 30 (the baseline R10 in
 # MySQL takes seconds a call), and no answers check: about half of level 1.
-QUICK_RUNS="--runs 10 --warmup 1"
+QUICK_RUNS="--runs 30 --warmup 1"
 # From level 2 up, the time of each query is measured over more runs, and every level that times
 # the queries times them again later in the same session: the summary compares the two medians
 # and marks any that moved more than 10%, so a number is only trusted once it repeats.
@@ -79,7 +79,7 @@ level_1() {
 
 level_2() {
   step 01-rebuild make rebuild
-  step 02-load-five-times make load ROUNDS=5
+  step 02-load-30-times make load ROUNDS=30
   step 03-verify make verify
 
   step 10-storage-baseline make storage ARGS="--label baseline"

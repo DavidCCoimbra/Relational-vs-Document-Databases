@@ -54,7 +54,7 @@ folder there.
 
 | Level | Command | Question it answers | Time | Machine |
 |---|---|---|---|---|
-| 0. Quick | `make level-0` | Just what the assignment asks: verify, then the time of each query and write before and after optimizing, 10 runs each | about 4 min | any |
+| 0. Quick | `make level-0` | Just what the assignment asks: verify, then the time of each query and write before and after optimizing, 30 runs each | about 6 min | any |
 | 1. Class | `make level-1` | Does it work, and what does each query and write cost, before and after optimizing? | minutes | any |
 | 2. Assignment | `make level-2` | Everything the assignment asks: plans, storage, concurrency and the cost of indexes on writes, before and after | about 1 h | any |
 | 3. Fair method | `make level-3` | Are the numbers trustworthy? Level 2 with a quiet machine, settled loads, more blocks, the database's CPU | about 3 h | Linux |

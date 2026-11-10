@@ -34,7 +34,7 @@ flowchart LR
 | 2 | `make install` | installs the Python dependencies on the host (for `make check` and the editor) |
 | 3 | `make data` | downloads the movies and the world cities from Kaggle, then checks their hashes; needs a Kaggle token (see "Getting the data" in the README) |
 | 4 | `make build` | builds the `bench` image |
-| 5 | `make level-0` | only what the assignment asks: rebuild and verify, then the time of every read and write before and after optimizing, 10 runs each, no answers check; about 4 min |
+| 5 | `make level-0` | only what the assignment asks: rebuild and verify, then the time of every read and write before and after optimizing, 30 runs each, no answers check; about 6 min |
 | 6 | `make level-1` | runs the whole class demo (see below) |
 
 ## Run a level: the recommended way
