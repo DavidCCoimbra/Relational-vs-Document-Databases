@@ -36,6 +36,6 @@ class PreflightCommand(CommandBase):
             }
         )
         for check in checks:
-            mark = "OK" if check.passed else "FAIL"
+            mark = self._mark(check.passed)
             sys.stdout.write(f"{mark:<5}{check.name}: {check.detail}\n")
         return 0 if all(check.passed for check in checks) else 1

@@ -13,12 +13,13 @@ from reldoc.workload.mysql.dtos.SqlStatementDto import SqlStatementDto
 
 if TYPE_CHECKING:
     from reldoc.workload.model.GeoPoint import GeoPoint
+    from reldoc.workload.model.queries.abstracts.NearbyQueryBase import NearbyQueryBase
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
     from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
 
 _DIRECTOR = CreditRules.DIRECTOR_JOB
-_POINT = "ST_GeomFromText(:{}, 4326, 'axis-order=long-lat')"
+_POINT = f"ST_GeomFromText(:{{}}, {GeographicPoint.SRID}, '{GeographicPoint.AXIS_ORDER}')"
 _MAIN_CAST = CreditRules.MAIN_CAST_SIZE
 
 
@@ -186,23 +187,11 @@ class MySQLQueries:
 
     @classmethod
     def nearby_genres(cls, query: NearbyGenresQuery) -> SqlStatementDto:
-        params = {
-            "center": cls.location(query.center),
-            "radius_m": query.radius_m,
-            "search_m": query.radius_m * cls.NEARBY_SEARCH_MARGIN,
-            "min_ratings": query.min_ratings,
-        }
-        return SqlStatementDto(cls.NEARBY_GENRES, params)
+        return SqlStatementDto(cls.NEARBY_GENRES, cls._nearby_params(query))
 
     @classmethod
     def nearby_pairs(cls, query: NearbyPairsQuery) -> SqlStatementDto:
-        params = {
-            "center": cls.location(query.center),
-            "radius_m": query.radius_m,
-            "search_m": query.radius_m * cls.NEARBY_SEARCH_MARGIN,
-            "min_ratings": query.min_ratings,
-            "limit": query.limit,
-        }
+        params = cls._nearby_params(query) | {"limit": query.limit}
         return SqlStatementDto(cls.NEARBY_PAIRS, params)
 
     @staticmethod
@@ -211,24 +200,11 @@ class MySQLQueries:
 
     @classmethod
     def search_movies(cls, search: MovieSearchQuery, *, stored_average: bool) -> SqlStatementDto:
-        where: list[str] = []
-        params: dict[str, Any] = {"limit": search.limit}
-        joins = ""
-        if search.genre is not None:
-            joins = cls._GENRE_JOINS
-            where.append("g.name = :genre")
-            params["genre"] = search.genre
-        if search.year is not None:
-            where.append("m.release_date >= :year_start AND m.release_date <= :year_end")
-            params["year_start"] = date(search.year, 1, 1)
-            params["year_end"] = date(search.year, 12, 31)
-        if search.language is not None:
-            where.append("m.original_language = :language")
-            params["language"] = search.language
+        joins, where, params = cls._search_filters(search)
         if search.sort is MovieSort.AVERAGE_RATING:
             only_genre = search.year is None and search.language is None
             sql = cls._ranked_by_average(
-                where, stored_average=stored_average, joins=joins, forced=only_genre
+                where, stored_average=stored_average, joins=joins, force_average_index=only_genre
             )
         else:
             sql = (
@@ -250,24 +226,59 @@ class MySQLQueries:
         return SqlStatementDto(text(sql), params)
 
     @classmethod
+    def _nearby_params(cls, query: NearbyQueryBase) -> dict[str, Any]:
+        return {
+            "center": cls.location(query.center),
+            "radius_m": query.radius_m,
+            "search_m": query.radius_m * cls.NEARBY_SEARCH_MARGIN,
+            "min_ratings": query.min_ratings,
+        }
+
+    @classmethod
+    def _search_filters(cls, search: MovieSearchQuery) -> tuple[str, list[str], dict[str, Any]]:
+        where: list[str] = []
+        params: dict[str, Any] = {"limit": search.limit}
+        joins = ""
+        if search.genre is not None:
+            joins = cls._GENRE_JOINS
+            where.append("g.name = :genre")
+            params["genre"] = search.genre
+        if search.year is not None:
+            where.append("m.release_date >= :year_start AND m.release_date <= :year_end")
+            params["year_start"] = date(search.year, 1, 1)
+            params["year_end"] = date(search.year, 12, 31)
+        if search.language is not None:
+            where.append("m.original_language = :language")
+            params["language"] = search.language
+        return joins, where, params
+
+    @classmethod
     def _ranked_by_average(
-        cls, where: list[str], *, stored_average: bool, joins: str, forced: bool = True
+        cls,
+        where: list[str],
+        *,
+        stored_average: bool,
+        joins: str,
+        force_average_index: bool = True,
     ) -> str:
         condition = cls._where(where)
-        if stored_average and not forced:
-            return (
-                f"SELECT {cls._SUMMARY} {cls._FROM_MOVIES} {joins} {condition}"
-                f" ORDER BY {cls._STORED_AVERAGE} DESC, m.movie_id LIMIT :limit"
-            )
-        if stored_average:
-            return (
-                f"{cls._SELECT_FROM_AVERAGE_INDEX} {cls._SUMMARY} {cls._FROM_AVERAGE_INDEX}"
-                f" {joins} {condition} ORDER BY {cls._STORED_AVERAGE} DESC, m.movie_id LIMIT :limit"
-            )
-        return (
-            f"SELECT {cls._SUMMARY} {cls._FROM_MOVIES} {joins} {condition}"
-            f" ORDER BY {cls._COMPUTED_AVERAGE} DESC, m.movie_id LIMIT :limit"
-        )
+        match (stored_average, force_average_index):
+            case (True, False):
+                return (
+                    f"SELECT {cls._SUMMARY} {cls._FROM_MOVIES} {joins} {condition}"
+                    f" ORDER BY {cls._STORED_AVERAGE} DESC, m.movie_id LIMIT :limit"
+                )
+            case (True, True):
+                return (
+                    f"{cls._SELECT_FROM_AVERAGE_INDEX} {cls._SUMMARY} {cls._FROM_AVERAGE_INDEX}"
+                    f" {joins} {condition}"
+                    f" ORDER BY {cls._STORED_AVERAGE} DESC, m.movie_id LIMIT :limit"
+                )
+            case _:
+                return (
+                    f"SELECT {cls._SUMMARY} {cls._FROM_MOVIES} {joins} {condition}"
+                    f" ORDER BY {cls._COMPUTED_AVERAGE} DESC, m.movie_id LIMIT :limit"
+                )
 
     @staticmethod
     def _where(conditions: list[str]) -> str:

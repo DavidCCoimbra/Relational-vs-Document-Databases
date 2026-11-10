@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
     from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
+    from reldoc.bootstrap.Workbench import Workbench
     from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
 
@@ -35,6 +36,17 @@ class ClientRunner:
     ) -> None:
         self._execution = execution
         self._database_cpu = database_cpu or DatabaseCpuMeter.unknown
+
+    @classmethod
+    def per_target(
+        cls, workbench: Workbench, execution: ProcessClientExecution
+    ) -> dict[Target, ClientRunner]:
+        return {
+            kit.target: cls(
+                execution, database_cpu=DatabaseCpuMeter.for_target(workbench, kit.target)
+            )
+            for kit in workbench.kits
+        }
 
     def run(  # noqa: PLR0913 - the parameters of a run, all keyword-only
         self,

@@ -20,13 +20,7 @@ class BuildMoviesTransformer(ITransformer):
 
     @override
     def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
-        source = tables["clean_movies"].merge(tables["movie_links"], on="movie_id")
-        source = source.merge(tables["movie_totals"], on="movie_id")
-        source = source.sort_values("movie_id", ignore_index=True)
-        keywords = tables["raw_keywords"].copy()
-        keywords["movie_id"] = keywords["id"].astype("int64")
-        keywords = keywords.drop_duplicates("movie_id")
-        source = source.merge(keywords[["movie_id", "keywords"]], on="movie_id", how="left")
+        source = self._joined_source(tables)
         released = pd.to_datetime(source["release_date"], errors="coerce")
 
         movies = pd.DataFrame(
@@ -62,3 +56,13 @@ class BuildMoviesTransformer(ITransformer):
         )
 
         return {**tables, "movies": movies}
+
+    @staticmethod
+    def _joined_source(tables: TableSet) -> pd.DataFrame:
+        source = tables["clean_movies"].merge(tables["movie_links"], on="movie_id")
+        source = source.merge(tables["movie_totals"], on="movie_id")
+        source = source.sort_values("movie_id", ignore_index=True)
+        keywords = tables["raw_keywords"].copy()
+        keywords["movie_id"] = keywords["id"].astype("int64")
+        keywords = keywords.drop_duplicates("movie_id")
+        return source.merge(keywords[["movie_id", "keywords"]], on="movie_id", how="left")

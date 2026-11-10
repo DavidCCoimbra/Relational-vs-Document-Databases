@@ -10,7 +10,6 @@ from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
 from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
 from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
-from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.extras.benchmark.concurrency.dtos.SettleOutcomeDto import SettleOutcomeDto
 from reldoc.extras.benchmark.concurrency.dtos.SettleRoundDto import SettleRoundDto
@@ -48,12 +47,7 @@ class SettleMeasurement(IMeasurement[SettleOutcomeDto]):
         data = WorkloadDataLoader.load(workbench.settings)
         stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}
         execution = ProcessClientExecution(workbench.settings, self._improvements)
-        runners = {
-            kit.target: ClientRunner(
-                execution, database_cpu=DatabaseCpuMeter.for_target(workbench, kit.target)
-            )
-            for kit in workbench.kits
-        }
+        runners = ClientRunner.per_target(workbench, execution)
         turns = [(target, choice) for choice in MovieChoice for target in stores]
         rounds: list[SettleRoundDto] = []
         report = MeasurementReport(

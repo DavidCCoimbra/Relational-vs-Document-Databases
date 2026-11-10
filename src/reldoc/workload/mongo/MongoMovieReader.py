@@ -44,10 +44,10 @@ class MongoMovieReader(IMovieReader):
 
     @override
     def search_movies(self, search: MovieSearchQuery) -> list[MovieSummaryDto]:
-        match = MongoPipelines.movie_search(search)
+        movie_filter = MongoPipelines.movie_search(search)
         if search.sort is MovieSort.AVERAGE_RATING:
-            return self._ranked_by_average(match, search.limit)
-        return self._find_movies(match, MongoPipelines.BY_RELEASE_DATE, search.limit)
+            return self._ranked_by_average(movie_filter, search.limit)
+        return self._find_movies(movie_filter, MongoPipelines.BY_RELEASE_DATE, search.limit)
 
     @override
     def top_movies_by_genre(
@@ -97,12 +97,18 @@ class MongoMovieReader(IMovieReader):
         rows = self._ratings.aggregate(MongoPipelines.nearby_pairs(query))
         return [MongoDocumentMapper.nearby_pair(row) for row in rows]
 
-    def _find_movies(self, match: Filter, sort: SortKeys, limit: int) -> list[MovieSummaryDto]:
-        cursor = self._movies.find(match, MongoPipelines.SUMMARY_FIELDS).sort(sort).limit(limit)
+    def _find_movies(
+        self, movie_filter: Filter, sort: SortKeys, limit: int
+    ) -> list[MovieSummaryDto]:
+        cursor = (
+            self._movies.find(movie_filter, MongoPipelines.SUMMARY_FIELDS).sort(sort).limit(limit)
+        )
         return [MongoDocumentMapper.summary(row) for row in cursor]
 
-    def _ranked_by_average(self, match: Filter, limit: int) -> list[MovieSummaryDto]:
+    def _ranked_by_average(self, movie_filter: Filter, limit: int) -> list[MovieSummaryDto]:
         if self._improvements.stored_average:
-            return self._find_movies(match, MongoPipelines.BY_STORED_AVERAGE, limit)
-        rows = self._movies.aggregate(MongoPipelines.ranked_by_computed_average(match, limit=limit))
+            return self._find_movies(movie_filter, MongoPipelines.BY_STORED_AVERAGE, limit)
+        rows = self._movies.aggregate(
+            MongoPipelines.ranked_by_computed_average(movie_filter, limit=limit)
+        )
         return [MongoDocumentMapper.summary(row) for row in rows]

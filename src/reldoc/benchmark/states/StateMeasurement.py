@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import time
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, override
 
@@ -11,7 +10,7 @@ from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExe
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
 from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
-from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
+from reldoc.benchmark.reporting.EngineStateLog import EngineStateLog
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
 from reldoc.benchmark.states.CatalogWritesMeasurement import CatalogWritesMeasurement
@@ -37,34 +36,28 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
         self._change = change
         self._plan = plan
         self._described: dict[str, dict[str, Any]] = {}
+        self._runs: list[StateRunDto] = []
+        self._records: list[dict[str, Any]] = []
+        self._catalog_rows: list[dict[str, Any]] = []
+        self._engines = EngineStateLog(workbench)
+        self._current: State | None = None
+        self._stores: Stores = {}
 
     @override
     def run(self) -> StateOutcomeDto:
         workbench, plan, change = self._workbench, self._plan, self._change
-        app = workbench.settings.app
         data = WorkloadDataLoader.load(workbench.settings)
         schedule = StateSchedule.build(
-            Target.all(), change.states(), plan.clients, blocks=plan.blocks, seed=app.workload_seed
-        )
-        runs: list[StateRunDto] = []
-        catalog_writes: list[dict[str, Any]] = []
-        records: list[dict[str, Any]] = []
-        engines: list[dict[str, Any]] = []
-        report = MeasurementReport(
-            workbench,
-            change.LABEL,
-            clients=list(plan.clients),
+            Target.all(),
+            change.states(),
+            plan.clients,
             blocks=plan.blocks,
-            duration_s=plan.duration_s,
-            warmup_s=plan.warmup_s,
-            read_share=plan.read_share,
-            catalog_writes=plan.catalog_writes,
+            seed=workbench.settings.app.workload_seed,
         )
-        report.body.update(
-            catalog_writes=catalog_writes, states=self._described, results=records, engines=engines
-        )
-        current: State | None = None
-        stores: Stores = {}
+        self._runs, self._records, self._catalog_rows = [], [], []
+        self._engines = EngineStateLog(workbench)
+        self._current, self._stores = None, {}
+        report = self._new_report()
         pending: list[PlannedStateRunDto] = []
         try:
             with report:
@@ -72,50 +65,22 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
                 try:
                     for index, run in enumerate(schedule):
                         logger.info("run %d of %d: %s", index + 1, len(schedule), run)
-                        if run.state != current:
-                            current = run.state
-                            stores = change.apply(current)
-                            self._describe(current)
-                        time.sleep(plan.pause_s)
-                        before = EngineStateReader.state(workbench)
-                        result = self._runner(run).run(
-                            stores[run.target],
-                            data,
-                            clients=run.clients,
-                            choice=MovieChoice.UNIFORM,
-                            duration_s=plan.duration_s if run.measured else plan.warmup_s,
-                            seed=run.seed,
-                            block=run.block,
-                            measured=run.measured,
-                            target=run.target,
-                            read_share=plan.read_share,
-                        )
-                        runs.append(StateRunDto(run.state, result))
-                        records.append({**result.record(), "state": run.state})
-                        engines.append(
-                            {
-                                "run": index,
-                                "before": before,
-                                "after": EngineStateReader.state(workbench),
-                            }
-                        )
+                        self._switch_state(run)
+                        self._measure_run(index, run, data)
                         if not run.measured and plan.catalog_writes:
                             pending.append(run)
                         if self.closes_segment(schedule, index):
-                            catalog_writes.extend(
-                                self._catalog_writes(stores, data, item) for item in pending
-                            )
-                            pending.clear()
+                            self._flush_catalog_writes(pending, data)
                 finally:
                     report.body["summary"] = [
-                        asdict(row) for row in StateSummarizer.summarize(runs)
+                        asdict(row) for row in StateSummarizer.summarize(self._runs)
                     ]
         finally:
             change.restore()
         return StateOutcomeDto(
-            StateSummarizer.summarize(runs),
+            StateSummarizer.summarize(self._runs),
             report.path,
-            all(not run.result.total_mismatches for run in runs),
+            all(not run.result.total_mismatches for run in self._runs),
         )
 
     @staticmethod
@@ -124,6 +89,61 @@ class StateMeasurement(IMeasurement[StateOutcomeDto]):
             return True
         run, following = schedule[index], schedule[index + 1]
         return (run.block, run.state) != (following.block, following.state)
+
+    def _new_report(self) -> MeasurementReport:
+        plan = self._plan
+        report = MeasurementReport(
+            self._workbench,
+            self._change.LABEL,
+            clients=list(plan.clients),
+            blocks=plan.blocks,
+            duration_s=plan.duration_s,
+            warmup_s=plan.warmup_s,
+            read_share=plan.read_share,
+            catalog_writes=plan.catalog_writes,
+        )
+        report.body.update(
+            catalog_writes=self._catalog_rows,
+            states=self._described,
+            results=self._records,
+            engines=self._engines.records,
+        )
+        return report
+
+    def _switch_state(self, run: PlannedStateRunDto) -> None:
+        if run.state != self._current:
+            self._current = run.state
+            self._stores = self._change.apply(self._current)
+            self._describe(self._current)
+
+    def _measure_run(self, index: int, run: PlannedStateRunDto, data: WorkloadDataDto) -> None:
+        plan = self._plan
+        result = self._engines.around(
+            index,
+            plan.pause_s,
+            lambda: self._runner(run).run(
+                self._stores[run.target],
+                data,
+                clients=run.clients,
+                choice=MovieChoice.UNIFORM,
+                duration_s=plan.duration_s if run.measured else plan.warmup_s,
+                seed=run.seed,
+                block=run.block,
+                measured=run.measured,
+                target=run.target,
+                read_share=plan.read_share,
+            ),
+        )
+        self._runs.append(StateRunDto(run.state, result))
+        self._records.append({**result.record(), "state": run.state})
+
+    def _flush_catalog_writes(
+        self, pending: list[PlannedStateRunDto], data: WorkloadDataDto
+    ) -> None:
+        self._catalog_rows.extend(
+            self._catalog_writes(self._stores, data, item) for item in pending
+        )
+        pending.clear()
 
     def _runner(self, run: PlannedStateRunDto) -> ClientRunner:
         execution = ProcessClientExecution(

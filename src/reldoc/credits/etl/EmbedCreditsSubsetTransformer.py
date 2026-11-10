@@ -20,29 +20,38 @@ class EmbedCreditsSubsetTransformer(ITransformer):
 
     @override
     def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
-        cast = tables["named_cast"].sort_values(["movie_id", "order", "person_id", "character"])
-
-        main_cast = (
-            cast.groupby("movie_id")
-            .head(CreditRules.MAIN_CAST_SIZE)
-            .groupby("movie_id")[["person_id", "name", "character", "order"]]
-            .apply(lambda rows: rows.to_dict("records"))
-        )
-
-        crew = tables["named_crew"]
-
-        directors = (
-            crew[crew["job"] == CreditRules.DIRECTOR_JOB]
-            .sort_values(["movie_id", "person_id"])
-            .groupby("movie_id")[["person_id", "name"]]
-            .apply(lambda rows: rows.to_dict("records"))
-        )
+        main_cast = self._main_cast(tables)
+        directors = self._directors(tables)
 
         movies = tables["movies"].copy()
         movies["main_cast"] = self._lists_for(movies["movie_id"], main_cast)
         movies["directors"] = self._lists_for(movies["movie_id"], directors)
 
         return {**tables, "movies": movies}
+
+    @classmethod
+    def _main_cast(cls, tables: TableSet) -> pd.Series[Any]:
+        cast = tables["named_cast"].sort_values(["movie_id", "order", "person_id", "character"])
+        return (
+            cast.groupby("movie_id")
+            .head(CreditRules.MAIN_CAST_SIZE)
+            .groupby("movie_id")[["person_id", "name", "character", "order"]]
+            .apply(cls._records)
+        )
+
+    @classmethod
+    def _directors(cls, tables: TableSet) -> pd.Series[Any]:
+        crew = tables["named_crew"]
+        return (
+            crew[crew["job"] == CreditRules.DIRECTOR_JOB]
+            .sort_values(["movie_id", "person_id"])
+            .groupby("movie_id")[["person_id", "name"]]
+            .apply(cls._records)
+        )
+
+    @staticmethod
+    def _records(group: pd.DataFrame) -> list[dict[Any, Any]]:
+        return group.to_dict("records")
 
     @staticmethod
     def _lists_for(movie_ids: pd.Series[int], lists: pd.Series[Any]) -> pd.Series[Any]:

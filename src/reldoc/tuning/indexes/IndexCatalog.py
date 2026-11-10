@@ -13,11 +13,9 @@ from reldoc.tuning.indexes.enums.IndexGroupId import IndexGroupId
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-_P = "reldoc_"
-
 
 class IndexCatalog:
-    PREFIX: ClassVar[str] = _P
+    PREFIX: ClassVar[str] = "reldoc_"
     """Marks the indexes tuning owns, so it never touches those from the schema."""
 
     GROUPS: ClassVar[tuple[IndexGroupDto, ...]] = (
@@ -26,17 +24,19 @@ class IndexCatalog:
             "parity with foreign keys (R8)",
             (),
             (
-                MongoIndexDto(f"{_P}credits_person", CreditsCollection.NAME, (("person_id", 1),)),
-                MongoIndexDto(f"{_P}credits_movie", CreditsCollection.NAME, (("movie_id", 1),)),
+                MongoIndexDto(
+                    f"{PREFIX}credits_person", CreditsCollection.NAME, (("person_id", 1),)
+                ),
+                MongoIndexDto(f"{PREFIX}credits_movie", CreditsCollection.NAME, (("movie_id", 1),)),
             ),
         ),
         IndexGroupDto(
             IndexGroupId.GENRE_AND_YEAR,
             "genre and year (R1, R2, R3)",
-            (MySQLIndexDto(f"{_P}movies_release", "movies", "release_date DESC, movie_id"),),
+            (MySQLIndexDto(f"{PREFIX}movies_release", "movies", "release_date DESC, movie_id"),),
             (
                 MongoIndexDto(
-                    f"{_P}movies_genre_release",
+                    f"{PREFIX}movies_genre_release",
                     MoviesCollection.NAME,
                     (("genres.name", 1), ("release_date", -1), ("_id", 1)),
                 ),
@@ -45,10 +45,14 @@ class IndexCatalog:
         IndexGroupDto(
             IndexGroupId.USER_HISTORY,
             "user history (R7)",
-            (MySQLIndexDto(f"{_P}ratings_history", "ratings", "user_id, rated_at DESC, movie_id"),),
+            (
+                MySQLIndexDto(
+                    f"{PREFIX}ratings_history", "ratings", "user_id, rated_at DESC, movie_id"
+                ),
+            ),
             (
                 MongoIndexDto(
-                    f"{_P}ratings_history",
+                    f"{PREFIX}ratings_history",
                     RatingsCollection.NAME,
                     (("_id.user_id", 1), ("rated_at", -1), ("_id.movie_id", 1)),
                 ),
@@ -57,20 +61,22 @@ class IndexCatalog:
         IndexGroupDto(
             IndexGroupId.RATINGS_PER_YEAR,
             "ratings per year, test only (R4)",
-            (MySQLIndexDto(f"{_P}ratings_year", "ratings", "rated_at, rating"),),
+            (MySQLIndexDto(f"{PREFIX}ratings_year", "ratings", "rated_at, rating"),),
             (
                 MongoIndexDto(
-                    f"{_P}ratings_year", RatingsCollection.NAME, (("rated_at", 1), ("rating", 1))
+                    f"{PREFIX}ratings_year",
+                    RatingsCollection.NAME,
+                    (("rated_at", 1), ("rating", 1)),
                 ),
             ),
         ),
         IndexGroupDto(
             IndexGroupId.NEARBY_RATINGS,
             "ratings near a point (R9, R10)",
-            (MySQLIndexDto(f"{_P}users_location", "users", "location", kind="SPATIAL INDEX"),),
+            (MySQLIndexDto(f"{PREFIX}users_location", "users", "location", kind="SPATIAL INDEX"),),
             (
                 MongoIndexDto(
-                    f"{_P}ratings_location", RatingsCollection.NAME, (("location", "2dsphere"),)
+                    f"{PREFIX}ratings_location", RatingsCollection.NAME, (("location", "2dsphere"),)
                 ),
             ),
         ),
@@ -79,9 +85,9 @@ class IndexCatalog:
             "movie page, MySQL only: Mongo keeps the cast in the movie (R6)",
             (
                 MySQLIndexDto(
-                    f"{_P}cast_movie_order", "cast_credits", "movie_id, cast_order, person_id"
+                    f"{PREFIX}cast_movie_order", "cast_credits", "movie_id, cast_order, person_id"
                 ),
-                MySQLIndexDto(f"{_P}crew_movie_job", "crew_credits", "movie_id, job"),
+                MySQLIndexDto(f"{PREFIX}crew_movie_job", "crew_credits", "movie_id, job"),
             ),
             (),
         ),

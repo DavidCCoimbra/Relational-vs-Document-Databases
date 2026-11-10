@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 from reldoc.workload.model.RatingAverage import RatingAverage
@@ -16,6 +16,9 @@ from reldoc.workload.model.results.PersonDto import PersonDto
 from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
 from reldoc.workload.model.results.UserStatsDto import UserStatsDto
 from reldoc.workload.model.results.YearActivityDto import YearActivityDto
+
+if TYPE_CHECKING:
+    from decimal import Decimal
 
 type Row = Any
 
@@ -32,12 +35,12 @@ class MySQLRowMapper:
             RatingAverage.of(float(row.rating_sum), row.rating_count),
         )
 
-    @staticmethod
-    def nearby_genre(row: Row) -> NearbyGenreDto:
-        return NearbyGenreDto(row.genre, row.total, float(row.rating_sum) / row.total, row.users)
+    @classmethod
+    def nearby_genre(cls, row: Row) -> NearbyGenreDto:
+        return NearbyGenreDto(row.genre, row.total, cls._mean(row.rating_sum, row.total), row.users)
 
-    @staticmethod
-    def nearby_pair(row: Row) -> NearbyPairDto:
+    @classmethod
+    def nearby_pair(cls, row: Row) -> NearbyPairDto:
         return NearbyPairDto(
             row.director_id,
             row.director,
@@ -45,13 +48,13 @@ class MySQLRowMapper:
             row.actor,
             row.genre,
             row.total,
-            float(row.rating_sum) / row.total,
+            cls._mean(row.rating_sum, row.total),
             row.users,
         )
 
-    @staticmethod
-    def year_activity(row: Row) -> YearActivityDto:
-        return YearActivityDto(row.year, row.total, float(row.rating_sum) / row.total)
+    @classmethod
+    def year_activity(cls, row: Row) -> YearActivityDto:
+        return YearActivityDto(row.year, row.total, cls._mean(row.rating_sum, row.total))
 
     @staticmethod
     def user_stats(user_id: UserId, totals: Row, genres: list[Row]) -> UserStatsDto:
@@ -137,3 +140,7 @@ class MySQLRowMapper:
             movie.rating_count,
             RatingAverage.of(float(movie.rating_sum), movie.rating_count),
         )
+
+    @staticmethod
+    def _mean(rating_sum: Decimal | float, total: int) -> float:
+        return float(rating_sum) / total

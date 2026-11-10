@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from pymongo import MongoClient
 
@@ -18,6 +18,8 @@ type MongoDocument = dict[str, Any]
 
 
 class MongoConnection(ConnectionBase["MongoClient[MongoDocument]"]):
+    SERVER_SELECTION_TIMEOUT_MS: ClassVar[int] = 5_000
+
     def __init__(
         self,
         settings: MongoSettings,
@@ -43,7 +45,7 @@ class MongoConnection(ConnectionBase["MongoClient[MongoDocument]"]):
             maxPoolSize=self._pool_size,
             w="majority" if durable else 1,
             journal=durable,
-            serverSelectionTimeoutMS=5_000,
+            serverSelectionTimeoutMS=self.SERVER_SELECTION_TIMEOUT_MS,
             tz_aware=True,
             uuidRepresentation="standard",
             event_listeners=self._listeners,

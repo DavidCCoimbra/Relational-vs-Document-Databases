@@ -7,11 +7,11 @@ from reldoc.benchmark.concurrency.ConcurrencyMeasurement import ConcurrencyMeasu
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
     import argparse
 
+    from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
     from reldoc.framework.core.config.Settings import Settings
 
 
@@ -45,25 +45,29 @@ class BenchConcurrencyCommand(CommandBase):
                 blocks=args.blocks,
                 duration_s=args.duration,
                 pause_s=args.pause,
-                improvements=StoreImprovementsDto.all() if args.optimized else None,
+                improvements=self._improvements(args),
                 read_share=args.read_share,
             ).run()
         for result in outcome.results:
             if result.measured:
-                contention = result.contention
-                sys.stdout.write(
-                    f"{result.target:<6}{result.clients:>3} clients {result.choice:<8}"
-                    f"{result.operations_per_s:>9.1f} ops/s  "
-                    f"retried {contention.retried_transactions:>5}  "
-                    f"lock waits {contention.lock_waits}  "
-                    f"aborted {contention.aborted_transactions}  "
-                    f"errors {result.errors:>4}  client cpu {result.client_cpu_share:4.2f}"
-                    f"{' (client-bound)' if result.client_bound else ''}  "
-                    f"database cpu {self._cores(result.database_cpu_cores)}  "
-                    f"mismatches {result.total_mismatches}\n"
-                )
+                sys.stdout.write(self._line(result))
         sys.stdout.write(f"report at {outcome.report_path}\n")
         return 0 if all(not result.total_mismatches for result in outcome.results) else 1
+
+    @classmethod
+    def _line(cls, result: ConcurrencyResultDto) -> str:
+        contention = result.contention
+        return (
+            f"{result.target:<6}{result.clients:>3} clients {result.choice:<8}"
+            f"{result.operations_per_s:>9.1f} ops/s  "
+            f"retried {contention.retried_transactions:>5}  "
+            f"lock waits {contention.lock_waits}  "
+            f"aborted {contention.aborted_transactions}  "
+            f"errors {result.errors:>4}  client cpu {result.client_cpu_share:4.2f}"
+            f"{' (client-bound)' if result.client_bound else ''}  "
+            f"database cpu {cls._cores(result.database_cpu_cores)}  "
+            f"mismatches {result.total_mismatches}\n"
+        )
 
     @staticmethod
     def _cores(value: float | None) -> str:

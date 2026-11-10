@@ -9,7 +9,6 @@ from reldoc.benchmark.answers.QueryAnswers import QueryAnswers
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
 from reldoc.framework.core.files.RecordName import RecordName
-from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
     import argparse
@@ -32,7 +31,7 @@ class AnswersCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        improvements = StoreImprovementsDto.all() if args.optimized else None
+        improvements = self._improvements(args)
         with Workbench(settings) as workbench:
             inputs, answers, report = QueryAnswers(workbench, improvements=improvements).run()
         path: Path = args.out or settings.app.results_dir / f"{RecordName.of('answers')}.md"

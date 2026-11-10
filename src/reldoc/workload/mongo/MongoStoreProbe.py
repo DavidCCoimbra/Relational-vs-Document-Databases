@@ -76,7 +76,19 @@ class MongoStoreProbe(IStoreProbe):
 
     def _mismatches(self, collection: str, key: str) -> int:
         """Compared in the server: group the ratings, then look up the stored totals by `_id`."""
-        pipeline: list[dict[str, Any]] = [
+        pipeline = self._mismatch_pipeline(collection, key)
+        rows = list(self._database[RatingsCollection.NAME].aggregate(pipeline))
+        summary = rows[0] if rows else {}
+        rated_with_totals = summary.get("with_totals", 0)
+        wrong = summary.get("wrong", 0)
+        with_totals = self._database[collection].count_documents(
+            {"$or": [{"rating_count": {"$ne": 0}}, {"rating_sum": {"$ne": 0}}]}
+        )
+        return int(wrong) + with_totals - int(rated_with_totals)
+
+    @classmethod
+    def _mismatch_pipeline(cls, collection: str, key: str) -> list[dict[str, Any]]:
+        return [
             {"$group": {"_id": f"$_id.{key}", "c": {"$sum": 1}, "s": {"$sum": "$rating"}}},
             {
                 "$lookup": {
@@ -91,31 +103,20 @@ class MongoStoreProbe(IStoreProbe):
             {
                 "$group": {
                     "_id": None,
-                    "with_totals": {"$sum": {"$cond": [self._has_totals("$stored"), 1, 0]}},
-                    "wrong": {
-                        "$sum": {
-                            "$cond": [
-                                {
-                                    "$or": [
-                                        {"$ne": ["$c", "$stored.rating_count"]},
-                                        {"$ne": ["$s", "$stored.rating_sum"]},
-                                    ]
-                                },
-                                1,
-                                0,
-                            ]
-                        }
-                    },
+                    "with_totals": {"$sum": {"$cond": [cls._has_totals("$stored"), 1, 0]}},
+                    "wrong": {"$sum": {"$cond": [cls._differs_from_stored(), 1, 0]}},
                 }
             },
         ]
-        rows = list(self._database[RatingsCollection.NAME].aggregate(pipeline))
-        rated_with_totals = rows[0]["with_totals"] if rows else 0
-        wrong = rows[0]["wrong"] if rows else 0
-        with_totals = self._database[collection].count_documents(
-            {"$or": [{"rating_count": {"$ne": 0}}, {"rating_sum": {"$ne": 0}}]}
-        )
-        return int(wrong) + with_totals - int(rated_with_totals)
+
+    @staticmethod
+    def _differs_from_stored() -> dict[str, Any]:
+        return {
+            "$or": [
+                {"$ne": ["$c", "$stored.rating_count"]},
+                {"$ne": ["$s", "$stored.rating_sum"]},
+            ]
+        }
 
     @staticmethod
     def _has_totals(document: str) -> dict[str, Any]:

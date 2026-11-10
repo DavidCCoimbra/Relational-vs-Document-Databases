@@ -55,7 +55,7 @@ if [[ -n "${RUNS:-}" ]]; then
   }
   QUICK_RUNS="--runs $RUNS --warmup 1"
   LONG_RUNS="--runs $RUNS --warmup 5"
-  LEVEL1_RUNS=" --runs $RUNS"
+  LEVEL1_RUNS="--runs $RUNS"
 fi
 export RUNS
 
@@ -73,8 +73,8 @@ level_1() {
   step 03-time-again make time ARGS="$LEVEL1_RUNS"
   step 04-optimize make optimize
   step 05-answers-optimized make answers ARGS="--optimized --out $RESULTS-answers-optimized.md"
-  step 06-time-optimized make time ARGS="--optimized$LEVEL1_RUNS"
-  step 06-time-optimized-again make time ARGS="--optimized$LEVEL1_RUNS"
+  step 06-time-optimized make time ARGS="--optimized $LEVEL1_RUNS"
+  step 06-time-optimized-again make time ARGS="--optimized $LEVEL1_RUNS"
 }
 
 level_2() {
@@ -127,7 +127,7 @@ whole_level() {
 
 plan_steps whole_level
 whole_level
-if [[ "${RUN_DRY:-0}" != 1 ]]; then
+if ! is_dry_run; then
   cat "$RESULTS.md"
   touch "$SESSION/finished"
   log "finished: the results are in $RESULTS.md"

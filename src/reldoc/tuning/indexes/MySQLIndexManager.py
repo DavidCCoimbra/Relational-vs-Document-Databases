@@ -1,44 +1,29 @@
 from __future__ import annotations
 
-import time
 from typing import TYPE_CHECKING, override
 
 from sqlalchemy import text
+from sqlalchemy.engine import Connection
 
-from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
+from reldoc.tuning.indexes.abstracts.IndexManagerBase import IndexManagerBase
+from reldoc.tuning.indexes.dtos.MySQLIndexDto import MySQLIndexDto
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 
 if TYPE_CHECKING:
-    from collections.abc import Collection
+    from contextlib import AbstractContextManager
 
     from sqlalchemy.engine import Engine
 
+    from reldoc.tuning.indexes.dtos.IndexGroupDto import IndexGroupDto
 
-class MySQLIndexManager(IIndexManager):
+
+class MySQLIndexManager(IndexManagerBase[MySQLIndexDto, Connection]):
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
 
     @override
     def current(self) -> set[str]:
         return set(self._existing())
-
-    @override
-    def set_groups(self, numbers: Collection[int]) -> float:
-        wanted = {
-            index.name: index for group in IndexCatalog.selected(numbers) for index in group.mysql
-        }
-        existing = self._existing()
-        start = time.perf_counter()
-        with self._engine.begin() as connection:
-            for name, table in existing.items():
-                if name not in wanted:
-                    connection.execute(text(f"ALTER TABLE {table} DROP INDEX {name}"))
-            for name, index in wanted.items():
-                if name not in existing:
-                    connection.execute(
-                        text(f"ALTER TABLE {index.table} ADD {index.kind} {name} ({index.columns})")
-                    )
-        return time.perf_counter() - start
 
     @override
     def refresh_statistics(self) -> None:
@@ -65,6 +50,11 @@ class MySQLIndexManager(IIndexManager):
     def like_prefix() -> str:
         return IndexCatalog.PREFIX.replace("_", "\\_") + "%"
 
+    @override
+    def _indexes(self, group: IndexGroupDto) -> tuple[MySQLIndexDto, ...]:
+        return group.mysql
+
+    @override
     def _existing(self) -> dict[str, str]:
         query = text(
             "SELECT DISTINCT INDEX_NAME, TABLE_NAME FROM information_schema.STATISTICS"
@@ -73,6 +63,20 @@ class MySQLIndexManager(IIndexManager):
         with self._engine.connect() as connection:
             rows = connection.execute(query, {"prefix": self.like_prefix()}).all()
         return {row[0]: row[1] for row in rows}
+
+    @override
+    def _session(self) -> AbstractContextManager[Connection]:
+        return self._engine.begin()
+
+    @override
+    def _drop(self, session: Connection, name: str, place: str) -> None:
+        session.execute(text(f"ALTER TABLE {place} DROP INDEX {name}"))
+
+    @override
+    def _create(self, session: Connection, index: MySQLIndexDto) -> None:
+        session.execute(
+            text(f"ALTER TABLE {index.table} ADD {index.kind} {index.name} ({index.columns})")
+        )
 
     def _schema_total(self, column: str) -> int:
         """`information_schema_stats_expiry = 0` makes MySQL report the current sizes."""

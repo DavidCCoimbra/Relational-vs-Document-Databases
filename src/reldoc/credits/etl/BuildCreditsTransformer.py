@@ -9,6 +9,7 @@ from reldoc.credits.etl.CreditsParser import CreditsParser
 from reldoc.framework.etl.contracts.ITransformer import ITransformer
 
 if TYPE_CHECKING:
+    from reldoc.credits.etl.CreditsParser import CreditsRow
     from reldoc.framework.etl.contracts.TableSet import TableSet
     from reldoc.framework.etl.dtos.RunContextDto import RunContextDto
 
@@ -32,6 +33,7 @@ class BuildCreditsTransformer(ITransformer):
         "department",
         "job",
     ]
+    PERSON_RENAME: ClassVar[dict[str, str]] = {"id": "person_id"}
 
     @property
     @override
@@ -40,19 +42,11 @@ class BuildCreditsTransformer(ITransformer):
 
     @override
     def transform(self, tables: TableSet, context: RunContextDto) -> TableSet:
-        scope = set(tables["movie_links"]["movie_id"]) & set(tables["movie_totals"]["movie_id"])
-        raw = tables["raw_credits"].drop_duplicates("id")
-        raw = raw[raw["id"].isin(scope)]
-
+        raw = self._scoped_credits(tables)
         rows = list(zip(raw["id"].tolist(), raw["cast"], raw["crew"], strict=True))
-        cast: list[dict[str, Any]] = []
-        crew: list[dict[str, Any]] = []
-
-        for movie_cast, movie_crew in CreditsParser.parse_all(rows, context.workers):
-            cast.extend(movie_cast)
-            crew.extend(movie_crew)
-        cast_df = pd.DataFrame(cast, columns=self.CAST_COLUMNS).rename(columns={"id": "person_id"})
-        crew_df = pd.DataFrame(crew, columns=self.CREW_COLUMNS).rename(columns={"id": "person_id"})
+        cast, crew = self._parsed(rows, context.workers)
+        cast_df = pd.DataFrame(cast, columns=self.CAST_COLUMNS).rename(columns=self.PERSON_RENAME)
+        crew_df = pd.DataFrame(crew, columns=self.CREW_COLUMNS).rename(columns=self.PERSON_RENAME)
 
         return {
             **tables,
@@ -66,6 +60,23 @@ class BuildCreditsTransformer(ITransformer):
             "named_cast": cast_df[["movie_id", "person_id", "name", "character", "order"]],
             "named_crew": crew_df[["movie_id", "person_id", "name", "job"]],
         }
+
+    @staticmethod
+    def _scoped_credits(tables: TableSet) -> pd.DataFrame:
+        scope = set(tables["movie_links"]["movie_id"]) & set(tables["movie_totals"]["movie_id"])
+        raw = tables["raw_credits"].drop_duplicates("id")
+        return raw[raw["id"].isin(scope)]
+
+    @staticmethod
+    def _parsed(
+        rows: list[CreditsRow], workers: int
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        cast: list[dict[str, Any]] = []
+        crew: list[dict[str, Any]] = []
+        for movie_cast, movie_crew in CreditsParser.parse_all(rows, workers):
+            cast.extend(movie_cast)
+            crew.extend(movie_crew)
+        return cast, crew
 
     @classmethod
     def _people(cls, cast: pd.DataFrame, crew: pd.DataFrame) -> pd.DataFrame:

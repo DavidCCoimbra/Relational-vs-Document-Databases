@@ -36,14 +36,14 @@ class MongoDocumentMapper:
             RatingAverage.of(movie["rating_sum"], movie["rating_count"]),
         )
 
-    @staticmethod
-    def nearby_genre(row: MongoDocument) -> NearbyGenreDto:
+    @classmethod
+    def nearby_genre(cls, row: MongoDocument) -> NearbyGenreDto:
         return NearbyGenreDto(
-            row["_id"], row["total"], float(row["rating_sum"]) / row["total"], row["users"]
+            row["_id"], row["total"], cls._mean(row["rating_sum"], row["total"]), row["users"]
         )
 
-    @staticmethod
-    def nearby_pair(row: MongoDocument) -> NearbyPairDto:
+    @classmethod
+    def nearby_pair(cls, row: MongoDocument) -> NearbyPairDto:
         key = row["_id"]
         return NearbyPairDto(
             key["director_id"],
@@ -52,7 +52,7 @@ class MongoDocumentMapper:
             key["actor"],
             key["genre"],
             row["total"],
-            float(row["rating_sum"]) / row["total"],
+            cls._mean(row["rating_sum"], row["total"]),
             row["users"],
         )
 
@@ -108,3 +108,7 @@ class MongoDocumentMapper:
     @staticmethod
     def _day(value: datetime | None) -> date | None:
         return value.date() if value else None
+
+    @staticmethod
+    def _mean(rating_sum: float, total: int) -> float:
+        return float(rating_sum) / total

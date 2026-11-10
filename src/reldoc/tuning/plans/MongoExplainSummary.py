@@ -25,13 +25,14 @@ class MongoExplainSummary:
 
     @classmethod
     def _stage_names(cls, node: object, names: list[str]) -> list[str]:
-        if isinstance(node, dict):
-            if "stage" in node:
-                index = node.get("indexName")
-                names.append(f"{node['stage']}[{index}]" if index else str(node["stage"]))
-            for value in node.values():
-                cls._stage_names(value, names)
-        elif isinstance(node, list):
-            for value in node:
-                cls._stage_names(value, names)
+        match node:
+            case dict():
+                if "stage" in node:
+                    index = node.get("indexName")
+                    names.append(f"{node['stage']}[{index}]" if index else str(node["stage"]))
+                for value in node.values():
+                    cls._stage_names(value, names)
+            case list():
+                for value in node:
+                    cls._stage_names(value, names)
         return names

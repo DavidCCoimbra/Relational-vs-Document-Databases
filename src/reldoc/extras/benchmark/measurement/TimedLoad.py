@@ -39,9 +39,6 @@ class TimedLoad:
             msg = f"wrong counts in {label}: {counts}, expected {expected}"
             raise PipelineError(msg)
         loader.finish()
-        database_cpu = (
-            None
-            if database_start is None or database_end is None
-            else (database_end - database_start) / 1e6
-        )
+        database_usec = DatabaseCpuMeter.difference(database_start, database_end)
+        database_cpu = None if database_usec is None else database_usec / 1e6
         return TimedLoadDto(sw.elapsed_ns, client_cpu, database_cpu)

@@ -27,8 +27,5 @@ class OptimizeCommand(CommandBase):
             for kit in workbench.kits:
                 manager = kit.index_manager()
                 manager.refresh_statistics()
-                sys.stdout.write(
-                    f"{kit.target:<6} {manager.size_bytes() / 1e6:8.1f} MB in indexes  "
-                    f"{sorted(manager.current())}\n"
-                )
+                sys.stdout.write(f"{kit.target:<6} {self._index_footprint(manager)}\n")
         return 0

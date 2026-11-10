@@ -8,17 +8,17 @@ if TYPE_CHECKING:
 
 class UserSampler:
     @staticmethod
-    def whole_users(linked: pd.DataFrame, target: int, seed: int) -> pd.DataFrame:
-        counts = linked.groupby("userId").size().sample(frac=1, random_state=seed)
+    def whole_users(ratings: pd.DataFrame, target: int, seed: int) -> pd.DataFrame:
+        counts = ratings.groupby("userId").size().sample(frac=1, random_state=seed)
         chosen: list[int] = []
         total = 0
 
-        for user, ratings in counts.items():
-            if total + ratings <= target:
+        for user, rating_count in counts.items():
+            if total + rating_count <= target:
                 chosen.append(int(str(user)))
-                total += int(ratings)
+                total += int(rating_count)
 
             if total == target:
                 break
 
-        return linked[linked["userId"].isin(chosen)]
+        return ratings[ratings["userId"].isin(chosen)]

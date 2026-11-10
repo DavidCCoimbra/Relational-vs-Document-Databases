@@ -20,7 +20,7 @@ class DoctorCommand(CommandBase):
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         statuses = HealthCheckRunner(settings).run()
         for status in statuses:
-            mark = "OK" if status.healthy else "FAIL"
+            mark = self._mark(status.healthy)
             sys.stdout.write(
                 f"{mark:<5}{status.service:<7}{status.latency_ms:>9.1f} ms  {status.detail}\n"
             )

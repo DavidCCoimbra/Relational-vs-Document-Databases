@@ -2,10 +2,13 @@
 # Shared by the levels: a session folder per level and code version, and resumable steps.
 # Sourced, not run.
 
+# True on a dry run (RUN_DRY=1): the steps are only printed, nothing is run or written.
+is_dry_run() { [[ "${RUN_DRY:-0}" == 1 ]]; }
+
 readonly DEFAULT_SAMPLE_SEED=42
 SESSION_PREFIX="${SESSION_PREFIX:-session}"
 # The code that produced the session's results, kept next to them (not on a dry run).
-if [[ "${RUN_DRY:-0}" == 1 ]]; then
+if is_dry_run; then
   VERSION="$(scripts/code_version.sh)"
 else
   VERSION="$(scripts/code_version.sh --archive data/code)"
@@ -31,11 +34,11 @@ if [[ -z "$SESSION_NAME" ]]; then
   SESSION_NAME="$(date -u +%Y_%m_%d_%H%M%S)_${SESSION_PREFIX}_${VERSION}"
 fi
 SESSION="data/manifests/$SESSION_NAME"
-[[ "${RUN_DRY:-0}" == 1 ]] || mkdir -p "$SESSION"
+is_dry_run || mkdir -p "$SESSION"
 
 # Writes the session's plan.txt: the name of every step the given command would run, in order.
 plan_steps() { # plan_steps COMMAND...
-  [[ "${RUN_DRY:-0}" == 1 ]] && return
+  is_dry_run && return
   : >"$SESSION/plan.txt"
   STEP_PLANNING=1 "$@"
 }
@@ -52,7 +55,7 @@ step() {
     echo "$name" >>"$SESSION/plan.txt"
     return
   fi
-  if [[ "${RUN_DRY:-0}" == 1 ]]; then
+  if is_dry_run; then
     printf '%-34s %s\n' "$name" "$*"
     return
   fi

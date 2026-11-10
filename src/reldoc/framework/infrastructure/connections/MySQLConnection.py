@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from sqlalchemy import MetaData, create_engine
 
@@ -30,20 +30,17 @@ class MySQLConnection(ConnectionBase["Engine"]):
         self._explicit_transactions = explicit_transactions
 
     def _open(self) -> Engine:
-        if self._autocommit:
-            return create_engine(
-                self._settings.url(),
-                pool_size=self._pool_size,
-                max_overflow=0,
-                isolation_level="AUTOCOMMIT",
-                skip_autocommit_rollback=True,
-            )
         return create_engine(
             self._settings.url(),
             pool_size=self._pool_size,
             max_overflow=0,
-            pool_reset_on_return=None if self._explicit_transactions else "rollback",
+            **self._mode_options(),
         )
+
+    def _mode_options(self) -> dict[str, Any]:
+        if self._autocommit:
+            return {"isolation_level": "AUTOCOMMIT", "skip_autocommit_rollback": True}
+        return {"pool_reset_on_return": None if self._explicit_transactions else "rollback"}
 
     def _close(self, resource: Engine) -> None:
         resource.dispose()

@@ -117,9 +117,10 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         elapsed_ms = (time.perf_counter_ns() - start) / 1e6
         cpu_after = cpu_meter()
         read_after = rows_read_meter()
-        cpu_ms = None if cpu_before is None or cpu_after is None else (cpu_after - cpu_before) / 1e3
+        cpu_usec = DatabaseCpuMeter.difference(cpu_before, cpu_after)
+        cpu_ms = None if cpu_usec is None else cpu_usec / 1e3
         rows = len(result) if self._detailed and isinstance(result, Sized) else None
-        rows_read = None if read_before is None or read_after is None else read_after - read_before
+        rows_read = DatabaseCpuMeter.difference(read_before, read_after)
         return TimedCallDto(
             target, step.operation, run, run >= self._warmup, elapsed_ms, cpu_ms, rows, rows_read
         )

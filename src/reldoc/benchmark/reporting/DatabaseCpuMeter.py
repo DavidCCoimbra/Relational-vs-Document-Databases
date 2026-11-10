@@ -32,3 +32,7 @@ class DatabaseCpuMeter:
     @staticmethod
     def unknown() -> int | None:
         return None
+
+    @staticmethod
+    def difference(before: int | None, after: int | None) -> int | None:
+        return None if before is None or after is None else after - before

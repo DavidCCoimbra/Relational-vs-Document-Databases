@@ -13,7 +13,7 @@ import gc
 import logging
 import uuid
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.framework.core.bench.Stopwatch import Stopwatch
 from reldoc.framework.core.errors.PipelineError import PipelineError
@@ -44,6 +44,8 @@ logger = logging.getLogger(__name__)
 
 
 class Pipeline:
+    RUN_ID_FORMAT: ClassVar[str] = "%Y%m%dT%H%M%SZ"
+
     def __init__(  # noqa: PLR0913 - injected dependencies, all keyword-only
         self,
         *,
@@ -72,8 +74,9 @@ class Pipeline:
     def run(self, stages: Collection[PipelineStage] = PipelineStage.all()) -> RunManifestDto:
         """Runs the stages. The manifest is always written, also when the run fails."""
         started = self._clock()
+        short_id = uuid.uuid4().hex[:8]
         manifest = RunManifestDto(
-            run_id=f"{started:%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:8]}",
+            run_id=f"{started:{self.RUN_ID_FORMAT}}-{short_id}",
             started_at=started,
             seed=self._context.seed,
             level=self._context.level,
@@ -96,14 +99,15 @@ class Pipeline:
         finally:
             manifest.finished_at = self._clock()
             path = JsonFile.save(
-                self._manifests_dir / f"{self._file_name(manifest)}.json", manifest.to_dict()
+                self._manifests_dir / f"{self._file_name(short_id, started)}.json",
+                manifest.to_dict(),
             )
             logger.info("manifest written to %s", path)
         return manifest
 
     @staticmethod
-    def _file_name(manifest: RunManifestDto) -> str:
-        return RecordName.of(f"etl_{manifest.run_id.rsplit('-', 1)[-1]}", manifest.started_at)
+    def _file_name(short_id: str, started: datetime) -> str:
+        return RecordName.of(f"etl_{short_id}", started)
 
     @staticmethod
     def _utc_now() -> datetime:
@@ -137,6 +141,16 @@ class Pipeline:
         return self._loaders[offset:] + self._loaders[:offset]
 
     def _extract_and_transform(self, manifest: RunManifestDto) -> TableSet:
+        raw = self._extract(manifest)
+        manifest.gates.append(self._raw_gate.enforce(raw))
+        clean = self._transform(manifest, raw)
+        manifest.gates.append(self._clean_gate.enforce(clean))
+        manifest.artifacts.extend(self._store.write(clean))
+        # The loaders always read from the Parquet, even in this run: that way they get exactly the
+        # same types as in a run with only the LOAD stage.
+        return self._store.read()
+
+    def _extract(self, manifest: RunManifestDto) -> TableSet:
         raw: dict[str, pd.DataFrame] = {}
         self._record_inputs(manifest)
         for extractor in self._extractors:
@@ -150,20 +164,15 @@ class Pipeline:
             raw.update(tables)
             manifest.sources.append(extractor.source)
             logger.info("extract %s: %s", extractor.source, {n: len(t) for n, t in tables.items()})
+        return raw
 
-        manifest.gates.append(self._raw_gate.enforce(raw))
-
-        current: TableSet = raw
+    def _transform(self, manifest: RunManifestDto, raw: TableSet) -> TableSet:
+        current = raw
         for transformer in self._transformers:
             current = transformer.transform(current, self._context)
             manifest.transformers.append(transformer.name)
             logger.info("transform %s", transformer.name)
-
-        manifest.gates.append(self._clean_gate.enforce(current))
-        manifest.artifacts.extend(self._store.write(current))
-        # The loaders always read from the Parquet, even in this run: that way they get exactly the
-        # same types as in a run with only the LOAD stage.
-        return self._store.read()
+        return current
 
     def _load(
         self, manifest: RunManifestDto, loader: ILoader, tables: TableSet, load_round: int

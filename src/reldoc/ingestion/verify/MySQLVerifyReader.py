@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sqlalchemy.engine import Connection, Engine
+    from sqlalchemy.sql.elements import TextClause
 
     from reldoc.ingestion.verify.contracts.IVerifyReader import (
         CreditFields,
@@ -31,10 +32,10 @@ class MySQLVerifyReader(IVerifyReader):
     def counts(self) -> dict[str, int]:
         with self._engine.connect() as connection:
             return {
-                "movies": self._scalar(connection, "SELECT COUNT(*) FROM movies"),
-                "users": self._scalar(connection, "SELECT COUNT(*) FROM users"),
-                "ratings": self._scalar(connection, "SELECT COUNT(*) FROM ratings"),
-                "people": self._scalar(connection, "SELECT COUNT(*) FROM people"),
+                "movies": self._count(connection, "movies"),
+                "users": self._count(connection, "users"),
+                "ratings": self._count(connection, "ratings"),
+                "people": self._count(connection, "people"),
                 "credits": self._scalar(
                     connection,
                     "SELECT (SELECT COUNT(*) FROM cast_credits)"
@@ -69,9 +70,9 @@ class MySQLVerifyReader(IVerifyReader):
 
     @override
     def ratings(self, sample: Sequence[int]) -> RatingValues:
-        query = text(
+        query = self._for_movies(
             "SELECT user_id, movie_id, rating, rated_at FROM ratings WHERE movie_id IN :movies"
-        ).bindparams(bindparam("movies", expanding=True))
+        )
         with self._engine.connect() as connection:
             rows = connection.execute(query, {"movies": list(sample)}).all()
         return {
@@ -80,14 +81,14 @@ class MySQLVerifyReader(IVerifyReader):
 
     @override
     def credits(self, sample: Sequence[int]) -> CreditFields:
-        cast = text(
+        cast = self._for_movies(
             "SELECT credit_id, movie_id, person_id, character_name, cast_order"
             " FROM cast_credits WHERE movie_id IN :movies"
-        ).bindparams(bindparam("movies", expanding=True))
-        crew = text(
+        )
+        crew = self._for_movies(
             "SELECT credit_id, movie_id, person_id, department, job"
             " FROM crew_credits WHERE movie_id IN :movies"
-        ).bindparams(bindparam("movies", expanding=True))
+        )
         movies = {"movies": list(sample)}
         with self._engine.connect() as connection:
             found: CreditFields = {
@@ -140,6 +141,14 @@ class MySQLVerifyReader(IVerifyReader):
         where = " WHERE movie_id = :movie" + (" AND job = :job" if job else "")
         rows = connection.execute(text(select + where), {"movie": movie, "job": job})
         return sorted({row[0] for row in rows})
+
+    @staticmethod
+    def _for_movies(sql: str) -> TextClause:
+        return text(sql).bindparams(bindparam("movies", expanding=True))
+
+    @classmethod
+    def _count(cls, connection: Connection, table: str) -> int:
+        return cls._scalar(connection, f"SELECT COUNT(*) FROM {table}")  # noqa: S608 - fixed table names
 
     @staticmethod
     def _scalar(connection: Connection, sql: str) -> int:

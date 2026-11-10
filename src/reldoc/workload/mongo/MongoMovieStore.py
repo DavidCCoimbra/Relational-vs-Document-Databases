@@ -19,16 +19,16 @@ class MongoMovieStore(ComposedStoreBase):
     def __init__(
         self,
         client: MongoClient[MongoDocument],
-        database: str,
+        database_name: str,
         improvements: StoreImprovementsDto | None = None,
     ) -> None:
-        chosen = improvements or StoreImprovementsDto()
+        improvements = improvements or StoreImprovementsDto()
         conflicts = ConflictCounter()
-        db = client[database]
+        database = client[database_name]
         super().__init__(
-            MongoMovieReader(db, chosen),
-            MongoMovieWriter(client, db, conflicts, chosen),
-            MongoStoreProbe(db, conflicts),
+            MongoMovieReader(database, improvements),
+            MongoMovieWriter(client, database, conflicts, improvements),
+            MongoStoreProbe(database, conflicts),
         )
         self._client = client
 

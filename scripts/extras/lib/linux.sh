@@ -3,7 +3,7 @@
 # chosen cores, and the batch sizes a sweep chose. Sourced by the levels 3 to 6, not run.
 
 docker_check() {
-  [[ "${RUN_DRY:-0}" == 1 ]] && return
+  is_dry_run && return
   [[ "$(docker context show)" == "default" ]] || { echo "Docker is not on the native engine"; exit 1; }
   ! systemctl --user is-active --quiet docker-desktop || { echo "Close Docker Desktop"; exit 1; }
 }

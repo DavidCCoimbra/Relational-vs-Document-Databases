@@ -10,11 +10,12 @@ from typing import TYPE_CHECKING, ClassVar
 from reldoc.benchmark.concurrency.dtos.ClientOutcomeDto import ClientOutcomeDto
 from reldoc.benchmark.concurrency.dtos.ExecutionResultDto import ExecutionResultDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
+from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.EnvironmentSnapshot import EnvironmentSnapshot
 from reldoc.bootstrap.Bootstrap import Bootstrap
 
 if TYPE_CHECKING:
-    from multiprocessing.context import ForkServerContext
+    from multiprocessing.context import ForkServerContext, ForkServerProcess
     from multiprocessing.queues import Queue
     from multiprocessing.synchronize import Barrier as ProcessBarrier
 
@@ -40,6 +41,28 @@ class ProcessClientExecution:
         jobs: list[ClientJobDto],
         database_cpu: CpuMeter,
     ) -> ExecutionResultDto:
+        processes, outcomes = self._start(jobs)
+        cpu_start = database_cpu()
+        timeout = max(job.duration_s for job in jobs) + self.START_TIMEOUT_S
+        try:
+            results = [outcomes.get(timeout=timeout) for _ in processes]
+            cpu_end = database_cpu()
+        except BaseException:
+            for process in processes:
+                process.terminate()
+            raise
+        finally:
+            for process in processes:
+                process.join()
+        self._raise_failures(results)
+        used = DatabaseCpuMeter.difference(cpu_start, cpu_end)
+        return ExecutionResultDto(
+            results, self._wall_s(results), used, len(EnvironmentSnapshot.client_cpus())
+        )
+
+    def _start(
+        self, jobs: list[ClientJobDto]
+    ) -> tuple[list[ForkServerProcess], Queue[ClientOutcomeDto]]:
         context = self._context()
         barrier = context.Barrier(len(jobs) + 1)
         outcomes: Queue[ClientOutcomeDto] = context.Queue()
@@ -56,27 +79,20 @@ class ProcessClientExecution:
             barrier.wait(timeout=self.START_TIMEOUT_S)
         except BrokenBarrierError:
             logger.warning("a client failed before the start; collecting the reasons")
-        cpu_start = database_cpu()
-        timeout = max(job.duration_s for job in jobs) + self.START_TIMEOUT_S
-        try:
-            results = [outcomes.get(timeout=timeout) for _ in processes]
-            cpu_end = database_cpu()
-        except BaseException:
-            for process in processes:
-                process.terminate()
-            raise
-        finally:
-            for process in processes:
-                process.join()
+        return processes, outcomes
+
+    @staticmethod
+    def _raise_failures(results: list[ClientOutcomeDto]) -> None:
         failures = [result.failure for result in results if result.failure]
         if failures:
-            msg = f"{len(failures)} of {len(jobs)} clients failed: {failures[0]}"
+            msg = f"{len(failures)} of {len(results)} clients failed: {failures[0]}"
             raise RuntimeError(msg)
-        wall = (
+
+    @staticmethod
+    def _wall_s(results: list[ClientOutcomeDto]) -> float:
+        return (
             max(item.finished_ns for item in results) - min(item.started_ns for item in results)
         ) / 1e9
-        used = None if cpu_start is None or cpu_end is None else cpu_end - cpu_start
-        return ExecutionResultDto(results, wall, used, len(EnvironmentSnapshot.client_cpus()))
 
     @staticmethod
     def _client(

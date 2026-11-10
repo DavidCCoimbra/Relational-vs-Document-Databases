@@ -28,8 +28,6 @@ class IndexesCommand(CommandBase):
                 seconds = manager.set_groups(args.groups)
                 manager.refresh_statistics()
                 sys.stdout.write(
-                    f"{kit.target:<6} {seconds:7.2f} s  "
-                    f"{manager.size_bytes() / 1e6:8.1f} MB in indexes  "
-                    f"{sorted(manager.current())}\n"
+                    f"{kit.target:<6} {seconds:7.2f} s  {self._index_footprint(manager)}\n"
                 )
         return 0

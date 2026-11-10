@@ -69,12 +69,15 @@ def run(cpus: list[int], rounds: int, *, together: bool) -> dict[int, Outcome]:
     return found
 
 
-def kind(cpu: int) -> str:
+def kinds(cpus: list[int]) -> dict[int, str]:
+    members: dict[str, set[int]] = {}
     for name, label in (("cpu_core", "P"), ("cpu_atom", "E")):
         path = Path(f"/sys/devices/{name}/cpus")
-        if path.exists() and cpu in expand(path.read_text().strip()):
-            return label
-    return "?"
+        if path.exists():
+            members[label] = expand(path.read_text().strip())
+    return {
+        cpu: next((label for label, group in members.items() if cpu in group), "?") for cpu in cpus
+    }
 
 
 def expand(text: str) -> set[int]:
@@ -83,6 +86,42 @@ def expand(text: str) -> set[int]:
         low, _, high = part.partition("-")
         cpus.update(range(int(low), int(high or low) + 1))
     return cpus
+
+
+def _check_alone(cpus: list[int], rounds: int, reference: str) -> list[str]:
+    alone = run(cpus, rounds, together=False)
+    groups = kinds(cpus)
+    print("one at a time (speed and answer):")
+    times: dict[str, list[float]] = {}
+    for cpu in cpus:
+        _, seconds, _ = alone[cpu]
+        if seconds is not None:
+            times.setdefault(groups[cpu], []).append(seconds)
+    bad: list[str] = []
+    for cpu in cpus:
+        answer, seconds, error = alone[cpu]
+        group = groups[cpu]
+        median = statistics.median(times.get(group, [1.0]))
+        mark = "ok"
+        if error or answer != reference:
+            mark = f"WRONG ({error or 'different answer'})"
+            bad.append(f"CPU {cpu}: {mark}, alone")
+        elif seconds is not None and seconds > median * SLOW_FACTOR:
+            mark = f"slow ({seconds / median:.2f}x the {group}-core median)"
+            bad.append(f"CPU {cpu}: {mark}")
+        print(f"  CPU {cpu:>2} {group}-core  {seconds or 0:6.2f} s  {mark}")
+    return bad
+
+
+def _check_together(cpus: list[int], rounds: int, hot: int, reference: str) -> list[str]:
+    print(f"\nall at once, hot, {hot} passes:")
+    bad: list[str] = []
+    for npass in range(1, hot + 1):
+        together = run(cpus, rounds, together=True)
+        wrong = [cpu for cpu in cpus if together[cpu][2] or together[cpu][0] != reference]
+        print(f"  pass {npass}: {'all agree' if not wrong else 'WRONG on CPUs ' + str(wrong)}")
+        bad.extend(f"CPU {cpu}: wrong answer under load, pass {npass}" for cpu in wrong)
+    return bad
 
 
 def main() -> int:
@@ -100,33 +139,8 @@ def main() -> int:
     reference = work(args.rounds)
     print(f"{len(cpus)} CPUs, reference answer {reference[:16]}…\n")
 
-    alone = run(cpus, args.rounds, together=False)
-    print("one at a time (speed and answer):")
-    times: dict[str, list[float]] = {}
-    for cpu in cpus:
-        answer, seconds, error = alone[cpu]
-        if seconds is not None:
-            times.setdefault(kind(cpu), []).append(seconds)
-    bad: list[str] = []
-    for cpu in cpus:
-        answer, seconds, error = alone[cpu]
-        group = kind(cpu)
-        median = statistics.median(times.get(group, [1.0]))
-        mark = "ok"
-        if error or answer != reference:
-            mark = f"WRONG ({error or 'different answer'})"
-            bad.append(f"CPU {cpu}: {mark}, alone")
-        elif seconds is not None and seconds > median * SLOW_FACTOR:
-            mark = f"slow ({seconds / median:.2f}x the {group}-core median)"
-            bad.append(f"CPU {cpu}: {mark}")
-        print(f"  CPU {cpu:>2} {group}-core  {seconds or 0:6.2f} s  {mark}")
-
-    print(f"\nall at once, hot, {args.hot} passes:")
-    for npass in range(1, args.hot + 1):
-        together = run(cpus, args.rounds, together=True)
-        wrong = [cpu for cpu in cpus if together[cpu][2] or together[cpu][0] != reference]
-        print(f"  pass {npass}: {'all agree' if not wrong else 'WRONG on CPUs ' + str(wrong)}")
-        bad.extend(f"CPU {cpu}: wrong answer under load, pass {npass}" for cpu in wrong)
+    bad = _check_alone(cpus, args.rounds, reference)
+    bad += _check_together(cpus, args.rounds, args.hot, reference)
 
     print()
     if bad:

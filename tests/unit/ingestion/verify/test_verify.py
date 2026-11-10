@@ -19,10 +19,10 @@ if TYPE_CHECKING:
     )
 
 TOTALS: dict[str, Totals] = {
-    "by_movie": {862: (2, 9.0)},
-    "by_user": {1: (1, 4.0), 2: (1, 5.0)},
-    "stored_movies": {862: (2, 9.0)},
-    "stored_users": {1: (1, 4.0), 2: (1, 5.0)},
+    IVerifyReader.BY_MOVIE: {862: (2, 9.0)},
+    IVerifyReader.BY_USER: {1: (1, 4.0), 2: (1, 5.0)},
+    IVerifyReader.STORED_MOVIES: {862: (2, 9.0)},
+    IVerifyReader.STORED_USERS: {1: (1, 4.0), 2: (1, 5.0)},
 }
 
 
@@ -126,7 +126,7 @@ def test_a_broken_embedding_fails_its_check() -> None:
 
 
 def test_stored_totals_that_drift_from_the_ratings_are_caught() -> None:
-    drifted = {**TOTALS, "stored_movies": {862: (3, 9.0)}}
+    drifted = {**TOTALS, IVerifyReader.STORED_MOVIES: {862: (3, 9.0)}}
 
     report = verifier(FakeReader(totals=drifted), FakeMongoReader([])).verify(seed=42)
 

@@ -43,6 +43,8 @@ ROLES: dict[str, str] = {
     "IProbedStore": "Store",
     "ComposedStoreBase": "Store",
     "IIndexManager": "IndexManager",
+    "IndexManagerBase": "IndexManager",
+    "NearbyQueryBase": "Query",
     "IStoredAverage": "StoredAverage",
     "IPlanCapture": "PlanCapture",
     "IVerifyReader": "VerifyReader",

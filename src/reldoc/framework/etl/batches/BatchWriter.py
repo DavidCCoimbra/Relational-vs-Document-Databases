@@ -42,12 +42,15 @@ class BatchWriter:
                 for batch in batched(plan.rows, self._batch_size, strict=False)
             ]
             if self._workers == 1 or len(tasks) == 1:
-                for name, batch in tasks:
-                    self._write_batch(name, batch)
+                self._write_in_sequence(tasks)
             else:
                 self._write_in_parallel(tasks)
             written.update({plan.name: len(plan.rows) for plan in level})
         return written
+
+    def _write_in_sequence(self, tasks: Sequence[tuple[str, Sequence[Row]]]) -> None:
+        for name, batch in tasks:
+            self._write_batch(name, batch)
 
     def _write_in_parallel(self, tasks: Sequence[tuple[str, Sequence[Row]]]) -> None:
         """Fork the other threads, compute in this one, join at the end: none idles.

@@ -20,6 +20,9 @@ type Cells = list[str]
 class ResultsSummary:
     REPEATS: ClassVar[int] = 2
     REPEAT_TOLERANCE_PCT: ClassVar[int] = 10
+    TIME_REPORTS: ClassVar[str] = "*_time-*.json"
+    ANSWER_REPORTS: ClassVar[str] = "*_answers-*.json"
+    CONCURRENCY_REPORTS: ClassVar[str] = "*_concurrency-*.json"
 
     def __init__(self, shelf: ReportShelf) -> None:
         self._shelf = shelf
@@ -81,10 +84,8 @@ class ResultsSummary:
 
     def _answers(self) -> str | None:
         states = {
-            "before": self._shelf.latest(
-                "*_answers-*.json", lambda r: not ReportShelf.optimized(r)
-            ),
-            "after": self._shelf.latest("*_answers-*.json", ReportShelf.optimized),
+            "before": self._shelf.latest(self.ANSWER_REPORTS, ReportShelf.baseline),
+            "after": self._shelf.latest(self.ANSWER_REPORTS, ReportShelf.optimized),
         }
         found = {state: report for state, report in states.items() if report}
         if not found:
@@ -105,8 +106,8 @@ class ResultsSummary:
         return f"## Same answers\n\n{verdict}\n\n{table}"
 
     def _times(self) -> str | None:
-        before = self._shelf.latest("*_time-*.json", lambda r: not ReportShelf.optimized(r))
-        after = self._shelf.latest("*_time-*.json", ReportShelf.optimized)
+        before = self._shelf.latest(self.TIME_REPORTS, ReportShelf.baseline)
+        after = self._shelf.latest(self.TIME_REPORTS, ReportShelf.optimized)
         if before is None and after is None:
             return None
         medians = {
@@ -136,50 +137,60 @@ class ResultsSummary:
 
     def _repeats(self) -> str | None:
         """Each time measured more than once in the session, first against last."""
-        groups: dict[tuple[str, str], list[Report]] = {}
-        for report in self._shelf.all("*_time-*.json"):
-            state = "after" if ReportShelf.optimized(report) else "before"
-            groups.setdefault((str(report.get("level", "")), state), []).append(report)
         rows: list[Cells] = []
-        moved = 0
-        for (level, state), reports in groups.items():
-            if len(reports) < self.REPEATS:
-                continue
-            first = ReportReadings.time_medians(reports[0])
-            last = ReportReadings.time_medians(reports[-1])
-            for operation in OperationOrder.sort([op for op, _ in first]):
-                for target in Target.all():
-                    old, new = first.get((operation, target)), last.get((operation, target))
-                    if old is None or new is None or old <= 0:
-                        continue
-                    change = 100 * (new - old) / old
-                    flag = "MOVED" if abs(change) > self.REPEAT_TOLERANCE_PCT else "steady"
-                    moved += flag == "MOVED"
-                    rows.append(
-                        [
-                            level,
-                            state,
-                            operation,
-                            target.label,
-                            MarkdownTable.number(old),
-                            MarkdownTable.number(new),
-                            f"{change:+.1f}%",
-                            flag,
-                        ]
-                    )
+        for (level, state), reports in self._repeat_groups().items():
+            if len(reports) >= self.REPEATS:
+                rows += self._repeat_rows(level, state, reports[0], reports[-1])
         if not rows:
             return None
         header = ["Data", "State", "Operation", "Database", "First", "Again", "Change", "Result"]
-        verdict = (
-            f"{moved} of {len(rows)} medians moved more than {self.REPEAT_TOLERANCE_PCT}%:"
-            " read those numbers with care."
-            if moved
-            else f"Every median repeated within {self.REPEAT_TOLERANCE_PCT}%."
-        )
+        moved = sum(row[-1] == "MOVED" for row in rows)
         return (
             "## Repeated timings\n\nThe same timing, measured again later in the session"
-            f" (median, ms). {verdict}\n\n{MarkdownTable.of(header, rows)}"
+            f" (median, ms). {self._repeat_verdict(moved, len(rows))}\n\n"
+            f"{MarkdownTable.of(header, rows)}"
         )
+
+    def _repeat_groups(self) -> dict[tuple[str, str], list[Report]]:
+        groups: dict[tuple[str, str], list[Report]] = {}
+        for report in self._shelf.all(self.TIME_REPORTS):
+            state = "after" if ReportShelf.optimized(report) else "before"
+            groups.setdefault((str(report.get("level", "")), state), []).append(report)
+        return groups
+
+    def _repeat_rows(self, level: str, state: str, first: Report, last: Report) -> list[Cells]:
+        first_medians = ReportReadings.time_medians(first)
+        last_medians = ReportReadings.time_medians(last)
+        rows: list[Cells] = []
+        for operation in OperationOrder.sort([op for op, _ in first_medians]):
+            for target in Target.all():
+                old = first_medians.get((operation, target))
+                new = last_medians.get((operation, target))
+                if old is None or new is None or old <= 0:
+                    continue
+                change = 100 * (new - old) / old
+                flag = "MOVED" if abs(change) > self.REPEAT_TOLERANCE_PCT else "steady"
+                rows.append(
+                    [
+                        level,
+                        state,
+                        operation,
+                        target.label,
+                        MarkdownTable.number(old),
+                        MarkdownTable.number(new),
+                        f"{change:+.1f}%",
+                        flag,
+                    ]
+                )
+        return rows
+
+    def _repeat_verdict(self, moved: int, total: int) -> str:
+        if moved:
+            return (
+                f"{moved} of {total} medians moved more than {self.REPEAT_TOLERANCE_PCT}%:"
+                " read those numbers with care."
+            )
+        return f"Every median repeated within {self.REPEAT_TOLERANCE_PCT}%."
 
     def _storage(self) -> str | None:
         reports = {
@@ -200,8 +211,8 @@ class ResultsSummary:
         return f"## Storage\n\nIn MB.\n\n{MarkdownTable.of(header, rows)}"
 
     def _concurrency(self) -> str | None:
-        before = self._shelf.latest("*_concurrency-*.json", lambda r: not ReportShelf.optimized(r))
-        after = self._shelf.latest("*_concurrency-*.json", ReportShelf.optimized)
+        before = self._shelf.latest(self.CONCURRENCY_REPORTS, ReportShelf.baseline)
+        after = self._shelf.latest(self.CONCURRENCY_REPORTS, ReportShelf.optimized)
         if before is None and after is None:
             return None
         throughput = {

@@ -11,6 +11,7 @@ from reldoc.workload.improvements.StoredAverageSchema import StoredAverageSchema
 
 if TYPE_CHECKING:
     from reldoc.workload.model.Ids import PersonId, UserId
+    from reldoc.workload.model.queries.abstracts.NearbyQueryBase import NearbyQueryBase
     from reldoc.workload.model.queries.MovieSearchQuery import MovieSearchQuery
     from reldoc.workload.model.queries.NearbyGenresQuery import NearbyGenresQuery
     from reldoc.workload.model.queries.NearbyPairsQuery import NearbyPairsQuery
@@ -50,49 +51,36 @@ class MongoPipelines:
 
     @staticmethod
     def movie_search(search: MovieSearchQuery) -> Filter:
-        match: Filter = {}
+        movie_filter: Filter = {}
         if search.genre is not None:
-            match["genres.name"] = search.genre
+            movie_filter["genres.name"] = search.genre
         if search.year is not None:
-            match["release_date"] = {
+            movie_filter["release_date"] = {
                 "$gte": datetime(search.year, 1, 1, tzinfo=UTC),
                 "$lt": datetime(search.year + 1, 1, 1, tzinfo=UTC),
             }
         if search.language is not None:
-            match["original_language"] = search.language
-        return match
+            movie_filter["original_language"] = search.language
+        return movie_filter
 
     @staticmethod
     def top_movies(genre: str, *, min_ratings: int) -> Filter:
         return {"genres.name": genre, "rating_count": {"$gte": min_ratings}}
 
     @classmethod
-    def ranked_by_computed_average(cls, match: Filter, *, limit: int) -> Pipeline:
+    def ranked_by_computed_average(cls, movie_filter: Filter, *, limit: int) -> Pipeline:
         return [
-            {"$match": match},
+            {"$match": movie_filter},
             {"$project": cls.SUMMARY_FIELDS | {"average": cls.COMPUTED_AVERAGE}},
             {"$sort": {"average": DESCENDING, "_id": 1}},
             {"$limit": limit},
         ]
 
-    @staticmethod
-    def nearby_genres(query: NearbyGenresQuery) -> Pipeline:
-        center = [query.center.longitude, query.center.latitude]
+    @classmethod
+    def nearby_genres(cls, query: NearbyGenresQuery) -> Pipeline:
         return [
-            {
-                "$match": {
-                    "location": {"$geoWithin": {"$centerSphere": [center, query.radius_radians]}}
-                }
-            },
-            {
-                "$lookup": {
-                    "from": MoviesCollection.NAME,
-                    "localField": "_id.movie_id",
-                    "foreignField": "_id",
-                    "as": "movie",
-                    "pipeline": [{"$project": {"genres.name": 1}}],
-                }
-            },
+            cls._within_radius(query),
+            cls._join_movies("_id.movie_id", {"genres.name": 1}),
             {"$unwind": "$movie"},
             {"$unwind": "$movie.genres"},
             {
@@ -130,26 +118,13 @@ class MongoPipelines:
             {"$sort": {"_id": 1}},
         ]
 
-    @staticmethod
-    def nearby_pairs(query: NearbyPairsQuery) -> Pipeline:
+    @classmethod
+    def nearby_pairs(cls, query: NearbyPairsQuery) -> Pipeline:
         """One join, to the movies: their genres, directors and lead actor are inside each."""
-        center = [query.center.longitude, query.center.latitude]
         movie = "$movie"
         return [
-            {
-                "$match": {
-                    "location": {"$geoWithin": {"$centerSphere": [center, query.radius_radians]}}
-                }
-            },
-            {
-                "$lookup": {
-                    "from": MoviesCollection.NAME,
-                    "localField": "_id.movie_id",
-                    "foreignField": "_id",
-                    "as": "movie",
-                    "pipeline": [{"$project": {"genres.name": 1, "directors": 1, "main_cast": 1}}],
-                }
-            },
+            cls._within_radius(query),
+            cls._join_movies("_id.movie_id", {"genres.name": 1, "directors": 1, "main_cast": 1}),
             {"$unwind": movie},
             {"$unwind": f"{movie}.main_cast"},
             {"$match": {"movie.main_cast.order": 0}},
@@ -196,15 +171,7 @@ class MongoPipelines:
         return [
             {"$match": cls.user_ratings(user_id)},
             {"$group": {"_id": None, "movies": {"$push": "$_id.movie_id"}}},
-            {
-                "$lookup": {
-                    "from": MoviesCollection.NAME,
-                    "localField": "movies",
-                    "foreignField": "_id",
-                    "as": "movie",
-                    "pipeline": [{"$project": {"genres": 1}}],
-                }
-            },
+            cls._join_movies("movies", {"genres": 1}),
             {"$unwind": "$movie"},
             {"$unwind": "$movie.genres"},
             {"$group": {"_id": "$movie.genres.name", "total": {"$sum": 1}}},
@@ -219,32 +186,16 @@ class MongoPipelines:
             {"$match": {**cls.user_ratings(user_id), "_id.user_id": user_id}},
             {"$sort": {"rated_at": DESCENDING, "_id.movie_id": 1}},
             {"$limit": limit},
-            {
-                "$lookup": {
-                    "from": MoviesCollection.NAME,
-                    "localField": "_id.movie_id",
-                    "foreignField": "_id",
-                    "as": "movie",
-                    "pipeline": [{"$project": {"title": 1}}],
-                }
-            },
+            cls._join_movies("_id.movie_id", {"title": 1}),
             {"$unwind": "$movie"},
         ]
 
-    @staticmethod
-    def filmography(person_id: PersonId) -> Pipeline:
+    @classmethod
+    def filmography(cls, person_id: PersonId) -> Pipeline:
         return [
             {"$match": {"person_id": person_id}},
             {"$set": {"label": {"$ifNull": ["$character", "$job"]}}},
-            {
-                "$lookup": {
-                    "from": MoviesCollection.NAME,
-                    "localField": "movie_id",
-                    "foreignField": "_id",
-                    "as": "movie",
-                    "pipeline": [{"$project": {"title": 1, "rating_count": 1, "rating_sum": 1}}],
-                }
-            },
+            cls._join_movies("movie_id", {"title": 1, "rating_count": 1, "rating_sum": 1}),
             {"$unwind": "$movie"},
             {"$sort": {"movie_id": 1, "label": 1}},
         ]
@@ -263,3 +214,24 @@ class MongoPipelines:
             },
             {"$set": {StoredAverageSchema.FIELD: MongoPipelines.COMPUTED_AVERAGE}},
         ]
+
+    @staticmethod
+    def _join_movies(local_field: str, projection: dict[str, int]) -> dict[str, Any]:
+        return {
+            "$lookup": {
+                "from": MoviesCollection.NAME,
+                "localField": local_field,
+                "foreignField": "_id",
+                "as": "movie",
+                "pipeline": [{"$project": projection}],
+            }
+        }
+
+    @staticmethod
+    def _within_radius(query: NearbyQueryBase) -> dict[str, Any]:
+        center = [query.center.longitude, query.center.latitude]
+        return {
+            "$match": {
+                "location": {"$geoWithin": {"$centerSphere": [center, query.radius_radians]}}
+            }
+        }

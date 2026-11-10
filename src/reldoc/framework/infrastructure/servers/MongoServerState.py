@@ -28,14 +28,14 @@ class MongoServerState:
         self._client = client
 
     def hostname(self) -> str:
-        return str(self._client.admin.command("serverStatus")["host"]).partition(":")[0]
+        return str(self._server_status()["host"]).partition(":")[0]
 
     def rows_read(self) -> int:
-        executor = self._client.admin.command("serverStatus")["metrics"]["queryExecutor"]
+        executor = self._server_status()["metrics"]["queryExecutor"]
         return int(executor["scannedObjects"])
 
     def read(self) -> dict[str, Any]:
-        server = self._client.admin.command("serverStatus")
+        server = self._server_status()
         wired_tiger = server["wiredTiger"]
         cache = wired_tiger["cache"]
         checkpoints = {**wired_tiger.get("transaction", {}), **wired_tiger.get("checkpoint", {})}
@@ -49,3 +49,6 @@ class MongoServerState:
                 if isinstance(value, int) and name in self.CHECKPOINT_COUNTERS
             },
         }
+
+    def _server_status(self) -> dict[str, Any]:
+        return self._client.admin.command("serverStatus")

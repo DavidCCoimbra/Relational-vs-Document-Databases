@@ -27,8 +27,8 @@ class StorageCommand(CommandBase):
             outcome = StorageMeasurement(workbench, label=args.label).run()
         for target, size in outcome.sizes.items():
             sys.stdout.write(
-                f"{target:<6} data {size['data_bytes'] / 1e6:8.1f} MB  "
-                f"indexes {size['index_bytes'] / 1e6:8.1f} MB\n"
+                f"{target:<6} data {size['data_bytes'] / self.BYTES_PER_MB:8.1f} MB  "
+                f"indexes {size['index_bytes'] / self.BYTES_PER_MB:8.1f} MB\n"
             )
         sys.stdout.write(f"report at {outcome.report_path}\n")
         return 0

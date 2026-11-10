@@ -28,7 +28,7 @@ class VerifyCommand(CommandBase):
         record = {**report.record(), "session": settings.app.session}
         path = JsonFile.save(settings.app.manifests_dir / name, record)
         for check in report.checks:
-            mark = "OK" if check.passed else "FAIL"
+            mark = self._mark(check.passed)
             sys.stdout.write(f"{mark:<5}{check.name}: {check.detail}\n")
         sys.stdout.write(f"report at {path}\n")
         return 0 if report.passed else 1

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from reldoc.workload.contracts.IMovieReader import IMovieReader
 from reldoc.workload.errors.NotFoundError import NotFoundError
@@ -8,6 +8,9 @@ from reldoc.workload.mysql.MySQLQueries import MySQLQueries
 from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from sqlalchemy import TextClause
     from sqlalchemy.engine import Engine
 
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
@@ -23,6 +26,7 @@ if TYPE_CHECKING:
     from reldoc.workload.model.results.RatedMovieDto import RatedMovieDto
     from reldoc.workload.model.results.UserStatsDto import UserStatsDto
     from reldoc.workload.model.results.YearActivityDto import YearActivityDto
+    from reldoc.workload.mysql.MySQLRowMapper import Row
 
 
 class MySQLMovieReader(IMovieReader):
@@ -35,9 +39,7 @@ class MySQLMovieReader(IMovieReader):
         statement = MySQLQueries.search_movies(
             search, stored_average=self._improvements.stored_average
         )
-        with self._engine.connect() as connection:
-            rows = connection.execute(statement.sql, statement.params)
-            return [MySQLRowMapper.summary(row) for row in rows]
+        return self._mapped(statement.sql, statement.params, MySQLRowMapper.summary)
 
     @override
     def top_movies_by_genre(
@@ -49,15 +51,11 @@ class MySQLMovieReader(IMovieReader):
             limit=limit,
             stored_average=self._improvements.stored_average,
         )
-        with self._engine.connect() as connection:
-            rows = connection.execute(statement.sql, statement.params)
-            return [MySQLRowMapper.summary(row) for row in rows]
+        return self._mapped(statement.sql, statement.params, MySQLRowMapper.summary)
 
     @override
     def ratings_per_year(self) -> list[YearActivityDto]:
-        with self._engine.connect() as connection:
-            rows = connection.execute(MySQLQueries.RATINGS_PER_YEAR)
-            return [MySQLRowMapper.year_activity(row) for row in rows]
+        return self._mapped(MySQLQueries.RATINGS_PER_YEAR, None, MySQLRowMapper.year_activity)
 
     @override
     def user_stats(self, user_id: UserId, *, top_genres: int) -> UserStatsDto:
@@ -88,31 +86,23 @@ class MySQLMovieReader(IMovieReader):
 
     @override
     def user_history(self, user_id: UserId, *, limit: int) -> list[RatedMovieDto]:
-        with self._engine.connect() as connection:
-            rows = connection.execute(
-                MySQLQueries.USER_HISTORY, {"user_id": user_id, "limit": limit}
-            )
-            return [MySQLRowMapper.rated_movie(row) for row in rows]
+        params = {"user_id": user_id, "limit": limit}
+        return self._mapped(MySQLQueries.USER_HISTORY, params, MySQLRowMapper.rated_movie)
 
     @override
     def filmography(self, person_id: PersonId) -> list[FilmographyEntryDto]:
-        with self._engine.connect() as connection:
-            rows = connection.execute(MySQLQueries.FILMOGRAPHY, {"person": person_id})
-            return [MySQLRowMapper.filmography_entry(row) for row in rows]
+        params = {"person": person_id}
+        return self._mapped(MySQLQueries.FILMOGRAPHY, params, MySQLRowMapper.filmography_entry)
 
     @override
     def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]:
         statement = MySQLQueries.nearby_genres(query)
-        with self._engine.connect() as connection:
-            rows = connection.execute(statement.sql, statement.params)
-            return [MySQLRowMapper.nearby_genre(row) for row in rows]
+        return self._mapped(statement.sql, statement.params, MySQLRowMapper.nearby_genre)
 
     @override
     def nearby_pairs(self, query: NearbyPairsQuery) -> list[NearbyPairDto]:
         statement = MySQLQueries.nearby_pairs(query)
-        with self._engine.connect() as connection:
-            rows = connection.execute(statement.sql, statement.params)
-            return [MySQLRowMapper.nearby_pair(row) for row in rows]
+        return self._mapped(statement.sql, statement.params, MySQLRowMapper.nearby_pair)
 
     def _movie_page_in_one_query(self, movie_id: MovieId) -> MoviePageDto:
         with self._engine.connect() as connection:
@@ -120,3 +110,10 @@ class MySQLMovieReader(IMovieReader):
         if row is None:
             raise NotFoundError.movie(movie_id)
         return MySQLRowMapper.movie_page_from_json(movie_id, row)
+
+    def _mapped[T](
+        self, sql: TextClause, params: dict[str, Any] | None, mapper: Callable[[Row], T]
+    ) -> list[T]:
+        with self._engine.connect() as connection:
+            rows = connection.execute(sql, params)
+            return [mapper(row) for row in rows]

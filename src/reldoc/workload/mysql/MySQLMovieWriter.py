@@ -63,12 +63,14 @@ class MySQLMovieWriter(IMovieWriter):
         try:
             self._transaction(operation)
         except IntegrityError as exc:
-            if self._error_code(exc) == MySQLErrorCode.DUPLICATE_KEY:
-                raise DuplicateRatingError(str(command.user_id)) from exc
-            if self._error_code(exc) == MySQLErrorCode.MISSING_PARENT:
-                msg = f"user {command.user_id} or movie {command.movie_id}"
-                raise NotFoundError(msg) from exc
-            raise InvalidValueError(str(exc.orig)) from exc
+            match self._error_code(exc):
+                case MySQLErrorCode.DUPLICATE_KEY:
+                    raise DuplicateRatingError(str(command.user_id)) from exc
+                case MySQLErrorCode.MISSING_PARENT:
+                    msg = f"user {command.user_id} or movie {command.movie_id}"
+                    raise NotFoundError(msg) from exc
+                case _:
+                    raise InvalidValueError(str(exc.orig)) from exc
 
     @override
     def update_rating(self, user_id: UserId, movie_id: MovieId, rating: Rating) -> None:
@@ -123,12 +125,14 @@ class MySQLMovieWriter(IMovieWriter):
         try:
             self._transaction(operation)
         except IntegrityError as exc:
-            if self._error_code(exc) == MySQLErrorCode.DUPLICATE_KEY:
-                msg = f"movie {command.movie_id} or one of its credits"
-                raise DuplicateRecordError(msg) from exc
-            if self._error_code(exc) == MySQLErrorCode.MISSING_PARENT:
-                raise NotFoundError.cast_of(command.movie_id) from exc
-            raise InvalidValueError(str(exc.orig)) from exc
+            match self._error_code(exc):
+                case MySQLErrorCode.DUPLICATE_KEY:
+                    msg = f"movie {command.movie_id} or one of its credits"
+                    raise DuplicateRecordError(msg) from exc
+                case MySQLErrorCode.MISSING_PARENT:
+                    raise NotFoundError.cast_of(command.movie_id) from exc
+                case _:
+                    raise InvalidValueError(str(exc.orig)) from exc
 
     def _transaction(self, operation: Callable[[Connection], None]) -> None:
         def attempt() -> None:

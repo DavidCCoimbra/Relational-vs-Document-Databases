@@ -1,41 +1,28 @@
 from __future__ import annotations
 
-import time
+from contextlib import nullcontext
 from typing import TYPE_CHECKING, override
 
-from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
+from pymongo.database import Database
+
+from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
+from reldoc.tuning.indexes.abstracts.IndexManagerBase import IndexManagerBase
+from reldoc.tuning.indexes.dtos.MongoIndexDto import MongoIndexDto
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 
 if TYPE_CHECKING:
-    from collections.abc import Collection
+    from contextlib import AbstractContextManager
 
-    from pymongo.database import Database
-
-    from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
+    from reldoc.tuning.indexes.dtos.IndexGroupDto import IndexGroupDto
 
 
-class MongoIndexManager(IIndexManager):
+class MongoIndexManager(IndexManagerBase[MongoIndexDto, Database[MongoDocument]]):
     def __init__(self, database: Database[MongoDocument]) -> None:
         self._database = database
 
     @override
     def current(self) -> set[str]:
         return set(self._existing())
-
-    @override
-    def set_groups(self, numbers: Collection[int]) -> float:
-        wanted = {
-            index.name: index for group in IndexCatalog.selected(numbers) for index in group.mongo
-        }
-        existing = self._existing()
-        start = time.perf_counter()
-        for name, collection in existing.items():
-            if name not in wanted:
-                self._database[collection].drop_index(name)
-        for name, index in wanted.items():
-            if name not in existing:
-                self._database[index.collection].create_index(list(index.keys), name=name)
-        return time.perf_counter() - start
 
     @override
     def refresh_statistics(self) -> None:
@@ -50,6 +37,11 @@ class MongoIndexManager(IIndexManager):
     def data_bytes(self) -> int:
         return int(self._database.command("dbStats")["storageSize"])
 
+    @override
+    def _indexes(self, group: IndexGroupDto) -> tuple[MongoIndexDto, ...]:
+        return group.mongo
+
+    @override
     def _existing(self) -> dict[str, str]:
         return {
             index["name"]: collection
@@ -57,3 +49,15 @@ class MongoIndexManager(IIndexManager):
             for index in self._database[collection].list_indexes()
             if index["name"].startswith(IndexCatalog.PREFIX)
         }
+
+    @override
+    def _session(self) -> AbstractContextManager[Database[MongoDocument]]:
+        return nullcontext(self._database)
+
+    @override
+    def _drop(self, session: Database[MongoDocument], name: str, place: str) -> None:
+        session[place].drop_index(name)
+
+    @override
+    def _create(self, session: Database[MongoDocument], index: MongoIndexDto) -> None:
+        session[index.collection].create_index(list(index.keys), name=index.name)

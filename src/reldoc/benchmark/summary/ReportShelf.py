@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
 type Report = dict[str, Any]
@@ -25,28 +25,24 @@ class ReportShelf:
     def latest(
         self, pattern: str, accept: Callable[[Report], bool] = lambda _: True
     ) -> Report | None:
-        for path in sorted(self._directory.glob(pattern), key=lambda p: p.name, reverse=True):
-            report: Report = json.loads(path.read_text(encoding="utf-8"))
-            if (
-                report.get("status", MeasurementReport.SUCCEEDED) == MeasurementReport.SUCCEEDED
-                and (not self.session or report.get("session") == self.session)
-                and accept(report)
-            ):
-                return report
-        return None
+        return next(self._matching(pattern, accept, newest_first=True), None)
 
     def all(self, pattern: str, accept: Callable[[Report], bool] = lambda _: True) -> list[Report]:
         """Every succeeded report of the session that matches, oldest first."""
-        found = []
-        for path in sorted(self._directory.glob(pattern), key=lambda p: p.name):
+        return list(self._matching(pattern, accept, newest_first=False))
+
+    def _matching(
+        self, pattern: str, accept: Callable[[Report], bool], *, newest_first: bool
+    ) -> Iterator[Report]:
+        paths = sorted(self._directory.glob(pattern), key=lambda p: p.name, reverse=newest_first)
+        for path in paths:
             report: Report = json.loads(path.read_text(encoding="utf-8"))
             if (
                 report.get("status", MeasurementReport.SUCCEEDED) == MeasurementReport.SUCCEEDED
                 and (not self.session or report.get("session") == self.session)
                 and accept(report)
             ):
-                found.append(report)
-        return found
+                yield report
 
     def _newest_session(self) -> str:
         for path in sorted(self._directory.glob("*.json"), key=lambda p: p.name, reverse=True):
@@ -61,3 +57,7 @@ class ReportShelf:
     @staticmethod
     def optimized(report: Report) -> bool:
         return bool(report.get("parameters", {}).get("improvements"))
+
+    @staticmethod
+    def baseline(report: Report) -> bool:
+        return not ReportShelf.optimized(report)

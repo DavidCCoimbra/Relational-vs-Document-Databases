@@ -32,7 +32,7 @@ every_level() {
 
 plan_steps every_level
 every_level
-[[ "${RUN_DRY:-0}" == 1 ]] && exit 0
+is_dry_run && exit 0
 # Only the whole campaign is finished; one that stopped at MAX goes on from there next time.
 if ((MAX == LAST_LEVEL)); then
   touch "$SESSION/finished"

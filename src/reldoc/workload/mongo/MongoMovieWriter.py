@@ -32,9 +32,10 @@ if TYPE_CHECKING:
     from reldoc.workload.model.commands.AddMovieCommand import AddMovieCommand
     from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
     from reldoc.workload.model.GeoPoint import GeoPoint
-    from reldoc.workload.model.Ids import MovieId, UserId
+    from reldoc.workload.model.Ids import MovieId, PersonId, UserId
     from reldoc.workload.model.Rating import Rating
     from reldoc.workload.mongo.documents.RatingDocument import RatingDocument
+    from reldoc.workload.mongo.MongoPipelines import Filter
 
 
 class MongoMovieWriter(IMovieWriter):
@@ -105,20 +106,9 @@ class MongoMovieWriter(IMovieWriter):
         """MongoDB has no cascade, so the steps are explicit; totals change in `movie_id` order."""
 
         def operation(session: ClientSession) -> None:
-            own = MongoPipelines.user_ratings(user_id)
-            ratings = self._ratings.find(own, session=session).sort("_id", 1)
-            updates = [
-                UpdateOne(
-                    {"_id": row["_id"]["movie_id"]},
-                    MongoPipelines.movie_totals_change(
-                        -1, -row["rating"], stored_average=self._stored_average
-                    ),
-                )
-                for row in ratings
-            ]
-            if updates:
-                self._movies.bulk_write(updates, session=session)
-            self._ratings.delete_many(own, session=session)
+            own_ratings = MongoPipelines.user_ratings(user_id)
+            self._subtract_from_movies(session, own_ratings)
+            self._ratings.delete_many(own_ratings, session=session)
             deleted = self._users.delete_one({"_id": user_id}, session=session)
             if not deleted.deleted_count:
                 raise NotFoundError.user(user_id)
@@ -128,13 +118,7 @@ class MongoMovieWriter(IMovieWriter):
     @override
     def add_movie(self, command: AddMovieCommand) -> None:
         def operation(session: ClientSession) -> None:
-            ids = [credit.person_id for credit in command.cast]
-            people = {
-                row["_id"]: row["name"]
-                for row in self._people.find({"_id": {"$in": ids}}, session=session)
-            }
-            if set(ids) - people.keys():
-                raise NotFoundError.cast_of(command.movie_id)
+            people = self._cast_names(session, command)
             document = MongoDocumentFactory.movie(
                 command, people, stored_average=self._stored_average
             )
@@ -153,6 +137,30 @@ class MongoMovieWriter(IMovieWriter):
             if any(error["code"] == self.DUPLICATE_KEY for error in exc.details["writeErrors"]):
                 raise DuplicateRecordError(msg) from exc
             raise
+
+    def _subtract_from_movies(self, session: ClientSession, own_ratings: Filter) -> None:
+        ratings = self._ratings.find(own_ratings, session=session).sort("_id", 1)
+        updates = [
+            UpdateOne(
+                {"_id": row["_id"]["movie_id"]},
+                MongoPipelines.movie_totals_change(
+                    -1, -row["rating"], stored_average=self._stored_average
+                ),
+            )
+            for row in ratings
+        ]
+        if updates:
+            self._movies.bulk_write(updates, session=session)
+
+    def _cast_names(self, session: ClientSession, command: AddMovieCommand) -> dict[PersonId, str]:
+        ids = [credit.person_id for credit in command.cast]
+        people = {
+            row["_id"]: row["name"]
+            for row in self._people.find({"_id": {"$in": ids}}, session=session)
+        }
+        if set(ids) - people.keys():
+            raise NotFoundError.cast_of(command.movie_id)
+        return people
 
     def _transaction(self, operation: Callable[[ClientSession], None]) -> None:
         """`with_transaction` retries on a write conflict; every attempt after the first counts."""

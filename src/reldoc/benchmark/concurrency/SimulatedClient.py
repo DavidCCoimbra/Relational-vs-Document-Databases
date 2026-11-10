@@ -115,8 +115,7 @@ class SimulatedClient:
         if self._rated and rng.random() < self.REVISIT_SHARE:
             movie = rng.choice(self._rated)
             if rng.random() < self.REVISIT_SHARE:
-                value = rng.choice(self.RATING_VALUES)
-                return "W2", lambda: store.update_rating(user, movie, value), self._nothing
+                return self._update_step(movie)
             return (
                 "W3",
                 lambda: store.delete_rating(user, movie),
@@ -124,10 +123,13 @@ class SimulatedClient:
             )
         movie = self._pick_movie()
         if movie in self._rated:
-            value = rng.choice(self.RATING_VALUES)
-            return "W2", lambda: store.update_rating(user, movie, value), self._nothing
+            return self._update_step(movie)
         command = RateMovieCommand(user, movie, rng.choice(self.RATING_VALUES), datetime.now(UTC))
         return "W1", lambda: store.rate_movie(command), lambda: self._rated.append(movie)
+
+    def _update_step(self, movie: MovieId) -> Step:
+        store, user, value = self._store, self._user_id, self._rng.choice(self.RATING_VALUES)
+        return "W2", lambda: store.update_rating(user, movie, value), self._nothing
 
     @staticmethod
     def _nothing() -> None: ...

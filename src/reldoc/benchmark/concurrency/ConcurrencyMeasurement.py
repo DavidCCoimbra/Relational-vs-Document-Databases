@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import logging
-import time
 from dataclasses import asdict
+from functools import partial
 from typing import TYPE_CHECKING, override
 
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
@@ -12,8 +12,7 @@ from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExe
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
 from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
-from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
-from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
+from reldoc.benchmark.reporting.EngineStateLog import EngineStateLog
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
 from reldoc.benchmark.scheduling.ConcurrencySchedule import ConcurrencySchedule
 from reldoc.framework.core.config.enums.Target import Target
@@ -22,7 +21,10 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
+    from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
+    from reldoc.benchmark.scheduling.dtos.PlannedConcurrencyRunDto import PlannedConcurrencyRunDto
     from reldoc.bootstrap.Workbench import Workbench
+    from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 logger = logging.getLogger(__name__)
@@ -54,12 +56,7 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         execution = ProcessClientExecution(workbench.settings, self._improvements)
         data = WorkloadDataLoader.load(workbench.settings)
         stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}
-        runners = {
-            kit.target: ClientRunner(
-                execution, database_cpu=DatabaseCpuMeter.for_target(workbench, kit.target)
-            )
-            for kit in workbench.kits
-        }
+        runners = ClientRunner.per_target(workbench, execution)
         schedule = ConcurrencySchedule.build(
             Target.all(),
             self._clients,
@@ -68,7 +65,7 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
             seed=app.workload_seed,
         )
         results: list[ConcurrencyResultDto] = []
-        engines: list[dict[str, object]] = []
+        engines = EngineStateLog(workbench)
         report = MeasurementReport(
             workbench,
             "concurrency",
@@ -80,26 +77,33 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         )
         with report:
             records: list[dict[str, object]] = []
-            report.body.update(results=records, engines=engines)
+            report.body.update(results=records, engines=engines.records)
             for index, run in enumerate(schedule):
                 logger.info("run %d of %d: %s", index + 1, len(schedule), run)
-                time.sleep(self._pause_s)
-                before = EngineStateReader.state(workbench)
-                result = runners[run.target].run(
-                    stores[run.target],
-                    data,
-                    clients=run.clients,
-                    choice=run.choice,
-                    duration_s=self._duration_s,
-                    seed=run.seed,
-                    block=run.block,
-                    measured=run.measured,
-                    target=run.target,
-                    read_share=self._read_share,
+                runner, store = runners[run.target], stores[run.target]
+                result = engines.around(
+                    index, self._pause_s, partial(self._run_clients, runner, store, data, run)
                 )
                 results.append(result)
                 records.append(result.record())
-                engines.append(
-                    {"run": index, "before": before, "after": EngineStateReader.state(workbench)}
-                )
         return ConcurrencyOutcomeDto(results, report.path)
+
+    def _run_clients(
+        self,
+        runner: ClientRunner,
+        store: IProbedStore,
+        data: WorkloadDataDto,
+        run: PlannedConcurrencyRunDto,
+    ) -> ConcurrencyResultDto:
+        return runner.run(
+            store,
+            data,
+            clients=run.clients,
+            choice=run.choice,
+            duration_s=self._duration_s,
+            seed=run.seed,
+            block=run.block,
+            measured=run.measured,
+            target=run.target,
+            read_share=self._read_share,
+        )
