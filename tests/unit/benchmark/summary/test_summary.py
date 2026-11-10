@@ -69,14 +69,6 @@ def test_a_change_under_ten_percent_reads_as_the_same() -> None:
     assert MarkdownTable.factor(None, 1.0) == "-"
 
 
-def test_a_result_watched_live_is_marked_as_not_official(tmp_path: Path) -> None:
-    save(
-        tmp_path, "2026_11_04_100000_time-100k.json", {**timing(None, 1.0, 1.0), "monitoring": True}
-    )
-
-    assert "not an official result" in ResultsSummary(ReportShelf(tmp_path)).markdown()
-
-
 def test_the_latest_report_is_the_one_whose_name_comes_last(tmp_path: Path) -> None:
     save(tmp_path, "2026_11_04_100000_time-100k.json", timing(None, 1.0, 1.0))
     save(tmp_path, "2026_11_05_090000_time-100k.json", timing(None, 7.0, 7.0))

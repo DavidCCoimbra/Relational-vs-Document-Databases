@@ -19,7 +19,6 @@ flowchart LR
 
     measurement["measurement<br/>IMeasurement, LatencyStats"]
     scheduling["scheduling<br/>BalancedOrder, schedules"]
-    metrics["metrics<br/>IRunObserver, NullRunObserver"]
     reporting["reporting<br/>MeasurementReport, ManifestFile,<br/>EngineStateReader, DatabaseCpuMeter"]
 
     subgraph readable
@@ -30,7 +29,6 @@ flowchart LR
     IN1 --> measurements
     IN2 --> answers
     measurements --> measurement & scheduling & reporting
-    concurrency --> metrics
     measurements & answers --> S["workload stores<br/>tuning plans"]
     answers --> reporting
     reporting --> OUT1(["exit: JSON reports<br/>data/manifests"]):::exit
@@ -55,13 +53,12 @@ flowchart LR
 | [storage/](storage/) | the space data and indexes take |
 | [measurement/](measurement/) | the contract every measurement implements, and latency statistics |
 | [scheduling/](scheduling/) | the balanced, seeded order of the runs |
-| [metrics/](metrics/) | what a run reports as it goes (the core does nothing with it) |
 | [reporting/](reporting/) | the JSON report: header, machine, engine state, database CPU |
 | [summary/](summary/) | one session's reports as Markdown tables |
 | [figures/](figures/) | the same reports as charts |
 
 **How it connects outside:** it uses `bootstrap` (the `Workbench`), `workload`, `tuning.plans`
 and `framework.core`. `console` and `extras` use it, and the extras plug their own
-`IClientExecution`, `IRunObserver` and measurements into it.
+measurements into it.
 
 More: [docs/4-layers/benchmark.md](../../../docs/4-layers/benchmark.md).

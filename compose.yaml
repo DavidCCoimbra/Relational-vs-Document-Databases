@@ -5,12 +5,6 @@ x-db-resources: &db-resources
   cpuset: ${DB_CPUSET:-}
   mem_limit: ${DB_MEMORY:-4g}
 
-x-observability: &observability
-  profiles: [observability]
-  cpus: 0.5
-  cpuset: ${AUX_CPUSET:-}
-  mem_limit: 512m
-
 
 x-healthcheck-timing: &healthcheck-timing
   interval: 24h
@@ -28,7 +22,6 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-movies}
       MYSQL_USER: ${MYSQL_USER:-reldoc}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
-      EXPORTER_PASSWORD: ${EXPORTER_PASSWORD:?run make env to generate EXPORTER_PASSWORD}
     command:
       - --innodb-buffer-pool-size=${DB_CACHE_GB:-1}G
       - --innodb-buffer-pool-instances=1
@@ -43,7 +36,6 @@ services:
       - 127.0.0.1:${MYSQL_HOST_PORT:-3306}:3306
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/extras/mysql/create-exporter.sh:/docker-entrypoint-initdb.d/10-create-exporter.sh:ro
     healthcheck:
       test: [CMD-SHELL, mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent]
       <<: *healthcheck-timing
@@ -68,7 +60,6 @@ services:
       MONGO_DATABASE: ${MONGO_DATABASE:-movies}
       MONGO_USER: ${MONGO_USER:-reldoc}
       MONGO_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
-      EXPORTER_PASSWORD: ${EXPORTER_PASSWORD:?run make env to generate EXPORTER_PASSWORD}
     ports:
       - 127.0.0.1:${MONGO_HOST_PORT:-27017}:27017
     volumes:
@@ -100,9 +91,6 @@ services:
       MONGO_PORT: "27017"
       RELDOC_DATA_DIR: /app/data
       RELDOC_CODE_VERSION: ${RELDOC_CODE_VERSION:-unknown}
-      RELDOC_MONITORING: ${RELDOC_MONITORING:-false}
-      RELDOC_PUSHGATEWAY: ${RELDOC_PUSHGATEWAY:-pushgateway:9091}
-      RELDOC_TRACES: ${RELDOC_TRACES:-http://jaeger:4318/v1/traces}
       RELDOC_SESSION: ${RELDOC_SESSION:-}
       RELDOC_LEVEL: ${RELDOC_LEVEL:-}
       RELDOC_SAMPLE_SEED: ${RELDOC_SAMPLE_SEED:-}
@@ -123,130 +111,6 @@ services:
       mongo:
         condition: service_healthy
 
-  # The results app (make ui): reads data/manifests and, for its live page, both databases.
-  ui:
-    build:
-      context: .
-      dockerfile: docker/bench/Dockerfile
-    profiles: [ui]
-    cpuset: ${AUX_CPUSET:-}
-    user: ${BENCH_UID:-10001}:${BENCH_GID:-10001}
-    env_file: .env
-    environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: "3306"
-      MONGO_HOST: mongo
-      MONGO_PORT: "27017"
-      RELDOC_DATA_DIR: /app/data
-    command:
-      - streamlit
-      - run
-      - src/reldoc/extras/ui/ResultsApp.py
-      - --server.address=0.0.0.0
-      - --server.port=8501
-      - --server.headless=true
-      - --browser.gatherUsageStats=false
-    ports:
-      - 127.0.0.1:${UI_HOST_PORT:-8501}:8501
-    volumes:
-      - ./src:/app/src
-      - ./data:/app/data
-      - ./docs:/app/docs:ro
-
-  mysqld-exporter:
-    <<: *observability
-    image: prom/mysqld-exporter:v0.21.0
-    command:
-      - --mysqld.address=mysql:3306
-      - --mysqld.username=exporter
-      - --collect.perf_schema.indexiowaits
-      - --collect.info_schema.tables
-    environment:
-      MYSQLD_EXPORTER_PASSWORD: ${EXPORTER_PASSWORD}
-    depends_on:
-      mysql:
-        condition: service_healthy
-
-  mongodb-exporter:
-    <<: *observability
-    image: percona/mongodb_exporter:0.54.0
-    command:
-      - --mongodb.uri=mongodb://exporter:${EXPORTER_PASSWORD}@mongo:27017/admin?directConnection=true
-      - --mongodb.direct-connect
-      - --compatible-mode
-      - --collector.diagnosticdata
-      - --collector.replicasetstatus
-      - --collector.indexstats
-      - --collector.dbstats
-      - --discovering-mode
-    depends_on:
-      mongo:
-        condition: service_healthy
-
-  cadvisor:
-    <<: *observability
-    image: ghcr.io/google/cadvisor:v0.60.6
-    command:
-      - --docker_only=true
-      - --housekeeping_interval=15s
-      - --store_container_labels=false
-      - --whitelisted_container_labels=com.docker.compose.service
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-      - /var/lib/docker:/var/lib/docker:ro
-
-  prometheus:
-    <<: *observability
-    image: prom/prometheus:v3.15.1
-    command:
-      - --config.file=/etc/prometheus/prometheus.yml
-      - --storage.tsdb.path=/prometheus
-      - --storage.tsdb.retention.time=30d
-      # sort_by_label orders R1 to R10 naturally in the dashboards.
-      - --enable-feature=promql-experimental-functions
-    ports:
-      - 127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090
-    volumes:
-      - ./docker/extras/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
-
-  # Short runs (a `time` takes seconds) end before Prometheus scrapes them: they push here instead.
-  pushgateway:
-    <<: *observability
-    image: prom/pushgateway:v1.11.2
-    # The admin API lets a level wipe what the previous one pushed, so every run starts clean.
-    command: [--web.enable-admin-api]
-    ports:
-      - 127.0.0.1:${PUSHGATEWAY_HOST_PORT:-9091}:9091
-
-  # Each command of a watched run as a trace through the layers (http://localhost:16686).
-  jaeger:
-    <<: *observability
-    image: jaegertracing/jaeger:2.12.0
-    ports:
-      - 127.0.0.1:${JAEGER_HOST_PORT:-16686}:16686
-
-  grafana:
-    <<: *observability
-    image: grafana/grafana:13.3.0
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run make env to generate GRAFANA_PASSWORD}
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-      GF_ANALYTICS_REPORTING_ENABLED: "false"
-    ports:
-      - 127.0.0.1:${GRAFANA_HOST_PORT:-3000}:3000
-    volumes:
-      - ./docker/extras/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./docker/extras/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - grafana_data:/var/lib/grafana
-    depends_on:
-      - prometheus
-
 volumes:
   mysql_data:
   mongo_data:
-  prometheus_data:
-  grafana_data:

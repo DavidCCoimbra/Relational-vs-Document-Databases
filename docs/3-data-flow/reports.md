@@ -32,7 +32,7 @@ the same time and code version.
 Every measurement report has the same header
 ([`MeasurementReport`](../../src/reldoc/benchmark/reporting/MeasurementReport.py)):
 - the data level, the seeds and the code version;
-- the session and whether monitoring was on;
+- the session;
 - the parameters, such as the inputs and the improvements in use;
 - the machine and the state of both databases (indexes, sizes), before and after.
 
@@ -54,7 +54,7 @@ Each level ends with:
   - the time of each query and write, before and after, with how much faster;
   - storage, concurrency, and the index and improvement states.
 
-  It says which session it read, and it marks runs that had monitoring on.
+  It says which session it read.
 - **`<session>-figures/`**: the same as charts, in PDF for the report and PNG
   ([`ResultsFigures`](../../src/reldoc/benchmark/figures/ResultsFigures.py)).
 - **`<session>-answers.md`** and **`<session>-answers-optimized.md`**: what R1–R9 returned in each

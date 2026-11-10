@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.extras.benchmark.metrics.PrometheusSnapshot import PrometheusSnapshot
 
 if TYPE_CHECKING:
     import argparse
@@ -32,6 +31,4 @@ class OptimizeCommand(CommandBase):
                     f"{kit.target:<6} {manager.size_bytes() / 1e6:8.1f} MB in indexes  "
                     f"{sorted(manager.current())}\n"
                 )
-            if settings.app.monitoring:
-                PrometheusSnapshot.indexes(workbench)
         return 0

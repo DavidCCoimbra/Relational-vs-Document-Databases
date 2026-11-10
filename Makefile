@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures ui ui-down level-0 level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
+.PHONY: clean reset-databases help help-all summary figures level-0 level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -24,25 +24,25 @@ help-all: ##! Every command, by section
 ##@ Run, in order: every run is a new session; one that stopped halfway resumes (FRESH=1 starts over)
 
 level-0: ##! The assignment, fastest (~4 min): build, verify, time reads and writes, optimize, again
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 0 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 0
 
-level-1: ##! Class, minutes: build, verify, compare answers, time every query and write, optimize, again (MONITORING=1 to watch)
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 1 $(if $(MONITORING),--monitoring)
+level-1: ##! Class, minutes: build, verify, compare answers, time every query and write, optimize, again
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 1
 
-level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after (MONITORING=1 to watch)
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 2 $(if $(MONITORING),--monitoring)
+level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before and after
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 2
 
 level-3: ##! Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 3 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 3
 
 level-4: ##! Each engine at its best, Linux: batch sizes, parallel and bulk loads, index builds
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 4 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 4
 
 level-5: ##! Robustness, Linux: another sample seed, drift and cold cache, durability, cores, network
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 5 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 5
 
 level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 6 $(if $(MONITORING),--monitoring)
+	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 6
 
 level-full: ##! Every level, 1 to 6, one after the other (MAX=5 stops at 5; 3 to 6 need Linux); resumes
 	FRESH=$(FRESH) MAX=$(MAX) RUNS=$(RUNS) bash scripts/run_full.sh
@@ -52,13 +52,6 @@ summary: ##! The latest results as tables, also saved as Markdown in data/result
 
 figures: ##! The report's figures from the latest results, as PDF and PNG in data/results
 	$(BENCH) reldoc figures $(ARGS)
-
-ui: ##! Every session's results in a browser app, to read and compare (http://localhost:8501)
-	$(COMPOSE) --profile ui up --detach --build ui
-	@echo "results app at http://localhost:$${UI_HOST_PORT:-8501} (make ui-down to stop)"
-
-ui-down: ## Stop the results app
-	$(COMPOSE) --profile ui stop ui
 
 ##@ Setup
 
@@ -70,14 +63,11 @@ env: ##! Create .env from .env.example, with generated secrets (does not replace
 		awk -v mysql="$$(openssl rand -hex 24)" -v mysql_root="$$(openssl rand -hex 24)" \
 			-v mongo="$$(openssl rand -hex 24)" -v mongo_root="$$(openssl rand -hex 24)" \
 			-v replica_key="$$(openssl rand -hex 256)" \
-			-v exporter="$$(openssl rand -hex 24)" -v grafana="$$(openssl rand -hex 24)" \
 			'/^MYSQL_PASSWORD=$$/ {print $$0 mysql; next} \
 			/^MYSQL_ROOT_PASSWORD=$$/ {print $$0 mysql_root; next} \
 			/^MONGO_PASSWORD=$$/ {print $$0 mongo; next} \
 			/^MONGO_ROOT_PASSWORD=$$/ {print $$0 mongo_root; next} \
 			/^MONGO_REPLICA_KEY=$$/ {print $$0 replica_key; next} \
-			/^EXPORTER_PASSWORD=$$/ {print $$0 exporter; next} \
-			/^GRAFANA_PASSWORD=$$/ {print $$0 grafana; next} \
 			{print}' .env.example > .env; \
 		echo ".env created with generated secrets"; \
 	fi
@@ -101,15 +91,15 @@ up: ##! Start MySQL and MongoDB and wait for the healthchecks
 	$(COMPOSE) up --detach --wait mysql mongo
 
 down: ##! Stop the stack, keep the volumes
-	$(COMPOSE) --profile observability --profile ui down
+	$(COMPOSE) down
 
 reset: ##! Delete the stack and the volumes
-	$(COMPOSE) --profile observability --profile ui down --volumes --remove-orphans
+	$(COMPOSE) down --volumes --remove-orphans
 
 clean: ##! Delete every run's records (manifests, results, code archives, logs); keeps the data
 	rm -rf data/manifests/* data/results/* data/code/* logs/*
 
-reset-databases: ## Delete only MySQL and MongoDB with their data; the monitoring keeps running
+reset-databases: ## Delete only MySQL and MongoDB with their data
 	$(COMPOSE) rm --stop --force mysql mongo
 	docker volume rm --force $(PROJECT)_mysql_data $(PROJECT)_mongo_data
 
@@ -203,12 +193,6 @@ paper: ## Compiles the report to report/report.pdf
 	docker run --rm --volume "$(CURDIR)/report:/report" --workdir /report $(LATEX_IMAGE) latexmk -pdf -interaction=nonstopmode report.tex
 
 ##@ Extras: beyond the assignment
-
-up-obs: ## Start Prometheus and Grafana (http://localhost:3000)
-	$(COMPOSE) --profile observability up --detach
-
-down-obs: ## Stop only the monitoring, as official measurements require
-	$(COMPOSE) --profile observability stop prometheus grafana pushgateway jaeger mysqld-exporter mongodb-exporter cadvisor
 
 bench-ingest: ## Measure ingestion, with sequential and parallel interleaved and a warmup
 	$(BENCH) reldoc bench-ingest $(ARGS)

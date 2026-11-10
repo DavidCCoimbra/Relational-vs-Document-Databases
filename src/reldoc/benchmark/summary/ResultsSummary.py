@@ -117,11 +117,7 @@ class ResultsSummary:
             header += [f"{target.label} before", f"{target.label} after", f"{target.label} change"]
         header.append("Faster, after" if medians["after"] else "Faster")
         table = MarkdownTable.of(header, rows)
-        watched = any(report and report.get("monitoring") for report in (before, after))
-        note = " Measured with monitoring on: not an official result." if watched else ""
-        return (
-            f"## Time of each query and write\n\nMedian in ms, one call at a time.{note}\n\n{table}"
-        )
+        return f"## Time of each query and write\n\nMedian in ms, one call at a time.\n\n{table}"
 
     def _repeats(self) -> str | None:
         """Each time measured more than once in the session, first against last."""
@@ -216,10 +212,7 @@ class ResultsSummary:
         for target in Target.all():
             header += [f"{target.label} before", f"{target.label} after"]
         table = MarkdownTable.of(header, rows)
-        watched = any(report and report.get("monitoring") for report in (before, after))
-        intro = "Operations per second, median of the measured runs." + (
-            " Measured with monitoring on: not an official result." if watched else ""
-        )
+        intro = "Operations per second, median of the measured runs."
         return f"## Concurrent clients\n\n{intro}\n\n{table}"
 
     def _states(self, kind: str, title: str) -> str | None:

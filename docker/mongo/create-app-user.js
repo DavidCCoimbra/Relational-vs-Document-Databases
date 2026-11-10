@@ -9,9 +9,3 @@ db.getSiblingDB("admin").createUser({
     { role: "clusterMonitor", db: "admin" },
   ],
 });
-
-db.getSiblingDB("admin").createUser({
-  user: "exporter",
-  pwd: process.env.EXPORTER_PASSWORD,
-  roles: [{ role: "clusterMonitor", db: "admin" }],
-});

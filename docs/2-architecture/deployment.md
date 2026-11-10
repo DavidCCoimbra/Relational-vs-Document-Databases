@@ -1,8 +1,8 @@
 # Deployment
 
 Everything runs in Docker Compose, from [`compose.yaml`](../../compose.yaml) (project
-`reldoc-movies`). The two databases always run. The client and the monitoring start only when
-asked, through compose profiles.
+`reldoc-movies`). The two databases always run. The client starts only when asked, through a
+compose profile.
 
 ## The containers
 
@@ -16,17 +16,8 @@ flowchart LR
             BENCH["bench<br/>profile tools<br/>python 3.13 + reldoc<br/>docker/bench/Dockerfile"]
             MYSQL[("mysql<br/>mysql:8.4.13<br/>InnoDB, utf8mb4_0900_bin")]
             MONGO[("mongo<br/>mongo:8.2.12<br/>replica set rs0, one node")]
-            subgraph obs["profile observability"]
-                MEXP["mysqld-exporter :9104"]
-                GEXP["mongodb-exporter :9216"]
-                CADV["cadvisor :8080"]
-                PUSH["pushgateway :9091"]
-                JAEGER["jaeger :16686"]
-                PROM["prometheus"]
-                GRAF["grafana"]
-            end
         end
-        VOLS[("volumes: mysql_data, mongo_data,<br/>prometheus_data, grafana_data")]
+        VOLS[("volumes: mysql_data, mongo_data")]
         DATA["./data mounted at /app/data<br/>./src and ./tests mounted too"]
     end
 
@@ -34,13 +25,6 @@ flowchart LR
     ENV -.-> BENCH & MYSQL & MONGO
     BENCH -->|"mysql:3306"| MYSQL
     BENCH -->|"mongo:27017"| MONGO
-    MEXP --> MYSQL
-    GEXP --> MONGO
-    PROM -->|scrapes| MEXP & GEXP & CADV
-    BENCH -->|"pushes every second<br/>MONITORING=1"| PUSH
-    PROM -->|"scrapes every 2 s"| PUSH
-    BENCH -->|"traces, OTLP<br/>MONITORING=1"| JAEGER
-    GRAF --> PROM
     MYSQL --- VOLS
     MONGO --- VOLS
     BENCH --- DATA
@@ -48,7 +32,6 @@ flowchart LR
     DATA --> OUT1(["exit: data/manifests and data/results on the host"]):::exit
     MYSQL --> OUT2(["exit: 127.0.0.1:3306"]):::exit
     MONGO --> OUT3(["exit: 127.0.0.1:27017"]):::exit
-    GRAF --> OUT4(["exit: localhost:3000 Grafana<br/>localhost:9090 Prometheus<br/>localhost:9091 Pushgateway"]):::exit
 
     classDef entry fill:#d6f5d6,stroke:#2e7d32
     classDef exit fill:#ffe0b2,stroke:#e65100
@@ -59,7 +42,6 @@ flowchart LR
 | `mysql` | always | the relational database | `127.0.0.1:3306` |
 | `mongo` | always | the document database, a one-node replica set so transactions work | `127.0.0.1:27017` |
 | `bench` | `tools` | where `reldoc` runs; started and removed for each command | none |
-| `mysqld-exporter`, `mongodb-exporter`, `cadvisor`, `pushgateway`, `prometheus`, `grafana`, `jaeger` | `observability` | live monitoring, never part of an official result. The client pushes its metrics to the Pushgateway, because a `time` ends in seconds, before Prometheus would scrape it. Jaeger keeps each command as a trace through the layers | `9090`, `9091`, `3000`, `16686` |
 
 Every published port is bound to `127.0.0.1` only, so nothing is reachable from outside the
 machine.
@@ -82,7 +64,6 @@ flowchart LR
 - The Makefile exports `RELDOC_CODE_VERSION` (a hash of the code, from
   [`scripts/code_version.sh`](../../scripts/code_version.sh)) and the host's user id. Reports
   carry that version, and the files they write belong to you.
-- `make up-obs` starts the observability profile; `make level-1 MONITORING=1` does it for you.
 
 ## Fair resources
 
@@ -97,9 +78,8 @@ The containers can be pinned to separate cores, so the client never competes wit
 |---|---|---|
 | `DB_CORES` → `DB_CPUSET` | `mysql` and `mongo` | P-cores 0, 2, 4, 6 (the first 1, 2 or 4 of them) |
 | `BENCH_CPUSET` | the `bench` client | P-cores 8, 10 |
-| `AUX_CPUSET` | monitoring, Jaeger, the results app | E-cores 16–31 |
 
-What measures runs on the fast P-cores, apart from what only watches, on the E-cores. P-cores 12
+Both sides run on the fast P-cores. P-cores 12
 to 15 stay unused: they boost to 6.0 GHz, faster than the others, and one side on them would be
 unfair. The Linux helpers in [`scripts/extras/lib/linux.sh`](../../scripts/extras/lib/linux.sh)
 hold these defaults; another machine sets its own in `.env` (`lscpu -e` lists which CPUs are
@@ -122,6 +102,6 @@ with host networking, using
 
 ## Secrets
 
-`make env` creates `.env` from [`.env.example`](../../.env.example) and generates the passwords,
-the exporter password and the Mongo replica key. Compose refuses to start without them. `.env`
+`make env` creates `.env` from [`.env.example`](../../.env.example) and generates the passwords
+and the Mongo replica key. Compose refuses to start without them. `.env`
 is never committed.

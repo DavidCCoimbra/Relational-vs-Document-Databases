@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING, ClassVar
 
 from reldoc.benchmark.concurrency.MoviePicker import MoviePicker
 from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
-from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.framework.core.errors.ReldocError import ReldocError
 from reldoc.workload.model.commands.RateMovieCommand import RateMovieCommand
 from reldoc.workload.model.queries.enums.MovieSort import MovieSort
@@ -20,7 +19,6 @@ if TYPE_CHECKING:
 
     from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
-    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.workload.contracts.IMovieStore import IMovieStore
     from reldoc.workload.model.Ids import MovieId, UserId
 
@@ -47,16 +45,12 @@ class SimulatedClient:
         user_id: UserId,
         choice: MovieChoice,
         seed: int,
-        target: str,
         read_share: float,
-        observer: IRunObserver | None = None,
     ) -> None:
         self._store = store
         self._data = data
         self._user_id = user_id
-        self._target = target
         self._read_share = read_share
-        self._observer = observer or NullRunObserver()
         self._rng = random.Random(seed)  # noqa: S311 - repeatable workload, not security
         self._pick_movie = MoviePicker.of(data, choice, self._rng)
         self._rated: list[MovieId] = []
@@ -85,7 +79,6 @@ class SimulatedClient:
                 on_success()
             # Failures count too, or the slowest operations would vanish from the percentiles.
             self.samples.append(SampleDto(kind, elapsed_ns))
-            self._observer.operation(self._target, kind, elapsed_ns / 1e9, failed=failed)
 
     def _next(self) -> Step:
         if self._rng.random() < self._read_share:

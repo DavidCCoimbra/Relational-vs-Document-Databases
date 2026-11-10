@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import contextlib
 import sys
 from typing import TYPE_CHECKING, override
 
@@ -8,8 +7,6 @@ from reldoc.benchmark.concurrency.ConcurrencyMeasurement import ConcurrencyMeasu
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.extras.benchmark.concurrency.ThreadClientExecution import ThreadClientExecution
-from reldoc.extras.benchmark.metrics.PrometheusRunObserver import PrometheusRunObserver
 from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 if TYPE_CHECKING:
@@ -34,11 +31,6 @@ class BenchConcurrencyCommand(CommandBase):
             "--read-share", type=float, default=SimulatedClient.READ_SHARE, help="0 for only writes"
         )
         parser.add_argument(
-            "--metrics",
-            action="store_true",
-            help="report live to Prometheus; not for official results",
-        )
-        parser.add_argument(
             "--optimized",
             action="store_true",
             help="use the improvements; apply the final design first with `reldoc optimize`",
@@ -46,25 +38,13 @@ class BenchConcurrencyCommand(CommandBase):
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        state = "optimized" if args.optimized else "baseline"
-        observer = (
-            PrometheusRunObserver.pushing(settings.app.pushgateway, state=state)
-            if args.metrics
-            else None
-        )
-        execution = ThreadClientExecution() if args.metrics else None
-        with (
-            Workbench(settings, min_pool_size=max(args.clients)) as workbench,
-            observer or contextlib.nullcontext(),
-        ):
+        with Workbench(settings, min_pool_size=max(args.clients)) as workbench:
             outcome = ConcurrencyMeasurement(
                 workbench,
                 clients=args.clients,
                 blocks=args.blocks,
                 duration_s=args.duration,
                 pause_s=args.pause,
-                observer=observer,
-                execution=execution,
                 improvements=StoreImprovementsDto.all() if args.optimized else None,
                 read_share=args.read_share,
             ).run()

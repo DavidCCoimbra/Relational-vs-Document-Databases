@@ -35,7 +35,6 @@ from reldoc.console.measure.TimeCommand import TimeCommand
 from reldoc.console.tuning.IndexesCommand import IndexesCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
 from reldoc.console.tuning.PlansCommand import PlansCommand
-from reldoc.extras.console.data.SampleCheckCommand import SampleCheckCommand
 from reldoc.extras.console.measure.BenchIngestCommand import BenchIngestCommand
 from reldoc.extras.console.measure.BenchThresholdsCommand import BenchThresholdsCommand
 from reldoc.extras.console.measure.IndexBuildsCommand import IndexBuildsCommand
@@ -52,7 +51,6 @@ COMMANDS: tuple[CommandBase, ...] = (
     DoctorCommand(),
     ETLCommand(),
     VerifyCommand(),
-    SampleCheckCommand(),
     SchemaSqlCommand(),
     IndexesCommand(),
     OptimizeCommand(),

@@ -8,7 +8,6 @@ from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
 from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
-from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.workload.concurrency.dtos.ContentionDto import ContentionDto
 from reldoc.workload.errors.NotFoundError import NotFoundError
@@ -19,7 +18,6 @@ if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
     from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
-    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
@@ -33,11 +31,9 @@ class ClientRunner:
         self,
         execution: IClientExecution,
         *,
-        observer: IRunObserver | None = None,
         database_cpu: CpuMeter | None = None,
     ) -> None:
         self._execution = execution
-        self._observer = observer or NullRunObserver()
         self._database_cpu = database_cpu or DatabaseCpuMeter.unknown
 
     def run(  # noqa: PLR0913 - the parameters of a run, all keyword-only
@@ -68,15 +64,12 @@ class ClientRunner:
                 for index, user in enumerate(users)
             ]
             before = store.contention()
-            self._observer.run_started(target, choice.value, clients)
-            execution = self._execution.run(store, jobs, self._observer, self._database_cpu)
-            contention = ContentionDto.between(before, store.contention())
-            if execution.retried_counted_by_clients:
-                retried = sum(item.retried for item in execution.outcomes)
-                contention = replace(contention, retried_transactions=retried)
-            self._observer.transactions_retried(target, contention.retried_transactions)
+            execution = self._execution.run(store, jobs, self._database_cpu)
+            retried = sum(item.retried for item in execution.outcomes)
+            contention = replace(
+                ContentionDto.between(before, store.contention()), retried_transactions=retried
+            )
         finally:
-            self._observer.run_finished(target, choice.value)
             for user in created:
                 store.delete_user(user)
         samples = [sample for outcome in execution.outcomes for sample in outcome.samples]

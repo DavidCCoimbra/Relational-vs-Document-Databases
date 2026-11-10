@@ -10,8 +10,7 @@ the machine is quiet), not about MySQL against MongoDB.
 - `measurement/`: `TimedLoad`, one load timed the same way for ingestion and the sweep.
 - `indexes/`: how long each index group takes to build.
 - `thresholds/`: the batch sizes and parse cutoffs the loaders use.
-- `concurrency/`: the settle runs, the lost update and the clients in threads.
+- `concurrency/`: the settle runs and the lost update.
 - `scheduling/`: the order of the ingestion runs and of the batch-size sweep.
-- `metrics/`: the live metrics for the Grafana dashboards.
 - `preflight/`: the checks before an official run.
 """

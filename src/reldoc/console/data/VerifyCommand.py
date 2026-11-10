@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, override
 
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.extras.benchmark.metrics.PrometheusSnapshot import PrometheusSnapshot
 from reldoc.framework.core.files.JsonFile import JsonFile
 from reldoc.framework.core.files.RecordName import RecordName
 from reldoc.ingestion.verify.DatabaseVerifier import DatabaseVerifier
@@ -25,8 +24,6 @@ class VerifyCommand(CommandBase):
         with Workbench(settings) as workbench:
             verifier = DatabaseVerifier(workbench.mysql.engine, workbench.mongo.database)
             report = verifier.verify(seed=settings.app.workload_seed)
-        if settings.app.monitoring:
-            PrometheusSnapshot.verify(settings.app.pushgateway, report.checks)
         name = f"{RecordName.of('verify', report.checked_at)}.json"
         record = {**report.record(), "session": settings.app.session}
         path = JsonFile.save(settings.app.manifests_dir / name, record)

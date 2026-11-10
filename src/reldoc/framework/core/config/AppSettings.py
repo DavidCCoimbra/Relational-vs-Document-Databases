@@ -30,9 +30,6 @@ class AppSettings(BaseSettings):
     mongo_parallel_batch_size: int = Field(5_000, ge=1)
     workers: int = Field(1, ge=1)
     code_version: str = UNKNOWN_VERSION
-    monitoring: bool = False
-    pushgateway: str = "pushgateway:9091"
-    traces: str = "http://jaeger:4318/v1/traces"
     session: str = ""
 
     def batch_size(self, target: Target, workers: int) -> int:

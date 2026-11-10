@@ -11,20 +11,16 @@ docker_check() {
 # Where each part runs, on the machine of the official runs (Intel i9-14900KF, SMT off):
 # - the databases on P-cores 0, 2, 4, 6 (physical cores 0 to 3, 5.7 GHz), in this order;
 # - the measuring client on P-cores 8 and 10 (physical cores 4 and 5, 5.7 GHz);
-# - monitoring, Jaeger and the results app on the E-cores, 16 to 31, away from both;
 # - P-cores 12 to 15 unused: they boost to 6.0 GHz, and one side on them would be unfair.
-# Another machine sets its own in .env (DB_CORES as a list, BENCH_CPUSET and AUX_CPUSET as Docker
-# cpusets); `lscpu -e` shows which CPUs are which.
+# Another machine sets its own in .env (DB_CORES as a list, BENCH_CPUSET as a Docker cpuset); `lscpu -e` shows which CPUs are which.
 env_value() { # env_value NAME: its value in .env, or nothing; the shell's own value wins
   grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'
 }
 DB_CORES="${DB_CORES:-$(env_value DB_CORES)}"
 BENCH_CPUSET="${BENCH_CPUSET:-$(env_value BENCH_CPUSET)}"
-AUX_CPUSET="${AUX_CPUSET:-$(env_value AUX_CPUSET)}"
 DB_CORES="${DB_CORES:-0 2 4 6}"
 BENCH_CPUSET="${BENCH_CPUSET:-8,10}"
-AUX_CPUSET="${AUX_CPUSET:-16-31}"
-export BENCH_CPUSET AUX_CPUSET
+export BENCH_CPUSET
 
 cores() { # cores COUNT: the first COUNT database cores, as a Docker cpuset
   local -a all

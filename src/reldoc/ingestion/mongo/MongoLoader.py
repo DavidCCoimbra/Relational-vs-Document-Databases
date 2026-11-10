@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from pymongo.database import Database
 
     from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
-    from reldoc.framework.etl.contracts.ILoadObserver import ILoadObserver
     from reldoc.framework.etl.contracts.TableSet import TableSet
     from reldoc.framework.infrastructure.connections.MongoConnection import MongoDocument
 
@@ -24,9 +23,8 @@ class MongoLoader(BatchLoaderBase):
         *,
         batch_size: int,
         workers: int,
-        observer: ILoadObserver | None = None,
     ) -> None:
-        super().__init__(batch_size=batch_size, workers=workers, observer=observer)
+        super().__init__(batch_size=batch_size, workers=workers)
         self._database = database
 
     @property

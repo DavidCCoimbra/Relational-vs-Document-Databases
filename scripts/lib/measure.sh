@@ -34,35 +34,24 @@ SESSION="data/manifests/$SESSION_NAME"
 
 log() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$SESSION/progress.log"; }
 
-source scripts/lib/live.sh
-
 # Runs a step once. Run the level again and it continues from the first unfinished step.
-# With RUN_DRY=1 it only prints what it would run; with STEP_COUNTING=1 it only lists it.
+# With RUN_DRY=1 it only prints what it would run.
 step() {
-  local name="$1" began
+  local name="$1"
   shift
-  if [[ "${STEP_COUNTING:-0}" == 1 ]]; then
-    LIVE_ORDER+=("$name")
-    return
-  fi
   if [[ "${RUN_DRY:-0}" == 1 ]]; then
     printf '%-34s %s\n' "$name" "$*"
     return
   fi
   if [[ -e "$SESSION/$name.done" ]]; then
     log "skip   $name"
-    live_skipped "$name"
     return
   fi
   log "start  $name"
-  live_started "$name"
-  began="$(date +%s)"
   if ! "$@" >"$SESSION/$name.log" 2>&1; then
     log "failed $name: see $SESSION/$name.log"
-    live_failed "$name"
     exit 1
   fi
   touch "$SESSION/$name.done"
   log "done   $name"
-  live_done "$name" "$(($(date +%s) - began))"
 }

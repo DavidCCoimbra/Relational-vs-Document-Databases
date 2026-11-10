@@ -13,4 +13,3 @@ class ExecutionResultDto:
     wall_s: float
     database_usec: int | None
     client_cpus: int
-    retried_counted_by_clients: bool

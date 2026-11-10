@@ -19,9 +19,8 @@ states, storage), because they explain the timings.
 ## What is extra
 
 Everything the professor does not require: the batch-size sweep, the parallel-ingestion
-benchmark, the index build times, settling after a load, the lost-update demo, the preflight
-checks of the machine, the live Prometheus dashboards, the statistical check of the sample and
-the thread-based clients.
+benchmark, the index build times, settling after a load, the lost-update demo and the preflight
+checks of the machine.
 
 ## The mirror
 
@@ -33,13 +32,10 @@ the core:
 | batch-size sweep | `extras/benchmark/thresholds/` | `benchmark/` |
 | ingestion benchmark and its schedule | `extras/benchmark/ingestion/`, `extras/benchmark/scheduling/` | `benchmark/scheduling/` |
 | one timed load | `extras/benchmark/measurement/` | `benchmark/measurement/` |
-| settle, lost update, thread clients | `extras/benchmark/concurrency/` | `benchmark/concurrency/` |
+| settle, lost update | `extras/benchmark/concurrency/` | `benchmark/concurrency/` |
 | preflight checks | `extras/benchmark/preflight/` | `benchmark/` |
-| Prometheus observer | `extras/benchmark/metrics/` | `benchmark/metrics/` |
 | index build times | `extras/benchmark/indexes/`, `extras/tuning/indexes/` | `tuning/indexes/` |
-| sample check | `extras/ingestion/sample/` | `ingestion/` |
-| layer tracing for Jaeger | `extras/framework/tracing/` | `framework/...` |
-| their commands | `extras/console/data/`, `extras/console/measure/` | `console/` |
+| their commands | `extras/console/measure/` | `console/` |
 
 **Why a mirror:** moving an extra into the core (or back) is a move, not a redesign, and the
 reader already knows where to look.
@@ -49,10 +45,8 @@ reader already knows where to look.
 **The core never imports the extras.** An import-linter contract enforces it
 ([import rules](import-rules.md), contract 4). Extras import the core freely.
 
-Only the `console` may reach into `extras/`:
-- it registers the extra commands in `COMMANDS`
-  ([`console/__init__.py`](../../src/reldoc/console/__init__.py));
-- `bench-concurrency` can run its clients as threads and export metrics to Prometheus, using extra classes.
+Only the `console` may reach into `extras/`: it registers the extra commands in `COMMANDS`
+([`console/__init__.py`](../../src/reldoc/console/__init__.py)).
 
 Delete `extras/` and those console lines, and the core still builds, tests and runs.
 
@@ -63,6 +57,5 @@ Delete `extras/` and those console lines, and the core still builds, tests and r
   helpers (CPU pinning, chosen batch sizes) in `scripts/extras/lib/`. See
   [run levels](../3-data-flow/run-levels.md).
 - **Compose profiles.** In [`compose.yaml`](../../compose.yaml) only `mysql` and `mongo` start
-  by default. Prometheus, Grafana and the exporters are in `observability` (`make up-obs`, or `MONITORING=1` on a level). The `bench`
-  service, where `reldoc` runs, is in `tools`.
+  by default. The `bench` service, where `reldoc` runs, is in `tools`.
 - **Make.** Extra targets have their own section, *Extras: beyond the assignment*, in `make help`.

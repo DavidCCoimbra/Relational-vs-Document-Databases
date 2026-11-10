@@ -472,7 +472,7 @@ a client container; \code{make} targets drive it.
     \draw[a, dashed] (ext)--(bench) node[midway, above, font=\tiny]{uses};
 
     \begin{scope}[xshift=9.6cm, yshift=-4.6cm]
-      \node[draw, rounded corners=4pt, minimum width=82mm, minimum height=96mm, fill=black!2] (host) at (0,0) {};
+      \node[draw, rounded corners=4pt, minimum width=82mm, minimum height=76mm, fill=black!2] (host) at (0,0.9) {};
       \node[font=\small\bfseries, anchor=north west] at (host.north west) {\ Host: Linux, Docker Compose};
       \node[draw, rounded corners=2pt, fill=black!8, align=center, text width=30mm] (bc) at (0,3.0)
         {\textbf{bench} container\\Python 3.13 + reldoc\\\tiny pinned to cores 8, 10};
@@ -482,10 +482,7 @@ a client container; \code{make} targets drive it.
         {\textbf{mongo} 8.2\\\tiny WiredTiger,\\\tiny 1\,GB cache\\\tiny cores 0, 2};
       \draw[a] (bc) -- node[left, font=\tiny]{3306} (my);
       \draw[a] (bc) -- node[right, font=\tiny]{27017} (mo);
-      \node[draw, dashed, rounded corners=2pt, align=center, text width=66mm] (obs) at (0,-3.2)
-        {\textbf{observability profile} (off when measuring)\\exporters, Pushgateway, Prometheus, Grafana, Jaeger};
-      \draw[a, dashed] (obs) -- (my); \draw[a, dashed] (obs) -- (mo);
-      \node[align=center, font=\tiny, text=black!70] at (0,-4.4) {\code{./data} mounted: raw CSVs, Parquet, reports};
+      \node[align=center, font=\tiny, text=black!70] at (0,-2.3) {\code{./data} mounted: raw CSVs, Parquet, reports};
     \end{scope}
   \end{tikzpicture}}
   \caption{Left: the code layers; each may only use the ones below it, checked on every build.
@@ -722,7 +719,6 @@ make env install data build   # once: secrets, dependencies, the CSVs (checked),
 make cpu-quiet                # Linux, sudo: SMT and turbo off, performance governor
 make level-1                  # minutes: rebuild, answers, time, optimize, answers, time
 make level-full MAX=5         # the whole campaign of this report (about 20 h)
-make ui                       # every session, compared, at http://localhost:8501
 \end{lstlisting}
 
 Every run writes its reports to \code{data/manifests/} and a readable summary to

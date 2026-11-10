@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
     from reldoc.framework.etl.batches.dtos.TablePlanDto import Row, TablePlanDto
-    from reldoc.framework.etl.contracts.ILoadObserver import ILoadObserver
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
 
@@ -33,9 +32,8 @@ class MySQLLoader(BatchLoaderBase):
         batch_size: int,
         workers: int,
         bulk: BulkLoad = BulkLoad.NONE,
-        observer: ILoadObserver | None = None,
     ) -> None:
-        super().__init__(batch_size=batch_size, workers=workers, observer=observer)
+        super().__init__(batch_size=batch_size, workers=workers)
         self._engine = engine
         self._bulk = bulk
 

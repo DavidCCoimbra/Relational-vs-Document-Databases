@@ -10,7 +10,6 @@ order, on a known machine; each report saves enough to tell later how the number
 
 - `measurement/`: the contract every measurement implements, and the latency statistics.
 - `reporting/`: reports, the machine and engine state, database CPU.
-- `metrics/`: what a run reports as it goes; the core only ignores it.
 - `scheduling/`: the balanced, seeded order of the runs.
 - `concurrency/`: simulated clients against both databases.
 - `states/`: the same cycle before and after each index group or improvement, with the cost

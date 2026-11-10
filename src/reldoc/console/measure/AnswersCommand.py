@@ -8,7 +8,6 @@ from reldoc.benchmark.answers.AnswersMarkdown import AnswersMarkdown
 from reldoc.benchmark.answers.QueryAnswers import QueryAnswers
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.extras.benchmark.metrics.PrometheusSnapshot import PrometheusSnapshot
 from reldoc.framework.core.files.RecordName import RecordName
 from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
@@ -36,9 +35,6 @@ class AnswersCommand(CommandBase):
         improvements = StoreImprovementsDto.all() if args.optimized else None
         with Workbench(settings) as workbench:
             inputs, answers, report = QueryAnswers(workbench, improvements=improvements).run()
-        if settings.app.monitoring:
-            state = "optimized" if args.optimized else "baseline"
-            PrometheusSnapshot.answers(settings.app.pushgateway, answers, state=state)
         path: Path = args.out or settings.app.results_dir / f"{RecordName.of('answers')}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(AnswersMarkdown.of(inputs, answers), encoding="utf-8")

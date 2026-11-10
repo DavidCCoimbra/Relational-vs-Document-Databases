@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import socket
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
@@ -15,8 +14,6 @@ if TYPE_CHECKING:
 
 
 class PreflightChecker:
-    MONITORING: ClassVar[tuple[str, int]] = ("prometheus", 9090)
-    MONITORING_TIMEOUT_S: ClassVar[float] = 0.5
     FULL_DURABILITY: ClassVar[dict[Target, dict[str, Any]]] = {
         Target.MYSQL: {"log_bin": True, "sync_binlog": 1, "innodb_flush_log_at_trx_commit": 1},
         Target.MONGO: {"w": "majority", "j": True},
@@ -48,9 +45,6 @@ class PreflightChecker:
                 f"client {snapshot['client_cpus']}, databases {sorted(database_cpus)}",
             ),
             PreconditionDto(
-                "monitoring off", self._monitoring_is_off(), "prometheus must not answer"
-            ),
-            PreconditionDto(
                 "code version is known",
                 app.code_version != AppSettings.UNKNOWN_VERSION,
                 app.code_version,
@@ -72,11 +66,3 @@ class PreflightChecker:
             Target.MYSQL: {index.name for group in kept for index in group.mysql},
             Target.MONGO: {index.name for group in kept for index in group.mongo},
         }
-
-    @classmethod
-    def _monitoring_is_off(cls) -> bool:
-        try:
-            with socket.create_connection(cls.MONITORING, timeout=cls.MONITORING_TIMEOUT_S):
-                return False
-        except OSError:
-            return True

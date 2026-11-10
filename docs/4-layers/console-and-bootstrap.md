@@ -47,7 +47,7 @@ Code: [`src/reldoc/console/`](../../src/reldoc/console/),
 | | `optimize` | apply (or `--off` remove) the final design |
 | | `plans` | save the execution plans of R1 to R9 |
 
-The extras (`sample-check`, `preflight`, `bench-ingest`, `bench-thresholds`, `settle`,
+The extras (`preflight`, `bench-ingest`, `bench-thresholds`, `settle`,
 `bench-index-builds`, `lost-update`) live in
 [`reldoc.extras.console`](../../src/reldoc/extras/console/). They are registered in the same
 list, because the console is the only part of the core that may know the extras.

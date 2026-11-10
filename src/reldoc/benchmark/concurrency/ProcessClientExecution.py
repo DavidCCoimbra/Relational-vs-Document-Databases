@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from multiprocessing.synchronize import Barrier as ProcessBarrier
 
     from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
-    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.Settings import Settings
     from reldoc.workload.contracts.IProbedStore import IProbedStore
@@ -43,7 +42,6 @@ class ProcessClientExecution(IClientExecution):
         self,
         store: IProbedStore,
         jobs: list[ClientJobDto],
-        observer: IRunObserver,
         database_cpu: CpuMeter,
     ) -> ExecutionResultDto:
         context = self._context()
@@ -82,13 +80,7 @@ class ProcessClientExecution(IClientExecution):
             max(item.finished_ns for item in results) - min(item.started_ns for item in results)
         ) / 1e9
         used = None if cpu_start is None or cpu_end is None else cpu_end - cpu_start
-        return ExecutionResultDto(
-            results,
-            wall,
-            used,
-            len(EnvironmentSnapshot.client_cpus()),
-            retried_counted_by_clients=True,
-        )
+        return ExecutionResultDto(results, wall, used, len(EnvironmentSnapshot.client_cpus()))
 
     @staticmethod
     def _client(
@@ -112,7 +104,6 @@ class ProcessClientExecution(IClientExecution):
                 user_id=job.user_id,
                 choice=job.choice,
                 seed=job.seed,
-                target=job.target,
                 read_share=job.read_share,
             )
             barrier.wait(timeout=ProcessClientExecution.START_TIMEOUT_S)

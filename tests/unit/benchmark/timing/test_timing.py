@@ -111,28 +111,6 @@ def test_an_odd_number_of_runs_is_refused() -> None:
         QueryTimingMeasurement(MagicMock(kits=[]), runs=3, warmup=0, inputs=INPUTS).run()
 
 
-def test_every_call_is_reported_to_the_observer(monkeypatch: pytest.MonkeyPatch) -> None:
-    kits = []
-    for target in Target.all():
-        kit = MagicMock(target=target)
-        kit.store.return_value = MagicMock(spec=IProbedStore)
-        kits.append(kit)
-    report = MagicMock(path=Path("report.json"), body={})
-    report.__enter__.return_value = report
-    monkeypatch.setattr(f"{MODULE}.MeasurementReport", MagicMock(return_value=report))
-    monkeypatch.setattr(DatabaseCpuMeter, "for_target", lambda *_: lambda: None)
-    observer = MagicMock()
-
-    QueryTimingMeasurement(
-        MagicMock(kits=kits), runs=2, warmup=0, inputs=INPUTS, observer=observer
-    ).run()
-
-    reported = {(c.args[0], c.args[1]) for c in observer.operation.call_args_list}
-    assert ("mysql", "R9") in reported
-    assert ("mongo", "W4") in reported
-    assert observer.run_started.call_count == observer.run_finished.call_count == 4
-
-
 def test_operations_are_ordered_by_kind_then_number_never_as_text() -> None:
     shuffled = ["W2", "R10", "R2", "W1", "R1", "R9"]
 

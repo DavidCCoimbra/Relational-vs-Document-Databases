@@ -26,7 +26,6 @@ from reldoc.workload.model.Ids import MovieId, PersonId, UserId
 
 if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
-    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.Settings import Settings
 
@@ -80,7 +79,7 @@ def test_uniform_choice_reaches_the_whole_catalog() -> None:
 
 def run_client(store: MagicMock, operations: int, *, read_share: float) -> SimulatedClient:
     client = SimulatedClient(
-        store, DATA, user_id=UserId(9), choice=MovieChoice.UNIFORM, seed=3, target="mysql",
+        store, DATA, user_id=UserId(9), choice=MovieChoice.UNIFORM, seed=3,
         read_share=read_share,
     )  # fmt: skip
     left = [operations]
@@ -132,14 +131,13 @@ class FakeExecution(IClientExecution):
         self,
         store: IProbedStore,
         jobs: list[ClientJobDto],
-        observer: IRunObserver,
         database_cpu: CpuMeter,
     ) -> ExecutionResultDto:
         self.jobs = jobs
         outcomes = [
             ClientOutcomeDto([SampleDto("R1", 1_000_000)] * 10, 1, 2, 0, 0, 0.5) for _ in jobs
         ]
-        return ExecutionResultDto(outcomes, 2.0, 1_000_000, 4, retried_counted_by_clients=True)
+        return ExecutionResultDto(outcomes, 2.0, 1_000_000, 4)
 
 
 def probed_store() -> MagicMock:
@@ -192,7 +190,7 @@ def test_clients_still_running_are_stopped_when_one_never_reports(
     settings: Settings = MagicMock()
 
     with pytest.raises(queue.Empty):
-        ProcessClientExecution(settings).run(MagicMock(), jobs, MagicMock(), lambda: None)
+        ProcessClientExecution(settings).run(MagicMock(), jobs, lambda: None)
 
     process = context.Process.return_value
     assert process.terminate.call_count == len(jobs)

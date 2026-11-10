@@ -22,7 +22,7 @@ flowchart LR
 - Most commands run inside **`bench`**, a container with Python and the project installed. It
   reaches the databases over the Docker network, so the host only needs Docker and `make`.
 - **`ARGS="..."`** passes flags to the command inside: `make time ARGS="--optimized --runs 10"`.
-- A few settings are plain variables instead: `FRESH=1`, `MONITORING=1`, `ROUNDS=5`.
+- A few settings are plain variables instead: `FRESH=1`, `ROUNDS=5`.
 
 ## First time, in order
 
@@ -51,16 +51,8 @@ A level runs many commands in order, as one **session**, and leaves the results 
 |---|---|
 | `FRESH=1` | starts a new session even if the last one stopped halfway (by default it resumes it) |
 | `RUNS=N` | the measured runs of every timing in the level (even number); default 10 in level 0, 30 in level 1, 100 from level 2 |
-| `MONITORING=1` | levels 1 and 2 only: starts Grafana at http://localhost:3000 to watch the run; the results are marked "not official" |
 
-`make ui` opens every session in a browser app at http://localhost:8501 (`make ui-down` stops
-it): query times before and after, the answers side by side, verify and the load, each step's
-log, two sessions compared (with what changed in the code), one query across sessions, the level 2
-measurements, a playground that runs any read with your inputs in both databases (with the exact
-SQL and MongoDB command each received, and its plan), and a movie and a user read live from both
-databases. Each session downloads as a ZIP, and its times as CSV. It also explains the project:
-"How it works" walks a command through the layers with its real code, "Docs" shows these pages
-with their diagrams drawn, and "UML" draws each package's classes, read from the code. `make summary` and `make figures` rebuild the readable results at any time. Both take
+`make summary` and `make figures` rebuild the readable results at any time. Both take
 `ARGS="--session <name>"` to pick another session and `--out <path>` to choose where to write.
 
 ## Start, stop, clean
@@ -69,8 +61,8 @@ with their diagrams drawn, and "UML" draws each package's classes, read from the
 |---|---|---|
 | `make up` | starts MySQL and MongoDB and waits until both are healthy | none |
 | `make down` | stops every container | none, the volumes stay |
-| `make reset-databases` | deletes MySQL and MongoDB with their data; the monitoring keeps running | the databases |
-| `make reset` | deletes every container and every volume | the databases and the monitoring |
+| `make reset-databases` | deletes MySQL and MongoDB with their data | the databases |
+| `make reset` | deletes every container and every volume | the databases |
 | `make clean` | deletes the records of every run: manifests, results, code archives, logs | the reports, not the data |
 | `make doctor` | checks both connections from inside the network | none |
 | `make shell` | opens a shell in the `bench` container | none |
@@ -98,7 +90,7 @@ The ETL itself (`reldoc etl`) also takes `--parallel N` (4 workers if N is omitt
 | `make optimize` | puts the final indexes and improvements in place | `--off` goes back to the baseline |
 | `make plans` | saves the execution plans of R1–R9 | `--label baseline`, `--optimized` |
 | `make storage` | saves the size of data and indexes | `--label baseline` |
-| `make bench-concurrency` | many clients at once against both databases | `--clients 1 4 16`, `--duration S`, `--blocks N` (even), `--pause S`, `--read-share 0` (writes only), `--optimized`, `--metrics` (live to Prometheus, not official) |
+| `make bench-concurrency` | many clients at once against both databases | `--clients 1 4 16`, `--duration S`, `--blocks N` (even), `--pause S`, `--read-share 0` (writes only), `--optimized` |
 | `make bench-indexes` | the same workload with each index group alone | `--groups 1 2`, plus the flags above and `--warmup S`, `--catalog-writes N` |
 | `make bench-improvements` | the same, with each improvement alone | as `bench-indexes`, without `--groups` |
 | `make rebuild-optimized` | `rebuild`, then `optimize` | |
@@ -119,7 +111,7 @@ only exists after optimizing.
 ## Extras
 
 Beyond the assignment, see [core vs extras](../2-architecture/core-vs-extras.md):
-`up-obs` / `down-obs` (Prometheus and Grafana), `bench-ingest`, `bench-thresholds`,
+`bench-ingest`, `bench-thresholds`,
 `bench-index-builds`, `settle`, `lost-update`, `preflight`. Each lists its own flags with
 `make shell` and then `reldoc <command> --help`.
 

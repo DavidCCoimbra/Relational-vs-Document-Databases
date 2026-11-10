@@ -12,7 +12,6 @@ from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExe
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
 from reldoc.benchmark.concurrency.WorkloadDataLoader import WorkloadDataLoader
 from reldoc.benchmark.measurement.contracts.IMeasurement import IMeasurement
-from reldoc.benchmark.metrics.NullRunObserver import NullRunObserver
 from reldoc.benchmark.reporting.DatabaseCpuMeter import DatabaseCpuMeter
 from reldoc.benchmark.reporting.EngineStateReader import EngineStateReader
 from reldoc.benchmark.reporting.MeasurementReport import MeasurementReport
@@ -22,9 +21,7 @@ from reldoc.framework.core.config.enums.Target import Target
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
     from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
-    from reldoc.benchmark.metrics.contracts.IRunObserver import IRunObserver
     from reldoc.bootstrap.Workbench import Workbench
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
@@ -40,8 +37,6 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         blocks: int,
         duration_s: float,
         pause_s: float,
-        observer: IRunObserver | None = None,
-        execution: IClientExecution | None = None,
         improvements: StoreImprovementsDto | None = None,
         read_share: float = SimulatedClient.READ_SHARE,
     ) -> None:
@@ -50,25 +45,18 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
         self._blocks = blocks
         self._duration_s = duration_s
         self._pause_s = pause_s
-        self._observer = observer
-        self._execution = execution
         self._improvements = improvements
         self._read_share = read_share
 
     @override
     def run(self) -> ConcurrencyOutcomeDto:
         workbench, app = self._workbench, self._workbench.settings.app
-        live = self._observer is not None
-        execution = self._execution or ProcessClientExecution(
-            workbench.settings, self._improvements
-        )
+        execution = ProcessClientExecution(workbench.settings, self._improvements)
         data = WorkloadDataLoader.load(workbench.settings)
         stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}
         runners = {
             kit.target: ClientRunner(
-                execution,
-                observer=self._observer or NullRunObserver(),
-                database_cpu=DatabaseCpuMeter.for_target(workbench, kit.target),
+                execution, database_cpu=DatabaseCpuMeter.for_target(workbench, kit.target)
             )
             for kit in workbench.kits
         }
@@ -88,7 +76,6 @@ class ConcurrencyMeasurement(IMeasurement[ConcurrencyOutcomeDto]):
             blocks=self._blocks,
             duration_s=self._duration_s,
             read_share=self._read_share,
-            metrics_enabled=live,
             improvements=asdict(self._improvements) if self._improvements else None,
         )
         with report:

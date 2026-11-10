@@ -12,8 +12,7 @@ numbers to quote; each level has its own page below.
 | 4 | `2026_11_06_002631_level-4_0a66a68886fc` | each engine at its best: batch sizes, parallel and bulk loads, index builds | [level 4](level-4.md) |
 | 5 | `2026_11_06_020408_level-5_0a66a68886fc` | robustness: another sample, drift, durability, cores, network | [level 5](level-5.md) |
 
-The full tables are in `data/results/<session>.md` (and `-figures/`, `-answers*.md`), and every
-session opens in the results app (`make ui`).
+The full tables are in `data/results/<session>.md` (and `-figures/`, `-answers*.md`).
 
 ## The machine
 

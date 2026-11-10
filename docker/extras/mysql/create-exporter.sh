@@ -1,7 +1,0 @@
-#!/bin/sh
-set -eu
-
-mysql --protocol=socket -uroot -p"$MYSQL_ROOT_PASSWORD" <<SQL
-CREATE USER 'exporter'@'%' IDENTIFIED BY '$EXPORTER_PASSWORD' WITH MAX_USER_CONNECTIONS 3;
-GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'%';
-SQL

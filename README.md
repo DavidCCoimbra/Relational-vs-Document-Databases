@@ -79,16 +79,8 @@ Every level ends with its results in `data/results/`:
   returned in each database, side by side when they differ, before and after optimizing. A
   level stops if any answer differs: a time only counts if both answered the same.
 
-`make ui` opens every session in a browser app (http://localhost:8501) to read, compare and
-explore them. `make summary` and `make figures` redo both from the latest reports at any time. `make clean`
+`make summary` and `make figures` redo both from the latest reports at any time. `make clean`
 deletes every run's records (manifests, results, code archives, logs) and keeps the data.
-
-To watch a level as it runs, `make level-1 MONITORING=1` (or `level-2`) starts Prometheus,
-Grafana and a Pushgateway, and prints the links. The "Benchmark live" dashboard
-(http://localhost:3000/d/reldoc-benchmark) shows the step the level is on, each read with MySQL
-and MongoDB side by side, inserts, updates and deletes in their own panels, and the databases
-under concurrent clients. The exporters cost the databases some CPU, so those results are marked
-"not an official result", and the levels 3 to 6 refuse it.
 
 What level 1 leaves behind:
 - the ETL manifest, with the load time of each database;

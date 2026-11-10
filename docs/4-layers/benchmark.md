@@ -18,7 +18,7 @@ assignment live in `reldoc.extras` (see [core vs extras](../2-architecture/core-
 | [`storage/`](../../src/reldoc/benchmark/storage/) | the space data and indexes take |
 | [`reporting/`](../../src/reldoc/benchmark/reporting/) | the report file, the machine and engine state, database CPU |
 | [`summary/`](../../src/reldoc/benchmark/summary/), [`figures/`](../../src/reldoc/benchmark/figures/) | the results as Markdown tables and charts |
-| [`scheduling/`](../../src/reldoc/benchmark/scheduling/), [`measurement/`](../../src/reldoc/benchmark/measurement/), [`metrics/`](../../src/reldoc/benchmark/metrics/) | balanced order, latency statistics, live-metrics hook |
+| [`scheduling/`](../../src/reldoc/benchmark/scheduling/), [`measurement/`](../../src/reldoc/benchmark/measurement/) | balanced order, latency statistics |
 
 ## Timing
 
@@ -84,7 +84,7 @@ at a time. By default it makes 3 warmup runs and 30 measured runs.
 - `StorageMeasurement` refreshes the statistics first, then saves data and index sizes. MySQL
   only reports current sizes after `ANALYZE`.
 - `MeasurementReport` writes `data/manifests/<time>_<kind>-<level>.json`. The file holds:
-  - a header: seeds, code version, `monitoring`, the **session**, parameters, the environment,
+  - a header: seeds, code version, the **session**, parameters, the environment,
     and the engine state before and after;
   - the status, which is saved even when the run fails.
 - `ReportShelf` reads only the reports of one session: the newest by default, or another with
@@ -99,8 +99,7 @@ at a time. By default it makes 3 warmup runs and 30 measured runs.
   - Concurrent clients;
   - the index and improvement states, for both the reads-and-writes mix and the writes-only mix.
 
-  An answer within 10% is shown as "about the same". A report measured with monitoring on is
-  marked as not official.
+  An answer within 10% is shown as "about the same".
 - `ResultsFigures` (`make figures`) draws query times, loads, storage and concurrency as PDF
   and PNG from the same reports. No number is ever typed by hand.
 
@@ -117,8 +116,6 @@ flowchart LR
 - **Reserved ids for writes.** Measuring never changes the data other measurements read.
 - **Every report is self-describing.** A number without its machine, code version and engine
   state cannot be checked. See [reports](../3-data-flow/reports.md).
-- **The live metrics are an extra.** Official runs use `NullRunObserver`, so watching costs
-  nothing.
 
 ## When something breaks
 
