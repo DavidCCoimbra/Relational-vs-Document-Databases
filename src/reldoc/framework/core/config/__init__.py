@@ -9,7 +9,7 @@ immutable, so a run never changes its configuration halfway.
 - `MySQLSettings`, `MongoSettings`: how to reach each database.
 - `SettingsConfig`: the reading rules all the sections share.
 - `Target`: the two databases being compared.
-- `DataLevel`: the dataset size (100k, 1m, 10m, full).
+- `DataLevel`: the dataset size (100k).
 
 Its supporting types live in `enums/`.
 """

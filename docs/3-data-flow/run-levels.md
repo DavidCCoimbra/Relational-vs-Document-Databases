@@ -23,7 +23,7 @@ without running them:
 RUN_DRY=1 scripts/run.sh 2
 ```
 
-Every level ends with two more steps: `98-summary` and `99-figures`. See [reports](reports.md).
+Every level ends with one more step: `98-summary`. See [reports](reports.md).
 
 ## Sessions
 

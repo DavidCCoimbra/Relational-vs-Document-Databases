@@ -28,7 +28,6 @@ from reldoc.console.measure.AnswersCommand import AnswersCommand
 from reldoc.console.measure.BenchConcurrencyCommand import BenchConcurrencyCommand
 from reldoc.console.measure.BenchImprovementsCommand import BenchImprovementsCommand
 from reldoc.console.measure.BenchIndexesCommand import BenchIndexesCommand
-from reldoc.console.measure.FiguresCommand import FiguresCommand
 from reldoc.console.measure.StorageCommand import StorageCommand
 from reldoc.console.measure.SummaryCommand import SummaryCommand
 from reldoc.console.measure.TimeCommand import TimeCommand
@@ -60,7 +59,6 @@ COMMANDS: tuple[CommandBase, ...] = (
     TimeCommand(),
     AnswersCommand(),
     SummaryCommand(),
-    FiguresCommand(),
     BenchConcurrencyCommand(),
     BenchIndexesCommand(),
     BenchImprovementsCommand(),

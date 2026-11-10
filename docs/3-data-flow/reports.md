@@ -2,14 +2,13 @@
 
 Every measurement leaves two kinds of output:
 - **`data/manifests/`**: complete JSON reports, made to check and repeat a measurement;
-- **`data/results/`**: readable Markdown and charts, made for the class and the written report.
+- **`data/results/`**: readable Markdown, made for the class and the written report.
 
 ```mermaid
 flowchart LR
     S[steps of a level] -->|one JSON each| M[(data/manifests)]
     M --> SH[ReportShelf<br/>one session]
     SH --> SUM[make summary] --> MD[results/session.md]
-    SH --> FIG[make figures] --> F[results/session-figures/]
     A[make answers] --> AMD[results/session-answers*.md]
 ```
 
@@ -55,8 +54,6 @@ Each level ends with:
   - storage, concurrency, and the index and improvement states.
 
   It says which session it read.
-- **`<session>-figures/`**: the same as charts, in PDF for the report and PNG
-  ([`ResultsFigures`](../../src/reldoc/benchmark/figures/ResultsFigures.py)).
 - **`<session>-answers.md`** and **`<session>-answers-optimized.md`**: what R1–R9 returned in each
   database ([`AnswersMarkdown`](../../src/reldoc/benchmark/answers/AnswersMarkdown.py)). When both
   agree, the answer is shown once; when they differ, MySQL and MongoDB are shown side by side. A
@@ -64,9 +61,9 @@ Each level ends with:
 
 ## Redoing the readable files
 
-- `make summary` and `make figures` rebuild them at any time from the newest session.
-  `ARGS="--session <name>"` picks another session, and `--out` picks the file or folder.
-- Run on their own, they write `<time>_summary.md` and `<time>_figures/`.
+- `make summary` rebuilds it at any time from the newest session.
+  `ARGS="--session <name>"` picks another session, and `--out` picks the file.
+- Run on its own, it writes `<time>_summary.md`.
 - `make answers` run on its own writes `<time>_answers.md`.
 
 How a session is chosen ([`ReportShelf`](../../src/reldoc/benchmark/summary/ReportShelf.py)):

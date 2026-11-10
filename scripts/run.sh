@@ -8,7 +8,7 @@
 #   RUN_DRY=1 scripts/run.sh 3   # only prints the steps
 #
 #   0  The assignment, fastest: build, verify, time every query and write, optimize, time again,
-#      with 10 runs each and no answers or figures
+#      with 10 runs each and no answers check
 #   1  Class, minutes: build, verify, time every query and write, optimize, time again
 #   2  Assignment, about an hour: plans, storage, concurrency and the cost on writes, before
 #      and after
@@ -39,7 +39,7 @@ RESULTS="data/results/$SESSION_NAME"
 
 # Just what the assignment asks: the ETL working on 100k (with verify), and the time of each read
 # and write before and after the indexes. Ten measured runs instead of 30 (the baseline R10 in
-# MySQL takes seconds a call), no answers check and no figures: about half of level 1.
+# MySQL takes seconds a call), and no answers check: about half of level 1.
 QUICK_RUNS="--runs 10 --warmup 1"
 # From level 2 up, the time of each query is measured over more runs, and every level that times
 # the queries times them again later in the same session: the summary compares the two medians
@@ -122,9 +122,8 @@ run_level() {
 
 run_level
 step 98-summary make summary ARGS="--out $RESULTS.md"
-((LEVEL_NUMBER == 0)) || step 99-figures make figures ARGS="--out $RESULTS-figures"
 if [[ "${RUN_DRY:-0}" != 1 ]]; then
   cat "$RESULTS.md"
   touch "$SESSION/finished"
-  log "finished: the results are in $RESULTS.md and $RESULTS-figures/"
+  log "finished: the results are in $RESULTS.md"
 fi

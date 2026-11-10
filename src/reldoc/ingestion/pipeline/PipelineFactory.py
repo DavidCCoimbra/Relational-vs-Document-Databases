@@ -101,7 +101,7 @@ class PipelineFactory:
 
     @staticmethod
     def clean_checks(level: DataLevel) -> list[QualityCheckBase]:
-        checks: list[QualityCheckBase] = [
+        return [
             UniqueKeyCheck("movies", ["movie_id"]),
             UniqueKeyCheck("users", ["user_id"]),
             UniqueKeyCheck("ratings", ["user_id", "movie_id"]),
@@ -118,12 +118,8 @@ class PipelineFactory:
             ReferentialIntegrityCheck("cast_credits", "person_id", "people", "person_id"),
             ReferentialIntegrityCheck("crew_credits", "movie_id", "movies", "movie_id"),
             ReferentialIntegrityCheck("crew_credits", "person_id", "people", "person_id"),
+            RowCountCheck("ratings", level.rating_target),
         ]
-
-        if level.rating_target is not None:
-            checks.append(RowCountCheck("ratings", level.rating_target))
-
-        return checks
 
     def _loaders(
         self,

@@ -27,7 +27,7 @@ flowchart LR
         Time["TimeCommand"]
         Answers["AnswersCommand"]
         Bench["BenchConcurrency · BenchIndexes ·<br/>BenchImprovements · Storage"]
-        Summary["SummaryCommand · FiguresCommand"]
+        Summary["SummaryCommand"]
     end
 
     Extras["extras commands<br/>(registered in the same list)"]
@@ -44,7 +44,7 @@ flowchart LR
     tuning --> WB["bootstrap Workbench"]
     measure --> WB
     measure --> L3["benchmark measurements"]
-    Summary --> L4["benchmark summary · figures"]
+    Summary --> L4["benchmark summary"]
 
     Kernel --> OUT1(["exit: exit code"]):::exit
     measure --> OUT2(["exit: reports in data/manifests"]):::exit

@@ -40,7 +40,7 @@ def raw_tables() -> dict[str, pd.DataFrame]:
     }
 
 
-def context(level: DataLevel = DataLevel.FULL, seed: int = 42) -> RunContextDto:
+def context(level: DataLevel = DataLevel.BASE, seed: int = 42) -> RunContextDto:
     return RunContextDto(seed=seed, level=level, code_version="test")
 
 
@@ -83,10 +83,10 @@ def ratings_per_user(counts: dict[int, int]) -> pd.DataFrame:
     return pd.DataFrame({"userId": [user for user, n in counts.items() for _ in range(n)]})
 
 
-def test_without_a_target_everyone_is_kept() -> None:
+def test_a_target_above_the_total_keeps_everyone() -> None:
     linked = ratings_per_user({1: 3, 2: 5})
 
-    assert len(UserSampler.whole_users(linked, None, seed=1)) == 8
+    assert len(UserSampler.whole_users(linked, 100, seed=1)) == 8
 
 
 def test_users_are_taken_whole_and_never_beyond_the_target() -> None:

@@ -654,8 +654,8 @@ an index here is its space and its writes, not its build.
 
 \subsection{Reproducibility}
 
-Every step of a level writes one JSON report; the summary and the figures of this report are
-built only from those files (Figure~\ref{fig:reports}).
+Every step of a level writes one JSON report; the summary tables, and every number in this
+report, come only from those files (Figure~\ref{fig:reports}).
 
 \begin{figure}[H]
   \centering
@@ -666,12 +666,10 @@ built only from those files (Figure~\ref{fig:reports}).
     \node[bx, fill=green!12] (lv) at (0,0) {\code{make level-N}\\resumable steps};
     \node[bx] (st) at (3.3,0) {each step\\rebuild, verify, time, \ldots};
     \node[draw, cylinder, shape border rotate=90, aspect=0.2, fill=black!5, minimum height=11mm, align=center] (mf) at (6.6,0) {\code{data/manifests}\\one JSON per step};
-    \node[bx] (sm) at (10,0.7) {\code{make summary}};
-    \node[bx] (fg) at (10,-0.7) {\code{make figures}};
-    \node[bx, fill=orange!15] (md) at (13.4,0.7) {\code{results/session.md}};
-    \node[bx, fill=orange!15] (pf) at (13.4,-0.7) {\code{results/session-figures/}};
-    \draw[a] (lv)--(st); \draw[a] (st)--(mf); \draw[a] (mf)--(sm); \draw[a] (mf)--(fg);
-    \draw[a] (sm)--(md); \draw[a] (fg)--(pf);
+    \node[bx] (sm) at (10,0) {\code{make summary}};
+    \node[bx, fill=orange!15] (md) at (13.4,0) {\code{results/session.md}};
+    \draw[a] (lv)--(st); \draw[a] (st)--(mf); \draw[a] (mf)--(sm);
+    \draw[a] (sm)--(md);
   \end{tikzpicture}}
   \caption{From a level to the numbers in this report. Each JSON records the code version, the
   machine, the engine settings and every sample.}

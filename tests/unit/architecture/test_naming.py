@@ -47,7 +47,6 @@ ROLES: dict[str, str] = {
     "IPlanCapture": "PlanCapture",
     "IVerifyReader": "VerifyReader",
     "IMeasurement": "Measurement",
-    "IClientExecution": "ClientExecution",
     "StateChangeBase": "StateChange",
 }
 """Base or interface -> the suffix every class that extends it must end with."""

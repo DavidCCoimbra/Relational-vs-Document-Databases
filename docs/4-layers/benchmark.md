@@ -17,7 +17,7 @@ assignment live in `reldoc.extras` (see [core vs extras](../2-architecture/core-
 | [`states/`](../../src/reldoc/benchmark/states/) | the same client cycle before and after each index group or improvement |
 | [`storage/`](../../src/reldoc/benchmark/storage/) | the space data and indexes take |
 | [`reporting/`](../../src/reldoc/benchmark/reporting/) | the report file, the machine and engine state, database CPU |
-| [`summary/`](../../src/reldoc/benchmark/summary/), [`figures/`](../../src/reldoc/benchmark/figures/) | the results as Markdown tables and charts |
+| [`summary/`](../../src/reldoc/benchmark/summary/) | the results as Markdown tables |
 | [`scheduling/`](../../src/reldoc/benchmark/scheduling/), [`measurement/`](../../src/reldoc/benchmark/measurement/) | balanced order, latency statistics |
 
 ## Timing
@@ -79,7 +79,7 @@ at a time. By default it makes 3 warmup runs and 30 measured runs.
     client mix never writes movies;
   - the databases are restored at the end.
 
-## Storage, reporting, summary, figures
+## Storage, reporting, summary
 
 - `StorageMeasurement` refreshes the statistics first, then saves data and index sizes. MySQL
   only reports current sizes after `ANALYZE`.
@@ -100,13 +100,12 @@ at a time. By default it makes 3 warmup runs and 30 measured runs.
   - the index and improvement states, for both the reads-and-writes mix and the writes-only mix.
 
   An answer within 10% is shown as "about the same".
-- `ResultsFigures` (`make figures`) draws query times, loads, storage and concurrency as PDF
-  and PNG from the same reports. No number is ever typed by hand.
+  No number is ever typed by hand.
 
 ```mermaid
 flowchart LR
   M[measurement] --> R[MeasurementReport JSON, tagged with session] --> S[ReportShelf by session]
-  S --> MD[ResultsSummary .md] & FG[ResultsFigures pdf/png]
+  S --> MD[ResultsSummary .md]
 ```
 
 ## Design choices, and why

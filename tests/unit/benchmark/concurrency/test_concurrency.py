@@ -8,7 +8,6 @@ from unittest.mock import MagicMock
 import pytest
 
 from reldoc.benchmark.concurrency.ClientRunner import ClientRunner
-from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
 from reldoc.benchmark.concurrency.dtos.ClientOutcomeDto import ClientOutcomeDto
 from reldoc.benchmark.concurrency.dtos.ConcurrencyResultDto import ConcurrencyResultDto
 from reldoc.benchmark.concurrency.dtos.ExecutionResultDto import ExecutionResultDto
@@ -122,14 +121,13 @@ def test_an_unexpected_error_does_not_end_the_client() -> None:
 # --- ClientRunner -----------------------------------------------------------
 
 
-class FakeExecution(IClientExecution):
+class FakeExecution(ProcessClientExecution):
     def __init__(self) -> None:
         self.jobs: list[ClientJobDto] = []
 
     @override
     def run(
         self,
-        store: IProbedStore,
         jobs: list[ClientJobDto],
         database_cpu: CpuMeter,
     ) -> ExecutionResultDto:
@@ -167,7 +165,7 @@ def test_the_runner_gives_each_client_its_own_user_and_seed_and_counts_only_succ
 
 def test_the_users_are_deleted_even_when_the_run_fails() -> None:
     store = probed_store()
-    execution = MagicMock(spec=IClientExecution)
+    execution = MagicMock(spec=ProcessClientExecution)
     execution.run.side_effect = RuntimeError("client died")
     with pytest.raises(RuntimeError):
         ClientRunner(execution).run(
@@ -190,7 +188,7 @@ def test_clients_still_running_are_stopped_when_one_never_reports(
     settings: Settings = MagicMock()
 
     with pytest.raises(queue.Empty):
-        ProcessClientExecution(settings).run(MagicMock(), jobs, lambda: None)
+        ProcessClientExecution(settings).run(jobs, lambda: None)
 
     process = context.Process.return_value
     assert process.terminate.call_count == len(jobs)

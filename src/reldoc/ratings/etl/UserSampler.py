@@ -8,10 +8,7 @@ if TYPE_CHECKING:
 
 class UserSampler:
     @staticmethod
-    def whole_users(linked: pd.DataFrame, target: int | None, seed: int) -> pd.DataFrame:
-        if target is None:
-            return linked
-
+    def whole_users(linked: pd.DataFrame, target: int, seed: int) -> pd.DataFrame:
         counts = linked.groupby("userId").size().sample(frac=1, random_state=seed)
         chosen: list[int] = []
         total = 0

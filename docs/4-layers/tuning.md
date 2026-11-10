@@ -33,7 +33,7 @@ database gets the index that suits its own query, so a group can be one-sided.
   the schema (primary keys, foreign keys, the `_id`) are never touched.
 - `refresh_statistics()`: MySQL runs `ANALYZE TABLE` on every table. MongoDB has nothing to
   refresh, because `dbStats` is always current.
-- `size_bytes()` and `data_bytes()` feed the [storage](benchmark.md#storage-reporting-summary-figures)
+- `size_bytes()` and `data_bytes()` feed the [storage](benchmark.md#storage-reporting-summary)
   measurement.
 
 **Stored average** ([`average/`](../../src/reldoc/tuning/average/)): two implementations of

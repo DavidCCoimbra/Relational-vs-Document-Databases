@@ -56,9 +56,3 @@ def test_a_level_with_a_target_checks_the_number_of_ratings() -> None:
 
     [count] = [c for c in checks if isinstance(c, RowCountCheck)]
     assert count.expected == 100_000
-
-
-def test_the_full_level_has_no_rating_count_to_check() -> None:
-    checks = PipelineFactory.clean_checks(DataLevel.FULL)
-
-    assert not any(isinstance(c, RowCountCheck) for c in checks)

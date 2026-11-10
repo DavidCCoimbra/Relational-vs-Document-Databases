@@ -52,7 +52,7 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | `FRESH=1` | starts a new session even if the last one stopped halfway (by default it resumes it) |
 | `RUNS=N` | the measured runs of every timing in the level (even number); default 10 in level 0, 30 in level 1, 100 from level 2 |
 
-`make summary` and `make figures` rebuild the readable results at any time. Both take
+`make summary` rebuilds the readable results at any time. It takes
 `ARGS="--session <name>"` to pick another session and `--out <path>` to choose where to write.
 
 ## Start, stop, clean

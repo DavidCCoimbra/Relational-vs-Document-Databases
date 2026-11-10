@@ -14,7 +14,7 @@ Code: [`src/reldoc/framework/`](../../src/reldoc/framework/)
   (`app`, `mysql`, `mongo`). It reads the environment, then `.env`, then the defaults.
   - `AppSettings` uses the `RELDOC_` prefix. It holds the data folders, the seeds, the data
     level, the batch sizes, the workers, the code version, and the session name.
-  - The enums: `Target` (the two databases) and `DataLevel` (100k, 1m, 10m, full).
+  - The enums: `Target` (the two databases) and `DataLevel` (100k).
 - [`files/`](../../src/reldoc/framework/core/files/):
   - `JsonFile` saves a dict as indented JSON.
   - `RecordName` puts the UTC time first (`2026_11_04_213835_time-100k`).

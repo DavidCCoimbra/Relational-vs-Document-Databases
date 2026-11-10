@@ -22,8 +22,8 @@ of them and renames them to English.
 ## How the 100,000 ratings are drawn
 
 The data level sets how many ratings to keep
-([`DataLevel`](../../src/reldoc/framework/core/config/enums/DataLevel.py)): `100k`, `1m`, `10m` or
-`full`. The default is `100k`, the one the assignment asks for.
+([`DataLevel`](../../src/reldoc/framework/core/config/enums/DataLevel.py)): `100k`, the one the
+assignment asks for.
 
 1. **Link.** [`RatingLinker`](../../src/reldoc/ratings/etl/RatingLinker.py) keeps only ratings
    whose movie maps one-to-one to a TMDB movie that survived cleaning. Movies with an ambiguous

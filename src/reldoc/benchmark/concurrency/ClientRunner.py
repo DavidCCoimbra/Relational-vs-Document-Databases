@@ -15,9 +15,9 @@ from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import UserId
 
 if TYPE_CHECKING:
-    from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
     from reldoc.benchmark.concurrency.dtos.WorkloadDataDto import WorkloadDataDto
     from reldoc.benchmark.concurrency.enums.MovieChoice import MovieChoice
+    from reldoc.benchmark.concurrency.ProcessClientExecution import ProcessClientExecution
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.enums.Target import Target
     from reldoc.workload.contracts.IProbedStore import IProbedStore
@@ -29,7 +29,7 @@ class ClientRunner:
 
     def __init__(
         self,
-        execution: IClientExecution,
+        execution: ProcessClientExecution,
         *,
         database_cpu: CpuMeter | None = None,
     ) -> None:
@@ -64,7 +64,7 @@ class ClientRunner:
                 for index, user in enumerate(users)
             ]
             before = store.contention()
-            execution = self._execution.run(store, jobs, self._database_cpu)
+            execution = self._execution.run(jobs, self._database_cpu)
             retried = sum(item.retried for item in execution.outcomes)
             contention = replace(
                 ContentionDto.between(before, store.contention()), retried_transactions=retried

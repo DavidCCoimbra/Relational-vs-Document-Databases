@@ -145,30 +145,14 @@ def test_passwords_never_show_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
 # --- DataLevel --------------------------------------------------------------
 
 
-def test_only_the_full_level_has_no_rating_target() -> None:
+def test_the_only_level_is_100k_ratings() -> None:
+    assert DataLevel("100k") is DataLevel.BASE
     assert DataLevel.BASE.rating_target == 100_000
-    assert DataLevel.MEDIUM.rating_target == 1_000_000
-    assert DataLevel.LARGE.rating_target == 10_000_000
-    assert DataLevel.FULL.rating_target is None
-
-
-@pytest.mark.parametrize(
-    ("value", "level"),
-    [
-        ("100k", DataLevel.BASE),
-        ("1m", DataLevel.MEDIUM),
-        ("10m", DataLevel.LARGE),
-        ("full", DataLevel.FULL),
-    ],
-)
-def test_levels_are_built_from_their_string(value: str, level: DataLevel) -> None:
-    assert DataLevel(value) is level
-    assert level == value
 
 
 def test_an_unknown_level_is_rejected() -> None:
-    with pytest.raises(ValueError, match="5m"):
-        DataLevel("5m")
+    with pytest.raises(ValueError, match="1m"):
+        DataLevel("1m")
 
 
 # --- AppSettings ------------------------------------------------------------
@@ -191,15 +175,6 @@ def test_data_directories_derive_from_data_dir(monkeypatch: pytest.MonkeyPatch) 
     assert app.raw_dir == Path("/srv/data/raw")
     assert app.clean_dir == Path("/srv/data/clean/100k-s42")
     assert app.manifests_dir == Path("/srv/data/manifests")
-
-
-def test_each_level_has_its_own_clean_directory(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("RELDOC_LEVEL", "1m")
-
-    app = AppSettings()
-
-    assert app.level is DataLevel.MEDIUM
-    assert app.clean_dir == Path("data/clean/1m-s42")
 
 
 def test_each_sample_seed_has_its_own_clean_directory(monkeypatch: pytest.MonkeyPatch) -> None:

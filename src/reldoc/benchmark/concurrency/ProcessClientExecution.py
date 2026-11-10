@@ -5,9 +5,8 @@ import multiprocessing
 import time
 from functools import cache
 from threading import BrokenBarrierError
-from typing import TYPE_CHECKING, ClassVar, override
+from typing import TYPE_CHECKING, ClassVar
 
-from reldoc.benchmark.concurrency.contracts.IClientExecution import IClientExecution
 from reldoc.benchmark.concurrency.dtos.ClientOutcomeDto import ClientOutcomeDto
 from reldoc.benchmark.concurrency.dtos.ExecutionResultDto import ExecutionResultDto
 from reldoc.benchmark.concurrency.SimulatedClient import SimulatedClient
@@ -22,13 +21,12 @@ if TYPE_CHECKING:
     from reldoc.benchmark.concurrency.dtos.ClientJobDto import ClientJobDto
     from reldoc.benchmark.reporting.DatabaseCpuMeter import CpuMeter
     from reldoc.framework.core.config.Settings import Settings
-    from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
 
 logger = logging.getLogger(__name__)
 
 
-class ProcessClientExecution(IClientExecution):
+class ProcessClientExecution:
     START_TIMEOUT_S: ClassVar[float] = 120.0
 
     def __init__(
@@ -37,10 +35,8 @@ class ProcessClientExecution(IClientExecution):
         self._settings = settings
         self._improvements = improvements
 
-    @override
     def run(
         self,
-        store: IProbedStore,
         jobs: list[ClientJobDto],
         database_cpu: CpuMeter,
     ) -> ExecutionResultDto:

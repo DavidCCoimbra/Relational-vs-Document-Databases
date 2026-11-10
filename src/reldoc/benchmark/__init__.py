@@ -18,5 +18,4 @@ order, on a known machine; each report saves enough to tell later how the number
 - `answers/`: the result of each query in both databases, compared.
 - `storage/`: the space data and indexes take.
 - `summary/`: the latest results as readable tables.
-- `figures/`: the report's figures, drawn from the same reports.
 """

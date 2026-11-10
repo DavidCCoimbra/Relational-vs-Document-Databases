@@ -6,7 +6,7 @@ The measurements that compare the two databases, and the reports that keep their
 flowchart LR
     IN1(["entry: Measurement.run()<br/>make time, bench-concurrency, bench-indexes, storage"]):::entry
     IN2(["entry: QueryAnswers.run()<br/>make answers"]):::entry
-    IN3(["entry: ResultsSummary / ResultsFigures<br/>make summary, make figures"]):::entry
+    IN3(["entry: ResultsSummary<br/>make summary"]):::entry
 
     subgraph measurements["IMeasurement implementations"]
         timing["timing<br/>QueryTimingMeasurement, TimedSteps"]
@@ -23,7 +23,6 @@ flowchart LR
 
     subgraph readable
         summary["summary<br/>ReportShelf, ResultsSummary, MarkdownTable"]
-        figures["figures<br/>ResultsFigures"]
     end
 
     IN1 --> measurements
@@ -36,9 +35,8 @@ flowchart LR
     answers --> OUT2(["exit: answers .md<br/>data/results"]):::exit
 
     OUT1 --> IN3
-    IN3 --> summary & figures
+    IN3 --> summary
     summary --> OUT3(["exit: session .md<br/>data/results"]):::exit
-    figures --> OUT4(["exit: figures PDF and PNG<br/>data/results"]):::exit
 
     classDef entry fill:#d6f5d6,stroke:#2e7d32
     classDef exit fill:#ffe0b2,stroke:#e65100
@@ -55,7 +53,6 @@ flowchart LR
 | [scheduling/](scheduling/) | the balanced, seeded order of the runs |
 | [reporting/](reporting/) | the JSON report: header, machine, engine state, database CPU |
 | [summary/](summary/) | one session's reports as Markdown tables |
-| [figures/](figures/) | the same reports as charts |
 
 **How it connects outside:** it uses `bootstrap` (the `Workbench`), `workload`, `tuning.plans`
 and `framework.core`. `console` and `extras` use it, and the extras plug their own
