@@ -20,7 +20,7 @@ load: ## Only load the existing Parquet (ROUNDS=n to repeat)
 verify: ## Compare the contents of the two DBs
 	$(BENCH) reldoc verify
 
-schemas: ## Writes the creation scripts from the code: sql/schema.sql (MySQL), mongo/collections.js (MongoDB)
-	mkdir -p sql mongo
-	uv run reldoc schema-sql > sql/schema.sql
-	uv run reldoc schema-mongo > mongo/collections.js
+schemas: ## Writes the creation scripts from the code: schemas/sql/schema.sql, schemas/mongo/collections.js
+	mkdir -p schemas/sql schemas/mongo
+	uv run reldoc schema-sql > schemas/sql/schema.sql
+	uv run reldoc schema-mongo > schemas/mongo/collections.js

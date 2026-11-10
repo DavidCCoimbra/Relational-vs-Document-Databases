@@ -16,11 +16,13 @@ def save(directory: Path, name: str, body: dict[str, Any]) -> None:
     (directory / name).write_text(json.dumps(body), encoding="utf-8")
 
 
-def timing(improvements: dict[str, bool] | None, mysql: float, mongo: float) -> dict[str, Any]:
+def timing(
+    improvements: dict[str, bool] | None, mysql: float, mongo: float, *, label: str = ""
+) -> dict[str, Any]:
     return {
         "kind": "time",
         "status": "succeeded",
-        "parameters": {"improvements": improvements},
+        "parameters": {"improvements": improvements, "label": label},
         "summary": [
             {"operation": "R9", "target": "mysql", "p50_ms": mysql},
             {"operation": "R9", "target": "mongo", "p50_ms": mongo},
@@ -38,6 +40,25 @@ def test_the_summary_puts_before_and_after_side_by_side(tmp_path: Path) -> None:
     assert "10.0x faster" in row
     assert "same" in row
     assert row.rstrip(" |").endswith("MySQL")
+
+
+def test_a_labeled_timing_is_kept_out_of_before_and_after(tmp_path: Path) -> None:
+    improved = {"stored_average": True}
+    save(tmp_path, "2026_11_04_100000_time-100k.json", timing(None, 100.0, 50.0))
+    save(tmp_path, "2026_11_04_100100_time-100k.json", timing(improved, 10.0, 48.0))
+    save(
+        tmp_path,
+        "2026_11_04_100200_time-100k.json",
+        timing(improved, 5.0, 24.0, label="every-group"),
+    )
+
+    markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
+    before_and_after, every_group = markdown.split("## Every index group")
+
+    [row] = [line for line in before_and_after.splitlines() if line.startswith("| R9")]
+    assert "10.0x faster" in row
+    [row] = [line for line in every_group.splitlines() if line.startswith("| R9")]
+    assert "2.0x faster" in row
 
 
 def test_the_loads_and_checks_come_from_the_etl_and_verify_reports(tmp_path: Path) -> None:

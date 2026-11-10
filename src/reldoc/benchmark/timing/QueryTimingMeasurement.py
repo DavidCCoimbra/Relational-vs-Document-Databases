@@ -45,6 +45,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         improvements: StoreImprovementsDto | None = None,
         detailed: bool = False,
         inputs: PlanInputsDto | None = None,
+        label: str = "",
     ) -> None:
         self._workbench = workbench
         self._runs = runs
@@ -52,6 +53,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         self._improvements = improvements
         self._detailed = detailed
         self._inputs = inputs
+        self._label = label
 
     @override
     def run(self) -> QueryTimingOutcomeDto:
@@ -77,6 +79,8 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
             detailed=self._detailed,
             inputs=asdict(inputs),
             improvements=asdict(self._improvements) if self._improvements else None,
+            label=self._label,
+            indexes={kit.target: sorted(kit.index_manager().current()) for kit in workbench.kits},
         )
         BalancedOrder.require_even(self._runs)
         with report:

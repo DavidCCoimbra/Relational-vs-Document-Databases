@@ -32,6 +32,8 @@
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=single,
   framerule=0.3pt,rulecolor=\color{black!30},aboveskip=6pt,belowskip=6pt}
 \newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\idx}[2]{\setlength{\fboxsep}{1.5pt}\colorbox{#1}{\strut #2}}
+\newcommand{\tried}[1]{{\color{black!55}\scriptsize(group #1 tried)}}
 \newcommand{\my}{MySQL}
 \newcommand{\mo}{MongoDB}
 
@@ -478,13 +480,13 @@ no broken references and exactly 100{,}000 ratings.
 \subsection{Creating the databases}
 
 The loaders create the schema before loading, from the same definitions that write the two
-creation scripts: \code{sql/schema.sql} for \my{} and \code{mongo/collections.js} for \mo, which
+creation scripts: \code{schemas/sql/schema.sql} for \my{} and \code{schemas/mongo/collections.js} for \mo, which
 creates each collection with its \code{\$jsonSchema} validator and rejects any document that breaks
 it. The ratings in both:
 
 \noindent
 \begin{minipage}[t]{0.5\linewidth}
-\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{sql/schema.sql}}]
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{schemas/sql/schema.sql}}]
 CREATE TABLE ratings (
   user_id INTEGER NOT NULL,
   movie_id INTEGER NOT NULL,
@@ -501,7 +503,7 @@ CREATE TABLE ratings (
 \end{lstlisting}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.47\linewidth}
-\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{mongo/collections.js}, shortened}]
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,title={\footnotesize\code{schemas/mongo/collections.js}, shortened}]
 db.createCollection("ratings", {
   "validator": { "$jsonSchema": {
     "bsonType": "object",
@@ -684,7 +686,7 @@ Kaggle API key.
     \node[cmd] at ($(s2.south)+(0,-0.25)$) {\code{make rebuild}\\\code{make schemas}\\[2pt]{\color{black!60}create every table and collection; write the scripts}};
     \node[cmd] at ($(s3.south)+(0,-0.25)$) {\code{make rebuild}\\[2pt]{\color{black!60}ETL, both loads, \code{verify}}};
     \node[cmd] at ($(s4.south)+(0,-0.25)$) {\code{make answers}\\\code{make test-integration}\\[2pt]{\color{black!60}R1--R10 compared; W1--W4 and their rollback}};
-    \node[cmd] at ($(s5.south)+(0,-0.25)$) {\code{make level-2}\\\code{make level-3}\\\code{make level-4}\\\code{make summary}\\[2pt]{\color{black!60}before and after optimizing; up to 32 clients; parallel loads; the tables}};
+    \node[cmd] at ($(s5.south)+(0,-0.25)$) {\code{make level-2}\\\code{make level-3}\\\code{make level-4}\\\code{make level-5}\\\code{make summary}\\[2pt]{\color{black!60}before and after optimizing; up to 32 clients; parallel loads; another sample and durability; the tables}};
   \end{tikzpicture}}
   \caption{The commands to reproduce the project, in order.}
   \label{fig:reproduce}
@@ -1030,81 +1032,98 @@ session, apart, and the summary flags a median that moved more than 10\%: none o
 
 The schema alone gives the two engines very different starting points. \my{} creates an index for
 every primary key, every unique column and every foreign key not already covered by a key;
-\mo{} creates only \code{\_id} (Table~\ref{tab:existing}).
+\mo{} creates only \code{\_id} (Figure~\ref{fig:existing}).
 
-\begin{table}[H]
-  \centering\footnotesize
-  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
-    \toprule
-    & \my{} (25 indexes) & \mo{} (5 indexes) \\
-    \midrule
-    Primary key & every table (13); composite on \code{ratings} (\code{user\_id, movie\_id}) and the link tables; the rows are stored in key order & \code{\_id} of every collection (5); \code{ratings.\_id} is \{\code{user\_id}, \code{movie\_id}\} \\
-    Unique & \code{movies.movielens\_id}, \code{movies.imdb\_id}, \code{genres.name} & none \\
-    Created by a foreign key & \code{ratings.movie\_id}, \code{movies.collection\_id}, \code{cast\_credits.person\_id}, \code{crew\_credits.person\_id}, \code{movie\_genres.genre\_id}, \code{movie\_keywords.keyword\_id}, \code{movie\_companies.company\_id} & none: no foreign keys \\
-    Declared for a foreign key & \code{cast\_credits.movie\_id}, \code{crew\_credits.movie\_id} & none \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Every index before tuning, read from \code{information\_schema} and \code{listIndexes}. A
-  foreign key on the first column of a key (\code{ratings.user\_id}) uses that key. The two credit
-  indexes are declared because \my{} drops an automatic one when another index starts with its
-  column, and then that index can never be dropped.}
-  \label{tab:existing}
-\end{table}
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\scriptsize},
+      tb/.style={draw, rectangle split, rectangle split parts=2, align=left, inner sep=2.5pt,
+                 rectangle split part fill={mysqllight!70,white}, text width=46mm, anchor=north},
+      tm/.style={draw, rectangle split, rectangle split parts=2, align=left, inner sep=2.5pt,
+                 rectangle split part fill={mongolight!80,white}, text width=46mm, anchor=north}]
+    \node[font=\small\bfseries, anchor=west] at (-2.4,0.55) {\my: 25 indexes};
+    \node[tb] at (0.0,0.00) {\textbf{movies}\nodepart{two}{\color{mysqlblue}\textbf{PK} movie\_id}{\color{black!55}\,$\to$ R6--R8, W1--W4}\\{\color{violet}\textbf{UQ} movielens\_id}{\color{black!55}\,$\to$ integrity}\\{\color{violet}\textbf{UQ} imdb\_id}{\color{black!55}\,$\to$ integrity}\\{\color{orange!85!black}\textbf{FK} collection\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (5.2,0.00) {\textbf{ratings}\nodepart{two}{\color{mysqlblue}\textbf{PK} user\_id, movie\_id}{\color{black!55}\,$\to$ R5, R7, R9, R10, W1--W4}\\{\color{orange!85!black}\textbf{FK} movie\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (10.4,0.00) {\textbf{users}\nodepart{two}{\color{mysqlblue}\textbf{PK} user\_id}{\color{black!55}\,$\to$ R5, W1--W4}};
+    \node[tb] at (15.6,0.00) {\textbf{cast\_credits}\nodepart{two}{\color{mysqlblue}\textbf{PK} credit\_id}{\color{black!55}\,$\to$ integrity}\\{\color{orange!85!black}\textbf{FK} person\_id}{\color{black!55}\,$\to$ R8}\\{\color{red!70!black}\textbf{FK*} movie\_id}{\color{black!55}\,$\to$ R6, R10}};
+    \node[tb] at (0.0,-2.05) {\textbf{crew\_credits}\nodepart{two}{\color{mysqlblue}\textbf{PK} credit\_id}{\color{black!55}\,$\to$ integrity}\\{\color{orange!85!black}\textbf{FK} person\_id}{\color{black!55}\,$\to$ R8}\\{\color{red!70!black}\textbf{FK*} movie\_id}{\color{black!55}\,$\to$ R6, R10}};
+    \node[tb] at (5.2,-2.05) {\textbf{movie\_genres}\nodepart{two}{\color{mysqlblue}\textbf{PK} movie\_id, genre\_id}{\color{black!55}\,$\to$ R1--R3, R5, R9, R10}\\{\color{orange!85!black}\textbf{FK} genre\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (10.4,-2.05) {\textbf{genres}\nodepart{two}{\color{mysqlblue}\textbf{PK} genre\_id}{\color{black!55}\,$\to$ R5, R9, R10}\\{\color{violet}\textbf{UQ} name}{\color{black!55}\,$\to$ R1--R3}};
+    \node[tb] at (15.6,-2.05) {\textbf{people}\nodepart{two}{\color{mysqlblue}\textbf{PK} person\_id}{\color{black!55}\,$\to$ R6, R10}};
+    \node[tb] at (0.0,-4.10) {\textbf{movie\_keywords}\nodepart{two}{\color{mysqlblue}\textbf{PK} movie\_id, keyword\_id}{\color{black!55}\,$\to$ integrity}\\{\color{orange!85!black}\textbf{FK} keyword\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (5.2,-4.10) {\textbf{movie\_companies}\nodepart{two}{\color{mysqlblue}\textbf{PK} movie\_id, company\_id}{\color{black!55}\,$\to$ integrity}\\{\color{orange!85!black}\textbf{FK} company\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (10.4,-4.10) {\textbf{keywords}\nodepart{two}{\color{mysqlblue}\textbf{PK} keyword\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (15.6,-4.10) {\textbf{companies}\nodepart{two}{\color{mysqlblue}\textbf{PK} company\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tb] at (0.0,-6.15) {\textbf{collections}\nodepart{two}{\color{mysqlblue}\textbf{PK} collection\_id}{\color{black!55}\,$\to$ integrity}};
+    \node[font=\small\bfseries, anchor=west] at (-2.4,-7.55) {\mo: 5 indexes};
+    \node[tm] at (0.0,-8.15) {\textbf{movies}\nodepart{two}{\color{mongogreen!70!black}\textbf{PK} \_id}{\color{black!55}\,$\to$ R5--R10, W1--W4}};
+    \node[tm] at (5.2,-8.15) {\textbf{ratings}\nodepart{two}{\color{mongogreen!70!black}\textbf{PK} \_id \{user\_id, movie\_id\}}{\color{black!55}\,$\to$ R5, R7, W1--W4}};
+    \node[tm] at (10.4,-8.15) {\textbf{users}\nodepart{two}{\color{mongogreen!70!black}\textbf{PK} \_id}{\color{black!55}\,$\to$ R5, W1--W4}};
+    \node[tm] at (15.6,-8.15) {\textbf{credits}\nodepart{two}{\color{mongogreen!70!black}\textbf{PK} \_id}{\color{black!55}\,$\to$ integrity}};
+    \node[tm] at (0.0,-9.45) {\textbf{people}\nodepart{two}{\color{mongogreen!70!black}\textbf{PK} \_id}{\color{black!55}\,$\to$ adding a movie}};
+    \node[anchor=west, align=left] at (-2.4,-10.6) {{\color{mysqlblue}\textbf{PK}} primary key \quad {\color{violet}\textbf{UQ}} unique \quad {\color{orange!85!black}\textbf{FK}} created by \my{} for a foreign key \quad {\color{red!70!black}\textbf{FK*}} declared for a foreign key \quad {\color{black!55}$\to$} what uses it};
+  \end{tikzpicture}}
+  \caption{Every index before tuning, read from \code{information\_schema} and \code{listIndexes},
+  and the operations that use it; ``integrity'' indexes only enforce a key or a reference. A foreign
+  key on the first column of a key (\code{ratings.user\_id}) uses that key. FK* indexes are declared
+  because \my{} drops an automatic one when another index starts with its column, and then that
+  index can never be dropped.}
+  \label{fig:existing}
+\end{figure}
 
 \subsection{Proposed indexes and improvements}
 
 Each tuning index serves named reads, and the indexes are grouped so each group can be measured
-on its own (Figure~\ref{fig:indexmap}, Table~\ref{tab:groups-why}). Two improvements change the
+on its own. Table~\ref{tab:served} shows the index every operation uses after optimizing, and
+Table~\ref{tab:groupdefs} the groups. Two improvements change the
 schema or the query: \my's movie page in one query instead of four, and a stored average rating
 (a \code{VIRTUAL} generated column with an index in \my, a field kept by the writes with an index
 in \mo), so R2 and R3 read the best movies first and stop at the limit. \code{make optimize}
 applies groups 1, 2 and 5 and both improvements.
 
-\begin{figure}[H]
-  \centering
-  \resizebox{0.9\linewidth}{!}{%
-  \begin{tikzpicture}[every node/.style={font=\scriptsize},
-      q/.style={draw, rounded corners=2pt, fill=black!6, minimum width=26mm, minimum height=5mm},
-      k/.style={draw, rounded corners=2pt, fill=green!20, very thick, minimum width=34mm, minimum height=5mm, align=center},
-      n/.style={draw, rounded corners=2pt, fill=white, minimum width=34mm, minimum height=5mm, align=center, text=black!60},
-      a/.style={-{Stealth[length=1.6mm]}, black!60}]
-    \node[q] (r8) at (0,0) {R8 filmography};
-    \node[q] (r13) at (0,-0.9) {R1--R3 genre lists};
-    \node[q] (r7) at (0,-1.8) {R7 user history};
-    \node[q] (r4) at (0,-2.7) {R4 ratings per year};
-    \node[q] (r910) at (0,-3.6) {R9, R10 near a point};
-    \node[q] (r6) at (0,-4.5) {R6 movie page};
-    \node[k] (g1) at (5,0) {1 FK parity (\mo{} only)};
-    \node[k] (g2) at (5,-0.9) {2 genre and release date};
-    \node[n] (g3) at (5,-1.8) {3 user history};
-    \node[n] (g4) at (5,-2.7) {4 ratings per year};
-    \node[k] (g5) at (5,-3.6) {5 spatial};
-    \node[n] (g6) at (5,-4.5) {6 movie credits (\my{} only)};
-    \draw[a] (r8)--(g1); \draw[a] (r13)--(g2); \draw[a] (r7)--(g3); \draw[a] (r4)--(g4);
-    \draw[a] (r910)--(g5); \draw[a] (r6)--(g6);
-    \node[k, minimum width=22mm] at (9.3,-0.9) {kept};
-    \node[n, minimum width=22mm] at (9.3,-1.8) {not kept};
-  \end{tikzpicture}}
-  \caption{Which read each index group serves. Thick green: kept by \code{make optimize}.}
-  \label{fig:indexmap}
-\end{figure}
+\begin{table}[H]
+  \centering\footnotesize\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l l l@{}}
+    \toprule
+    & \my & \mo \\
+    \midrule
+    R1 & \idx{green!25}{2: release date} \idx{black!12}{UQ genres.name} & \idx{green!25}{2: genre, release date} \\
+    R2 & \idx{cyan!18}{stored average} & \idx{cyan!18}{stored average} \\
+    R3 & \idx{cyan!18}{stored average} & \idx{cyan!18}{stored average} \\
+    R4 & \idx{red!10}{none: reads every rating} \tried{4} & \idx{red!10}{none: reads every rating} \tried{4} \\
+    R5 & \idx{black!12}{PK ratings} \idx{black!12}{PK movie\_genres} & \idx{black!12}{\_id ratings, movies} \\
+    R6 & \idx{black!12}{PK movies} \idx{black!12}{FK* credits.movie\_id} \tried{6} & \idx{black!12}{\_id movies} \\
+    R7 & \idx{black!12}{PK ratings} \tried{3} & \idx{black!12}{\_id ratings} \tried{3} \\
+    R8 & \idx{black!12}{FK credits.person\_id} & \idx{green!25}{1: credits.person\_id} \\
+    R9 & \idx{green!25}{5: spatial users} & \idx{green!25}{5: 2dsphere ratings} \\
+    R10 & \idx{green!25}{5: spatial users} \idx{black!12}{FK* credits.movie\_id} & \idx{green!25}{5: 2dsphere ratings} \\
+    W1--W4 & \idx{black!12}{PK of every row it changes} & \idx{black!12}{\_id of every document it changes} \\
+    \bottomrule
+  \end{tabular}\\[3pt]
+  {\scriptsize \idx{black!12}{existing} \idx{green!25}{group kept} \idx{cyan!18}{improvement}
+  \idx{red!10}{no index helps} {\color{black!55}(group $n$ tried)} measured, not kept}
+  \caption{The index each operation uses after optimizing, in each engine. Most were already
+  served by the keys of the schema; the groups and improvements cover the rest.}
+  \label{tab:served}
+\end{table}
+
 \begin{table}[H]
   \centering\footnotesize\setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.22\linewidth} X@{}}
+  \begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth} X@{}}
     \toprule
-    \# & \my & \mo & Decision and why \\
+    Group & \my & \mo & Decision \\
     \midrule
-    1 & --- & \code{credits(person\_id)}, \code{credits(movie\_id)} & \textbf{kept.} Gives \mo{} the index \my{} got from its foreign key; without it R8 scans 408k credits (120\,ms $\to$ 3.3\,ms). \\
-    2 & \code{movies(release\_date DESC, movie\_id)} & \code{movies(genres.name, release\_date -1, \_id)} & \textbf{kept.} Matches R1's filter and sort in each engine's own order, so the first 20 rows are read and nothing is sorted. \\
-    3 & \code{ratings(user\_id, rated\_at DESC, movie\_id)} & same, on \code{\_id.user\_id} & \textbf{not kept.} R7 already reaches one user's ratings through the primary key's prefix; the index would only cost writes. \\
-    4 & \code{ratings(rated\_at, rating)} & same & \textbf{not kept.} R4 reads every rating anyway; a covering index saves little and costs every write. \\
-    5 & \code{SPATIAL users(location)} & \code{2dsphere ratings(location)} & \textbf{kept.} The spatial index the assignment asks for; it turns R10 from 4.8\,s into 0.43\,s in \my. \\
-    6 & \code{cast\_credits(movie\_id,} \code{cast\_order, person\_id)}, \code{crew\_credits(movie\_id,} \code{job)} & --- (embedded) & \textbf{not kept.} R6 in \my{} is already about 1\,ms; measured, no gain in the mixed workload. \\
+    1 & --- (it has the FK index) & \code{credits(person\_id)}, \code{credits(movie\_id)} & \textbf{kept}: R8 120\,ms $\to$ 3.3\,ms in \mo \\
+    2 & \code{movies(release\_date DESC, movie\_id)} & \code{movies(genres.name, release\_date -1, \_id)} & \textbf{kept}: R1 reads 20 rows, no sort \\
+    3 & \code{ratings(user\_id, rated\_at DESC, movie\_id)} & same, on \code{\_id.user\_id} & not kept: R7 already reaches the user's ratings by the key \\
+    4 & \code{ratings(rated\_at, rating)} & same & not kept: R4 reads every rating anyway \\
+    5 & \code{SPATIAL users(location)} & \code{2dsphere ratings(location)} & \textbf{kept}: R10 in \my{} 4.8\,s $\to$ 0.43\,s \\
+    6 & \code{cast\_credits(movie\_id, cast\_order, person\_id)}, \code{crew\_credits(movie\_id, job)} & --- (embedded) & not kept: R6 is about 1\,ms already \\
     \bottomrule
   \end{tabularx}
-  \caption{The index groups, and why each is kept or not. The measurements behind each decision are
-  in Table~\ref{tab:groups}.}
-  \label{tab:groups-why}
+  \caption{The six index groups. The throughput behind each decision is in Table~\ref{tab:groups}.}
+  \label{tab:groupdefs}
 \end{table}
 
 \subsection{Query plans}
@@ -1351,6 +1370,78 @@ foreign key, \mo{} with none, so a reference followed without an index (R8) is 3
   \item \textbf{Writes are the noisiest numbers}: each waits for the disk, so they read as about
         $2\times$, not as exact factors.
 \end{itemize}
+
+% ================================================================================================
+\section{Beyond the assignment: robustness}\label{sec:robust}
+
+Two questions the assignment does not ask, but which decide how far the results can be trusted:
+do the winners hold on other data, and how much of the write times is durability?
+
+\subsection{Another sample}
+
+Seed 7 draws a different 100{,}000 ratings, so different users, movies and inputs, and the whole
+optimized design is timed again. The times change with the data, but \textbf{the winner of every
+read and write is the same}: \my{} for R4, R5 and R7--R9, \mo{} for R1--R3, R6, R10 and the
+writes.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}l rrrr@{}}
+    \toprule
+    ms, optimized & R9 \my & R9 \mo & R10 \my & R10 \mo \\
+    \midrule
+    seed 42 & 19.3 & 114.7 & 430 & 190 \\
+    seed 7  & 37.8 & 222.6 & 952 & 355 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The spatial queries on two samples: the times double with the data, the order of the
+  engines stays.}
+  \label{tab:seeds}
+\end{table}
+
+\subsection{Durability}
+
+The writes of Goal~3 wait for the disk (\S\ref{sec:results}), so the same writes-only workload
+(W1--W3, 1 and 8 clients) runs under three settings, the databases restarted between them.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}l rr rr@{}}
+    \toprule
+    & \multicolumn{2}{c}{\my} & \multicolumn{2}{c}{\mo} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    ops/s & 1 client & 8 clients & 1 client & 8 clients \\
+    \midrule
+    full (binlog + flush at commit; journal + \code{w: majority}) & 186 & 1147 & 363 & 1104 \\
+    \my{} without the binlog & 671 & 3099 & 363 & 1103 \\
+    relaxed (no flush at commit; no journal) & 1579 & 3481 & 1532 & 3863 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Write throughput by durability setting.}\label{tab:durability}
+\end{table}
+
+The binlog alone costs \my{} more than half its write throughput: each commit waits for two
+\code{fsync}s instead of one. With equal durability the two engines are close at 8 clients; with
+durability relaxed both are about $3\times$ faster and still close. The single-call write gap of
+Table~\ref{tab:times} is therefore mostly how each engine groups its flushes, not the work of the
+write. Every other number in this report uses full durability on both sides.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.6\linewidth, height=5cm, ybar, bar width=9pt, ymin=0,
+        symbolic x coords={full,no binlog,relaxed}, xtick=data, ylabel={write ops/s, 8 clients},
+        tick label style={font=\scriptsize}, label style={font=\scriptsize},
+        legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize},
+        ymajorgrids, grid style={black!10}, enlarge x limits=0.25]
+      \addplot[fill=mysqlblue, draw=none] coordinates {(full,1147)(no binlog,3099)(relaxed,3481)};
+      \addplot[fill=mongogreen, draw=none] coordinates {(full,1104)(no binlog,1103)(relaxed,3863)};
+      \legend{\my, \mo}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Table~\ref{tab:durability} at 8 clients.}
+\end{figure}
 
 % ================================================================================================
 \appendix

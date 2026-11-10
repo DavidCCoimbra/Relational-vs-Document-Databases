@@ -80,7 +80,7 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | `make load` | only the loads, from the existing Parquet | `ROUNDS=5` repeats them, in rotating order |
 | `make verify` | compares the contents of both databases: 13 checks, from the counts to every rating of 200 movies | |
 | `make data-check` | checks that the CSVs are exactly the project's | |
-| `make schemas` | writes the creation scripts from the code: `sql/schema.sql` (MySQL) and `mongo/collections.js` (MongoDB, runs in `mongosh`) | |
+| `make schemas` | writes the creation scripts from the code: `schemas/sql/schema.sql` (MySQL) and `schemas/mongo/collections.js` (MongoDB, runs in `mongosh`) | |
 
 The ETL itself (`reldoc etl`) also takes `--parallel N` (4 workers if N is omitted).
 
@@ -90,7 +90,7 @@ The ETL itself (`reldoc etl`) also takes `--parallel N` (4 workers if N is omitt
 |---|---|---|
 | `make answers` | runs R1–R10 once in each database and compares the results; fails if any differ | `--optimized`, `--out <file.md>` |
 | `make time` | the time of each query and write, one call at a time | `--optimized`, `--runs N` (even, default 30), `--warmup N` (default 3), `--detailed` (database CPU and rows per call) |
-| `make optimize` | puts the final indexes and improvements in place | `--off` goes back to the baseline |
+| `make optimize` | puts the final indexes and improvements in place | `--off` goes back to the baseline; `--groups 1 2 3 4 5 6` applies other index groups |
 | `make plans` | saves the execution plans of R1–R10 | `--label baseline`, `--optimized` |
 | `make storage` | saves the size of data and indexes | `--label baseline` |
 | `make bench-concurrency` | many clients at once against both databases | `--clients 1 4 16`, `--duration S`, `--blocks N` (even), `--pause S`, `--read-share 0` (writes only), `--optimized` |

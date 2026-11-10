@@ -10,7 +10,7 @@ recipe for its own question, and none runs the ones below it.
 |---|---|---|---|
 | **0. Quick** | Just what the assignment asks | rebuild (with verify), time, optimize, time; 30 runs each, no answers check | ~6 min |
 | **1. Class** | Does it work, and what does each query and write cost? | rebuild, answers, time, optimize, answers, time | minutes |
-| **2. Assignment** | Everything, before and after optimizing | rebuild, 30 loads, verify; storage, plans, answers, time, concurrency; index groups and improvements (also writes only); optimize; the same again; verify | about 1 h |
+| **2. Assignment** | Everything, before and after optimizing | rebuild, 30 loads, verify; storage, plans, answers, time, concurrency; index groups and improvements (also writes only); optimize; the same again; every index group timed at once (`time --label every-group`); verify | about 1.5 h |
 | **3. Fair method** | Are the numbers trustworthy? | level 2's measurements with a preflight check, settling, the database's CPU, more blocks, the lost update, pinned cores | about 3 h |
 | **4. Loading** | Which batch size, and how much does a parallel load gain in each database? | rebuild, preflight, each batch size with one worker, 30 loads each (`bench-batches`), sequential against parallel loads interleaved, 30 blocks (`bench-ingest`), verify | about 4.5 h |
 | **5. Robustness** | Do the conclusions survive other conditions? | another sample seed (7), and each layer of durability on the writes | about 3.5 h |

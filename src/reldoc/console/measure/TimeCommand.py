@@ -33,6 +33,11 @@ class TimeCommand(CommandBase):
             "--optimized", action="store_true", help="use the improvements; run `optimize` first"
         )
         parser.add_argument(
+            "--label",
+            default="",
+            help="names a timing kept out of the before and after tables, e.g. every-group",
+        )
+        parser.add_argument(
             "--detailed",
             action="store_true",
             help="also keep each call, with the database's CPU and the rows returned",
@@ -47,6 +52,7 @@ class TimeCommand(CommandBase):
                 warmup=args.warmup,
                 improvements=self._improvements(args),
                 detailed=args.detailed,
+                label=args.label,
             ).run()
         self._print_table(self._by_operation(outcome.summaries))
         sys.stdout.write(f"median and p95 in ms, n={args.runs}; report at {outcome.report_path}\n")

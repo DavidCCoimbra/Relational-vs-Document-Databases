@@ -55,9 +55,16 @@ class ReportShelf:
         return self.latest("*_etl_*.json", lambda report: bool(report.get("loads")))
 
     @staticmethod
+    def labeled(report: Report) -> bool:
+        """A timing run with a label (`time --label`) is a side measurement, not before or after."""
+        return bool(report.get("parameters", {}).get("label"))
+
+    @staticmethod
     def optimized(report: Report) -> bool:
-        return bool(report.get("parameters", {}).get("improvements"))
+        improved = bool(report.get("parameters", {}).get("improvements"))
+        return improved and not ReportShelf.labeled(report)
 
     @staticmethod
     def baseline(report: Report) -> bool:
-        return not ReportShelf.optimized(report)
+        improved = bool(report.get("parameters", {}).get("improvements"))
+        return not improved and not ReportShelf.labeled(report)

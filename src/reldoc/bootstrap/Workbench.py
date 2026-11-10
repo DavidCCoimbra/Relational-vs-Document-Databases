@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from dataclasses import asdict
 from typing import Any, ClassVar, Self
 
@@ -37,11 +38,11 @@ class Workbench:
             **{kit.target: kit.plans(inputs, improvements) for kit in self.kits},
         }
 
-    def set_optimized(self, *, on: bool) -> None:
+    def set_optimized(self, *, on: bool, groups: Collection[int] = IndexCatalog.KEPT) -> None:
         for kit in self.kits:
             average = kit.stored_average()
             if on:
-                kit.index_manager().set_groups(IndexCatalog.KEPT)
+                kit.index_manager().set_groups(groups)
                 average.apply()
             else:
                 average.remove()

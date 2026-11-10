@@ -101,6 +101,9 @@ level_2() {
   step 34-time-optimized make time ARGS="--optimized $LONG_RUNS"
   step 35-concurrency-optimized make bench-concurrency ARGS="$ASSIGNMENT_CONCURRENCY --optimized"
   step 34-time-optimized-again make time ARGS="--optimized $LONG_RUNS"
+  step 36-optimize-every-group make optimize ARGS="--groups 1 2 3 4 5 6"
+  step 37-time-every-group make time ARGS="--optimized --label every-group $LONG_RUNS"
+  step 38-optimize-kept make optimize
   step 40-verify make verify
 }
 
