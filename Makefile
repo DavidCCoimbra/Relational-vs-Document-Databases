@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary level-0 level-1 level-2 level-3 level-4 level-5 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper bench-ingest settle lost-update preflight cpu-quiet cpu-restore cpu-check
+.PHONY: clean reset-databases help help-all summary status level-0 level-1 level-2 level-3 level-4 level-5 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper bench-ingest settle lost-update preflight cpu-quiet cpu-restore cpu-check
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -46,6 +46,9 @@ level-full: ##! Every level, 1 to 5, one after the other (MAX=2 stops at 2; 3 to
 
 summary: ##! The latest results as tables, also saved as Markdown in data/results
 	$(BENCH) reldoc summary $(ARGS)
+
+status: ##! Progress of the running (or latest) level: steps, elapsed, time left; read-only (SESSION=<name>)
+	@python3 -I scripts/status.py $(if $(SESSION),--session $(SESSION))
 
 ##@ Setup
 

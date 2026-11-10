@@ -32,13 +32,25 @@ fi
 SESSION="data/manifests/$SESSION_NAME"
 [[ "${RUN_DRY:-0}" == 1 ]] || mkdir -p "$SESSION"
 
+# Writes the session's plan.txt: the name of every step the given command would run, in order.
+plan_steps() { # plan_steps COMMAND...
+  [[ "${RUN_DRY:-0}" == 1 ]] && return
+  : >"$SESSION/plan.txt"
+  STEP_PLANNING=1 "$@"
+}
+
 log() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$SESSION/progress.log"; }
 
 # Runs a step once. Run the level again and it continues from the first unfinished step.
-# With RUN_DRY=1 it only prints what it would run.
+# With RUN_DRY=1 it only prints what it would run; with STEP_PLANNING=1 it only adds its name to
+# the session's plan.txt, which `make status` reads to know how many steps there are.
 step() {
-  local name="$1"
+  local name="$1" where
   shift
+  if [[ "${STEP_PLANNING:-0}" == 1 ]]; then
+    echo "$name" >>"$SESSION/plan.txt"
+    return
+  fi
   if [[ "${RUN_DRY:-0}" == 1 ]]; then
     printf '%-34s %s\n' "$name" "$*"
     return
@@ -47,7 +59,9 @@ step() {
     log "skip   $name"
     return
   fi
-  log "start  $name"
+  # Where the level is: [step/total], percent and time left (scripts/status.py); never fatal.
+  where="$(python3 -I scripts/status.py --line --session "$SESSION_NAME" 2>/dev/null || true)"
+  log "start  $name${where:+  $where}"
   if ! "$@" >"$SESSION/$name.log" 2>&1; then
     log "failed $name: see $SESSION/$name.log"
     exit 1

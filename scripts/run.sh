@@ -120,8 +120,13 @@ run_level() {
   esac
 }
 
-run_level
-step 98-summary make summary ARGS="--out $RESULTS.md"
+whole_level() {
+  run_level
+  step 98-summary make summary ARGS="--out $RESULTS.md"
+}
+
+plan_steps whole_level
+whole_level
 if [[ "${RUN_DRY:-0}" != 1 ]]; then
   cat "$RESULTS.md"
   touch "$SESSION/finished"

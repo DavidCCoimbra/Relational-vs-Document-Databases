@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
 from reldoc.benchmark.summary.ReportShelf import ReportShelf
 from reldoc.benchmark.summary.ResultsSummary import ResultsSummary
+from reldoc.benchmark.summary.SessionTimes import SessionTimes
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -160,3 +161,48 @@ def test_a_timing_measured_twice_says_whether_it_repeated(tmp_path: Path) -> Non
     assert "## Repeated timings" in markdown
     assert "1 of 2 medians moved more than 10%" in markdown
     assert "+50.0%" in markdown
+
+
+# --- SessionTimes -----------------------------------------------------------
+
+
+def level_folder(directory: Path, name: str, lines: list[str]) -> Path:
+    folder = directory / name
+    folder.mkdir()
+    (folder / "progress.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return folder
+
+
+def test_each_step_and_the_whole_run_are_timed_across_midnight(tmp_path: Path) -> None:
+    folder = level_folder(
+        tmp_path,
+        "2026_11_10_235800_level-1_abc",
+        [
+            "23:58:00  start  01-rebuild  [1/3] 0%",
+            "00:01:00  done   01-rebuild",
+            "00:01:00  start  02-time",
+            "00:05:30  done   02-time",
+            "00:05:30  start  98-summary",
+        ],
+    )
+
+    times = SessionTimes.read(folder)
+
+    assert times is not None
+    assert times.steps() == [("01-rebuild", 180.0), ("02-time", 270.0)]
+    assert times.total_seconds() == 450.0
+    assert SessionTimes.duration(times.total_seconds()) == "7m 30s"
+
+
+def test_the_summary_opens_with_the_time_of_the_run(tmp_path: Path) -> None:
+    session = "2026_11_10_100000_level-1_abc"
+    level_folder(tmp_path, session, ["10:00:00  start  01-rebuild", "11:02:00  done   01-rebuild"])
+
+    markdown = ResultsSummary(ReportShelf(tmp_path, session)).markdown()
+
+    assert "## Time of the run" in markdown
+    assert "Total: **1h 02m**" in markdown
+
+
+def test_a_folder_without_a_log_has_no_times(tmp_path: Path) -> None:
+    assert SessionTimes.read(tmp_path / "2026_11_10_100000_level-1_abc") is None

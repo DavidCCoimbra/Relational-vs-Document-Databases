@@ -47,6 +47,7 @@ Each level ends with:
 - **`<session>.md`**: the tables, both databases side by side.
   [`ResultsSummary`](../../src/reldoc/benchmark/summary/ResultsSummary.py) writes it from the
   newest report of each kind in the session:
+  - the time of the run: each step and the total, from the level's `progress.log`;
   - load times;
   - equivalence checks;
   - whether the answers are the same;

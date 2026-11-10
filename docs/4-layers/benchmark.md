@@ -91,6 +91,7 @@ at a time. By default it makes 3 warmup runs and 30 measured runs.
   `--session`. Within that, it takes the latest report of each kind, so a summary never mixes
   runs.
 - `ResultsSummary` (`make summary`) writes these sections:
+  - Time of the run (each step and the total, by `SessionTimes` from `progress.log`);
   - Ingestion;
   - Equivalence (verify);
   - Same answers;

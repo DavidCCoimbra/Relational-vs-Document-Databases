@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, ClassVar
 from reldoc.benchmark.summary.MarkdownTable import MarkdownTable
 from reldoc.benchmark.summary.ReportReadings import ReportReadings
 from reldoc.benchmark.summary.ReportShelf import ReportShelf
+from reldoc.benchmark.summary.SessionTimes import SessionTimes
 from reldoc.benchmark.timing.OperationOrder import OperationOrder
 from reldoc.framework.core.config.enums.Target import Target
 
@@ -25,6 +26,7 @@ class ResultsSummary:
 
     def markdown(self) -> str:
         sections = [
+            self._run_time(),
             self._loads(),
             self._verification(),
             self._answers(),
@@ -42,6 +44,19 @@ class ResultsSummary:
         session = f" Session {self._shelf.session}." if self._shelf.session else ""
         stamp = f"Summarised at {datetime.now(UTC):%Y-%m-%d %H:%M} UTC.{session}"
         return f"# Results\n\n{stamp}\n\n{body}\n"
+
+    def _run_time(self) -> str | None:
+        folder = self._shelf.session_folder
+        times = SessionTimes.read(folder) if folder else None
+        if times is None or not times.steps():
+            return None
+        rows = [[step, SessionTimes.duration(seconds)] for step, seconds in times.steps()]
+        table = MarkdownTable.of(["Step", "Time"], rows)
+        total = SessionTimes.duration(times.total_seconds())
+        return (
+            f"## Time of the run\n\nTotal: **{total}**, from the first step to the summary.\n\n"
+            f"{table}"
+        )
 
     def _loads(self) -> str | None:
         etl = self._shelf.latest_etl()

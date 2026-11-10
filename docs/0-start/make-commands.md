@@ -46,6 +46,7 @@ A level runs many commands in order, as one **session**, and leaves the results 
 | `make level-2` | everything the assignment asks: plans, storage, concurrency, the cost of each index group, before and after | ~1 h |
 | `make level-3` … `level-5` | extras on Linux: fair method, loading (sequential against parallel), robustness (another seed, durability) | 35 min to 3.5 h each |
 | `make level-full` | every level, 1 to 5, one after the other; a stop resumes at the level that did not finish; `MAX=2` stops after level 2 | many hours |
+| `make status` | where the running (or latest) level is: a progress bar, the step now, elapsed and time left; read-only, so run it in a second terminal; `SESSION=<name>` picks another session | instant |
 
 | Variable | Effect |
 |---|---|

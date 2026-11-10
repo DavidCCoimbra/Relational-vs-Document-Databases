@@ -18,10 +18,16 @@ MAX="${MAX:-5}"
 SESSION_PREFIX="level-full"
 source scripts/lib/measure.sh
 
-for level in $(seq 1 "$MAX"); do
-  # A stopped level is resumed, never started over: FRESH applies to the campaign, not to it.
-  step "level-$level" env FRESH=0 bash scripts/run.sh "$level"
-done
+every_level() {
+  local level
+  for level in $(seq 1 "$MAX"); do
+    # A stopped level is resumed, never started over: FRESH applies to the campaign, not to it.
+    step "level-$level" env FRESH=0 bash scripts/run.sh "$level"
+  done
+}
+
+plan_steps every_level
+every_level
 [[ "${RUN_DRY:-0}" == 1 ]] && exit 0
 # Only the whole campaign is finished; one that stopped at MAX goes on from there next time.
 if ((MAX == 5)); then

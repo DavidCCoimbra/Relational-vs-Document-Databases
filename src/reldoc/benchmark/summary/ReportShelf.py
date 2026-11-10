@@ -15,6 +15,11 @@ class ReportShelf:
         self._directory = directory
         self.session = session if session is not None else self._newest_session()
 
+    @property
+    def session_folder(self) -> Path | None:
+        """Where the level kept its progress log, when the session came from a level."""
+        return self._directory / self.session if self.session else None
+
     def latest(
         self, pattern: str, accept: Callable[[Report], bool] = lambda _: True
     ) -> Report | None:
