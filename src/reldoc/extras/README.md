@@ -6,8 +6,8 @@ what it extends.
 ```mermaid
 flowchart LR
     IN1(["entry: console/__init__ registers the extra commands<br/>make bench-ingest, bench-thresholds, settle, lost-update, preflight, …"]):::entry
-    IN2(["entry: core commands that pick an extra<br/>bench-concurrency --metrics, doctor --redis"]):::entry
-    IN3(["entry: scripts/extras, levels 3–6<br/>compose profiles: observability, extras"]):::entry
+    IN2(["entry: core commands that pick an extra<br/>bench-concurrency --metrics"]):::entry
+    IN3(["entry: scripts/extras, levels 3–6<br/>compose profile: observability"]):::entry
 
     subgraph x_console["extras/console"]
         commands["data: SampleCheckCommand<br/>measure: BenchIngest, BenchThresholds,<br/>IndexBuilds, LostUpdate, Preflight, Settle"]
@@ -20,8 +20,7 @@ flowchart LR
         xhelpers["measurement/TimedLoad, scheduling, preflight"]
     end
 
-    subgraph x_other["extras/framework, ingestion, tuning"]
-        redis["Redis settings, connection, health check"]
+    subgraph x_other["extras/ingestion, tuning"]
         sample["ingestion/sample/SampleChecker"]
         ibt["tuning/indexes/IndexBuildTimer"]
     end
@@ -31,11 +30,10 @@ flowchart LR
         IM["benchmark IMeasurement"]
         ICE["benchmark IClientExecution"]
         IRO["benchmark IRunObserver"]
-        HC["framework ConnectionBase, HealthCheckBase"]
     end
 
     IN1 --> commands
-    IN2 --> thread & prom & redis
+    IN2 --> thread & prom
     IN3 --> commands
     commands --> xmeasures & sample
     xmeasures --> xhelpers & ibt
@@ -43,7 +41,6 @@ flowchart LR
     xmeasures -.is a.-> IM
     thread -.is a.-> ICE
     prom -.is a.-> IRO
-    redis -.is a.-> HC
 
     xmeasures --> OUT1(["exit: JSON reports<br/>data/manifests"]):::exit
     OUT1 --> OUT2(["exit: batch sizes chosen by the sweep<br/>read by scripts/extras/thresholds_env.py"]):::exit
@@ -57,13 +54,13 @@ flowchart LR
 |---|---|---|
 | [benchmark/](benchmark/) | `reldoc/benchmark` | load timing, batch-size sweeps, index builds, settle, lost update, preflight, threads, Prometheus |
 | [console/](console/) | `reldoc/console` | the extra commands |
-| [framework/](framework/) | `reldoc/framework` | Redis settings, connection and health check |
+| [framework/](framework/) | `reldoc/framework` | a run as a trace through the layers, for Jaeger |
 | [ingestion/](ingestion/) | `reldoc/ingestion` | how much a sample depends on its seed, compared with the full data |
 | [tuning/](tuning/) | `reldoc/tuning` | how long each index takes to build |
 
 **How it connects outside:** it uses the core (`framework`, `bootstrap`, `benchmark`, `tuning`,
 `workload`, the domain ETL) through its contracts. Only `console` imports it: `console/__init__`
-registers the extra commands, and `BenchConcurrencyCommand` and `DoctorCommand` pick up threads,
-Prometheus and Redis. No other core package knows the extras exist.
+registers the extra commands, and `BenchConcurrencyCommand` picks up threads and
+Prometheus. No other core package knows the extras exist.
 
 More: [docs/2-architecture/core-vs-extras.md](../../../docs/2-architecture/core-vs-extras.md).

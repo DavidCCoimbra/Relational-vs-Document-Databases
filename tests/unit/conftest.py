@@ -8,7 +8,7 @@ import pytest
 if TYPE_CHECKING:
     from pathlib import Path
 
-_SETTINGS_PREFIXES = ("RELDOC_", "MYSQL_", "MONGO_", "REDIS_")
+_SETTINGS_PREFIXES = ("RELDOC_", "MYSQL_", "MONGO_")
 
 
 @pytest.fixture(autouse=True)

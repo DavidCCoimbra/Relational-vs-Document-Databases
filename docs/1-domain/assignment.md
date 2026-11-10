@@ -63,7 +63,7 @@ flowchart LR
     R7 --> C7 --> P7
     subgraph extra["Extra: not asked, kept apart"]
         X1["level 2: plans, storage, concurrency,<br/>index and improvement costs"]
-        X2["src/reldoc/extras: thresholds, ingest,<br/>settle, lost update, preflight, monitoring, Redis"]
+        X2["src/reldoc/extras: thresholds, ingest,<br/>settle, lost update, preflight, monitoring"]
     end
     classDef exit fill:#ffe0b2,stroke:#e65100
 ```
@@ -87,8 +87,8 @@ Everything else is extra. Two kinds:
   concurrent clients (`make bench-concurrency`), and the cost of each index group and
   improvement (`make bench-indexes`, `make bench-improvements`).
 - **In [`src/reldoc/extras/`](../../src/reldoc/extras/):** the batch-size sweep, ingestion
-  benchmarks, settling, the lost update, the preflight checks, live monitoring, the sample check
-  and the Redis cache. The core never imports them; see
+  benchmarks, settling, the lost update, the preflight checks, live monitoring, and the sample
+  check. The core never imports them; see
   [core vs extras](../2-architecture/core-vs-extras.md). Levels 3 to 6 run them.
 
 ## The minimum for class

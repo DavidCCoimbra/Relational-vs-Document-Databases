@@ -156,9 +156,6 @@ class SessionReports:
                 archive.write(path, f"session/{path.name}")
         return buffer.getvalue()
 
-    def monitored(self) -> bool:
-        return any(report.get("monitoring") for report in self._by_state("*_time-*.json").values())
-
     def _by_state(self, pattern: str) -> dict[str, Report]:
         found = {
             "before": self._shelf.latest(pattern, lambda r: not ReportShelf.optimized(r)),

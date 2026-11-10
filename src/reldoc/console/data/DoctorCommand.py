@@ -4,9 +4,6 @@ import sys
 from typing import TYPE_CHECKING, override
 
 from reldoc.console.abstracts.CommandBase import CommandBase
-from reldoc.extras.framework.core.config.RedisSettings import RedisSettings
-from reldoc.extras.framework.infrastructure.connections.RedisConnection import RedisConnection
-from reldoc.extras.framework.infrastructure.health.RedisHealthCheck import RedisHealthCheck
 from reldoc.framework.infrastructure.health.HealthCheckRunner import HealthCheckRunner
 
 if TYPE_CHECKING:
@@ -17,18 +14,11 @@ if TYPE_CHECKING:
 
 class DoctorCommand(CommandBase):
     name = "doctor"
-    help = "checks MySQL and MongoDB (replica set); --redis also checks the extra cache"
-
-    @override
-    def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("--redis", action="store_true", help="also check Redis (an extra)")
+    help = "checks MySQL and MongoDB (replica set)"
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         statuses = HealthCheckRunner(settings).run()
-        if args.redis:
-            with RedisConnection(RedisSettings()) as client:
-                statuses.append(RedisHealthCheck(client).run())
         for status in statuses:
             mark = "OK" if status.healthy else "FAIL"
             sys.stdout.write(

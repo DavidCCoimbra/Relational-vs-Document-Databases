@@ -25,7 +25,6 @@ flowchart LR
                 PROM["prometheus"]
                 GRAF["grafana"]
             end
-            REDIS[("redis<br/>profile extras")]
         end
         VOLS[("volumes: mysql_data, mongo_data,<br/>prometheus_data, grafana_data")]
         DATA["./data mounted at /app/data<br/>./src and ./tests mounted too"]
@@ -35,7 +34,6 @@ flowchart LR
     ENV -.-> BENCH & MYSQL & MONGO
     BENCH -->|"mysql:3306"| MYSQL
     BENCH -->|"mongo:27017"| MONGO
-    BENCH -.->|"extras only"| REDIS
     MEXP --> MYSQL
     GEXP --> MONGO
     PROM -->|scrapes| MEXP & GEXP & CADV
@@ -62,7 +60,6 @@ flowchart LR
 | `mongo` | always | the document database, a one-node replica set so transactions work | `127.0.0.1:27017` |
 | `bench` | `tools` | where `reldoc` runs; started and removed for each command | none |
 | `mysqld-exporter`, `mongodb-exporter`, `cadvisor`, `pushgateway`, `prometheus`, `grafana`, `jaeger` | `observability` | live monitoring, never part of an official result. The client pushes its metrics to the Pushgateway, because a `time` ends in seconds, before Prometheus would scrape it. Jaeger keeps each command as a trace through the layers | `9090`, `9091`, `3000`, `16686` |
-| `redis` | `extras` | a planned cache, not part of the comparison | `127.0.0.1:6379` |
 
 Every published port is bound to `127.0.0.1` only, so nothing is reachable from outside the
 machine.
@@ -86,7 +83,6 @@ flowchart LR
   [`scripts/code_version.sh`](../../scripts/code_version.sh)) and the host's user id. Reports
   carry that version, and the files they write belong to you.
 - `make up-obs` starts the observability profile; `make level-1 MONITORING=1` does it for you.
-- `make up-redis` starts the extras profile.
 
 ## Fair resources
 
@@ -101,7 +97,7 @@ The containers can be pinned to separate cores, so the client never competes wit
 |---|---|---|
 | `DB_CORES` → `DB_CPUSET` | `mysql` and `mongo` | P-cores 0, 2, 4, 6 (the first 1, 2 or 4 of them) |
 | `BENCH_CPUSET` | the `bench` client | P-cores 8, 10 |
-| `AUX_CPUSET` | monitoring, Jaeger, the results app, Redis | E-cores 16–31 |
+| `AUX_CPUSET` | monitoring, Jaeger, the results app | E-cores 16–31 |
 
 What measures runs on the fast P-cores, apart from what only watches, on the E-cores. P-cores 12
 to 15 stay unused: they boost to 6.0 GHz, faster than the others, and one side on them would be

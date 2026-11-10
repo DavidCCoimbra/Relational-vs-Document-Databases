@@ -72,7 +72,7 @@ with their diagrams drawn, and "UML" draws each package's classes, read from the
 | `make reset-databases` | deletes MySQL and MongoDB with their data; the monitoring keeps running | the databases |
 | `make reset` | deletes every container and every volume | the databases and the monitoring |
 | `make clean` | deletes the records of every run: manifests, results, code archives, logs | the reports, not the data |
-| `make doctor` | checks both connections from inside the network; `ARGS=--redis` also checks Redis | none |
+| `make doctor` | checks both connections from inside the network | none |
 | `make shell` | opens a shell in the `bench` container | none |
 | `make logs` | follows the containers' logs | none |
 
@@ -119,7 +119,7 @@ only exists after optimizing.
 ## Extras
 
 Beyond the assignment, see [core vs extras](../2-architecture/core-vs-extras.md):
-`up-redis`, `up-obs` / `down-obs` (Prometheus and Grafana), `bench-ingest`, `bench-thresholds`,
+`up-obs` / `down-obs` (Prometheus and Grafana), `bench-ingest`, `bench-thresholds`,
 `bench-index-builds`, `settle`, `lost-update`, `preflight`. Each lists its own flags with
 `make shell` and then `reldoc <command> --help`.
 

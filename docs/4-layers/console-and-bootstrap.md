@@ -33,7 +33,7 @@ Code: [`src/reldoc/console/`](../../src/reldoc/console/),
 
 | Group | Command | What it does |
 |---|---|---|
-| [data](../../src/reldoc/console/data/) | `doctor` | health of MySQL and MongoDB (`--redis` for the extra cache) |
+| [data](../../src/reldoc/console/data/) | `doctor` | health of MySQL and MongoDB |
 | | `etl` | the pipeline; `--stage`, `--rounds`, `--parallel` |
 | | `verify` | the 13 equivalence checks |
 | | `schema-sql` | the MySQL schema as SQL |

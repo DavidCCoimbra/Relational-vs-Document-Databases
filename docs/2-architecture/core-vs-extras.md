@@ -20,8 +20,8 @@ states, storage), because they explain the timings.
 
 Everything the professor does not require: the batch-size sweep, the parallel-ingestion
 benchmark, the index build times, settling after a load, the lost-update demo, the preflight
-checks of the machine, the live Prometheus dashboards, the statistical check of the sample, the
-thread-based clients, and the Redis cache.
+checks of the machine, the live Prometheus dashboards, the statistical check of the sample and
+the thread-based clients.
 
 ## The mirror
 
@@ -38,7 +38,7 @@ the core:
 | Prometheus observer | `extras/benchmark/metrics/` | `benchmark/metrics/` |
 | index build times | `extras/benchmark/indexes/`, `extras/tuning/indexes/` | `tuning/indexes/` |
 | sample check | `extras/ingestion/sample/` | `ingestion/` |
-| Redis settings, connection, health | `extras/framework/...` | `framework/...` |
+| layer tracing for Jaeger | `extras/framework/tracing/` | `framework/...` |
 | their commands | `extras/console/data/`, `extras/console/measure/` | `console/` |
 
 **Why a mirror:** moving an extra into the core (or back) is a move, not a redesign, and the
@@ -52,8 +52,7 @@ reader already knows where to look.
 Only the `console` may reach into `extras/`:
 - it registers the extra commands in `COMMANDS`
   ([`console/__init__.py`](../../src/reldoc/console/__init__.py));
-- `doctor` also checks Redis, and `bench-concurrency` can run its clients as threads and export
-  metrics to Prometheus, using extra classes.
+- `bench-concurrency` can run its clients as threads and export metrics to Prometheus, using extra classes.
 
 Delete `extras/` and those console lines, and the core still builds, tests and runs.
 
@@ -64,7 +63,6 @@ Delete `extras/` and those console lines, and the core still builds, tests and r
   helpers (CPU pinning, chosen batch sizes) in `scripts/extras/lib/`. See
   [run levels](../3-data-flow/run-levels.md).
 - **Compose profiles.** In [`compose.yaml`](../../compose.yaml) only `mysql` and `mongo` start
-  by default. Redis is in the `extras` profile (`make up-redis`); Prometheus, Grafana and the
-  exporters are in `observability` (`make up-obs`, or `MONITORING=1` on a level). The `bench`
+  by default. Prometheus, Grafana and the exporters are in `observability` (`make up-obs`, or `MONITORING=1` on a level). The `bench`
   service, where `reldoc` runs, is in `tools`.
 - **Make.** Extra targets have their own section, *Extras: beyond the assignment*, in `make help`.

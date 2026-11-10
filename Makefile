@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures ui ui-down level-0 level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-redis up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
+.PHONY: clean reset-databases help help-all summary figures ui ui-down level-0 level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper up-obs down-obs bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -69,14 +69,13 @@ env: ##! Create .env from .env.example, with generated secrets (does not replace
 		umask 077; \
 		awk -v mysql="$$(openssl rand -hex 24)" -v mysql_root="$$(openssl rand -hex 24)" \
 			-v mongo="$$(openssl rand -hex 24)" -v mongo_root="$$(openssl rand -hex 24)" \
-			-v replica_key="$$(openssl rand -hex 256)" -v redis="$$(openssl rand -hex 24)" \
+			-v replica_key="$$(openssl rand -hex 256)" \
 			-v exporter="$$(openssl rand -hex 24)" -v grafana="$$(openssl rand -hex 24)" \
 			'/^MYSQL_PASSWORD=$$/ {print $$0 mysql; next} \
 			/^MYSQL_ROOT_PASSWORD=$$/ {print $$0 mysql_root; next} \
 			/^MONGO_PASSWORD=$$/ {print $$0 mongo; next} \
 			/^MONGO_ROOT_PASSWORD=$$/ {print $$0 mongo_root; next} \
 			/^MONGO_REPLICA_KEY=$$/ {print $$0 replica_key; next} \
-			/^REDIS_PASSWORD=$$/ {print $$0 redis; next} \
 			/^EXPORTER_PASSWORD=$$/ {print $$0 exporter; next} \
 			/^GRAFANA_PASSWORD=$$/ {print $$0 grafana; next} \
 			{print}' .env.example > .env; \
@@ -102,10 +101,10 @@ up: ##! Start MySQL and MongoDB and wait for the healthchecks
 	$(COMPOSE) up --detach --wait mysql mongo
 
 down: ##! Stop the stack, keep the volumes
-	$(COMPOSE) --profile observability --profile extras --profile ui down
+	$(COMPOSE) --profile observability --profile ui down
 
 reset: ##! Delete the stack and the volumes
-	$(COMPOSE) --profile observability --profile extras --profile ui down --volumes --remove-orphans
+	$(COMPOSE) --profile observability --profile ui down --volumes --remove-orphans
 
 clean: ##! Delete every run's records (manifests, results, code archives, logs); keeps the data
 	rm -rf data/manifests/* data/results/* data/code/* logs/*
@@ -117,7 +116,7 @@ reset-databases: ## Delete only MySQL and MongoDB with their data; the monitorin
 build: ##! Build the client image (bench)
 	$(COMPOSE) build bench
 
-doctor: ## Check the connection to MySQL and MongoDB from the compose network (ARGS=--redis adds the extra cache)
+doctor: ## Check the connection to MySQL and MongoDB from the compose network
 	$(BENCH) reldoc doctor $(ARGS)
 
 shell: ## Open a shell in the bench container
@@ -204,9 +203,6 @@ paper: ## Compiles the report to report/report.pdf
 	docker run --rm --volume "$(CURDIR)/report:/report" --workdir /report $(LATEX_IMAGE) latexmk -pdf -interaction=nonstopmode report.tex
 
 ##@ Extras: beyond the assignment
-
-up-redis: ## Start the Redis cache, planned and never part of the comparison
-	$(COMPOSE) up --detach --wait redis
 
 up-obs: ## Start Prometheus and Grafana (http://localhost:3000)
 	$(COMPOSE) --profile observability up --detach
