@@ -13,14 +13,13 @@ What the assignment and the professor require (see [assignment](../1-domain/assi
 - a `Point` type with a spatial index, and one large aggregation with three joins (R9);
 - indexes adapted to each database; the comparison before and after.
 
-The core also keeps a few measurements the report uses (concurrency, index and improvement
-states, storage), because they explain the timings.
+The core also holds the rest of the written assignment (Goals 2 to 4): ingestion times, query
+plans, storage, concurrency and the cost of each index group on writes. Levels 0 to 2 run it.
 
 ## What is extra
 
-Everything the professor does not require: the batch-size sweep, the parallel-ingestion
-benchmark, the index build times, settling after a load, the lost-update demo and the preflight
-checks of the machine.
+Everything beyond the written assignment, run by levels 3 to 5: the parallel-ingestion
+benchmark, settling after a load, the lost-update demo and the preflight checks of the machine.
 
 ## The mirror
 
@@ -29,12 +28,10 @@ the core:
 
 | Extra | Path | Core counterpart |
 |---|---|---|
-| batch-size sweep | `extras/benchmark/thresholds/` | `benchmark/` |
 | ingestion benchmark and its schedule | `extras/benchmark/ingestion/`, `extras/benchmark/scheduling/` | `benchmark/scheduling/` |
 | one timed load | `extras/benchmark/measurement/` | `benchmark/measurement/` |
 | settle, lost update | `extras/benchmark/concurrency/` | `benchmark/concurrency/` |
 | preflight checks | `extras/benchmark/preflight/` | `benchmark/` |
-| index build times | `extras/benchmark/indexes/`, `extras/tuning/indexes/` | `tuning/indexes/` |
 | their commands | `extras/console/measure/` | `console/` |
 
 **Why a mirror:** moving an extra into the core (or back) is a move, not a redesign, and the
@@ -53,8 +50,8 @@ Delete `extras/` and those console lines, and the core still builds, tests and r
 ## How extras plug in outside Python
 
 - **Scripts.** [`scripts/run.sh`](../../scripts/run.sh) runs levels 1 and 2 (core). Levels 3 to
-  6 come from [`scripts/extras/levels.sh`](../../scripts/extras/levels.sh), with the Linux-only
-  helpers (CPU pinning, chosen batch sizes) in `scripts/extras/lib/`. See
+  5 come from [`scripts/extras/levels.sh`](../../scripts/extras/levels.sh), with the Linux-only
+  helpers (Docker checks, CPU pinning) in `scripts/extras/lib/`. See
   [run levels](../3-data-flow/run-levels.md).
 - **Compose profiles.** In [`compose.yaml`](../../compose.yaml) only `mysql` and `mongo` start
   by default. The `bench` service, where `reldoc` runs, is in `tools`.

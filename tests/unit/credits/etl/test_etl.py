@@ -83,10 +83,14 @@ def test_parse_movie_adds_the_movie_id_to_each_person() -> None:
     assert movie_crew[0]["job"] == "Director"
 
 
-def test_in_parallel_the_result_is_the_same_and_in_the_same_order() -> None:
+def test_in_parallel_the_result_is_the_same_and_in_the_same_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     sequential = CreditsParser.parse_all(rows(), workers=1)
+    monkeypatch.setattr(CreditsParser, "PARALLEL_CUTOFF_MOVIES", 0)
+    monkeypatch.setattr(CreditsParser, "CHUNK", 1)
 
-    parallel = CreditsParser.parse_all(rows(), workers=2, cutoff=0, chunk=1)
+    parallel = CreditsParser.parse_all(rows(), workers=2)
 
     assert parallel == sequential
 

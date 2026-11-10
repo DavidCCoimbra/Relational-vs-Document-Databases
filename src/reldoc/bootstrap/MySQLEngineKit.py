@@ -8,7 +8,6 @@ from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.etl.contracts.ILoader import ILoader
 from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLConnection
 from reldoc.framework.infrastructure.servers.MySQLServerState import MySQLServerState
-from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.ingestion.mysql.MySQLLoader import MySQLLoader
 from reldoc.tuning.average.contracts.IStoredAverage import IStoredAverage
 from reldoc.tuning.average.MySQLStoredAverage import MySQLStoredAverage
@@ -57,8 +56,8 @@ class MySQLEngineKit(EngineKitBase):
         return MySQLStoredAverage(self.engine)
 
     @override
-    def loader(self, *, batch_size: int, workers: int, bulk: BulkLoad = BulkLoad.NONE) -> ILoader:
-        return MySQLLoader(self.engine, batch_size=batch_size, workers=workers, bulk=bulk)
+    def loader(self, *, batch_size: int, workers: int) -> ILoader:
+        return MySQLLoader(self.engine, batch_size=batch_size, workers=workers)
 
     @override
     def plans(self, inputs: PlanInputsDto, improvements: StoreImprovementsDto | None) -> Plans:

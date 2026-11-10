@@ -86,4 +86,4 @@ class IngestionMeasurement(IMeasurement[IngestionOutcomeDto]):
     def _loader(self, target: IngestionTargetDto, workers: int) -> ILoader:
         size = self._batch_size(target, workers)
         kit = self._workbench.kit(target.target)
-        return kit.loader(batch_size=size, workers=workers, bulk=target.bulk)
+        return kit.loader(batch_size=size, workers=workers)

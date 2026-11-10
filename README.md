@@ -46,7 +46,7 @@ Docker Desktop.
 
 ## How to run
 
-Six levels, from what the class needs to the research campaign. Each runs on its own, and every
+Five levels, from what the class needs to the research campaign. Each runs on its own, and every
 run is a new session kept as history. A run that stopped halfway is continued by the next one,
 from the step where it stopped; `FRESH=1` starts over instead. Every report lands in
 `data/manifests/`, and each level keeps its progress and the log of every step in its session
@@ -57,9 +57,8 @@ folder there.
 | 1. Class | `make level-1` | Does it work, and what does each query and write cost, before and after optimizing? | minutes | any |
 | 2. Assignment | `make level-2` | Everything the assignment asks: plans, storage, concurrency and the cost of indexes on writes, before and after | about 1 h | any |
 | 3. Fair method | `make level-3` | Are the numbers trustworthy? Level 2 with a quiet machine, settled loads, more blocks, the database's CPU | about 3 h | Linux |
-| 4. Each engine at its best | `make level-4` | Did each database get a fair configuration? Batch sizes, parallel and bulk loads, index builds | about 2 h | Linux |
-| 5. Robustness | `make level-5` | Do the conclusions hold with another sample, a cold cache, less durability, other cores, another network? | about 4 h | Linux |
-| 6. Scale | `make level-6` | Do they hold at 1M, 10M and the full dataset? | many hours | Linux |
+| 4. Loading | `make level-4` | How much does a parallel load gain in each database? Sequential against parallel loads, interleaved | about 35 min | Linux |
+| 5. Robustness | `make level-5` | Do the conclusions hold with another sample, and with each layer of durability? | about 3.5 h | Linux |
 
 `RUN_DRY=1 scripts/run.sh N` lists a level's steps without running them.
 

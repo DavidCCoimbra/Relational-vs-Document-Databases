@@ -1,12 +1,13 @@
-# Level 4: each engine at its best
+# Level 4: loading
 
 Session `2026_11_06_002631_level-4_0a66a68886fc` (Linux campaign, [machine](README.md#the-machine)).
-Did each database get a fair setup for loading? `verify` 13 of 13 after every load.
+How much does a parallel load gain in each database? `verify` 13 of 13 after every load.
 
-## Batch sizes (the sweep)
+## Batch sizes
 
-The sweep chose **10,000 rows per batch for MySQL and 25,000 for MongoDB**; the levels after it
-load with those (`use_thresholds`).
+A batch-size sweep in this campaign chose **10,000 rows per batch for MySQL and 25,000 for
+MongoDB** for a sequential load. These are now the fixed defaults in `AppSettings`, and the sweep is
+no longer in the code.
 
 ## Parallel loads (median of 6 runs, 18 for one worker)
 
@@ -20,29 +21,12 @@ load with those (`use_thresholds`).
 Both stop gaining after 4 workers: the databases have 2 CPUs, so more writers only queue. MongoDB
 stays about 5× faster at every worker count.
 
-## Bulk-load options for MySQL (one worker)
+## Bulk loads and index builds
 
-| Variant | Median |
-|---|---|
-| Normal | 19.7 s |
-| Foreign-key and unique checks off during the load | 18.4 s (−6%) |
-| Foreign keys added after the load | 23.7 s (+20%) |
+The campaign also tried MySQL bulk-load options. Turning foreign-key and unique checks off saved 6%,
+and adding the foreign keys after the load cost 20% more. So the gap to MongoDB is not the checks: it
+is the row-by-row inserts into 13 tables, against whole documents into 5 collections. That
+experiment is no longer in the code.
 
-Turning the checks off saves little, and adding the foreign keys afterwards costs more than it
-saves, because MySQL then rebuilds and checks every key at once. The gap to MongoDB is not the
-checks: it is the row-by-row inserts into 13 tables with their indexes, against whole documents
-into 5 collections.
-
-## Index build times (seconds, from nothing)
-
-| Group | MySQL | MongoDB |
-|---|---|---|
-| 1 FK parity | 0 (MySQL has them already) | 1.05 |
-| 2 genre and year | 0.04 | 0.14 |
-| 3 user history | 0.15 | 0.22 |
-| 4 ratings per year | 0.17 | 0.21 |
-| 5 near a point | 0.20 | 0.33 |
-| 6 movie page | 1.22 | 0 (MySQL only) |
-
-At 100k every group builds in about a second or less: index cost here is about space and writes,
-not build time.
+It also timed each index group built from nothing. At 100k every group built in about a second or
+less, so the cost of an index here is space and writes, not build time.

@@ -49,7 +49,7 @@ orange); every flow diagram in these pages uses the same convention. A time only
 | [3-data-flow](3-data-flow/) | the path from the raw files to the results | [pipeline](3-data-flow/pipeline.md), [run levels](3-data-flow/run-levels.md), [reports](3-data-flow/reports.md) |
 | [4-layers](4-layers/) | one package at a time, in the same order as `src/reldoc/` | [framework](4-layers/framework.md), [catalog, credits, ratings](4-layers/catalog-credits-ratings.md), [ingestion](4-layers/ingestion.md), [workload](4-layers/workload.md), [tuning](4-layers/tuning.md), [benchmark](4-layers/benchmark.md), [console and bootstrap](4-layers/console-and-bootstrap.md) |
 | [5-databases](5-databases/) | the comparison itself: models, queries, indexes | [data model](5-databases/data-model.md), [queries](5-databases/queries.md), [indexes](5-databases/indexes.md), [spatial](5-databases/spatial.md), [consistency](5-databases/consistency.md) |
-| [6-results](6-results/) | what the numbers say: the Linux campaign, levels 1 to 5 | [overview](6-results/README.md), [level 1](6-results/level-1.md), [level 2](6-results/level-2.md), [level 3](6-results/level-3.md), [level 4](6-results/level-4.md), [level 5](6-results/level-5.md), [first Mac run](6-results/mac-first-run.md) |
+| [6-results](6-results/) | what the numbers say: the Linux campaign, levels 1 to 5 | [overview](6-results/README.md), [level 1](6-results/level-1.md), [level 2](6-results/level-2.md), [level 3](6-results/level-3.md), [level 4](6-results/level-4.md), [level 5](6-results/level-5.md) |
 | [7-defence](7-defence/) | where to look when something breaks | [playbook](7-defence/playbook.md) |
 
 ## Short paths

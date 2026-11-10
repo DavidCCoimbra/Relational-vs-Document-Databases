@@ -5,7 +5,6 @@ from typing import Any, ClassVar
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.etl.contracts.ILoader import ILoader
-from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.tuning.average.contracts.IStoredAverage import IStoredAverage
 from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
 from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
@@ -46,9 +45,7 @@ class EngineKitBase(ABC):
     def stored_average(self) -> IStoredAverage: ...
 
     @abstractmethod
-    def loader(
-        self, *, batch_size: int, workers: int, bulk: BulkLoad = BulkLoad.NONE
-    ) -> ILoader: ...
+    def loader(self, *, batch_size: int, workers: int) -> ILoader: ...
 
     @abstractmethod
     def plans(self, inputs: PlanInputsDto, improvements: StoreImprovementsDto | None) -> Plans: ...

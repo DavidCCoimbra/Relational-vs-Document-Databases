@@ -12,7 +12,6 @@ from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedu
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.errors.PipelineError import PipelineError
 from reldoc.framework.etl.contracts.ILoader import ILoader
-from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -26,15 +25,6 @@ def test_a_database_is_named_after_its_target() -> None:
     assert [target.name for target in IngestionTargetDto.databases()] == [
         t.value for t in Target.all()
     ]
-
-
-def test_the_bulk_experiment_is_mysql_with_every_shortcut() -> None:
-    names = [target.name for target in IngestionTargetDto.bulk_experiment()]
-    assert names[0] == Target.MYSQL.value
-    assert names[1:] == [f"{Target.MYSQL}-{bulk}" for bulk in BulkLoad if bulk is not BulkLoad.NONE]
-
-
-# --- IngestionSummarizer ----------------------------------------------------
 
 
 def sample(

@@ -3,18 +3,7 @@ from __future__ import annotations
 from collections import Counter
 
 from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
-from reldoc.extras.benchmark.scheduling.BatchSchedule import BatchSchedule
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
-
-# --- BatchSchedule -------------------------------------------------------------
-
-
-def test_every_combination_appears_once_per_round() -> None:
-    runs = BatchSchedule.build([100, 200], [1, 4], rounds=3, seed=1)
-    for round_index in range(3):
-        in_round = {(size, workers) for r, size, workers in runs if r == round_index}
-        assert in_round == {(100, 1), (100, 4), (200, 1), (200, 4)}
-
 
 # --- IngestionSchedule ---------------------------------------------------------
 

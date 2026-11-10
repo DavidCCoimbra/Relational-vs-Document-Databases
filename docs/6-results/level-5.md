@@ -19,15 +19,10 @@ A different 100k ratings, so different users, movies and inputs:
 The times change with the sample; **the winner of every read and write does not** (MySQL for R4,
 R5, R7–R9; MongoDB for R1–R3, R6, R10 and the writes).
 
-## Drift and cold cache (ops/s, 8 clients)
+## Cold cache
 
-| | MySQL | MongoDB |
-|---|---|---|
-| 8 samples after a load | 1269–1274 | 112–117 |
-| 3 samples after a restart | 1241–1243 | 120–121 |
-
-No drift over time, and a cold start costs MySQL about 2.5%: at 100k the data is back in memory
-within the first seconds.
+A cold start after a restart cost MySQL about 2.5%, and nothing drifted over time: at 100k all the
+data fits in the 1 GB cache. That is why the method measures warm.
 
 ## Durability (writes only, ops/s)
 
@@ -41,17 +36,5 @@ within the first seconds.
 two are close at 8 clients; with it relaxed both are about 3× faster. The project's default is
 full durability on both sides.
 
-## Cores (ops/s, optimized, best client count)
-
-| Database CPUs | MySQL | MongoDB |
-|---|---|---|
-| 1 | 1597 | 1836 |
-| 2 | 2735 | 3628 |
-| 4 | 3191 | 5698 |
-
-MongoDB scales further with cores: from 2 to 4 it gains 57%, MySQL 17%.
-
-## Network (ops/s, 8 clients)
-
-Docker's bridge network and the host network give the same numbers within 2% (MySQL about 1460,
-MongoDB 905–939): the network is not a factor on one machine.
+The campaign also measured the databases on 1, 2 and 4 cores and on the bridge against the host
+network; those runs are no longer part of level 5.

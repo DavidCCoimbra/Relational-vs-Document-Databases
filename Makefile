@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: clean reset-databases help help-all summary figures level-0 level-1 level-2 level-3 level-4 level-5 level-6 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper bench-ingest bench-thresholds bench-index-builds settle lost-update preflight cpu-quiet cpu-restore cpu-check
+.PHONY: clean reset-databases help help-all summary figures level-0 level-1 level-2 level-3 level-4 level-5 level-full env install up down reset build doctor shell logs data data-check rebuild transform load verify sql bench-indexes bench-improvements bench-concurrency time answers storage plans optimize rebuild-optimized format check coverage test-integration paper bench-ingest settle lost-update preflight cpu-quiet cpu-restore cpu-check
 
 # The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
@@ -35,16 +35,13 @@ level-2: ##! Assignment, ~1 h: plans, storage, concurrency, write cost, before a
 level-3: ##! Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update
 	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 3
 
-level-4: ##! Each engine at its best, Linux: batch sizes, parallel and bulk loads, index builds
+level-4: ##! Loading, Linux: sequential against parallel loads, interleaved
 	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 4
 
-level-5: ##! Robustness, Linux: another sample seed, drift and cold cache, durability, cores, network
+level-5: ##! Robustness, Linux: another sample seed, and each layer of durability
 	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 5
 
-level-6: ##! Scale, Linux: the fair method at 1M, 10M and full
-	FRESH=$(FRESH) RUNS=$(RUNS) bash scripts/run.sh 6
-
-level-full: ##! Every level, 1 to 6, one after the other (MAX=5 stops at 5; 3 to 6 need Linux); resumes
+level-full: ##! Every level, 1 to 5, one after the other (MAX=2 stops at 2; 3 to 5 need Linux); resumes
 	FRESH=$(FRESH) MAX=$(MAX) RUNS=$(RUNS) bash scripts/run_full.sh
 
 summary: ##! The latest results as tables, also saved as Markdown in data/results
@@ -196,12 +193,6 @@ paper: ## Compiles the report to report/report.pdf
 
 bench-ingest: ## Measure ingestion, with sequential and parallel interleaved and a warmup
 	$(BENCH) reldoc bench-ingest $(ARGS)
-
-bench-thresholds: ## Sweep cutoff, grain and batch size, and report the ones with the lowest median
-	$(BENCH) reldoc bench-thresholds $(ARGS)
-
-bench-index-builds: ## How long each index group takes to build, from nothing
-	$(BENCH) reldoc bench-index-builds $(ARGS)
 
 settle: ## Runs the mixed workload on both databases after a load, not counted
 	$(COMPOSE) run --rm --use-aliases bench reldoc settle $(ARGS)

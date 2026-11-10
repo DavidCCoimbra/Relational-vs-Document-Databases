@@ -9,8 +9,8 @@ numbers to quote; each level has its own page below.
 | 1 | `2026_11_05_150749_level-1_0a66a68886fc` | what each query and write costs, before and after | [level 1](level-1.md) |
 | 2 | `2026_11_05_151850_level-2_0a66a68886fc` | the assignment: 100 runs, loads, storage, concurrency, index groups | [level 2](level-2.md) |
 | 3 | `2026_11_05_174910_level-3_0a66a68886fc` | the same with method: quiet machine, settling, database CPU | [level 3](level-3.md) |
-| 4 | `2026_11_06_002631_level-4_0a66a68886fc` | each engine at its best: batch sizes, parallel and bulk loads, index builds | [level 4](level-4.md) |
-| 5 | `2026_11_06_020408_level-5_0a66a68886fc` | robustness: another sample, drift, durability, cores, network | [level 5](level-5.md) |
+| 4 | `2026_11_06_002631_level-4_0a66a68886fc` | loading: sequential against parallel loads | [level 4](level-4.md) |
+| 5 | `2026_11_06_020408_level-5_0a66a68886fc` | robustness: another sample, each layer of durability | [level 5](level-5.md) |
 
 The full tables are in `data/results/<session>.md` (and `-figures/`, `-answers*.md`).
 
@@ -20,13 +20,13 @@ The full tables are in `data/results/<session>.md` (and `-figures/`, `-answers*.
 |---|---|
 | CPU | Intel i9-14900KF, SMT off, turbo off, governor `performance` (`make cpu-quiet`) |
 | Databases | MySQL 8.4.13 and MongoDB 8.2, each limited to 2 CPUs, pinned to P-cores 0 and 2 |
-| Client | pinned to P-cores 8 and 10; monitoring off |
+| Client | pinned to P-cores 8 and 10 |
 | Data | 100k ratings, sample seed 42 (seed 7 in level 5's first part) |
 | MySQL | binlog on, `innodb_flush_log_at_trx_commit=1`, 1 GB buffer pool, statistics sampled over 1000 pages |
 | MongoDB | `w: majority`, journal on, one-node replica set |
 
-Turbo off makes every time about twice what a laptop gives (see the [Mac run](mac-first-run.md));
-compare machines by ratios, never milliseconds.
+Turbo off makes every time about twice what a laptop gives; compare machines by ratios, never
+milliseconds.
 
 ## Can the numbers be trusted?
 
@@ -54,4 +54,4 @@ compare machines by ratios, never milliseconds.
 5. **Durability is the biggest single lever on writes:** MySQL's binlog alone cuts write throughput
    to a third ([level 5](level-5.md)).
 6. **Under load MongoDB scales further with cores**: 5.7k against 3.2k operations per second at
-   4 cores and 16 clients.
+   4 cores and 16 clients (a cores sweep of this campaign, no longer part of level 5).

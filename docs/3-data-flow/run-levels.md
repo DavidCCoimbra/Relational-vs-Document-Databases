@@ -4,7 +4,7 @@ Six levels, each answering a bigger question. **They are independent:** each is 
 recipe for its own question, and none runs the ones below it.
 
 - Levels 1 and 2 are the core, and run on any machine.
-- Levels 3 to 6 are extras, meant for a Linux machine with the native Docker engine.
+- Levels 3 to 5 are extras, meant for a Linux machine with the native Docker engine.
 
 | Level | Question | Steps (in short) | Time |
 |---|---|---|---|
@@ -12,12 +12,11 @@ recipe for its own question, and none runs the ones below it.
 | **1. Class** | Does it work, and what does each query and write cost? | rebuild, answers, time, optimize, answers, time | minutes |
 | **2. Assignment** | Everything, before and after optimizing | rebuild, 5 loads, verify; storage, plans, answers, time, concurrency; index groups and improvements (also writes only); optimize; the same again; verify | about 1 h |
 | **3. Fair method** | Are the numbers trustworthy? | level 2's measurements with a preflight check, settling, the database's CPU, more blocks, the lost update, pinned cores | about 3 h |
-| **4. Each engine at its best** | Did each database get a fair setup? | the batch-size sweep, ingestion benchmarks, bulk loads, index build times | about 2 h |
-| **5. Robustness** | Do the conclusions survive other conditions? | another sample seed, drift and a cold cache, durability settings, 1/2/4 cores, bridge vs host network | about 4 h |
-| **6. Scale** | Do they hold as the data grows? | level 3 at 1M, 10M and full, each with its own batch-size sweep | many hours |
+| **4. Loading** | How much does a parallel load gain in each database? | rebuild, preflight, sequential against parallel loads interleaved (`bench-ingest`), verify | about 35 min |
+| **5. Robustness** | Do the conclusions survive other conditions? | another sample seed (7), and each layer of durability on the writes | about 3.5 h |
 
 The exact steps are in [`scripts/run.sh`](../../scripts/run.sh) (levels 1–2) and
-[`scripts/extras/levels.sh`](../../scripts/extras/levels.sh) (levels 3–6). To list a level's steps
+[`scripts/extras/levels.sh`](../../scripts/extras/levels.sh) (levels 3–5). To list a level's steps
 without running them:
 
 ```sh
@@ -54,23 +53,22 @@ mark exists is skipped.
 
 ## All of them: `make level-full`
 
-`make level-full` runs levels 1 to 6 in order, each with its own session and results. The
+`make level-full` runs levels 1 to 5 in order, each with its own session and results. The
 campaign is a session too (`level-full`, in `scripts/run_full.sh`): run it again after a stop and
-it skips the levels that finished and resumes the one that did not, from its own step. `MAX=5`
-stops after level 5 without closing the campaign, so a later `make level-full` goes on with
-level 6. Levels 3 to 6 need the Linux machine, so on a Mac it stops after level 2.
+it skips the levels that finished and resumes the one that did not, from its own step. `MAX=2`
+stops after level 2 without closing the campaign, so a later `make level-full` goes on with
+level 3. Levels 3 to 5 need the Linux machine, so on a Mac it stops after level 2.
 
 Every level that times the queries times them twice in the same session, apart (level 0 does not),
 and the summary's "Repeated timings" section compares the two medians and marks any that moved more
-than 10%. From level 2 up each timing takes 100 measured runs instead of 30 (30 at 10M and full rows
-in level 6, where the baseline R10 alone would take hours).
+than 10%. From level 2 up each timing takes 100 measured runs instead of 30.
 
 Every level checks the answers: levels 1 and 2 run `answers` before and after optimizing, and the
-fair method of levels 3 and 6 does too, once per data level in level 6.
+fair method of level 3 does too.
 
-## Levels 3–6 on Linux
+## Levels 3–5 on Linux
 
 They check that Docker runs on the native engine with Docker Desktop closed
 ([`scripts/extras/lib/linux.sh`](../../scripts/extras/lib/linux.sh)). They pin the databases to
-chosen cores, refuse cores the client also uses, and take the batch sizes from the latest sweep
-of the same data level.
+chosen cores and refuse cores the client also uses. Every load uses the fixed batch sizes in
+`AppSettings`, which a batch-size sweep in the Linux campaign chose.

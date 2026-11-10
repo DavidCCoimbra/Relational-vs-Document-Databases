@@ -90,15 +90,13 @@ the databases actually ran. Levels 1 and 2 pin nothing: they run on any machine.
 
 | | Mac, Docker Desktop | Linux, native engine |
 |---|---|---|
-| Levels | 1 and 2 | 1 to 6 |
+| Levels | 0 to 2 | 0 to 5 |
 | Databases | inside Docker Desktop's VM, sharing its CPUs with everything else | containers directly on the kernel, pinned to cores |
 | Use | class, development, trends | the official measurements |
 
 The Makefile sets `DOCKER_CONTEXT=default`, so commands use the native engine even if Docker
-Desktop made itself the default. Levels 3 to 6 call `docker_check`, which stops if the context
-is not `default` or Docker Desktop is running. Level 5 also compares Docker's bridge network
-with host networking, using
-[`docker/extras/compose.host-network.yaml`](../../docker/extras/compose.host-network.yaml).
+Desktop made itself the default. Levels 3 to 5 call `docker_check`, which stops if the context
+is not `default` or Docker Desktop is running.
 
 ## Secrets
 

@@ -36,8 +36,6 @@ from reldoc.console.tuning.IndexesCommand import IndexesCommand
 from reldoc.console.tuning.OptimizeCommand import OptimizeCommand
 from reldoc.console.tuning.PlansCommand import PlansCommand
 from reldoc.extras.console.measure.BenchIngestCommand import BenchIngestCommand
-from reldoc.extras.console.measure.BenchThresholdsCommand import BenchThresholdsCommand
-from reldoc.extras.console.measure.IndexBuildsCommand import IndexBuildsCommand
 from reldoc.extras.console.measure.LostUpdateCommand import LostUpdateCommand
 from reldoc.extras.console.measure.PreflightCommand import PreflightCommand
 from reldoc.extras.console.measure.SettleCommand import SettleCommand
@@ -58,7 +56,6 @@ COMMANDS: tuple[CommandBase, ...] = (
     StorageCommand(),
     PreflightCommand(),
     BenchIngestCommand(),
-    BenchThresholdsCommand(),
     SettleCommand(),
     TimeCommand(),
     AnswersCommand(),
@@ -66,7 +63,6 @@ COMMANDS: tuple[CommandBase, ...] = (
     FiguresCommand(),
     BenchConcurrencyCommand(),
     BenchIndexesCommand(),
-    IndexBuildsCommand(),
     BenchImprovementsCommand(),
     LostUpdateCommand(),
 )

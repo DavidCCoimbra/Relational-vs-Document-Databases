@@ -11,7 +11,6 @@ from reldoc.bootstrap.MySQLEngineKit import MySQLEngineKit
 from reldoc.bootstrap.Workbench import Workbench
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
-from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.workload.mongo.MongoMovieStore import MongoMovieStore
 from reldoc.workload.mysql.MySQLMovieStore import MySQLMovieStore
 
@@ -26,13 +25,6 @@ def test_there_is_one_kit_per_target_in_target_order() -> None:
 def test_an_unknown_target_is_refused() -> None:
     with pytest.raises(ValueError, match="unknown target"):
         Workbench(Settings.load()).kit("oracle")  # type: ignore[arg-type]
-
-
-def test_mongodb_refuses_a_bulk_load_variant() -> None:
-    kit = Workbench(Settings.load()).kit(Target.MONGO)
-
-    with pytest.raises(ValueError, match="no bulk-load variant"):
-        kit.loader(batch_size=10, workers=1, bulk=BulkLoad.CHECKS_OFF)
 
 
 def test_the_pool_is_never_smaller_than_asked() -> None:

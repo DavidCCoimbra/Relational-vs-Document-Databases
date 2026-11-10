@@ -3,12 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
-import pytest
-from sqlalchemy.dialects import mysql
-from sqlalchemy.schema import CreateTable
-
 from reldoc.framework.core.config.enums.Target import Target
-from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.ingestion.mysql.MySQLLoader import MySQLLoader
 from reldoc.ingestion.mysql.MySQLLoadPlan import MySQLLoadPlan
 from reldoc.ingestion.mysql.MySQLSchema import MySQLSchema
@@ -46,21 +41,6 @@ def test_the_sql_script_creates_every_table() -> None:
     assert script.count("CREATE TABLE") == len(TABLES)
 
 
-def test_one_foreign_key_statement_per_table_that_has_keys() -> None:
-    statements = MySQLSchema.foreign_key_statements(mysql.dialect())
-    [ratings] = [s for s in statements if s.startswith("ALTER TABLE ratings ")]
-
-    assert len(statements) == len({s.split()[2] for s in statements})
-    assert ratings.count("ADD FOREIGN KEY") == 2
-
-
-def test_building_the_statements_keeps_the_keys_in_the_metadata() -> None:
-    MySQLSchema.foreign_key_statements(mysql.dialect())
-
-    created = str(CreateTable(MySQLSchema.table("ratings")).compile(dialect=mysql.dialect()))
-    assert "FOREIGN KEY" in created
-
-
 # --- MySQLLoadPlan ----------------------------------------------------------
 
 
@@ -88,9 +68,9 @@ def test_the_plan_covers_every_table(clean_tables: dict[str, pd.DataFrame]) -> N
 # --- MySQLLoader ------------------------------------------------------------
 
 
-def loader(bulk: BulkLoad) -> tuple[MySQLLoader, MagicMock]:
+def loader() -> tuple[MySQLLoader, MagicMock]:
     engine = MagicMock()
-    return MySQLLoader(engine, batch_size=10, workers=1, bulk=bulk), engine
+    return MySQLLoader(engine, batch_size=10, workers=1), engine
 
 
 def executed(engine: MagicMock) -> list[object]:
@@ -99,35 +79,19 @@ def executed(engine: MagicMock) -> list[object]:
 
 
 def test_the_target_is_mysql() -> None:
-    assert loader(BulkLoad.NONE)[0].target is Target.MYSQL
+    assert loader()[0].target is Target.MYSQL
 
 
 def test_the_main_load_writes_with_every_check_on() -> None:
-    mysql_loader, engine = loader(BulkLoad.NONE)
+    mysql_loader, engine = loader()
 
     mysql_loader._write("users", [{"user_id": 1}])
 
-    statements = executed(engine)
-    assert len(statements) == 1
-    assert MySQLLoader.CHECKS_OFF not in statements
-
-
-@pytest.mark.parametrize("bulk", [BulkLoad.CHECKS_OFF, BulkLoad.CONSTRAINTS_AFTER])
-def test_bulk_modes_turn_the_checks_off_and_always_back_on(bulk: BulkLoad) -> None:
-    mysql_loader, engine = loader(bulk)
-    connection = engine.begin.return_value.__enter__.return_value
-    connection.execute.side_effect = [None, RuntimeError("insert failed"), None]
-
-    with pytest.raises(RuntimeError):
-        mysql_loader._write("users", [{"user_id": 1}])
-
-    statements = executed(engine)
-    assert statements[0] is MySQLLoader.CHECKS_OFF
-    assert statements[-1] is MySQLLoader.CHECKS_ON
+    assert len(executed(engine)) == 1
 
 
 def test_expected_counts_come_from_the_plan(clean_tables: dict[str, pd.DataFrame]) -> None:
-    mysql_loader, _ = loader(BulkLoad.NONE)
+    mysql_loader, _ = loader()
 
     counts = mysql_loader.expected_counts(clean_tables)
 
@@ -145,7 +109,7 @@ def test_the_engine_is_never_touched_before_prepare() -> None:
 
 
 def test_finishing_refreshes_the_statistics_of_every_table() -> None:
-    mysql_loader, engine = loader(BulkLoad.NONE)
+    mysql_loader, engine = loader()
 
     mysql_loader.finish()
 

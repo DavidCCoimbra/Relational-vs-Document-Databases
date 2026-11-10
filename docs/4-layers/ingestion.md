@@ -23,8 +23,7 @@ Code: [`src/reldoc/ingestion/`](../../src/reldoc/ingestion/)
 - [`mysql/`](../../src/reldoc/ingestion/mysql/):
   - `MySQLLoader`;
   - `MySQLLoadPlan`, the order of the 13 tables;
-  - `MySQLSchema`, every domain's tables in one metadata (also used by `make sql`);
-  - `BulkLoad`, the bulk-load experiment.
+  - `MySQLSchema`, every domain's tables in one metadata (also used by `make sql`).
 - [`mongo/`](../../src/reldoc/ingestion/mongo/): `MongoLoader` and `MongoLoadPlan`, the five
   collections with their validators.
 - [`verify/`](../../src/reldoc/ingestion/verify/): `DatabaseVerifier`, with one `IVerifyReader`
@@ -57,15 +56,10 @@ sequenceDiagram
 
   Without it, MySQL kept the statistics of empty tables, the first queries were planned badly,
   and the baseline times were inflated.
-- Default batch sizes: 25,000 rows for MySQL and 50,000 documents for MongoDB when sequential;
-  10,000 and 5,000 with parallel workers.
-
-**`BulkLoad`** is an experiment beside the main result, never the default. The main load writes
-into the final schema with every check on, as an application would.
-- `checks-off` turns off foreign-key and unique checks in each writing session.
-- `constraints-after` also creates the tables without foreign keys, then adds them at the end,
-  inside the timed load. It uses one `ALTER TABLE` per table, because with checks on MySQL copies
-  the table for each statement.
+- Batch sizes, fixed in `AppSettings`: 10,000 rows for MySQL and 25,000 documents for MongoDB
+  when sequential; 10,000 and 5,000 with parallel workers. A batch-size sweep in the Linux
+  campaign chose the sequential ones.
+- The load writes into the final schema with every check on, as an application would.
 
 **The verify** (`make verify`, also at the end of `make rebuild`) runs 13 checks. Each database
 is read on its own thread.

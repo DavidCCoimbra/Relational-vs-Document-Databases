@@ -13,7 +13,6 @@ from reldoc.framework.infrastructure.connections.MongoConnection import (
 )
 from reldoc.framework.infrastructure.servers.MongoServerState import MongoServerState
 from reldoc.ingestion.mongo.MongoLoader import MongoLoader
-from reldoc.ingestion.mysql.enums.BulkLoad import BulkLoad
 from reldoc.tuning.average.contracts.IStoredAverage import IStoredAverage
 from reldoc.tuning.average.MongoStoredAverage import MongoStoredAverage
 from reldoc.tuning.indexes.contracts.IIndexManager import IIndexManager
@@ -59,10 +58,7 @@ class MongoEngineKit(EngineKitBase):
         return MongoStoredAverage(self.database)
 
     @override
-    def loader(self, *, batch_size: int, workers: int, bulk: BulkLoad = BulkLoad.NONE) -> ILoader:
-        if bulk is not BulkLoad.NONE:
-            msg = f"MongoDB has no bulk-load variant: {bulk}"
-            raise ValueError(msg)
+    def loader(self, *, batch_size: int, workers: int) -> ILoader:
         return MongoLoader(self.database, batch_size=batch_size, workers=workers)
 
     @override

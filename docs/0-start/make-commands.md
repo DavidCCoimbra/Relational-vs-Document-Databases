@@ -44,8 +44,8 @@ A level runs many commands in order, as one **session**, and leaves the results 
 |---|---|---|
 | `make level-1` | does it work, and what does each query cost? Rebuild, verify, compare answers, time, optimize, compare and time again | minutes |
 | `make level-2` | everything the assignment asks: plans, storage, concurrency, the cost of each index group, before and after | ~1 h |
-| `make level-3` … `level-6` | extras on Linux: fair method, each engine at its best, robustness, scale | hours |
-| `make level-full` | every level, 1 to 6, one after the other; a stop resumes at the level that did not finish; `MAX=5` stops after level 5 | days |
+| `make level-3` … `level-5` | extras on Linux: fair method, loading (sequential against parallel), robustness (another seed, durability) | 35 min to 3.5 h each |
+| `make level-full` | every level, 1 to 5, one after the other; a stop resumes at the level that did not finish; `MAX=2` stops after level 2 | many hours |
 
 | Variable | Effect |
 |---|---|
@@ -111,8 +111,7 @@ only exists after optimizing.
 ## Extras
 
 Beyond the assignment, see [core vs extras](../2-architecture/core-vs-extras.md):
-`bench-ingest`, `bench-thresholds`,
-`bench-index-builds`, `settle`, `lost-update`, `preflight`. Each lists its own flags with
+`bench-ingest`, `settle`, `lost-update`, `preflight`. Each lists its own flags with
 `make shell` and then `reldoc <command> --help`.
 
 ## When in doubt

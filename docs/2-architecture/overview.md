@@ -58,7 +58,7 @@ flowchart TD
     K --> CD["data commands<br/>etl, verify, doctor, schema-sql"]
     K --> CM["measure commands<br/>time, answers, storage, bench-concurrency,<br/>bench-indexes, bench-improvements, summary, figures"]
     K --> CT["tuning commands<br/>optimize, indexes, plans"]
-    K -.-> CX["extras commands<br/>bench-thresholds, bench-ingest, settle,<br/>lost-update, preflight, ..."]
+    K -.-> CX["extras commands<br/>bench-ingest, settle,<br/>lost-update, preflight"]
 
     CD & CM & CT & CX --> WB["Workbench<br/>bootstrap"]
     WB --> KM["MySQLEngineKit"]

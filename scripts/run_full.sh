@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Every level, 1 to 6, one after the other: the whole campaign, days of work. Each level is a step
+# Every level, 1 to 5, one after the other: the whole campaign, days of work. Each level is a step
 # of this campaign and keeps its own session and results; run it again after a stop and it goes on
 # from the level that did not finish, which goes on from its own step.
 #
 #   scripts/run_full.sh            # or: make level-full
 #   FRESH=1 scripts/run_full.sh    # a new campaign, even after a stop
 #   RUN_DRY=1 scripts/run_full.sh  # only prints the levels
-#   MAX=5 scripts/run_full.sh      # or: make level-full MAX=5, levels 1 to 5 only
+#   MAX=2 scripts/run_full.sh      # or: make level-full MAX=2, levels 1 and 2 only
 #
-# Levels 3 to 6 need the Linux machine; on a Mac the campaign stops at level 3, after 1 and 2.
+# Levels 3 to 5 need the Linux machine; on a Mac the campaign stops at level 3, after 1 and 2.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MAX="${MAX:-6}"
-[[ "$MAX" =~ ^[1-6]$ ]] || { echo "MAX must be a level from 1 to 6, got '$MAX'"; exit 1; }
+MAX="${MAX:-5}"
+[[ "$MAX" =~ ^[1-5]$ ]] || { echo "MAX must be a level from 1 to 5, got '$MAX'"; exit 1; }
 
 SESSION_PREFIX="level-full"
 source scripts/lib/measure.sh
@@ -24,7 +24,7 @@ for level in $(seq 1 "$MAX"); do
 done
 [[ "${RUN_DRY:-0}" == 1 ]] && exit 0
 # Only the whole campaign is finished; one that stopped at MAX goes on from there next time.
-if ((MAX == 6)); then
+if ((MAX == 5)); then
   touch "$SESSION/finished"
   log "finished: every level, each with its results in data/results"
 else

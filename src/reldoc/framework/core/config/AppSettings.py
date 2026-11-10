@@ -24,8 +24,8 @@ class AppSettings(BaseSettings):
     log_level: LogLevel = LogLevel.INFO
     level: DataLevel = DataLevel.BASE
     pool_size: int = Field(20, ge=1)
-    mysql_batch_size: int = Field(25_000, ge=1)
-    mongo_batch_size: int = Field(50_000, ge=1)
+    mysql_batch_size: int = Field(10_000, ge=1)
+    mongo_batch_size: int = Field(25_000, ge=1)
     mysql_parallel_batch_size: int = Field(10_000, ge=1)
     mongo_parallel_batch_size: int = Field(5_000, ge=1)
     workers: int = Field(1, ge=1)

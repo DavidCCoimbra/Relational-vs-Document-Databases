@@ -47,8 +47,7 @@ Code: [`src/reldoc/console/`](../../src/reldoc/console/),
 | | `optimize` | apply (or `--off` remove) the final design |
 | | `plans` | save the execution plans of R1 to R9 |
 
-The extras (`preflight`, `bench-ingest`, `bench-thresholds`, `settle`,
-`bench-index-builds`, `lost-update`) live in
+The extras (`preflight`, `bench-ingest`, `settle`, `lost-update`) live in
 [`reldoc.extras.console`](../../src/reldoc/extras/console/). They are registered in the same
 list, because the console is the only part of the core that may know the extras.
 
@@ -71,7 +70,7 @@ flowchart LR
   next command, without `make build`. Rebuild only when the dependencies change.
 - The container gets its settings from `.env`, plus the variables in the `bench` service of
   [`compose.yaml`](../../compose.yaml): the level, the seeds, the session, the code version and
-  the batch sizes.
+  the database CPUs. The batch sizes are fixed in `AppSettings`.
 
 ## Design choices and why
 

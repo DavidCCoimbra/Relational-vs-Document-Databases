@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One level of the measurements, from the class demo (1) to the research campaign (6). Each level
+# One level of the measurements, from the class demo (1) to the research campaign (5). Each level
 # answers its own question and runs on its own. Every run is a new session, kept as history; a
 # run that stopped halfway is continued by the next one, from the step where it stopped.
 #
@@ -14,13 +14,12 @@
 #      and after
 #   3  Fair method, Linux: the same with a quiet machine, settling, more blocks, the database's
 #      CPU and the lost update
-#   4  Each engine at its best, Linux: batch sizes, parallel loads, bulk loads, index builds
-#   5  Robustness, Linux: another sample seed, drift and cold cache, durability, cores, network
-#   6  Scale, Linux: the fair method at 1M, 10M and full
+#   4  Loading, Linux: sequential against parallel loads, interleaved
+#   5  Robustness, Linux: another sample seed, and each layer of durability
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-LEVEL_NUMBER="${1:?usage: scripts/run.sh 0|1|2|3|4|5|6}"
+LEVEL_NUMBER="${1:?usage: scripts/run.sh 0|1|2|3|4|5}"
 SESSION_PREFIX="level-$LEVEL_NUMBER"
 source scripts/lib/measure.sh
 # On Linux every level pins the databases and the client to their own cores, the
@@ -110,12 +109,12 @@ run_level() {
     0) level_0 ;;
     1) level_1 ;;
     2) level_2 ;;
-    3 | 4 | 5 | 6)
+    3 | 4 | 5)
       source scripts/extras/levels.sh
       "level_$LEVEL_NUMBER"
       ;;
     *)
-      echo "no level $LEVEL_NUMBER: choose 0 to 6"
+      echo "no level $LEVEL_NUMBER: choose 0 to 5"
       exit 1
       ;;
   esac

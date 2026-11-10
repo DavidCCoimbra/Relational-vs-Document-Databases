@@ -1,6 +1,6 @@
 """How long loading takes, sequential against parallel.
 
-What: `IngestionTargetDto` is a database, optionally with a MySQL bulk-load shortcut.
+What: `IngestionTargetDto` is a database.
 `IngestionMeasurement` runs the schedule with `IngestionBenchmark`, which times only `load`
 and checks the counts (through `TimedLoad`), keeping an `IngestionSampleDto` per load in the
 measurement's report.

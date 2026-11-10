@@ -1,10 +1,14 @@
 # The assignment: what is required and what is extra
 
-The project compares MySQL and MongoDB on the same data. The written assignment sets the theme.
-On 4 November 2026 the professor narrowed the scope in person to the list below. Anything not on
-it is extra.
+The project compares MySQL and MongoDB on the same data. The written assignment sets the work in
+goals. Besides the data, the ETL and the queries, Goals 2 to 4 ask for ingestion times,
+concurrency, query plans, storage and the cost of indexes on writes. **Levels 0 to 2 are the base:
+they deliver the written assignment. Only levels 3 to 5 are extra.**
 
-## Required
+On 4 November 2026 the professor named in person the minimum she will check. It is the table
+below; the rest of the written assignment still counts.
+
+## The professor's minimum
 
 | Requirement | Where it lives | How to see it |
 |---|---|---|
@@ -27,7 +31,7 @@ Each requirement on the left, the code that meets it in the middle, the proof on
 
 ```mermaid
 flowchart LR
-    subgraph req["Required by the professor"]
+    subgraph req["The professor's minimum, 4 November"]
         R1["100,000 rows"]
         R2["ETL that works"]
         R3["R and W query timings"]
@@ -61,9 +65,11 @@ flowchart LR
     R5 --> C5 --> P5
     R6 --> C6 --> P6
     R7 --> C7 --> P7
-    subgraph extra["Extra: not asked, kept apart"]
-        X1["level 2: plans, storage, concurrency,<br/>index and improvement costs"]
-        X2["src/reldoc/extras: thresholds, ingest,<br/>settle, lost update, preflight"]
+    subgraph written["Rest of the written assignment, Goals 2 to 4: levels 0 to 2"]
+        X1["ingestion times, plans, storage,<br/>concurrency, index cost on writes"]
+    end
+    subgraph extra["Extra: levels 3 to 5, kept apart"]
+        X2["src/reldoc/extras: ingest,<br/>settle, lost update, preflight"]
     end
     classDef exit fill:#ffe0b2,stroke:#e65100
 ```
@@ -79,16 +85,18 @@ The professor did not ask for this, but the comparison is not valid without it:
 
 [Level 1](../3-data-flow/run-levels.md) runs both.
 
-## Extra
+## Beyond the minimum
 
-Everything else is extra. Two kinds:
+Two kinds:
 
-- **Inside the core, run by level 2:** query plans (`make plans`), storage (`make storage`),
-  concurrent clients (`make bench-concurrency`), and the cost of each index group and
-  improvement (`make bench-indexes`, `make bench-improvements`).
-- **In [`src/reldoc/extras/`](../../src/reldoc/extras/):** the batch-size sweep, ingestion
-  benchmarks, settling, the lost update and the preflight checks. The core never imports them; see
-  [core vs extras](../2-architecture/core-vs-extras.md). Levels 3 to 6 run them.
+- **The rest of the written assignment, in the core, run by level 2:** ingestion times (the five
+  loads), query plans (`make plans`), storage (`make storage`), concurrent clients
+  (`make bench-concurrency`), and the cost of each index group and improvement, also on writes
+  (`make bench-indexes`, `make bench-improvements`). These are Goal 2 to 4 deliverables, not
+  extras.
+- **Extra, in [`src/reldoc/extras/`](../../src/reldoc/extras/):** the sequential against parallel
+  ingestion benchmark, settling, the lost update and the preflight checks. The core never imports
+  them; see [core vs extras](../2-architecture/core-vs-extras.md). Levels 3 to 5 run them.
 
 ## The minimum for class
 
@@ -97,4 +105,4 @@ make level-1
 ```
 
 This rebuilds both databases, then checks and times them before and after optimizing. It covers
-every required item in a few minutes.
+every item of the professor's minimum in a few minutes.

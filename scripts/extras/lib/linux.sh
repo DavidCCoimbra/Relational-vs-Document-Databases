@@ -57,15 +57,3 @@ check_cores() { # the cores the databases really ran on, from Docker, after the 
     [[ "$actual" == "$expected" ]] || { echo "$service is on $actual, not $expected"; exit 1; }
   done
 }
-
-# The batch sizes the last sweep of a data level chose (level 4), for every command after it.
-# Without a sweep the defaults stay, and the log says so.
-use_thresholds() { # use_thresholds DATA_LEVEL
-  [[ "${RUN_DRY:-0}" == 1 ]] && return
-  unset RELDOC_MYSQL_BATCH_SIZE RELDOC_MONGO_BATCH_SIZE # never the sizes of an earlier data level
-  if exports="$(python3 -I scripts/extras/thresholds_env.py --level "$1" 2>/dev/null)"; then
-    eval "$exports"
-  else
-    log "no batch-size sweep for $1: the default batch sizes are used"
-  fi
-}

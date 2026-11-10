@@ -29,20 +29,15 @@ class CreditsParser:
         cls,
         rows: list[CreditsRow],
         workers: int,
-        *,
-        cutoff: int | None = None,
-        chunk: int | None = None,
     ) -> list[ParsedCredits]:
-        threshold = cls.PARALLEL_CUTOFF_MOVIES if cutoff is None else cutoff
-
-        if workers == 1 or len(rows) < threshold:
+        if workers == 1 or len(rows) < cls.PARALLEL_CUTOFF_MOVIES:
             return [cls.parse_movie(row) for row in rows]
 
         split = cls.forked_share(len(rows), workers)
         spawn = multiprocessing.get_context("spawn")
 
         with ProcessPoolExecutor(max_workers=workers - 1, mp_context=spawn) as pool:
-            forked = pool.map(cls.parse_movie, rows[:split], chunksize=chunk or cls.CHUNK)
+            forked = pool.map(cls.parse_movie, rows[:split], chunksize=cls.CHUNK)
             computed = [cls.parse_movie(row) for row in rows[split:]]
             return [*forked, *computed]
 

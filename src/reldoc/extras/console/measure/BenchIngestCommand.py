@@ -36,23 +36,14 @@ class BenchIngestCommand(CommandBase):
             type=int,
             help="use this batch size in both databases, instead of the best of each",
         )
-        parser.add_argument(
-            "--mysql-bulk",
-            action="store_true",
-            help="experiment: only MySQL, sequential, as is and with each bulk-load trick",
-        )
 
     @override
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
-        modes: list[int] = [] if args.mysql_bulk else args.modes
+        modes: list[int] = args.modes
         with Workbench(settings, min_pool_size=max(modes, default=1)) as workbench:
             outcome = IngestionMeasurement(
                 workbench,
-                targets=(
-                    IngestionTargetDto.bulk_experiment()
-                    if args.mysql_bulk
-                    else IngestionTargetDto.databases()
-                ),
+                targets=IngestionTargetDto.databases(),
                 modes=modes,
                 blocks=args.blocks,
                 warmup=args.warmup,

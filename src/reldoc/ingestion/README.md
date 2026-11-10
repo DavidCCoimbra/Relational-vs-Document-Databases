@@ -70,7 +70,7 @@ flowchart LR
 |---|---|
 | [`pipeline/`](pipeline/) | `PipelineFactory`: the extractors, transformers, gates and loaders of one run |
 | [`batch/`](batch/) | what both loaders share: the schema step, batches by dependency level, `finish` |
-| [`mysql/`](mysql/) | `MySQLLoader`, its load plan, the schema of all tables, bulk-load options |
+| [`mysql/`](mysql/) | `MySQLLoader`, its load plan, the schema of all tables |
 | [`mongo/`](mongo/) | `MongoLoader` and its load plan |
 | [`verify/`](verify/) | `DatabaseVerifier` and one reader per database |
 
