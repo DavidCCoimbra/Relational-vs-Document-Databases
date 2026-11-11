@@ -9,9 +9,9 @@ The point of the study: with the same data, the same questions and the same mach
 difference measured comes from the engine and its data model (tables and joins against
 documents with embedded copies), and from what each one gains with its own tuning.
 
-This page shows how to set it up and run it. [`docs/`](docs/README.md) explains the domain, the
-architecture, each layer, the results and the defence; [`docs/explainer/index.html`](docs/explainer/index.html)
-is the same, interactive, offline in a browser.
+This page shows how to set it up and run it. [`docs/explainer/index.html`](docs/explainer/index.html)
+explains the domain, the architecture, each layer and the results, interactive and offline in a
+browser.
 
 ## Setup
 
@@ -69,7 +69,8 @@ folder there.
 `RUN_DRY=1 scripts/run.sh N` lists a level's steps without running them.
 
 Each level ends by printing its results, also kept in `data/results/<session>.md`. `make help`
-lists the other commands; [`docs/`](docs/README.md) explains every step and every number.
+lists the other commands; [the explainer](docs/explainer/index.html) explains every step and every
+number.
 
 ## Sources
 

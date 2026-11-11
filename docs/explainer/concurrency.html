@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Many clients</title>
+<meta name="description" content="How reldoc runs many clients at once against MySQL and MongoDB, and what happens when two of them touch the same movie.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .src, .src a { overflow-wrap: anywhere; }
+  .lanes { display: grid; gap: 8px; margin-top: 10px; }
+  .lane { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; }
+  .lane > b { color: var(--ink); font-size: var(--fs-sm); padding-top: 6px; }
+  .events { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
+  .ev {
+    font-size: var(--fs-xs); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--edge);
+    background: var(--panel-2); color: var(--body); opacity: 0.18; transition: opacity 0.3s, background 0.3s;
+  }
+  .ev.on { opacity: 1; }
+  .ev.wait { background: var(--copy-soft); border-color: color-mix(in srgb, var(--copy) 40%, var(--edge)); color: var(--ink); }
+  .ev.abort { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 40%, var(--edge)); color: var(--ink); }
+  .ev.ok { background: var(--mongo-soft); border-color: color-mix(in srgb, var(--good) 40%, var(--edge)); color: var(--ink); }
+  .ev.lock { background: var(--mysql-soft); border-color: color-mix(in srgb, var(--mysql) 40%, var(--edge)); color: var(--ink); }
+  .narration { margin-top: 12px; min-height: 3.2em; color: var(--ink); }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; margin-top: 10px; }
+  .pick-grid span { height: 26px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--edge); position: relative; }
+  .pick-grid span i { position: absolute; inset: 0; border-radius: 3px; background: var(--accent); transform-origin: bottom; }
+  .slider-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0; }
+  .slider-row output { font-weight: 700; color: var(--ink); min-width: 6ch; }
+  .cpu { height: 10px; border-radius: 5px; background: var(--edge); overflow: hidden; margin-top: 4px; }
+  .cpu i { display: block; height: 100%; background: var(--copy); transform-origin: left; }
+</style>
+</head>
+<body data-page="concurrency">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Performance</p>
+    <h1>Many clients at once</h1>
+    <p class="lead">One client at a time tells you how fast a query is. Many clients at once tell you
+      how a database shares its time, and what it does when two writes want the same movie. reldoc
+      runs up to 32 simulated users, each in its own process, against both databases under the same
+      conditions.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> N separate processes, each one a user with its own
+      id, read and write for 30 seconds; then reldoc counts the operations, the response times, the
+      conflicts, and checks that every stored total still matches the ratings.</div>
+
+    <h3>Why it matters</h3>
+    <p>The assignment asks how each database behaves under concurrent load. Speed alone is not the
+      answer: a database that is fast because it lost updates is wrong. So every run ends by checking
+      the <span data-term="stored-totals">stored totals</span>, and the two ways of handling a clash
+      (MySQL waits on a <span data-term="row-lock">row lock</span>, MongoDB aborts on a
+      <span data-term="write-conflict">write conflict</span> and retries) are both counted as conflicts.</p>
+
+    <h2 id="block">One block of clients</h2>
+    <p>Each run follows the same six steps. Click a box to see what happens there and where.</p>
+    <div class="card">
+      <div id="block-svg" class="diagram"></div>
+      <div id="block-panel" class="panel" aria-live="polite"><p class="muted">Pick a box above.</p></div>
+    </div>
+
+    <h3>What each client does</h3>
+    <p>Each client draws its next operation from its own seeded random generator, so a run can be
+      repeated exactly. 80% of the operations are reads (R1, R2, R3, R5, R6, R7, R8, picked evenly);
+      R4 is left out because it reads every rating and would take most of the databases' time. The
+      other 20% are writes on the client's own ratings: rate a new movie (W1), change a rating it gave
+      (W2), or delete one (W3).</p>
+    <h3>Which movie: popular or uniform</h3>
+    <p>Conflicts only happen when clients write the same movie. Every client count runs twice: once
+      with <b>uniform</b> choice (any of the movies, equally likely) and once with <b>popular</b>
+      choice (only the 100 most rated movies, the movie at rank <i>r</i> chosen with weight
+      1/(<i>r</i>+1)). Popular makes clients collide on the same few movies.</p>
+    <div class="card">
+      <div class="controls" id="pick-controls"></div>
+      <div id="pick-grid" class="pick-grid" aria-hidden="true"></div>
+      <p id="pick-note" class="muted"></p>
+      <p class="src" data-files="src/reldoc/benchmark/concurrency/MoviePicker.py"></p>
+    </div>
+
+    <h2 id="conflict">Wait or abort</h2>
+    <p>Two clients rate the same movie at the same moment. Both writes must add one to the movie's
+      rating count and its rating sum. Pick an engine and press play.</p>
+    <div class="card" id="clash">
+      <div class="controls" id="clash-controls"></div>
+      <div class="lanes" id="clash-lanes"></div>
+      <p class="narration" id="clash-text" aria-live="polite"></p>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3 class="mysql-ink">MySQL: wait</h3>
+        <p>The first write updates the movie's totals and so holds its row lock until it commits. The
+          second waits in line. Waiting costs time but no work is thrown away. If the wait turns into
+          a <span data-term="deadlock">deadlock</span> (error 1213) or a lock wait timeout (1205),
+          the <span data-term="retry-policy">retry policy</span> runs the whole write again: up to
+          20 attempts, 5 ms doubling to 100 ms, with random jitter.</p>
+        <p>Updating the totals <i>before</i> inserting the rating is on purpose: the insert's foreign
+          keys take shared locks, and two clients upgrading shared locks deadlock.</p></div>
+      <div class="card"><h3 class="mongo-ink">MongoDB: abort and retry</h3>
+        <p>Each transaction reads a <span data-term="snapshot">snapshot</span>. The second writer to
+          touch the same document is told at once that it conflicts; its transaction is aborted and
+          <code>with_transaction</code> starts it again. No one waits, but the aborted work is lost
+          and repeated.</p>
+        <p>Every attempt after the first is counted as a conflict, so both engines are counted the
+          same way.</p></div>
+    </div>
+
+    <h2 id="numbers">Response times and conflicts</h2>
+    <p>The numbers below are the medians of the measured runs of one session (popular and uniform
+      together). Move the slider to change the number of clients; switch between the database before
+      tuning and after <a href="indexes.html">tuning</a>.</p>
+    <div class="card">
+      <div class="controls" id="num-controls"></div>
+      <div class="slider-row">
+        <label for="clients">Clients</label>
+        <input id="clients" type="range" min="0" max="5" step="1" value="3" aria-describedby="clients-out">
+        <output id="clients-out" for="clients"></output>
+      </div>
+      <div class="stats" id="num-stats"></div>
+      <h3>Response time per kind (p50, with p95 in the table)</h3>
+      <div id="num-bars"></div>
+      <div id="num-table"></div>
+      <p class="src" id="num-src"></p>
+    </div>
+
+    <p class="muted">Before tuning, look at R8 in MongoDB: without group 1 every filmography reads all
+      credits, and those slow reads take most of the database's time, so MongoDB's throughput stays low
+      at every client count. After tuning, the same read uses an index.</p>
+
+    <h3>Throughput as clients grow</h3>
+    <p>Operations per second for every client count. Watch where the line stops rising.</p>
+    <div class="card"><div id="curve" class="diagram"></div><p class="src" id="curve-src"></p></div>
+
+    <h3>Why it stops growing around 16 clients</h3>
+    <p>Each database container is pinned to <b>2 CPU cores</b> (<span data-term="pinned-cores">pinned
+      cores</span>); the clients run on other cores, so they never steal the databases' time. Once the
+      database uses both of its cores, more clients only make a longer queue: throughput levels off
+      and response times grow. The "database CPU" figure above shows it: near 2.0, the engine is full.
+      An earlier run with 1, 2 and 4 cores shows the same thing from the other side:</p>
+    <div class="card"><div id="cores"></div><p class="src" id="cores-src"></p></div>
+
+    <h3>Where in the code</h3>
+    <p class="src" data-files="src/reldoc/console/measure/BenchConcurrencyCommand.py, src/reldoc/benchmark/concurrency/ConcurrencyMeasurement.py, src/reldoc/benchmark/scheduling/ConcurrencySchedule.py, src/reldoc/benchmark/concurrency/ClientRunner.py, src/reldoc/benchmark/concurrency/ProcessClientExecution.py, src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/concurrency/MoviePicker.py, src/reldoc/workload/mysql/RetryPolicy.py, src/reldoc/workload/mysql/MySQLStoreProbe.py"></p>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li>If the totals were updated outside the transaction, two clients on one popular movie
+          would lose updates: <code>mismatches</code> would be above zero after the run, and the
+          concurrency command reports it.</li>
+        <li>If the MySQL writer inserted the rating before updating the totals, popular runs would
+          show many deadlocks (more conflicts, and retries running out as errors).</li>
+        <li>If the reserved users were not deleted in the <code>finally</code> block, the next run
+          would fail to create them, and <a href="verify.html">verify</a> would find extra users.</li>
+        <li>If a failed operation were dropped from the samples, the percentiles would look better
+          than the truth: failures are kept on purpose.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, C = D.concurrency || {};
+  var COUNTS = ["1", "2", "4", "8", "16", "32"];
+
+  // --- block diagram -------------------------------------------------------------------
+  var steps = [
+    ["users", "Reserve users", "one per client"],
+    ["procs", "N processes", "one per client"],
+    ["run", "Run 30 s", "80% reads"],
+    ["conf", "Count conflicts", "before vs after"],
+    ["del", "Delete users", "always"],
+    ["mis", "Mismatches", "totals vs ratings"]
+  ];
+  var W = 720, bw = 104, gap = (W - 20 - steps.length * bw) / (steps.length - 1), svg =
+    '<svg viewBox="0 0 ' + W + ' 80" role="img" aria-label="The six steps of one concurrency run">';
+  steps.forEach(function (s, i) {
+    var x = 10 + i * (bw + gap);
+    svg += '<rect class="box" data-key="' + s[0] + '" x="' + x + '" y="10" width="' + bw + '" height="58" rx="8"/>' +
+      '<text x="' + (x + bw / 2) + '" y="34" text-anchor="middle" font-weight="700" font-size="12.5" pointer-events="none">' + s[1] + '</text>' +
+      '<text x="' + (x + bw / 2) + '" y="52" text-anchor="middle" font-size="11" style="fill:var(--muted)" pointer-events="none">' + s[2] + '</text>';
+    if (i < steps.length - 1) svg += '<path class="arrow" d="M' + (x + bw + 2) + ' 39 h ' + (gap - 6) + '" marker-end="url(#cah)"/>';
+  });
+  svg += '<defs><marker id="cah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs></svg>';
+  var blockHost = document.getElementById("block-svg");
+  blockHost.innerHTML = svg;
+  function detail(text, files) {
+    return function (panel) {
+      panel.appendChild(el("p", { html: text }));
+      panel.appendChild(el("p", { class: "src", "data-files": files }));
+      UI.sources(panel);
+    };
+  }
+  UI.clickable(blockHost, document.getElementById("block-panel"), {
+    users: detail("Each client is a real user in both databases, with an id from 9,100,000 up and a location at (0, 0), far from the real ones. Leftovers from a crashed run are deleted first, then fresh users are created, so every run starts from the same state.",
+      "src/reldoc/benchmark/concurrency/ClientRunner.py"),
+    procs: detail("One operating-system process per client, not a thread: Python threads share one interpreter lock, which would cap the load at one CPU. The processes run on CPUs kept apart from the databases'.",
+      "src/reldoc/benchmark/concurrency/ProcessClientExecution.py"),
+    run: detail("Every client reads and writes for 30 seconds (the <code>--duration</code>). Each operation is timed, and failures are timed too. One warm-up run with the most clients comes first and is not counted; then the measured runs follow in balanced blocks, so neither engine always goes first.",
+      "src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/scheduling/ConcurrencySchedule.py"),
+    conf: detail("The database's own counters are read before and after the run. MySQL: row lock waits (<code>Innodb_row_lock_waits</code>) plus the writes the retry policy ran again. MongoDB: every transaction attempt after the first. The difference is the run's conflicts.",
+      "src/reldoc/workload/mysql/MySQLStoreProbe.py, src/reldoc/workload/concurrency/ConflictCounter.py"),
+    del: detail("The reserved users are deleted in a <code>finally</code> block, so they go even when a run fails. Deleting a user first subtracts their ratings from the movies' totals, then removes the user and their ratings, so every total stays right.",
+      "src/reldoc/benchmark/concurrency/ClientRunner.py"),
+    mis: detail("Last, each database counts the movies and users whose stored totals no longer equal the ratings they hold. Any number above zero means a lost update; every measured run so far reports zero.",
+      "src/reldoc/workload/mysql/MySQLStoreProbe.py")
+  });
+
+  // --- popular / uniform ---------------------------------------------------------------
+  var grid = document.getElementById("pick-grid"), cells = [];
+  for (var r = 0; r < 100; r++) { var s = el("span", { title: "rank " + (r + 1) }, [el("i")]); grid.appendChild(s); cells.push(s); }
+  var harmonic = 0;
+  for (r = 0; r < 100; r++) harmonic += 1 / (r + 1);
+  UI.segmented(document.getElementById("pick-controls"), [
+    { label: "Popular", value: "popular" }, { label: "Uniform", value: "uniform" }
+  ], function (v) {
+    var top = 1 / harmonic;
+    cells.forEach(function (c, k) {
+      var share = v === "popular" ? (1 / (k + 1)) / harmonic : 1 / 10300;
+      c.firstChild.style.transform = "scaleY(" + Math.min(1, share / top) + ")";
+    });
+    document.getElementById("pick-note").textContent = v === "popular"
+      ? "The 100 most rated movies, tallest first. The top movie is drawn " + UI.fmt(100 / harmonic, 1) + "% of the time, the top ten together " +
+        UI.fmt(100 * [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].reduce(function (a, k) { return a + 1 / k; }, 0) / harmonic, 0) + "%: clients collide often."
+      : "Any of the movies, each equally likely (shown here: only the first 100, almost flat at zero). Two clients rarely pick the same one.";
+  });
+
+  // --- clash animation -----------------------------------------------------------------
+  var SCRIPTS = {
+    mysql: [
+      ["A", "BEGIN", "", "Client A starts a transaction."],
+      ["A", "UPDATE movie and user totals: row locked", "lock", "A adds its rating to the movie's and its user's count and sum. InnoDB now holds the movie row's exclusive lock until A commits."],
+      ["B", "BEGIN", "", "Client B starts its own transaction."],
+      ["B", "UPDATE movie totals: waiting…", "wait", "B wants the same row. It does not fail: it waits for A's lock. This wait is counted (a row lock wait)."],
+      ["A", "INSERT rating", "", "A inserts the rating row. Its foreign keys find the movie and user already locked by A itself, so nothing waits."],
+      ["A", "COMMIT: lock released", "ok", "A commits. Its changes are durable and the lock is released."],
+      ["B", "lock granted: UPDATE runs", "lock", "B gets the lock and reads the totals as A left them, so neither update is lost."],
+      ["B", "INSERT rating, COMMIT", "ok", "B finishes and commits. Both ratings counted; nothing was done twice."]
+    ],
+    mongo: [
+      ["A", "start transaction (snapshot)", "", "Client A starts a transaction on a snapshot of the data."],
+      ["A", "insert rating, $inc totals", "", "A reads its user's location, inserts the rating with a copy of it, and increments the movie's and user's count and sum, all inside the transaction."],
+      ["B", "start transaction (snapshot)", "", "Client B starts its own transaction."],
+      ["B", "$inc movie totals: write conflict", "abort", "B touches the same movie document A already changed. MongoDB does not wait: it reports a write conflict at once."],
+      ["B", "transaction aborted", "abort", "B's transaction is rolled back. Its insert is thrown away. This is counted as a conflict."],
+      ["A", "commit (w: majority)", "ok", "A commits; the replica set confirms the write."],
+      ["B", "retry: new snapshot", "", "with_transaction runs B's whole transaction again, on a fresh snapshot that includes A's rating."],
+      ["B", "insert, $inc, commit", "ok", "B succeeds on the second attempt. Both ratings counted; B's first attempt was wasted work."]
+    ]
+  };
+  var engine = "mysql", frame = 0, timer = null;
+  var lanesHost = document.getElementById("clash-lanes"), textHost = document.getElementById("clash-text");
+  function drawClash() {
+    lanesHost.innerHTML = "";
+    var lanes = { A: el("div", { class: "events" }), B: el("div", { class: "events" }) };
+    lanesHost.appendChild(el("div", { class: "lane" }, [el("b", { text: "Client A" }), lanes.A]));
+    lanesHost.appendChild(el("div", { class: "lane" }, [el("b", { text: "Client B" }), lanes.B]));
+    SCRIPTS[engine].forEach(function (e, k) {
+      lanes[e[0]].appendChild(el("span", { class: "ev " + e[2] + (k < frame ? " on" : ""), text: (k + 1) + ". " + e[1] }));
+    });
+    var last = SCRIPTS[engine][frame - 1];
+    textHost.textContent = last ? last[3] : "Press Play, or Step to go one event at a time.";
+    playBtn.textContent = timer ? "Pause" : frame >= SCRIPTS[engine].length ? "Replay" : "Play";
+    stepBtn.disabled = frame >= SCRIPTS[engine].length;
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function step() { if (frame < SCRIPTS[engine].length) frame++; if (frame >= SCRIPTS[engine].length) stop(); drawClash(); }
+  var ctl = document.getElementById("clash-controls");
+  UI.segmented(ctl, [{ label: "MySQL", value: "mysql" }, { label: "MongoDB", value: "mongo" }], function (v) {
+    engine = v; stop(); frame = 0; if (typeof playBtn !== "undefined") drawClash();
+  });
+  var playBtn = el("button", { class: "btn primary", type: "button", text: "Play" });
+  var stepBtn = el("button", { class: "btn", type: "button", text: "Step" });
+  var resetBtn = el("button", { class: "btn", type: "button", text: "Reset" });
+  ctl.append(playBtn, stepBtn, resetBtn);
+  playBtn.addEventListener("click", function () {
+    if (timer) { stop(); drawClash(); return; }
+    if (frame >= SCRIPTS[engine].length) frame = 0;
+    if (UI.REDUCED) { frame = SCRIPTS[engine].length; drawClash(); return; }
+    timer = setInterval(step, 1300);
+    step();
+  });
+  stepBtn.addEventListener("click", function () { stop(); step(); });
+  resetBtn.addEventListener("click", function () { stop(); frame = 0; drawClash(); });
+  drawClash();
+
+  // --- numbers --------------------------------------------------------------------------
+  var state = C.after ? "after" : "before", idx = 3;
+  var slider = document.getElementById("clients"), out = document.getElementById("clients-out");
+  function cell(st, target, n) { var s = C[st]; return s && s.cells && s.cells[target] && s.cells[target][n]; }
+  function renderNumbers() {
+    var n = COUNTS[idx], my = cell(state, "mysql", n), mo = cell(state, "mongo", n);
+    out.textContent = n + (n === "1" ? " client" : " clients");
+    slider.setAttribute("aria-valuetext", out.textContent);
+    var stats = document.getElementById("num-stats");
+    stats.innerHTML = "";
+    if (!my && !mo) { stats.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3, then scripts/explainer_data.py." })); }
+    [["mysql", "MySQL", my], ["mongo", "MongoDB", mo]].forEach(function (x) {
+      if (!x[2]) return;
+      var c = x[2], cpu = c.db_cpu || 0;
+      stats.appendChild(el("div", { class: "stat" }, [
+        el("div", { class: "k " + x[0] + "-ink", text: x[1] }),
+        el("div", { class: "v", text: UI.fmt(c.ops_per_s, 0) }), el("div", { class: "k", text: "operations per second" }),
+        el("div", { class: "k", text: UI.fmt(c.conflicts_per_1k, 1) + " conflicts per 1,000 operations" }),
+        el("div", { class: "k", text: c.mismatches + " mismatches · " + c.errors + " errors · " + c.blocks + " runs" }),
+        el("div", { class: "k", text: "database CPU: " + UI.fmt(cpu, 2) + " of 2 cores" }),
+        el("div", { class: "cpu", "aria-hidden": "true" }, [el("i", { style: "transform:scaleX(" + Math.min(1, cpu / 2) + ")" })])
+      ]));
+    });
+    var kinds = Object.keys((my || mo || {}).by_kind || {}).sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
+    var series = kinds.map(function (k) {
+      return { label: k, values: [
+        { name: "MySQL", value: my && my.by_kind[k] && my.by_kind[k].p50, cls: "mysql" },
+        { name: "MongoDB", value: mo && mo.by_kind[k] && mo.by_kind[k].p50, cls: "mongo" }] };
+    });
+    var bh = document.getElementById("num-bars"); bh.innerHTML = "";
+    if (series.length) bh.appendChild(UI.bars(series, { unit: " ms" }));
+    var th = document.getElementById("num-table"); th.innerHTML = "";
+    if (kinds.length) th.appendChild(UI.table(kinds, [
+      { label: "Kind", value: function (k) { return k; } },
+      { label: "MySQL p50 ms", num: true, value: function (k) { return my && my.by_kind[k] ? UI.fmt(my.by_kind[k].p50) : null; } },
+      { label: "MySQL p95 ms", num: true, value: function (k) { return my && my.by_kind[k] ? UI.fmt(my.by_kind[k].p95) : null; } },
+      { label: "MongoDB p50 ms", num: true, value: function (k) { return mo && mo.by_kind[k] ? UI.fmt(mo.by_kind[k].p50) : null; } },
+      { label: "MongoDB p95 ms", num: true, value: function (k) { return mo && mo.by_kind[k] ? UI.fmt(mo.by_kind[k].p95) : null; } }
+    ]));
+    var src = document.getElementById("num-src");
+    src.innerHTML = ""; src._src = false; src.setAttribute("data-src", "concurrency." + state + ".source");
+    UI.sources(src.parentNode);
+    drawCurve();
+  }
+  UI.segmented(document.getElementById("num-controls"), [
+    { label: "Before tuning", value: "before" }, { label: "After tuning", value: "after" }
+  ], function (v) { state = v; if (slider) renderNumbers(); }, state);
+  slider.addEventListener("input", function () { idx = Number(slider.value); renderNumbers(); });
+
+  // --- throughput curve ----------------------------------------------------------------
+  function drawCurve() {
+    var host = document.getElementById("curve");
+    var pts = {}, max = 1;
+    ["mysql", "mongo"].forEach(function (t) {
+      pts[t] = COUNTS.map(function (n, k) { var c = cell(state, t, n); var v = c ? c.ops_per_s : null; if (v > max) max = v; return [k, v]; });
+    });
+    var Wc = 640, H = 230, L = 56, R = 16, T = 14, B = 40;
+    function x(k) { return L + k * (Wc - L - R) / (COUNTS.length - 1); }
+    function y(v) { return T + (H - T - B) * (1 - v / max); }
+    var s = '<svg viewBox="0 0 ' + Wc + ' ' + H + '" role="img" aria-label="Operations per second for 1 to 32 clients, MySQL and MongoDB">';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var v = max * f;
+      s += '<line x1="' + L + '" x2="' + (Wc - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--edge)"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" style="fill:var(--muted)">' + UI.fmt(v, 0) + '</text>';
+    });
+    COUNTS.forEach(function (n, k) {
+      s += '<text x="' + x(k) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="11" style="fill:var(--muted)' + (k === idx ? ';font-weight:700;fill:var(--ink)' : '') + '">' + n + '</text>';
+    });
+    s += '<text x="' + ((L + Wc - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" style="fill:var(--muted)">clients</text>';
+    s += '<line x1="' + x(idx) + '" x2="' + x(idx) + '" y1="' + T + '" y2="' + (H - B) + '" style="stroke:var(--accent);stroke-dasharray:4 4"/>';
+    ["mysql", "mongo"].forEach(function (t) {
+      var d = pts[t].filter(function (p) { return p[1] != null; }).map(function (p, i) { return (i ? "L" : "M") + x(p[0]) + " " + y(p[1]); }).join(" ");
+      if (d) s += '<path d="' + d + '" fill="none" style="stroke:var(--' + t + ');stroke-width:2.5"/>';
+      pts[t].forEach(function (p) { if (p[1] != null) s += '<circle cx="' + x(p[0]) + '" cy="' + y(p[1]) + '" r="4" style="fill:var(--' + t + ')"><title>' + (t === "mysql" ? "MySQL" : "MongoDB") + ", " + COUNTS[p[0]] + " clients: " + UI.fmt(p[1], 0) + ' ops/s</title></circle>'; });
+    });
+    s += '<text x="' + (L + 8) + '" y="' + (T + 12) + '" font-size="12" style="fill:var(--mysql);font-weight:700">MySQL</text>' +
+      '<text x="' + (L + 70) + '" y="' + (T + 12) + '" font-size="12" style="fill:var(--mongo);font-weight:700">MongoDB</text></svg>';
+    host.innerHTML = s;
+    var src = document.getElementById("curve-src");
+    src.innerHTML = ""; src._src = false; src.setAttribute("data-src", "concurrency." + state + ".source");
+    UI.sources(src.parentNode);
+  }
+
+  // --- cores -----------------------------------------------------------------------------
+  var cores = C.cores || {}, coreKeys = Object.keys(cores).sort(function (a, b) { return a - b; });
+  var coresHost = document.getElementById("cores");
+  if (!coreKeys.length) {
+    coresHost.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 5, then scripts/explainer_data.py." }));
+  } else {
+    var at = "16";
+    coresHost.appendChild(el("p", { class: "muted", text: "Operations per second with " + at + " clients, after tuning, by the cores given to each database:" }));
+    coresHost.appendChild(UI.bars(coreKeys.map(function (k) {
+      var c = cores[k].cells || {};
+      return { label: k + (k === "1" ? " core" : " cores"), values: [
+        { name: "MySQL", value: c.mysql && c.mysql[at] && c.mysql[at].ops_per_s, cls: "mysql" },
+        { name: "MongoDB", value: c.mongo && c.mongo[at] && c.mongo[at].ops_per_s, cls: "mongo" }] };
+    }), { unit: " ops/s" }));
+    var cs = document.getElementById("cores-src");
+    cs.setAttribute("data-src", "concurrency.cores." + coreKeys[coreKeys.length - 1] + ".source");
+    coresHost.appendChild(el("p", { class: "muted", text: "This came from an earlier session (level 5). The delivered measurements keep the databases at 2 cores." }));
+  }
+
+  renderNumbers();
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

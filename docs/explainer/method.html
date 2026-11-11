@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — How it is measured</title>
+<meta name="description" content="How reldoc times every read and write, runs its levels as resumable sessions, and how to reproduce it.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .runs { display: grid; gap: 4px; margin: 10px 0; font-size: var(--fs-sm); }
+  .runs .r { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; align-items: center; }
+  .runs .r.warm { opacity: 0.55; }
+  .runs .lane { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .blk { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: var(--fs-xs); border: 1px solid transparent; }
+  .blk.mysql { background: var(--mysql-soft); color: var(--mysql); }
+  .blk.mongo { background: var(--mongo-soft); color: var(--mongo); }
+  .blk.ghost { background: var(--panel-2); color: var(--muted); border-color: var(--edge); }
+  .level-steps { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+  .level-steps li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 10px; font-size: var(--fs-sm); border-bottom: 1px solid var(--edge); padding: 3px 0; max-width: none; }
+  .level-steps code { white-space: nowrap; }
+  .level-steps .cmd { color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+  .term-box { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; margin: 6px 0; }
+  .folder { list-style: none; padding: 0; margin: 6px 0; font-family: var(--mono); font-size: var(--fs-xs); }
+  .folder li { padding: 1px 0; }
+  .folder .new { color: var(--good); font-weight: 700; }
+  .chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: c; }
+  .chain .card { position: relative; padding-top: 30px; }
+  .chain .card::before { counter-increment: c; content: counter(c); position: absolute; top: 10px; left: 18px; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
+  .chain code { display: inline-block; margin: 2px 0; }
+  .targets { display: grid; gap: 6px; margin-top: 10px; }
+  .target { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .target code { white-space: nowrap; }
+  .target p { margin: 0; font-size: var(--fs-sm); }
+  @media (max-width: 600px) {
+    .target { grid-template-columns: 1fr; gap: 2px; }
+    .level-steps li { grid-template-columns: 1fr; gap: 0; }
+    .runs .r { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .src a, .callout code, p code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-page="method">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="data.html">Data and models</a></li><li><a href="etl.html">The ETL pipeline</a></li><li><a href="verify.html">Same data: verify</a></li><li><a href="queries.html">Reads</a></li><li><a href="writes.html">Writes</a></li><li><a href="concurrency.html">Many clients</a></li><li><a href="indexes.html">Indexes and plans</a></li><li><a href="results.html">Results</a></li><li><a href="code.html">Code</a></li><li><a href="testing.html">Testing</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Performance</p>
+    <h1>How it is measured</h1>
+    <p class="lead">A time is only worth quoting if the same conditions give the same number again.
+      This page shows how reldoc times each read and write, how the measurements are grouped into
+      run levels and sessions, and how anyone can repeat them from a clean checkout.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> every operation is called many times on both
+      engines in alternating order, the first calls are thrown away, the
+      <span data-term="median">median</span> and <span data-term="p95">p95</span> of the rest are kept,
+      and each level is a resumable <span data-term="session">session</span> tagged with the exact
+      <span data-term="code-version">code version</span>.</div>
+
+    <h3>Why it matters</h3>
+    <p>Small things move a database time a lot: a cold cache, which engine ran first, the order of
+      the reads, a row left behind by the last write, another program on the same cores. If any of
+      these favours one engine, the comparison measures the setup, not the engine. Each rule below
+      removes one of them.</p>
+
+    <h2 id="timing">The timing loop</h2>
+    <p>One <code>make time</code> runs this loop
+      (<code>QueryTimingMeasurement.run</code>). Step through it, then play with the run order below.</p>
+    <div class="card"><div id="loop"></div></div>
+
+    <h3>The run order</h3>
+    <p>Pick how many runs to measure and how many to throw away. Each row is one run: both engines,
+      every read in a shuffled order, then the four writes. The order of the engines flips every run
+      (<span data-term="abba">ABBA</span>), so neither always goes first.</p>
+    <div class="card">
+      <div class="controls">
+        <label>Measured runs <select id="ro-runs"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+        <label>Warm-up runs <select id="ro-warm"><option>1</option><option selected>3</option><option>5</option></select></label>
+      </div>
+      <div id="ro" class="runs" aria-live="polite"></div>
+      <p class="muted" id="ro-note"></p>
+    </div>
+
+    <div class="callout"><b>The 30-samples rule.</b> Any number that is the median of single calls
+      needs at least 30 measured samples; fewer is not valid data. Level 0 times every operation over
+      30 runs with 1 warm-up, level 1 over 30 with 3, and from level 2 up over 100 with 5.
+      Measurements whose sample is a block of thousands of operations (the concurrent clients)
+      use fewer blocks, because each block already averages thousands of calls.</div>
+
+    <h2 id="levels">Run levels</h2>
+    <p>A <span data-term="level">level</span> is a list of <code>make</code> steps that answers one
+      question. Levels are independent: each one rebuilds what it needs. Levels 0–2 are the
+      assignment and run anywhere; 3–5 are extras for the Linux machine, with the databases on
+      <span data-term="pinned-cores">pinned cores</span>.</p>
+    <div class="card">
+      <div id="lv-pick" class="controls"></div>
+      <div id="lv"></div>
+    </div>
+
+    <h2 id="sessions">Sessions and resume</h2>
+    <p>Each run of a level is a session, a folder
+      <code>data/manifests/&lt;UTC time&gt;_level-N_&lt;code version&gt;/</code>. A level that stops
+      halfway, after a crash or a Ctrl-C, continues from its first unfinished step the next time it
+      runs. Try it on level 0: run it, make step 3 fail, run it again.</p>
+    <div class="card">
+      <div class="controls">
+        <button class="btn primary" type="button" id="ss-run">make level-0</button>
+        <button class="btn" type="button" id="ss-fresh">make level-0 FRESH=1</button>
+        <label><input type="checkbox" id="ss-fail"> make step <code>03-optimize</code> fail</label>
+        <button class="btn" type="button" id="ss-reset">Start over</button>
+      </div>
+      <div class="grid two">
+        <div>
+          <h4 style="margin:6px 0">Session folder</h4>
+          <div id="ss-folder" class="muted">No session yet: press <b>make level-0</b>.</div>
+        </div>
+        <div>
+          <h4 style="margin:6px 0">progress.log</h4>
+          <div id="ss-log" class="term-box" aria-live="polite">(empty)</div>
+          <h4 style="margin:6px 0">make status</h4>
+          <div id="ss-status" class="term-box">no session</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card"><h3>The files</h3>
+        <p><code>plan.txt</code>: every step of the level, written before the first one runs, so the
+          progress bar knows the total.</p>
+        <p><code>progress.log</code>: one dated line per start, skip, done or failure.</p>
+        <p><code>&lt;step&gt;.done</code>: the step finished; a resumed run skips it.
+          <code>&lt;step&gt;.log</code> keeps its output.</p>
+        <p><code>finished</code>: the whole level ended. A finished session is never resumed; the
+          next run starts a new one and the old one stays as history.</p></div>
+      <div class="card"><h3>The rules</h3>
+        <p><b>Resume:</b> the latest session of the same level and code version without a
+          <code>finished</code> mark.</p>
+        <p><b>FRESH=1:</b> a new session even after a stop.</p>
+        <p><b>Changed code:</b> a new code version, so a new session: results from two versions
+          are never mixed.</p>
+        <p><b>Tagging:</b> <code>run.sh</code> exports the session as <code>RELDOC_SESSION</code>;
+          every JSON report records it, and the summary reads only its own session.</p></div>
+    </div>
+    <p>The sessions behind the numbers in this guide:</p>
+    <div id="sess-table"></div>
+
+    <h2 id="reproduce">Reproduce it</h2>
+    <p>From a fresh clone to every table in the report, in order. The CSVs are checked by hash, the
+      sample uses a fixed <span data-term="seed">seed</span> (42), and each report is a JSON file in
+      <code>data/manifests</code>, so every number traces back to the run that wrote it.</p>
+    <div class="chain" id="chain"></div>
+    <div class="callout"><b>The code version.</b> <code>scripts/code_version.sh</code> hashes every
+      file that can change a result (<code>src</code>, <code>docker</code>, <code>scripts</code>,
+      <code>compose.yaml</code>, the <code>Makefile</code> and <code>make/</code>,
+      <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>) into 12 hex
+      characters, independent of git, and archives the tree once per version in
+      <code>data/code/</code>. Tests, the report and the README stay out: they cannot change a
+      measurement.</div>
+
+    <h3>Every make command</h3>
+    <p><span data-term="make">make</span> runs short recipes of
+      <span data-term="docker-compose">Docker Compose</span> and Python, one file per area in
+      <code>make/</code>. Most commands run <code>reldoc &lt;command&gt;</code> inside the
+      <code>bench</code> container; <code>ARGS="..."</code> passes flags through. Starred ones are the
+      essentials that <code>make help</code> shows; <code>make help-all</code> lists all of them.</p>
+    <div class="card">
+      <div class="controls">
+        <div id="mk-pick"></div>
+        <label for="mk-filter" class="sr">Filter commands</label>
+        <input id="mk-filter" type="search" placeholder="Filter commands" style="height:40px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit;width:min(260px,100%)">
+      </div>
+      <div id="mk" class="targets"></div>
+    </div>
+
+    <h3>Where in the code</h3>
+    <p class="src" data-files="src/reldoc/benchmark/timing/QueryTimingMeasurement.py, src/reldoc/benchmark/timing/TimedSteps.py, src/reldoc/benchmark/scheduling/BalancedOrder.py, src/reldoc/benchmark/summary/ResultsSummary.py, scripts/run.sh, scripts/extras/levels.sh, scripts/lib/measure.sh, scripts/status.py, scripts/code_version.sh, Makefile, make/run.mk, make/measure.mk"></p>
+    <p class="muted">Read in that order: the loop, the steps it times, the alternation, the repeat
+      check; then the levels, the step runner, the progress, the version; then the commands.</p>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li><b>The warm-up calls are counted:</b> the first, cold call (often 10× slower) lands in
+          the sample and the p95 jumps. The <code>measured</code> flag (<code>run &gt;= warmup</code>)
+          is what keeps them out.</li>
+        <li><b>The engines no longer alternate:</b> whoever goes second gets a warmer machine every
+          time; MySQL or MongoDB looks faster for no reason of its own.
+          <code>BalancedOrder.require_even</code> refuses an odd number of runs.</li>
+        <li><b>The reserved user is not deleted:</b> W1 then fails with a duplicate (the rating
+          exists from the last run) or W4 deletes more each run; the write times drift.
+          <code>_forget</code> runs before and after every run, in a <code>finally</code>.</li>
+        <li><b>A <code>.done</code> mark is written on failure:</b> a resumed level skips a step that
+          never finished and its results are missing from the summary. <code>step()</code> touches
+          the mark only after the command succeeds.</li>
+        <li><b>Two runs moved apart:</b> the summary's "Repeated timings" section flags any median
+          that moved more than 10% between the two timings of the same session.</li>
+      </ul></div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D;
+
+  // --- the timing loop --------------------------------------------------------------------
+  function para(stage, html) { stage.appendChild(el("p", { html: html })); }
+  var inputs = UI.get("plans.after.inputs") || {};
+  UI.stepper(document.getElementById("loop"), [
+    { title: "Inputs", render: function (s) {
+      para(s, "<b>Pick fixed arguments once.</b> <code>PlanInputsFinder.busiest</code> chooses the busiest user, movie and person and a centre point for R9/R10, so every run (and every plan) describes the same calls.");
+      if (inputs.user_id) para(s, "In the latest plans: user <code>" + inputs.user_id + "</code>, movie <code>" + inputs.movie_id + "</code>, person <code>" + inputs.person_id + "</code>, centre (" + UI.fmt(inputs.center.latitude, 3) + ", " + UI.fmt(inputs.center.longitude, 3) + ").");
+      s.appendChild(el("p", { class: "src", "data-src": "plans.after.source" }));
+    } },
+    { title: "Warm-up", render: function (s) {
+      para(s, "<b>Run everything a few times first, uncounted.</b> The first calls fill caches and build plans; they are recorded with <code>measured = false</code> and left out of the summary.");
+      para(s, "Defaults: 3 warm-up runs (<code>WARMUP</code>); level 0 uses 1, levels 2 to 5 use 5.");
+    } },
+    { title: "Alternate", render: function (s) {
+      para(s, "<b>Flip the engine order every run.</b> <code>BalancedOrder.alternated</code> gives MySQL then MongoDB on even runs and the reverse on odd ones. The number of measured runs must be even, so each engine goes first equally often.");
+    } },
+    { title: "Shuffle reads", render: function (s) {
+      para(s, "<b>Shuffle R1–R10 inside each run.</b> <code>TimedSteps.of</code> shuffles the reads with <code>random.Random(run)</code>: a different order each run, the same order every time the run is repeated. A read never always follows the same one.");
+    } },
+    { title: "Reserved user", render: function (s) {
+      para(s, "<b>Writes use a user that exists only for this run.</b> User <code>9,200,000 + run</code> is deleted before and after the run. W1 adds the user (setup, not timed) and rates the movie; W2 changes the rating; W3 deletes it; W4 rates again (setup) and deletes the user. Every run starts from the same data.");
+    } },
+    { title: "Time one call", render: function (s) {
+      para(s, "<b>Only the call is timed.</b> <code>time.perf_counter_ns()</code> before and after <code>step.call()</code>. With <code>--detailed</code> it also reads the database's own CPU time and rows read around the call.");
+    } },
+    { title: "Summarise", render: function (s) {
+      para(s, "<b>Median and p95 per operation and engine</b>, over the measured calls only (<code>summarize</code>). The median resists one slow call; the p95 shows how slow the slow calls get.");
+    } },
+    { title: "Repeat", render: function (s) {
+      para(s, "<b>Measure it twice.</b> From level 1 up each timing runs twice in the same session, apart. The summary compares the two medians and marks any that moved more than 10% (<code>REPEAT_TOLERANCE_PCT</code>): a number is trusted only once it repeats.");
+    } }
+  ]);
+
+  // --- run order ------------------------------------------------------------------------------
+  var roRuns = document.getElementById("ro-runs"), roWarm = document.getElementById("ro-warm"), ro = document.getElementById("ro");
+  function pmod(a, n) { return ((a % n) + n) % n; }
+  function renderOrder() {
+    var runs = +roRuns.value, warm = +roWarm.value;
+    ro.innerHTML = "";
+    var first = { mysql: 0, mongo: 0 };
+    for (var run = 0; run < warm + runs; run++) {
+      var measured = run >= warm;
+      var order = pmod(run - warm, 2) === 0 ? ["mysql", "mongo"] : ["mongo", "mysql"];
+      if (measured) first[order[0]]++;
+      var lane = el("div", { class: "lane" });
+      order.forEach(function (t, k) {
+        if (k) lane.appendChild(el("span", { class: "muted", text: "then" }));
+        lane.appendChild(el("span", { class: "blk " + t, text: (t === "mysql" ? "MySQL" : "MongoDB") + ": reads (seed " + run + "), W1–W4" }));
+      });
+      lane.appendChild(el("span", { class: "blk ghost", text: "user " + UI.int(9200000 + run) }));
+      ro.appendChild(el("div", { class: "r" + (measured ? "" : " warm") }, [el("b", { text: "run " + run + (measured ? "" : " · warm-up") }), lane]));
+    }
+    document.getElementById("ro-note").textContent = "Measured runs with MySQL first: " + first.mysql + ", with MongoDB first: " + first.mongo + ". Faded rows are thrown away.";
+  }
+  roRuns.addEventListener("change", renderOrder);
+  roWarm.addEventListener("change", renderOrder);
+  renderOrder();
+
+  // --- levels -----------------------------------------------------------------------------------
+  var QUICK = "--runs 30 --warmup 1", LONG = "--runs 100 --warmup 5", CONC = "--clients 1 4 16 --duration 20", WRITES = "--clients 1 8 --read-share 0 --duration 30 --blocks 4";
+  var LEVELS = [
+    { n: 0, name: "Quick", time: "about 6 minutes", where: "any machine",
+      q: "Just what the assignment asks: does the ETL work, and what does each read and write cost before and after the indexes?",
+      steps: [["01-rebuild", "make rebuild"], ["02-time", "make time ARGS=\"" + QUICK + "\""], ["03-optimize", "make optimize"], ["04-time-optimized", "make time ARGS=\"--optimized " + QUICK + "\""]] },
+    { n: 1, name: "Class", time: "minutes", where: "any machine",
+      q: "Does it work, do both engines give the same answers, and what does each operation cost?",
+      steps: [["01-rebuild", "make rebuild"], ["02-answers", "make answers"], ["03-time", "make time"], ["03-time-again", "make time"], ["04-optimize", "make optimize"], ["05-answers-optimized", "make answers ARGS=--optimized"], ["06-time-optimized", "make time ARGS=--optimized"], ["06-time-optimized-again", "make time ARGS=--optimized"]] },
+    { n: 2, name: "Assignment", time: "about 1.5 hours", where: "any machine",
+      q: "Everything the assignment asks, before and after optimizing: loads, plans, storage, times, concurrency, and what each index group costs.",
+      steps: [["01-rebuild", "make rebuild"], ["02-load-30-times", "make load ROUNDS=30"], ["03-verify", "make verify"],
+        ["10-storage-baseline", "make storage ARGS=\"--label baseline\""], ["11-plans-baseline", "make plans ARGS=\"--label baseline\""], ["12-answers-baseline", "make answers"], ["13-time-baseline", "make time ARGS=\"" + LONG + "\""], ["14-concurrency-baseline", "make bench-concurrency ARGS=\"" + CONC + "\""], ["13-time-baseline-again", "make time ARGS=\"" + LONG + "\""],
+        ["20-indexes", "make bench-indexes"], ["21-indexes-writes", "make bench-indexes ARGS=\"--read-share 0\""], ["22-improvements", "make bench-improvements"], ["23-improvements-writes", "make bench-improvements ARGS=\"--read-share 0\""],
+        ["30-optimize", "make optimize"], ["31-storage-optimized", "make storage ARGS=\"--label optimized\""], ["32-plans-optimized", "make plans ARGS=\"--label optimized --optimized\""], ["33-answers-optimized", "make answers ARGS=--optimized"], ["34-time-optimized", "make time ARGS=\"--optimized " + LONG + "\""], ["35-concurrency-optimized", "make bench-concurrency ARGS=\"" + CONC + " --optimized\""], ["34-time-optimized-again", "make time ARGS=\"--optimized " + LONG + "\""],
+        ["36-optimize-every-group", "make optimize ARGS=\"--groups 1 2 3 4 5 6\""], ["37-time-every-group", "make time ARGS=\"--optimized --label every-group " + LONG + "\""], ["38-optimize-kept", "make optimize"], ["40-verify", "make verify"]] },
+    { n: 3, name: "Fair method", time: "about 3 hours", where: "Linux, native Docker",
+      q: "Are the numbers trustworthy? Level 2's measurements on a quiet machine, every load settled, the database's CPU per call, more blocks, the lost update, pinned cores.",
+      steps: [["00-build", "make build"], ["10-rebuild-baseline", "make rebuild"], ["11-preflight", "make preflight"], ["12-storage-baseline", "make storage"], ["13-plans-baseline", "make plans"], ["14-settle-baseline", "make settle"], ["15-answers-baseline", "make answers"], ["16-time-baseline", "make time ARGS=\"--detailed " + LONG + "\""], ["17-concurrency-baseline", "make bench-concurrency"], ["18-lost-update", "make lost-update"], ["16-time-baseline-again", "make time (again)"], ["19-verify", "make verify"],
+        ["20–23 indexes, improvements", "bench-indexes and bench-improvements, reads and writes (6 blocks)"], ["24-verify", "make verify"],
+        ["40-rebuild-optimized", "make rebuild-optimized"], ["41-preflight", "make preflight ARGS=--optimized"], ["42–45 storage, plans, settle, answers", "the same, optimized"], ["46-time-optimized", "make time ARGS=\"--optimized --detailed " + LONG + "\""], ["47-concurrency-2-cores", "on 2 cores: make bench-concurrency ARGS=\"--optimized --blocks 4\""], ["46-time-optimized-again", "make time (again)"], ["49-verify", "make verify"]] },
+    { n: 4, name: "Loading", time: "about 4.5 hours", where: "Linux, native Docker",
+      q: "Which batch size, and how much does a parallel load gain in each database?",
+      steps: [["00-build", "make build"], ["10-rebuild", "make rebuild"], ["11-preflight", "make preflight"], ["12-batch-sizes", "make bench-batches"], ["13-ingestion", "make bench-ingest"], ["19-verify", "make verify"]] },
+    { n: 5, name: "Robustness", time: "about 3.5 hours", where: "Linux, native Docker",
+      q: "Do the conclusions survive another sample (seed 7) and each layer of durability on the writes?",
+      steps: [["00-build", "make build"], ["10-seed-rebuild", "RELDOC_SAMPLE_SEED=7 make rebuild-optimized"], ["11-seed-settle", "make settle ARGS=--optimized"], ["12-seed-time", "make time ARGS=\"--optimized --detailed " + LONG + "\""], ["13-seed-concurrency", "on 2 cores: make bench-concurrency"], ["12-seed-time-again", "make time (again)"],
+        ["40-durability-rebuild", "make rebuild"], ["41-durability-settle", "make settle"], ["42-durability-full", "make bench-concurrency ARGS=\"" + WRITES + "\""], ["43-durability-no-binlog", "MYSQL_BINLOG=--disable-log-bin, the same"], ["44-durability-relaxed", "no binlog, MYSQL_FLUSH_AT_COMMIT=2, MONGO_DURABLE_WRITES=false, the same"], ["45-durability-back-to-full", "docker compose up --detach --wait mysql mongo"], ["69-verify", "make verify"]] }
+  ];
+  var lvHost = document.getElementById("lv");
+  function renderLevel(n) {
+    var L = LEVELS[n];
+    lvHost.innerHTML = "";
+    lvHost.appendChild(el("h3", { style: "margin-top:4px", text: "Level " + L.n + ": " + L.name }));
+    lvHost.appendChild(el("p", {}, [el("span", { class: "chip", text: L.time }), " ", el("span", { class: "chip", text: L.where }), " ", el("span", { class: "chip", text: (L.steps.length + 1) + " steps with the summary" })]));
+    lvHost.appendChild(el("p", { html: "<b>Answers:</b> " + L.q }));
+    var ol = el("ol", { class: "level-steps" });
+    L.steps.concat([["98-summary", "make summary ARGS=\"--out data/results/<session>.md\""]]).forEach(function (s) {
+      ol.appendChild(el("li", {}, [el("code", { text: s[0] }), el("span", { class: "cmd", text: s[1] })]));
+    });
+    lvHost.appendChild(ol);
+    var sess = D.sessions && D.sessions["level-" + L.n];
+    lvHost.appendChild(el("p", { class: "muted", text: sess ? "Latest finished session: " + sess : "No finished session of this level in data/manifests yet." }));
+    lvHost.appendChild(el("p", { class: "src", "data-files": L.n <= 2 ? "scripts/run.sh" : "scripts/extras/levels.sh" }));
+    UI.sources(lvHost);
+  }
+  UI.segmented(document.getElementById("lv-pick"), LEVELS.map(function (L) { return { label: "Level " + L.n, value: L.n }; }), renderLevel, 0);
+
+  // --- sessions and resume ----------------------------------------------------------------------------
+  var STEPS = ["01-rebuild", "02-time", "03-optimize", "04-time-optimized", "98-summary"];
+  var VERSION = "77e9bcb9444d", clock = 0, sessions = [];
+  function now() {
+    var t = new Date(Date.UTC(2026, 10, 10, 12, 0, 0) + clock * 60000); clock += 1 + (clock % 3);
+    return t.toISOString().replace("T", " ").slice(0, 19);
+  }
+  function stamp() { var t = new Date(Date.UTC(2026, 10, 10, 12, 0, 0) + clock * 60000); return t.toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "_").replace(/^(\d{4})(\d{2})(\d{2})/, "$1_$2_$3"); }
+  function newSession() { var s = { name: stamp() + "_level-0_" + VERSION, done: {}, fresh: {}, finished: false, log: [] }; sessions.push(s); return s; }
+  function runLevel(fresh) {
+    var last = sessions[sessions.length - 1], s;
+    if (!fresh && last && !last.finished) s = last; else s = newSession();
+    s.fresh = {};
+    var fail = document.getElementById("ss-fail").checked;
+    for (var i = 0; i < STEPS.length; i++) {
+      var name = STEPS[i];
+      if (s.done[name]) { s.log.push(now() + "  skip   " + name); continue; }
+      var where = "[" + (i + 1) + "/" + STEPS.length + "] " + Math.round(100 * Object.keys(s.done).length / STEPS.length) + "%";
+      s.log.push(now() + "  start  " + name + "  " + where);
+      if (fail && name === "03-optimize") {
+        s.log.push(now() + "  failed " + name + ": see data/manifests/" + s.name + "/" + name + ".log");
+        s.fresh[name + ".log"] = true;
+        return renderSessions();
+      }
+      s.done[name] = true; s.fresh[name + ".done"] = true; s.fresh[name + ".log"] = true;
+      s.log.push(now() + "  done   " + name);
+    }
+    s.finished = true; s.fresh.finished = true;
+    s.log.push(now() + "  finished: the results are in data/results/" + s.name + ".md");
+    renderSessions();
+  }
+  function renderSessions() {
+    var folder = document.getElementById("ss-folder"), log = document.getElementById("ss-log"), st = document.getElementById("ss-status");
+    folder.innerHTML = "";
+    if (!sessions.length) { folder.textContent = "No session yet: press make level-0."; log.textContent = "(empty)"; st.textContent = "no session"; return; }
+    sessions.forEach(function (s, k) {
+      var latest = k === sessions.length - 1;
+      folder.appendChild(el("p", { style: "margin:8px 0 2px;font-size:var(--fs-sm)" }, [el("code", { text: "data/manifests/" + s.name + "/" }), " ", el("span", { class: "chip", text: s.finished ? "finished" : "stopped" })]));
+      if (!latest) return;
+      var ul = el("ul", { class: "folder" });
+      var files = ["plan.txt", "progress.log"];
+      STEPS.forEach(function (n) { if (s.done[n] || s.fresh[n + ".log"]) files.push(n + ".log"); if (s.done[n]) files.push(n + ".done"); });
+      if (s.finished) files.push("finished");
+      files.forEach(function (f) { ul.appendChild(el("li", { class: s.fresh[f] ? "new" : "", text: (s.fresh[f] ? "+ " : "  ") + f })); });
+      folder.appendChild(ul);
+    });
+    var s = sessions[sessions.length - 1], done = Object.keys(s.done).length;
+    log.textContent = s.log.join("\n");
+    log.scrollTop = log.scrollHeight;
+    var bar = "", w = 20; for (var i = 0; i < w; i++) bar += i < Math.round(w * done / STEPS.length) ? "#" : ".";
+    st.textContent = "session   " + s.name + "\nprogress  [" + bar + "] " + (100 * done / STEPS.length).toFixed(1) + "%  " + done + " done, " + (STEPS.length - done) + " left of " + STEPS.length +
+      "\n" + (s.finished ? "eta       finished" : "now       stopped at " + STEPS[done]);
+  }
+  document.getElementById("ss-run").addEventListener("click", function () { runLevel(false); });
+  document.getElementById("ss-fresh").addEventListener("click", function () { runLevel(true); });
+  document.getElementById("ss-reset").addEventListener("click", function () { sessions = []; clock = 0; renderSessions(); });
+
+  var levelsRows = Object.keys(D.sessions || {}).sort().map(function (k) { return { level: k, session: D.sessions[k] }; });
+  document.getElementById("sess-table").appendChild(UI.table(levelsRows, [
+    { label: "Level", key: "level" },
+    { label: "Session", value: function (r) { return el("code", { text: r.session }); } },
+    { label: "Code version", value: function (r) { return r.session.split("_").pop(); } }
+  ]));
+  document.getElementById("sess-table").appendChild(el("p", { class: "muted", text: "Levels 1 to 5 ran in one campaign on the Linux machine; level 0 is a later run on newer code, so its version differs." }));
+
+  // --- reproduce chain ----------------------------------------------------------------------------------
+  var CHAIN = [
+    ["Setup, once", ["make env", "make install", "make data", "make build", "make up"], "Secrets in .env, the local tools, the CSVs from Kaggle checked by hash, the bench image, both databases up."],
+    ["Database creation", ["make rebuild", "make schemas"], "Every table and collection created from the code; the creation scripts written to schemas/."],
+    ["Data ingestion", ["make rebuild"], "Extract, transform, gates, Parquet, both loads, then verify's 13 checks."],
+    ["Query execution", ["make answers", "make test-integration"], "R1–R10 run on both and compared; W1–W4 and their rollback tested."],
+    ["Performance tests", ["make level-2", "make level-3", "make level-4", "make level-5", "make summary"], "Before and after optimizing; the fair method; loading; another sample and durability; the tables."]
+  ];
+  var chain = document.getElementById("chain");
+  CHAIN.forEach(function (c) {
+    var card = el("div", { class: "card" }, [el("h3", { text: c[0] })]);
+    c[1].forEach(function (cmd) { card.appendChild(el("code", { text: cmd })); card.appendChild(document.createElement("br")); });
+    card.appendChild(el("p", { class: "muted", style: "font-size:var(--fs-sm)", text: c[2] }));
+    chain.appendChild(card);
+  });
+
+  // --- make target browser ---------------------------------------------------------------------------------
+  var MK = [["data.mk","data-check",0,"Check that the CSVs are exactly the ones used in the project"],["data.mk","rebuild",0,"Recreate both databases from scratch: empty databases, Parquet, both loads, verification"],["data.mk","transform",0,"Only produce the Parquet files"],["data.mk","load",0,"Only load the existing Parquet (ROUNDS=n to repeat)"],["data.mk","verify",0,"Compare the contents of the two DBs"],["data.mk","schemas",0,"Writes the creation scripts from the code: schemas/sql/schema.sql, schemas/mongo/collections.js"],["extras.mk","bench-batches",0,"Load time of each batch size, one worker, both databases interleaved"],["extras.mk","bench-ingest",0,"Measure ingestion, with sequential and parallel interleaved and a warmup"],["extras.mk","settle",0,"Runs the mixed workload on both databases after a load, not counted"],["extras.mk","lost-update",0,"Demonstrates the lost update, with no transaction, in both databases"],["extras.mk","cpu-quiet",0,"Linux, sudo: SMT off, turbo off, performance governor (what preflight expects) until reboot"],["extras.mk","cpu-restore",0,"Linux, sudo: SMT, turbo and the default governor back"],["extras.mk","preflight",0,"Checks everything that would spoil an official measurement"],["measure.mk","time",0,"The time of each query and write in both databases; ARGS=\"--optimized --detailed\""],["measure.mk","bench-indexes",0,"Measures each index group, adding them one at a time"],["measure.mk","bench-improvements",0,"Measures the query and schema improvements"],["measure.mk","bench-concurrency",0,"Measures concurrent clients against both databases"],["measure.mk","storage",0,"Saves how much space data and indexes take, with ARGS=\"--label baseline\""],["measure.mk","answers",0,"Each query once in both databases, the answers compared; ARGS=\"--optimized\""],["measure.mk","plans",0,"Saves the execution plans of R1 to R10, with ARGS=\"--label baseline\""],["measure.mk","optimize",0,"Applies the final indexes and improvements, or removes them with ARGS=--off"],["measure.mk","rebuild-optimized",0,"Rebuild from scratch, with the final physical design"],["quality.mk","format",1,"Format and apply automatic fixes"],["quality.mk","check",1,"ruff format --check + ruff check + mypy --strict + architecture rules + pytest (no integration)"],["quality.mk","coverage",0,"Unit tests with a coverage report: to see what is not tested, not to chase a number"],["quality.mk","test-integration",0,"Integration tests inside bench, with the stack up"],["report.mk","paper",0,"Compiles the report to report/report.pdf"],["run.mk","level-0",1,"The assignment, fastest (~6 min): build, verify, time reads and writes, optimize, again"],["run.mk","level-1",1,"Class, minutes: build, verify, compare answers, time every query and write, optimize, again"],["run.mk","level-2",1,"Assignment, ~1 h: plans, storage, concurrency, write cost, before and after"],["run.mk","level-3",1,"Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update"],["run.mk","level-4",1,"Loading, Linux: sequential against parallel loads, interleaved"],["run.mk","level-5",1,"Robustness, Linux: another sample seed, and each layer of durability"],["run.mk","level-full",1,"Every level, 1 to 5, one after the other (MAX=2 stops at 2; 3 to 5 need Linux); resumes"],["run.mk","summary",1,"The latest results as tables, also saved as Markdown in data/results"],["run.mk","status",1,"Progress of the running (or latest) level: steps, elapsed, time left; read-only (SESSION=<name>)"],["setup.mk","env",1,"Create .env from .env.example, with generated secrets (does not replace an existing one)"],["setup.mk","install",1,"Install the local dependencies and generate uv.lock"],["setup.mk","data",1,"Download the movies and the world cities from Kaggle (README: \"Getting the data\") and check the hashes"],["setup.mk","up",1,"Start MySQL and MongoDB and wait for the healthchecks"],["setup.mk","down",1,"Stop the stack, keep the volumes"],["setup.mk","reset",1,"Delete the stack and the volumes"],["setup.mk","clean",1,"Delete every run's records (manifests, results, code archives); keeps the data"],["setup.mk","reset-databases",0,"Delete only MySQL and MongoDB with their data"],["setup.mk","build",1,"Build the client image (bench)"],["setup.mk","doctor",0,"Check the connection to MySQL and MongoDB from the compose network"],["setup.mk","shell",0,"Open a shell in the bench container"],["setup.mk","logs",0,"Follow the stack logs"]];
+  var FILES = ["setup.mk", "data.mk", "run.mk", "measure.mk", "quality.mk", "report.mk", "extras.mk"];
+  var mkHost = document.getElementById("mk"), mkFilter = document.getElementById("mk-filter"), mkFile = "all";
+  function renderMake() {
+    var q = mkFilter.value.trim().toLowerCase();
+    mkHost.innerHTML = "";
+    var rows = MK.filter(function (m) { return (mkFile === "all" || m[0] === mkFile) && (!q || (m[1] + " " + m[3]).toLowerCase().indexOf(q) >= 0); });
+    rows.forEach(function (m) {
+      mkHost.appendChild(el("div", { class: "target" }, [
+        el("code", { text: "make " + m[1] + (m[2] ? " ★" : "") }),
+        el("p", { text: m[3] }),
+        UI.repoLink("make/" + m[0])
+      ]));
+    });
+    if (!rows.length) mkHost.appendChild(el("p", { class: "muted", text: "No command matches." }));
+  }
+  var mkSel = el("select", { "aria-label": "File" }, [el("option", { value: "all", text: "All files" })].concat(FILES.map(function (f) { return el("option", { value: f, text: "make/" + f }); })));
+  mkSel.addEventListener("change", function () { mkFile = mkSel.value; renderMake(); });
+  document.getElementById("mk-pick").appendChild(mkSel);
+  mkFilter.addEventListener("input", renderMake);
+  renderMake();
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

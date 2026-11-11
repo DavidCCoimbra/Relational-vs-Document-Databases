@@ -7,6 +7,7 @@ from reldoc.bootstrap.MongoEngineKit import MongoEngineKit
 from reldoc.bootstrap.MySQLEngineKit import MySQLEngineKit
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.framework.core.config.Settings import Settings
+from reldoc.framework.infrastructure.connections.dtos.DatabasesDto import DatabasesDto
 from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 from reldoc.tuning.plans.PlanInputsFinder import PlanInputsFinder
 from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
@@ -30,6 +31,9 @@ class Workbench:
                 return self.mongo
             case _:
                 raise ValueError(self.UNKNOWN_TARGET.format(target))
+
+    def databases(self) -> DatabasesDto:
+        return DatabasesDto(self.mysql.engine, self.mongo.database)
 
     def capture_plans(self, improvements: StoreImprovementsDto | None = None) -> dict[str, Any]:
         inputs = PlanInputsFinder.busiest(self.settings)

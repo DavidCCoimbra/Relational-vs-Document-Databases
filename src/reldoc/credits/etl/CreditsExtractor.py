@@ -14,8 +14,6 @@ if TYPE_CHECKING:
 
 
 class CreditsExtractor(IExtractor):
-    """Reads the TMDB credits: one row per movie, with its cast and crew as text."""
-
     CREDITS_FILE: ClassVar[str] = "credits.csv"
 
     def __init__(self, raw_dir: Path) -> None:

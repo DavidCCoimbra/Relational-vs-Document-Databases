@@ -14,9 +14,6 @@ if TYPE_CHECKING:
 
 
 class StateBenchCommandBase(CommandBase):
-    """Base of the benchmarks that measure the workload in a series of states (indexes,
-    improvements): they share the run arguments and the report."""
-
     @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--clients", type=int, nargs="+", default=[1, 8], metavar="N")

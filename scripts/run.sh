@@ -31,22 +31,11 @@ fi
 # Every report a step writes says which session it belongs to, so the summary never mixes runs.
 export RELDOC_SESSION="$SESSION_NAME"
 
-# Few client counts and short runs: enough for the before and after, in about an hour.
 ASSIGNMENT_CONCURRENCY="--clients 1 4 16 --duration 20"
-
-# The results carry the session's name: the same time and code version as its reports.
 RESULTS="data/results/$SESSION_NAME"
-
-# Just what the assignment asks: the ETL working on 100k (with verify), and the time of each read
-# and write before and after the indexes. Ten measured runs instead of 30 (the baseline R10 in
-# MySQL takes seconds a call), and no answers check: about half of level 1.
 QUICK_RUNS="--runs 30 --warmup 1"
-# From level 2 up, the time of each query is measured over more runs, and every level that times
-# the queries times them again later in the same session: the summary compares the two medians
-# and marks any that moved more than 10%, so a number is only trusted once it repeats.
 LONG_RUNS="--runs 100 --warmup 5"
-# RUNS=N (make level-N RUNS=N, make level-full RUNS=N) sets the measured runs of every timing in
-# the level instead; balanced alternation needs an even number.
+
 LEVEL1_RUNS=""
 if [[ -n "${RUNS:-}" ]]; then
   [[ "$RUNS" =~ ^[0-9]+$ ]] && ((RUNS > 0 && RUNS % 2 == 0)) || {

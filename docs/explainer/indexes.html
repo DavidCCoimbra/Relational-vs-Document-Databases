@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Indexes and plans</title>
+<meta name="description" content="Which indexes each database has, the six index groups reldoc measures, and how the execution plans change.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .src, .src a { overflow-wrap: anywhere; }
+  .groups { display: grid; gap: 8px; margin: 10px 0; }
+  .group {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start;
+    border: 1px solid var(--edge); border-radius: var(--radius); padding: 10px 12px; background: var(--panel);
+  }
+  .group[data-on="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .group button {
+    grid-row: span 3; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--edge);
+    background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .group[data-on="true"] button { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .group .name { font-weight: 700; color: var(--ink); }
+  .group .ix { font-size: var(--fs-xs); color: var(--muted); font-family: var(--mono); }
+  .delta { font-size: var(--fs-xs); margin-left: 6px; }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
+  .plan { font-family: var(--mono); font-size: var(--fs-xs); }
+  details pre { white-space: pre-wrap; font-size: var(--fs-xs); background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 8px; overflow-x: auto; }
+  details summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); }
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .side h4 { margin: 0 0 6px; }
+</style>
+</head>
+<body data-page="indexes">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Performance</p>
+    <h1>Indexes and execution plans</h1>
+    <p class="lead">An <span data-term="index">index</span> is a sorted copy of some columns that lets
+      a database jump to the rows it needs instead of reading them all. Every index also has to be
+      updated on every write. reldoc organises its indexes in six numbered groups, measures each one,
+      and keeps only the groups that pay for themselves.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> each group serves named queries in both databases;
+      reldoc adds the groups one at a time, reads each engine's <span data-term="plan">plan</span>
+      and times the reads and the writes, and keeps groups 1, 2 and 5.</div>
+
+    <h3>Why it matters</h3>
+    <p>The assignment asks for indexes adapted to each database, justified with plans and timings.
+      Measuring groups instead of single indexes keeps the comparison fair: the same question gets
+      the best index in each engine, in each engine's own form (a <span data-term="btree">B-tree</span>
+      on columns in MySQL, a key pattern on fields in MongoDB, a spatial index in each).</p>
+
+    <h2 id="existing">Indexes before tuning</h2>
+    <p>Before any group is added, each database already has the indexes its schema implies. MySQL
+      starts with more: every <span data-term="primary-key">primary key</span> and
+      <span data-term="foreign-key">foreign key</span> brings an index. MongoDB has only the
+      <code>_id</code> index of each collection, because it has no foreign keys.</p>
+    <div class="side">
+      <div class="card"><h4 class="mysql-ink">MySQL, read from the schema</h4><div id="ex-mysql"></div>
+        <p class="src" data-files="schemas/sql/schema.sql, src/reldoc/credits/mysql/CreditsTables.py"></p></div>
+      <div class="card"><h4 class="mongo-ink">MongoDB</h4><div id="ex-mongo"></div>
+        <p class="src" data-files="schemas/mongo/collections.js"></p></div>
+    </div>
+    <p>So queries that follow a foreign key (R8, a person's filmography) are already indexed in MySQL
+      and scan every credit in MongoDB. Group 1 exists only to close that gap.</p>
+
+    <h2 id="groups">The six groups</h2>
+    <p>Switch groups on and off. Each group lists the queries it serves and its index in each
+      database. The numbers below are throughput from the index benchmark, where groups were added in
+      order (none, then 1, then 1 and 2, …), so the closest measured state to your choice is shown.</p>
+    <div class="controls" id="group-presets"></div>
+    <div class="groups" id="groups"></div>
+    <div class="card">
+      <div class="controls" id="mix-controls"></div>
+      <div id="group-result"></div>
+      <p class="src" id="group-src"></p>
+    </div>
+
+    <h3>How a group is put in place</h3>
+    <p>Every index tuning owns starts with <code>reldoc_</code>. <code>set_groups</code> builds the
+      list of wanted indexes, drops the owned ones that are not wanted, and creates the missing ones.
+      The indexes from the schema are never touched. MySQL then refreshes its statistics with
+      <span data-term="analyze-table">ANALYZE TABLE</span>, so the optimizer sees the new indexes.</p>
+    <div id="code-set-groups"></div>
+    <div id="code-kept"></div>
+
+    <h3>Every group at once</h3>
+    <div class="card" id="every-group"></div>
+
+    <h3>The stored average</h3>
+    <p>R2 and R3 sort movies by their average rating. Computing it for every movie on each read is
+      slow, so the <span data-term="stored-average">stored average</span> keeps it ready, with an
+      index sorted best first. The two engines do it differently:</p>
+    <div class="grid two">
+      <div class="card"><h4 class="mysql-ink">MySQL: a generated column</h4>
+        <p><code>average_rating</code> is a <code>VIRTUAL</code> column computed from
+          <code>rating_sum / rating_count</code>, with the index <code>imp_movies_average</code>. MySQL
+          keeps it right by itself; no write changes. When only the genre filters,
+          <code>FORCE INDEX</code> with <code>STRAIGHT_JOIN</code> makes MySQL read movies best first
+          and stop at the limit.</p></div>
+      <div class="card"><h4 class="mongo-ink">MongoDB: a maintained field</h4>
+        <p><code>average_rating</code> is a plain field, filled once, then kept right by every rating
+          write in the same transaction. Its index <code>imp_movies_genre_average</code> starts with the
+          genre, so one index serves the filter and the sort.</p></div>
+    </div>
+    <div class="card"><div id="improve"></div><p class="src" data-src="improvements.mixed.source"></p></div>
+    <p class="src" data-files="src/reldoc/tuning/average/MySQLStoredAverage.py, src/reldoc/tuning/average/MongoStoredAverage.py"></p>
+
+    <h2 id="plans">Plans before and after</h2>
+    <p>A plan is the route the database chooses to answer a query. Pick a query to see the first step
+      of MySQL's plan and the stages of MongoDB's, before tuning and after <code>make optimize</code>,
+      with how many rows or documents each had to read.</p>
+    <div class="card">
+      <div class="controls"><label for="plan-op">Query</label><select id="plan-op"></select></div>
+      <div id="plan-view"></div>
+      <p class="src" data-src="plans.before.source"></p>
+      <p class="src" data-src="plans.after.source"></p>
+    </div>
+    <p>Words to look for: <span data-term="collscan">COLLSCAN</span> and "Table scan" read
+      everything; <span data-term="ixscan">IXSCAN</span>, "Index range scan" and "Index lookup" use an
+      index. A <span data-term="covering-index">covering index</span> answers without reading the rows.</p>
+
+    <h2 id="cost">Cost on writes</h2>
+    <p>Every write that touches an indexed table or collection also updates the index. The index
+      benchmark ran a writes-only mix with each state, so the cost of a group shows as lost
+      throughput. Differences of one or two percent are within the run-to-run noise.</p>
+    <div class="card"><div id="cost-table"></div><p class="src" data-src="indexes.writes.source"></p></div>
+    <p>One difference comes from the designs, not the engines: MongoDB's spatial index is on
+      <code>ratings</code> (each rating carries a copy of its user's location), so every rating write
+      updates it; MySQL's is on <code>users</code>, which ratings never change.</p>
+    <h3>Space</h3>
+    <div class="card"><div id="space"></div><p class="src" data-src="storage.after.source"></p></div>
+
+    <h3>Two MySQL pitfalls found on the way</h3>
+    <div class="grid two">
+      <div class="card"><h4>Error 1553</h4>
+        <p>MySQL quietly drops the index it made for a foreign key when another index starts with the
+          same column; that other index then cannot be dropped ("needed in a foreign key constraint").
+          Group 6 did this to <code>cast_credits.movie_id</code>. The schema now gives those foreign
+          keys their own index, and a unit test rejects any group that could take one over.</p>
+        <p class="src" data-files="tests/unit/tuning/indexes/test_indexes.py"></p></div>
+      <div class="card"><h4>Sampled statistics</h4>
+        <p>Without the spatial index, MySQL plans R9 and R10 from statistics that
+          <code>ANALYZE TABLE</code> samples. With the default 20 pages per index, each rebuild sampled
+          differently and R10 changed plan between sessions. The MySQL service now samples 1000 pages
+          (<code>MYSQL_STATS_PAGES</code>), and three rebuilds in a row chose the same plan.</p>
+        <p class="src" data-files="compose.yaml"></p></div>
+    </div>
+
+    <h3>Where in the code</h3>
+    <p class="src" data-files="src/reldoc/tuning/indexes/enums/IndexGroupId.py, src/reldoc/tuning/indexes/IndexCatalog.py, src/reldoc/tuning/indexes/contracts/IIndexManager.py, src/reldoc/tuning/indexes/abstracts/IndexManagerBase.py, src/reldoc/tuning/indexes/MySQLIndexManager.py, src/reldoc/tuning/indexes/MongoIndexManager.py, src/reldoc/tuning/average/MySQLStoredAverage.py, src/reldoc/tuning/average/MongoStoredAverage.py, src/reldoc/benchmark/states/IndexStateChange.py, src/reldoc/console/tuning/OptimizeCommand.py"></p>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li>If a group's index name lost its <code>reldoc_</code> prefix, <code>set_groups</code>
+          would never see it as its own: it would not drop it, and "before" timings would include it.</li>
+        <li>If MySQL's statistics were not refreshed after a change, the optimizer could keep a plan
+          that ignores the new index; the plans page of <code>make summary</code> would show a table scan.</li>
+        <li>If MongoDB's writes stopped updating <code>average_rating</code>, R2 and R3 would still be
+          fast but give a different order from MySQL: the same-answers check fails.</li>
+        <li>If a group were added on a foreign-key column without its own index, error 1553 returns;
+          the unit test on the catalog catches it before any database does.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D;
+
+  // --- existing indexes ----------------------------------------------------------------
+  var sql = (D.schemas && D.schemas.sql) || {}, rows = [];
+  Object.keys(sql).sort().forEach(function (table) {
+    var keys = [];
+    sql[table].text.split("\n").forEach(function (line) {
+      var m = line.match(/^\s*(PRIMARY KEY|UNIQUE|FOREIGN KEY)\s*\(([^)]*)\)/);
+      if (m) keys.push(m[1] === "FOREIGN KEY" ? "FK (" + m[2] + ")" : m[1] + " (" + m[2] + ")");
+    });
+    rows.push({ table: table, keys: keys.join(", ") });
+  });
+  document.getElementById("ex-mysql").appendChild(rows.length
+    ? UI.table(rows, [{ label: "Table", key: "table" }, { label: "Keys (each one an index)", key: "keys" }])
+    : el("p", { class: "muted", text: "Schema not found: run make schemas, then scripts/explainer_data.py." }));
+  document.getElementById("ex-mysql").appendChild(el("p", { class: "muted", text:
+    "InnoDB adds an index for each foreign key that no other index starts with, e.g. ratings.movie_id and cast_credits.person_id." }));
+  var mongo = Object.keys((D.schemas && D.schemas.mongo) || {}).sort();
+  document.getElementById("ex-mongo").appendChild(UI.table(mongo.map(function (c) {
+    return { c: c, k: c === "ratings" ? "_id = {user_id, movie_id}: one rating per user and movie" : "_id" };
+  }), [{ label: "Collection", key: "c" }, { label: "Index", key: "k" }]));
+
+  // --- groups ---------------------------------------------------------------------------
+  var GROUPS = [
+    { n: 1, name: "Foreign-key parity", serves: "R8", mysql: "none: the foreign keys already index it", mongo: "credits(person_id), credits(movie_id)", kept: true },
+    { n: 2, name: "Genre and year", serves: "R1, R2, R3", mysql: "movies(release_date DESC, movie_id)", mongo: "movies(genres.name, release_date -1, _id)", kept: true },
+    { n: 3, name: "User history", serves: "R7", mysql: "ratings(user_id, rated_at DESC, movie_id)", mongo: "ratings(_id.user_id, rated_at -1, _id.movie_id)", kept: false },
+    { n: 4, name: "Ratings per year (test only)", serves: "R4", mysql: "ratings(rated_at, rating)", mongo: "ratings(rated_at, rating)", kept: false },
+    { n: 5, name: "Ratings near a point", serves: "R9, R10", mysql: "SPATIAL users(location)", mongo: "ratings(location 2dsphere)", kept: true },
+    { n: 6, name: "Movie page (MySQL only)", serves: "R6", mysql: "cast_credits(movie_id, cast_order, person_id), crew_credits(movie_id, job)", mongo: "none: the cast is inside the movie", kept: false }
+  ];
+  var WHY = {
+    1: "Kept: without it MongoDB scans every credit for R8.",
+    2: "Kept: matches R1's filter and sort exactly, in each engine's order.",
+    3: "Not kept: the primary key already starts with user_id, so R7 gains little and every rating write pays.",
+    4: "Not kept: R4 reads every rating anyway; a covering index saves little and costs every write.",
+    5: "Kept: the spatial index the assignment requires; R9 and R10 stop scanning.",
+    6: "Not kept: R6 in MySQL is already under a millisecond at this size."
+  };
+  var on = {}, mix = "mixed";
+  var host = document.getElementById("groups");
+  GROUPS.forEach(function (g) {
+    var b = el("button", { type: "button", "aria-label": "Group " + g.n + ": " + g.name, text: String(g.n) });
+    var box = el("div", { class: "group", "data-on": "false" }, [b,
+      el("div", {}, [el("span", { class: "name", text: g.name }), " ", el("span", { class: "chip", text: g.serves }),
+        g.kept ? el("span", { class: "chip mongo", style: "margin-left:6px", text: "kept" }) : null]),
+      el("div", { class: "ix" }, [el("span", { class: "mysql-ink", text: "MySQL " }), g.mysql]),
+      el("div", { class: "ix" }, [el("span", { class: "mongo-ink", text: "MongoDB " }), g.mongo]),
+      el("div", { class: "muted", style: "grid-column:2;font-size:var(--fs-sm)", text: WHY[g.n] })
+    ]);
+    b.addEventListener("click", function () { on[g.n] = !on[g.n]; draw(); });
+    g.box = box; g.btn = b;
+    host.appendChild(box);
+  });
+  var presets = document.getElementById("group-presets");
+  [["None", []], ["Kept (1, 2, 5)", [1, 2, 5]], ["All six", [1, 2, 3, 4, 5, 6]]].forEach(function (p) {
+    presets.appendChild(el("button", { class: "btn", type: "button", text: p[0], onclick: function () {
+      on = {}; p[1].forEach(function (n) { on[n] = true; }); draw();
+    } }));
+  });
+  UI.segmented(document.getElementById("mix-controls"), [
+    { label: "Reads and writes (80/20)", value: "mixed" }, { label: "Writes only", value: "writes" }
+  ], function (v) { mix = v; if (GROUPS[0].box) draw(); });
+
+  function chosenKey() {
+    var list = GROUPS.filter(function (g) { return on[g.n]; }).map(function (g) { return g.n; });
+    if (!list.length) return { key: "none", exact: true, list: list };
+    var hi = Math.max.apply(null, list), exact = list.length === hi;
+    var key = []; for (var i = 1; i <= hi; i++) key.push(i);
+    return { key: key.join(","), exact: exact, list: list };
+  }
+  function draw() {
+    GROUPS.forEach(function (g) {
+      g.box.setAttribute("data-on", String(!!on[g.n]));
+      g.btn.setAttribute("aria-pressed", String(!!on[g.n]));
+    });
+    var res = document.getElementById("group-result");
+    res.innerHTML = "";
+    var data = D.indexes && D.indexes[mix];
+    if (!data) { res.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3, then scripts/explainer_data.py." })); return; }
+    var c = chosenKey(), st = data.states[c.key], base = data.states.none;
+    var label = c.key === "none" ? "no groups" : "groups " + c.key.replace(/,/g, ", ");
+    res.appendChild(el("p", {}, [el("b", { text: "Measured state: " + label + "." }),
+      c.exact ? "" : " The benchmark adds groups in order, so this is the nearest state that contains your choice (" + c.list.join(", ") + ")."]));
+    if (!st) { res.appendChild(el("p", { class: "muted", text: "This state was not measured." })); return; }
+    var counts = Object.keys(st.mysql || {}).sort(function (a, b) { return a - b; });
+    res.appendChild(UI.bars(counts.map(function (n) {
+      return { label: n + (n === "1" ? " client" : " clients"), values: [
+        { name: "MySQL", value: st.mysql[n], cls: "mysql" }, { name: "MongoDB", value: st.mongo[n], cls: "mongo" }] };
+    }), { unit: " ops/s" }));
+    res.appendChild(UI.table(counts, [
+      { label: "Clients", value: function (n) { return n; } },
+      { label: "MySQL ops/s", num: true, value: function (n) { return delta(st.mysql[n], base && base.mysql[n]); } },
+      { label: "MongoDB ops/s", num: true, value: function (n) { return delta(st.mongo[n], base && base.mongo[n]); } }
+    ]));
+    var src = document.getElementById("group-src");
+    src.innerHTML = ""; src._src = false; src.setAttribute("data-src", "indexes." + mix + ".source");
+    UI.sources(src.parentNode);
+  }
+  function delta(v, b) {
+    var span = el("span", { text: UI.fmt(v, 0) });
+    if (v != null && b) {
+      var p = 100 * (v - b) / b;
+      span.appendChild(el("span", { class: "delta " + (p > 2 ? "up" : p < -2 ? "down" : ""), text: (p >= 0 ? "+" : "") + UI.fmt(p, 1) + "% vs none" }));
+    }
+    return span;
+  }
+  [1, 2, 5].forEach(function (n) { on[n] = true; });
+  draw();
+
+  document.getElementById("code-set-groups").appendChild(UI.code(D.code && D.code["index.set_groups"], { title: "IndexManagerBase.set_groups", highlight: /_drop|_create/ }));
+  document.getElementById("code-kept").appendChild(UI.code(D.code && D.code["index.catalog"], { title: "IndexCatalog.KEPT" }));
+
+  // --- every group at once --------------------------------------------------------------
+  var eg = document.getElementById("every-group"), every = D.times && D.times.every_group, after = D.times && D.times.after;
+  if (!every || !every.ops) {
+    eg.appendChild(el("p", {}, [el("b", { text: "Not measured yet. " }),
+      "Level 2 times every read and write with all six groups on (", el("code", { text: "optimize --groups 1 2 3 4 5 6" }),
+      ", then ", el("code", { text: "time --label every-group" }), "), to check whether groups 3 and 4 help under the same timing loop as the rest. Run ",
+      el("code", { text: "make level-2" }), " (or ", el("code", { text: "make level-full" }), "), then ", el("code", { text: "python3 scripts/explainer_data.py" }), "."]));
+  } else {
+    var ops = Object.keys(every.ops).sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
+    eg.appendChild(el("p", { text: "Median time (ms) of each operation with the kept groups (1, 2, 5) and with all six." }));
+    eg.appendChild(UI.table(ops, [
+      { label: "Operation", value: function (o) { return o; } },
+      { label: "MySQL kept", num: true, value: function (o) { return after && after.ops[o] ? UI.fmt(after.ops[o].mysql.p50) : null; } },
+      { label: "MySQL all six", num: true, value: function (o) { return UI.fmt(every.ops[o].mysql && every.ops[o].mysql.p50); } },
+      { label: "MongoDB kept", num: true, value: function (o) { return after && after.ops[o] ? UI.fmt(after.ops[o].mongo.p50) : null; } },
+      { label: "MongoDB all six", num: true, value: function (o) { return UI.fmt(every.ops[o].mongo && every.ops[o].mongo.p50); } }
+    ]));
+    eg.appendChild(el("p", { class: "src", "data-src": "times.every_group.source" }));
+  }
+
+  // --- improvements ----------------------------------------------------------------------
+  var imp = D.improvements && D.improvements.mixed, ih = document.getElementById("improve");
+  if (!imp) ih.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." }));
+  else {
+    var names = { none: "kept groups only", "1": "+ movie page in one query", "1,2": "+ stored average" };
+    ih.appendChild(el("p", { class: "muted", text: "Throughput with 8 clients (reads and writes), the kept groups in place, adding the improvements one at a time:" }));
+    ih.appendChild(UI.bars(["none", "1", "1,2"].filter(function (k) { return imp.states[k]; }).map(function (k) {
+      return { label: names[k], values: [
+        { name: "MySQL", value: imp.states[k].mysql["8"], cls: "mysql" }, { name: "MongoDB", value: imp.states[k].mongo["8"], cls: "mongo" }] };
+    }), { unit: " ops/s" }));
+  }
+
+  // --- plans ------------------------------------------------------------------------------
+  var P = D.plans || {}, sel = document.getElementById("plan-op");
+  var opsList = Object.keys((P.before && P.before.mysql) || (P.after && P.after.mysql) || {}).sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
+  opsList.forEach(function (o) { sel.appendChild(el("option", { value: o, text: o })); });
+  function planCol(state, op) {
+    var p = P[state], box = el("div", { class: "card" }, [el("h4", { text: state === "before" ? "Before tuning" : "After make optimize" })]);
+    if (!p) { box.appendChild(el("p", { class: "muted", text: "Not measured yet." })); return box; }
+    var my = p.mysql && p.mysql[op];
+    if (my) {
+      box.appendChild(el("p", {}, [el("span", { class: "mysql-ink", text: "MySQL " }), el("span", { class: "plan", text: my.step })]));
+      box.appendChild(el("p", { class: "muted", text: UI.fmt(my.rows, 0) + " rows read in the first step · " + UI.fmt(my.ms) + " ms · " + my.statements + (my.statements === 1 ? " statement" : " statements") }));
+      var d = el("details", {}, [el("summary", { text: "Full EXPLAIN ANALYZE" })]);
+      (my.text || []).forEach(function (t) { d.appendChild(el("pre", { text: t })); });
+      box.appendChild(d);
+    }
+    (p.mongo && p.mongo[op] || []).forEach(function (m, k) {
+      box.appendChild(el("p", {}, [el("span", { class: "mongo-ink", text: "MongoDB" + (p.mongo[op].length > 1 ? " (" + (k + 1) + ")" : "") + " " }),
+        el("span", { class: "plan", text: (m.plan || []).join(" ← ") + (m.pipeline && m.pipeline.length ? "  then " + m.pipeline.join(", ") : "") })]));
+      box.appendChild(el("p", { class: "muted", text: UI.int(m.docs_examined) + " documents and " + UI.int(m.keys_examined) + " index keys examined · " + UI.int(m.returned) + " returned · " + m.milliseconds + " ms" }));
+    });
+    return box;
+  }
+  function showPlan() {
+    var v = document.getElementById("plan-view"), op = sel.value;
+    v.innerHTML = "";
+    if (!op) { v.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." })); return; }
+    v.appendChild(el("div", { class: "side" }, [planCol("before", op), planCol("after", op)]));
+  }
+  sel.addEventListener("change", showPlan);
+  if (opsList.indexOf("R8") >= 0) sel.value = "R8";
+  showPlan();
+
+  // --- write cost --------------------------------------------------------------------------
+  var W = D.indexes && D.indexes.writes, ct = document.getElementById("cost-table");
+  if (!W) ct.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." }));
+  else {
+    var order = ["none", "1", "1,2", "1,2,3", "1,2,3,4", "1,2,3,4,5", "1,2,3,4,5,6"].filter(function (k) { return W.states[k]; });
+    var steps = order.slice(1).map(function (k, i) { return { k: k, prev: order[i], added: k.split(",").pop() }; });
+    function pct(t, s, n) {
+      var a = W.states[s.k][t][n], b = W.states[s.prev][t][n];
+      if (a == null || !b) return null;
+      var p = 100 * (a - b) / b;
+      return el("span", { class: "delta " + (p > 2 ? "up" : p < -2 ? "down" : ""), text: (p >= 0 ? "+" : "") + UI.fmt(p, 1) + "%" });
+    }
+    ct.appendChild(el("p", { class: "muted", text: "Change in writes-only throughput when each group is added on top of the ones before it." }));
+    ct.appendChild(UI.table(steps, [
+      { label: "Group added", value: function (s) { return "group " + s.added; } },
+      { label: "MySQL, 1 client", num: true, value: function (s) { return pct("mysql", s, "1"); } },
+      { label: "MySQL, 8 clients", num: true, value: function (s) { return pct("mysql", s, "8"); } },
+      { label: "MongoDB, 1 client", num: true, value: function (s) { return pct("mongo", s, "1"); } },
+      { label: "MongoDB, 8 clients", num: true, value: function (s) { return pct("mongo", s, "8"); } }
+    ]));
+  }
+
+  // --- space -------------------------------------------------------------------------------
+  var S = D.storage || {}, sp = document.getElementById("space");
+  if (!S.before || !S.after) sp.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." }));
+  else {
+    function mb(b) { return b / 1048576; }
+    sp.appendChild(el("p", { class: "muted", text: "Index size before tuning and after make optimize (kept groups and the stored average)." }));
+    sp.appendChild(UI.bars([["mysql", "MySQL"], ["mongo", "MongoDB"]].map(function (t) {
+      return { label: t[1], values: [
+        { name: "before", value: mb(S.before.sizes[t[0]].index_bytes), cls: "faint" },
+        { name: "after", value: mb(S.after.sizes[t[0]].index_bytes), cls: t[0] }] };
+    }), { unit: " MB" }));
+  }
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -23,4 +23,5 @@ class CleanMoviesTransformer(ITransformer):
         movies["movie_id"] = pd.to_numeric(movies["id"], errors="coerce")
         movies = movies.dropna(subset=["movie_id"]).drop_duplicates("movie_id")
         movies["movie_id"] = movies["movie_id"].astype("int64")
+
         return {**tables, "clean_movies": movies}

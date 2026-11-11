@@ -12,8 +12,6 @@ if TYPE_CHECKING:
 
 
 class KeepTablesTransformer(ITransformer):
-    """Last step: only the clean tables go on to the Parquet, never the intermediate ones."""
-
     def __init__(self, names: Sequence[str]) -> None:
         self._names = list(names)
 

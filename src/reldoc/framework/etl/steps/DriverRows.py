@@ -7,11 +7,8 @@ import pandas as pd
 
 
 class DriverRows:
-    """Converts a table into what the drivers accept: dicts of plain Python values."""
-
     @classmethod
     def of(cls, df: pd.DataFrame) -> list[dict[str, Any]]:
-        """The rows of a table as dicts of Python values, with `None` for nulls."""
         columns = [str(column) for column in df.columns]
         values = [[cls._plain(value) for value in df[column].tolist()] for column in columns]
         return [dict(zip(columns, row, strict=True)) for row in zip(*values, strict=True)]

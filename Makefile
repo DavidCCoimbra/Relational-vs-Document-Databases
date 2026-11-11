@@ -1,11 +1,10 @@
 .DEFAULT_GOAL := help
 .PHONY: help help-all
 
-# The native engine, even if Docker Desktop made itself the default: its VM would skew results.
 export DOCKER_CONTEXT ?= default
 COMPOSE := docker compose
 PROJECT := reldoc-movies
-# What identifies the code behind every result, without git: a hash of every file that matters.
+
 export RELDOC_CODE_VERSION := $(shell scripts/code_version.sh)
 export BENCH_UID := $(shell id -u)
 export BENCH_GID := $(shell id -g)

@@ -8,8 +8,6 @@ from reldoc.framework.infrastructure.connections.MySQLConnection import MySQLCon
 
 
 class CreditsTables:
-    """The credits tables in MySQL, registered in the shared metadata."""
-
     people: ClassVar[Table] = Table(
         "people",
         MySQLConnection.metadata,

@@ -18,8 +18,6 @@ if TYPE_CHECKING:
 
 
 class ParquetStore:
-    """A directory with one Parquet file per table: the intermediate set."""
-
     SUFFIX: ClassVar[str] = ".parquet"
 
     def __init__(self, directory: Path, *, compression: Compression = "zstd") -> None:
@@ -30,22 +28,21 @@ class ParquetStore:
         return self.directory / f"{name}{self.SUFFIX}"
 
     def write(self, tables: TableSet) -> list[StoredTableDto]:
-        """Replaces the whole set, or nothing: no tables from earlier runs are left behind.
-
-        Writes to a temporary directory first, so a failure halfway leaves the previous set intact.
-        """
         staging = self.directory.with_name(f".{self.directory.name}.tmp")
         shutil.rmtree(staging, ignore_errors=True)
         staging.mkdir(parents=True)
         stored: list[StoredTableDto] = []
+
         for name, df in sorted(tables.items()):
             staged = staging / self.path_of(name).name
             df.to_parquet(staged, engine="pyarrow", compression=self.compression, index=False)
             stored.append(
                 StoredTableDto(name, self.path_of(name), len(df), FileHash.sha256(staged))
             )
+
         shutil.rmtree(self.directory, ignore_errors=True)
         staging.rename(self.directory)
+
         return stored
 
     def describe(self, tables: TableSet) -> list[StoredTableDto]:

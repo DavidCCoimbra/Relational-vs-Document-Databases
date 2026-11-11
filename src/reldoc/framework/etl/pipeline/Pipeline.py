@@ -1,12 +1,3 @@
-"""ETL pipeline orchestration.
-
-    extract (per source) -> raw gate -> transform (in chain) -> clean gate -> Parquet
-                                                                                |
-                                       fan-out load: MySQL, MongoDB  <----------+
-
-The stages can run in isolation: `TRANSFORM` produces the Parquet; `LOAD` reads the existing one.
-"""
-
 from __future__ import annotations
 
 import gc
@@ -134,36 +125,43 @@ class Pipeline:
             )
 
     def _round_order(self, load_round: int) -> list[ILoader]:
-        """Rotates the order in each round, so no target always loads first."""
         if not self._loaders:
             return []
+
         offset = load_round % len(self._loaders)
+
         return self._loaders[offset:] + self._loaders[:offset]
 
     def _extract_and_transform(self, manifest: RunManifestDto) -> TableSet:
         raw = self._extract(manifest)
+
         manifest.gates.append(self._raw_gate.enforce(raw))
+
         clean = self._transform(manifest, raw)
+
         manifest.gates.append(self._clean_gate.enforce(clean))
         manifest.artifacts.extend(self._store.write(clean))
-        # The loaders always read from the Parquet, even in this run: that way they get exactly the
-        # same types as in a run with only the LOAD stage.
+
         return self._store.read()
 
     def _extract(self, manifest: RunManifestDto) -> TableSet:
         raw: dict[str, pd.DataFrame] = {}
         self._record_inputs(manifest)
+
         for extractor in self._extractors:
             tables = extractor.extract()
             clash = raw.keys() & tables.keys()
+
             if clash:
                 msg = (
                     f"source '{extractor.source}' repeats tables already extracted: {sorted(clash)}"
                 )
                 raise PipelineError(msg)
+
             raw.update(tables)
             manifest.sources.append(extractor.source)
             logger.info("extract %s: %s", extractor.source, {n: len(t) for n, t in tables.items()})
+
         return raw
 
     def _transform(self, manifest: RunManifestDto, raw: TableSet) -> TableSet:

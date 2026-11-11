@@ -54,8 +54,7 @@ class EngineKitBase(ABC):
     def hostname(self) -> str: ...
 
     @abstractmethod
-    def rows_read(self) -> int:
-        """Rows (MySQL) or documents (MongoDB) the engine has read since it started."""
+    def rows_read(self) -> int: ...
 
     @abstractmethod
     def server_state(self) -> dict[str, Any]: ...

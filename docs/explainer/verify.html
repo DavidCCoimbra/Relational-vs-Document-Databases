@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Same data: verify</title>
+<meta name="description" content="The 13 checks that prove MySQL and MongoDB hold the same data, and which check catches which kind of bug.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .checks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .check { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 14px; transition: border-color 0.2s, background-color 0.2s; }
+  .check h3 { margin: 0 0 4px; font-size: 1rem; }
+  .check p { margin: 4px 0; font-size: var(--fs-sm); }
+  .check .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .check .why { color: var(--ink); font-weight: 600; }
+  .check.fail { border-color: var(--bad); background: var(--bad-soft); }
+  .check.maybe { border-color: var(--copy); background: var(--copy-soft); }
+  .check.dim { opacity: 0.55; }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+  .faults { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .faults .btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .group-h { margin: 18px 0 8px; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+</style>
+</head>
+<body data-page="verify">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="etl.html">The ETL pipeline</a></li><li><a href="queries.html">Reads R1–R10</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Domain · 3 of 5</p>
+    <h1>Same data: verify</h1>
+    <p class="lead">After loading, <code>make verify</code> reads both databases and compares them in 13
+      checks. If any differs, it fails. This is the proof that the timings later compare the engines and
+      not two different datasets.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> <span data-term="verify">verify</span> counts, sums and
+      compares the two databases, field by field on a seeded sample of 200 movies, and checks that every
+      <span data-term="copy">copy</span> MongoDB keeps still agrees with its original.</div>
+
+    <h3>Why it matters</h3>
+    <p>The two models are different on purpose, so the same mistake looks different in each. A lost
+      rating in MongoDB does not break MySQL; a stale copy only exists in MongoDB. Each check is aimed at
+      one kind of mistake, so when one fails, its name says where to look. It also runs after the writes
+      of a benchmark: the concurrency runs report "mismatches" with the same idea.</p>
+
+    <div class="stats" id="summary"></div>
+    <p class="src" data-src="verify.source"></p>
+
+    <h2 id="checks">The 13 checks</h2>
+    <p>Both databases are read at the same time, on two threads, so the run waits for the slower one, not
+      both. The 200 movies are drawn with <code>random.Random(seed)</code> from every movie id, so the same
+      seed checks the same movies. The results below are from the last <code>make verify</code>.</p>
+    <div id="check-cards"></div>
+
+    <h2 id="break">Break the data</h2>
+    <p>Pick a fault, the kind of thing a bug in a writer or the loader would leave behind, and see which
+      checks would turn red. <span class="chip bad">fails</span> means it always fails;
+      <span class="chip copy">may fail</span> means it fails only if the damaged movie is among the 200
+      sampled.</p>
+    <div class="card">
+      <div class="faults" id="faults" role="group" aria-label="Faults"></div>
+      <p id="fault-text" aria-live="polite"></p>
+      <div id="fault-cards"></div>
+    </div>
+
+    <h3>What verify does not see</h3>
+    <ul>
+      <li>A field that is wrong in <b>both</b> databases the same way: verify compares them with each
+        other and with their own totals, not with the CSV. The clean gate and the unit tests of the
+        transformers cover that side.</li>
+      <li>A broken embedded cast in a movie that is not among the 200. A different seed samples other
+        movies.</li>
+      <li>Timing. Verify is not measured; it only says the data agrees.</li>
+    </ul>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="src/reldoc/ingestion/verify/DatabaseVerifier.py"></p> builds the 13 checks and compares.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/verify/contracts/IVerifyReader.py"></p> what each reader must return.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/verify/MySQLVerifyReader.py, src/reldoc/ingestion/verify/MongoVerifyReader.py"></p> the SQL and the pipelines that read each database.</li>
+        <li><p class="src" data-files="src/reldoc/console/data/VerifyCommand.py, tests/unit/ingestion/verify/test_verify.py"></p> the command and its unit tests.</li>
+      </ol>
+    </div>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li><code>compare</code> returns "passed" for different values (say it compares lengths only):
+          every check goes green on bad data. <code>test_different_dicts_show_how_many_differ_and_a_few_of_them</code>
+          and <code>test_a_movie_that_differs_fails_the_field_by_field_check</code> fail.</li>
+        <li>A writer forgets to update a total: the "totals vs ratings" checks fail after the run;
+          <code>test_stored_totals_that_drift_from_the_ratings_are_caught</code> shows the shape.</li>
+        <li>The embedded cast is built in the wrong order: "embedded subset matches credits" fails;
+          <code>test_a_broken_embedding_fails_its_check</code>.</li>
+        <li>A person with two roles counted twice in one reader: the credit comparison fails;
+          <code>test_a_person_in_two_roles_is_listed_once_as_in_mongodb</code>.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$;
+  var V = D.verify || {}, checks = V.checks || [];
+
+  // what each check compares, keyed by a stable id; order matches DatabaseVerifier._checks
+  var INFO = [
+    { id: "counts", group: "Counts", eng: "both", what: "Rows of each kind in each database: movies, users, ratings, people, and credits (cast plus crew in MySQL, one credits collection in MongoDB)." },
+    { id: "per-movie", group: "Totals", eng: "both", what: "Count and sum of the ratings, grouped by movie from the ratings themselves, MySQL against MongoDB." },
+    { id: "per-user", group: "Totals", eng: "both", what: "The same, grouped by user." },
+    { id: "mysql-movie", group: "Totals", eng: "mysql", what: "The stored totals on each MySQL movie against its ratings counted and summed." },
+    { id: "mysql-user", group: "Totals", eng: "mysql", what: "The stored totals on each MySQL user against their ratings." },
+    { id: "mongo-movie", group: "Totals", eng: "mongo", what: "The stored totals on each MongoDB movie document against its ratings." },
+    { id: "mongo-user", group: "Totals", eng: "mongo", what: "The stored totals on each MongoDB user against their ratings." },
+    { id: "movies", group: "The 200 sampled movies", eng: "both", what: "Every field of each sampled movie: titles, dates, money, totals, collection, the genre, company and keyword ids, the cast people and the directors." },
+    { id: "ratings", group: "The 200 sampled movies", eng: "both", what: "Every rating of the sampled movies, value and time to the second." },
+    { id: "credits", group: "The 200 sampled movies", eng: "both", what: "Every credit of the sampled movies, every field: person, type, character, order, department, job." },
+    { id: "locations", group: "Locations and copies", eng: "both", what: "Every user's (longitude, latitude) in MySQL against MongoDB." },
+    { id: "stale", group: "Locations and copies", eng: "mongo", what: "MongoDB only: each rating's copy of the location against its user's location, with a $lookup." },
+    { id: "embedded", group: "Locations and copies", eng: "mongo", what: "MongoDB only: each sampled movie's embedded main_cast is exactly the first 10 cast credits in billing order, and its directors are all of them." }
+  ];
+
+  var ok = checks.filter(function (c) { return c.passed; }).length;
+  [[ok + " / " + (checks.length || 13), "checks passed"], [V.passed ? "yes" : (checks.length ? "no" : "–"), "verify passed"], ["200", "movies sampled field by field"]].forEach(function (s) {
+    $("#summary").appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })]));
+  });
+
+  function engineChip(e) {
+    return e === "both" ? el("span", { class: "chip", text: "MySQL vs MongoDB" }) : el("span", { class: "chip " + e, text: e === "mysql" ? "MySQL only" : "MongoDB only" });
+  }
+  function cardFor(i, state) {
+    var info = INFO[i], c = checks[i] || {};
+    var card = el("div", { class: "check" + (state ? " " + state.cls : ""), "data-i": String(i) }, [
+      el("div", { class: "top" }, [engineChip(info.eng), state ? el("span", { class: "chip " + state.chip, text: state.label }) :
+        el("span", { class: "chip " + (c.passed ? "mongo" : c.name ? "bad" : ""), text: c.name ? (c.passed ? "passed" : "failed") : "no data" })]),
+      el("h3", { text: (i + 1) + ". " + (c.name || info.id) }),
+      el("p", { text: info.what })
+    ]);
+    if (state && state.why) card.appendChild(el("p", { class: "why", text: state.why }));
+    else if (!state && c.detail) card.appendChild(el("p", { class: "muted" }, ["Result: ", el("code", { text: c.detail })]));
+    return card;
+  }
+  function render(host, states) {
+    host.innerHTML = "";
+    var group = null, box;
+    INFO.forEach(function (info, i) {
+      if (info.group !== group) { group = info.group; host.appendChild(el("div", { class: "group-h", text: group })); box = el("div", { class: "checks" }); host.appendChild(box); }
+      box.appendChild(cardFor(i, states ? states[i] : null));
+    });
+  }
+  render($("#check-cards"), null);
+
+  // --- break the data ------------------------------------------------------------------------------------
+  function F(text, fails, maybes) { return { text: text, fails: fails, maybes: maybes || {} }; }
+  var FAULTS = [
+    { label: "Lost row", f: F("One rating is missing from MongoDB's ratings collection, but the movie's and user's stored totals were left as they were (a writer that updated the totals, then lost the insert).",
+      { counts: "MongoDB has one rating fewer.", "per-movie": "That movie's count and sum differ.", "per-user": "That user's count and sum differ.", "mongo-movie": "MongoDB's stored movie totals no longer match its ratings.", "mongo-user": "MongoDB's stored user totals no longer match its ratings." },
+      { ratings: "The rating is missing, if its movie is sampled." }) },
+    { label: "Stale location copy", f: F("A user moved: users.location was updated in both databases, but MongoDB's ratings still carry the old point (a writer that forgot the copies).",
+      { stale: "Every rating of that user has a location different from the user's." }) },
+    { label: "Wrong top-10 cast", f: F("A movie's embedded main_cast is out of billing order, or misses someone (a bug in EmbedCreditsSubsetTransformer or in the writer that adds a movie).",
+      {}, { embedded: "The embedded list is not the first 10 cast credits in order, if the movie is sampled." }) },
+    { label: "Swapped lat / long", f: F("MongoDB stores [latitude, longitude] instead of GeoJSON's [longitude, latitude], for the users and, consistently, their rating copies.",
+      { locations: "Every user's point differs from MySQL's." }) },
+    { label: "Unsynced totals", f: F("In MySQL, W1 inserted the rating but did not add it to the movie's totals. MongoDB did everything right.",
+      { "mysql-movie": "That MySQL movie's stored totals are one rating short of its ratings." },
+      { movies: "rating_count and rating_sum differ from MongoDB's, if the movie is sampled." }) },
+    { label: "Different rating value", f: F("The same rating is 4.0 in MySQL and 4.5 in MongoDB; each database updated its own totals consistently.",
+      { "per-movie": "That movie's sum differs between the two.", "per-user": "That user's sum differs between the two." },
+      { movies: "rating_sum differs, if the movie is sampled.", ratings: "The value differs, if the movie is sampled." }) },
+    { label: "Lost crew credit", f: F("The loader skipped one batch of MySQL crew_credits.",
+      { counts: "MySQL has fewer credits than MongoDB." },
+      { credits: "Missing credits, if their movies are sampled.", movies: "The directors differ, if a director was lost and the movie is sampled." }) }
+  ];
+  var host = $("#faults"), current = -1;
+  FAULTS.forEach(function (x, i) {
+    host.appendChild(el("button", { class: "btn", type: "button", "aria-pressed": "false", text: x.label, onclick: function () { pick(i); } }));
+  });
+  function pick(i) {
+    current = i;
+    $$("button", host).forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === i)); });
+    var f = FAULTS[i].f;
+    $("#fault-text").innerHTML = "";
+    $("#fault-text").appendChild(el("span", {}, [el("b", { text: "The fault: " }), f.text]));
+    var states = INFO.map(function (info) {
+      if (f.fails[info.id]) return { cls: "fail", chip: "bad", label: "fails", why: f.fails[info.id] };
+      if (f.maybes[info.id]) return { cls: "maybe", chip: "copy", label: "may fail", why: f.maybes[info.id] };
+      return { cls: "dim", chip: "mongo", label: "passes", why: "" };
+    });
+    render($("#fault-cards"), states);
+  }
+  pick(0);
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

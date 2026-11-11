@@ -14,8 +14,6 @@ type WriteBatch = Callable[[str, Sequence[Row]], None]
 
 
 class BatchWriter:
-    """Batched writes, the same for both DBs."""
-
     def __init__(
         self,
         write: WriteBatch,

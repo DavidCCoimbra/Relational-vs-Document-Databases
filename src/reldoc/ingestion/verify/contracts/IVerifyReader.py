@@ -40,9 +40,7 @@ class IVerifyReader(ABC):
     def locations(self) -> Locations: ...
 
     @abstractmethod
-    def ratings(self, sample: Sequence[int]) -> RatingValues:
-        """Every rating of the sampled movies."""
+    def ratings(self, sample: Sequence[int]) -> RatingValues: ...
 
     @abstractmethod
-    def credits(self, sample: Sequence[int]) -> CreditFields:
-        """Every credit of the sampled movies, cast and crew."""
+    def credits(self, sample: Sequence[int]) -> CreditFields: ...

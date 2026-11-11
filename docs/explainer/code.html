@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — How the code is organised</title>
+<meta name="description" content="The layers of reldoc, the import rules that guard them, the naming conventions, and one command traced from make to the SQL.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .diagram .forbid { cursor: pointer; outline: none; }
+  .diagram .forbid .line { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  .diagram .forbid .hit { stroke: transparent; stroke-width: 18; fill: none; }
+  .diagram .forbid .x { stroke: var(--bad); stroke-width: 2.5; }
+  .diagram .forbid:hover .line, .diagram .forbid:focus .line, .diagram .forbid.on .line { stroke-width: 3.5; }
+  .diagram .allowed { stroke: var(--good); stroke-width: 2; fill: none; }
+  .diagram .inner { fill: var(--panel-2, var(--code-bg)); stroke: var(--edge); stroke-width: 1.2; }
+  .diagram .dashed { stroke-dasharray: 6 4; }
+  .contracts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 12px; }
+  .contracts .card { padding: 12px 14px; transition: border-color 0.15s; }
+  .contracts .card.on { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+  .contracts .card h3 { font-size: 1rem; margin: 0 0 4px; }
+  .contracts .card .kind { font-size: var(--fs-xs); color: var(--muted); }
+  .trace-step .what { color: var(--ink); }
+  .trace-step pre { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: var(--fs-xs); margin: 10px 0; }
+  .trace-step .loc { font-size: var(--fs-xs); }
+  .split { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  #roles-filter { height: 40px; border-radius: 8px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink); padding: 0 12px; font: inherit; width: min(320px, 100%); }
+  .page code, .page .src a, .page li a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-page="code">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Code</p>
+    <h1>How the code is organised</h1>
+    <p class="lead">One Python package, <code>reldoc</code>, split into <span data-term="layer">layers</span>.
+      Each layer may only use the layers below it, and a tool checks that on every
+      <code>make check</code>. Names follow a few fixed rules, so a file's name says what it is and
+      where it lives.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> the terminal sits on top, the generic framework at the
+      bottom, the movie domains and the two database adapters in between, and four
+      <span data-term="import-linter">import rules</span> stop any layer from reaching up or sideways.</div>
+
+    <h3>Why it matters</h3>
+    <p>When a bug is injected, you need to know where to look. The layers tell you: a wrong number in a
+      report is in <code>benchmark</code>; a wrong answer from one engine is in
+      <code>workload/mysql</code> or <code>workload/mongo</code>; a row that never arrived is in
+      <code>ingestion</code> or a domain's ETL. And because MySQL and MongoDB code may never import each
+      other, a fix in one cannot quietly change the other.</p>
+
+    <h2 id="layers">Layers and import rules</h2>
+    <p>Top to bottom, the layers of the <code>Layers</code> contract in <code>pyproject.toml</code>.
+      An arrow means "imports". Hover over or focus a red dashed arrow to see which rule forbids it.</p>
+    <div class="card">
+      <div id="layers-svg" class="diagram"></div>
+      <div id="layers-panel" class="panel" aria-live="polite"><p class="muted">Hover over or focus a red arrow, or pick a rule below.</p></div>
+      <div class="contracts" id="contracts"></div>
+      <p class="src" data-files="pyproject.toml:112, make/quality.mk:8"></p>
+    </div>
+
+    <h2 id="conventions">Conventions</h2>
+    <p>Borrowed from .NET and Java: the name of a file is the name of its only class, and a suffix or
+      prefix says its kind. <code>tests/unit/architecture/test_naming.py</code> reads every file with
+      <code>ast</code> and fails on the first rule broken.</p>
+    <div class="grid two" id="conv-cards"></div>
+
+    <h3>The role suffix</h3>
+    <p>A class that extends one of these bases or interfaces must end with its role, so
+      <code>MySQLMovieReader</code> is an <code>IMovieReader</code> and <code>TimeCommand</code> is a
+      <code>CommandBase</code>. This is the <code>ROLES</code> table of the naming test.</p>
+    <div class="controls">
+      <label for="roles-filter" class="sr">Filter the roles</label>
+      <input id="roles-filter" type="search" placeholder="Filter, e.g. Store or Command">
+      <span id="roles-count" class="muted"></span>
+    </div>
+    <div id="roles"></div>
+    <p class="src" data-files="tests/unit/architecture/test_naming.py:22"></p>
+
+    <h2 id="trace">Trace make time to the SQL</h2>
+    <p>Follow one command, <code>make time</code>, from the terminal to the database and back to a
+      report. Each step names the file and line where it happens. Use the arrow keys or the buttons.</p>
+    <div id="trace-steps"></div>
+
+    <h2 id="extras">Core and extras</h2>
+    <p>The <b>core</b> is what the assignment asks: load, verify, read and write, time, tune. The
+      <span data-term="extras">extras</span> go further (batch sizes, parallel loads, the lost update,
+      the checks before an official run). They live in <code>src/reldoc/extras</code>, mirroring the core's
+      folders. The rule <i>The core does not know the extras</i> means you can delete the folder, remove
+      its commands from <code>console/__init__.py</code>, and the core still runs.</p>
+    <div id="extras-table"></div>
+    <p class="src" data-files="src/reldoc/extras/__init__.py, src/reldoc/console/__init__.py, make/extras.mk"></p>
+
+    <h3>Where in the code</h3>
+    <p class="where src" data-files="pyproject.toml, src/reldoc/console/Kernel.py, src/reldoc/console/measure/TimeCommand.py, src/reldoc/bootstrap/Workbench.py, src/reldoc/bootstrap/abstracts/EngineKitBase.py, src/reldoc/workload/composition/ComposedStoreBase.py, src/reldoc/workload/mysql/MySQLQueries.py, src/reldoc/workload/mongo/MongoPipelines.py, tests/unit/architecture/test_naming.py"></p>
+
+    <div class="callout breaks"><b>If this breaks:</b>
+      <ul>
+        <li>A domain imports another (say <code>credits</code> imports from <code>catalog</code>):
+          <code>lint-imports</code> reports <i>Domains do not know each other BROKEN</i> with the import line.</li>
+        <li>A class is renamed but its file is not, or a second class is added to a file:
+          <code>test_one_class_per_file_named_like_the_file</code> fails and names the file.</li>
+        <li>A command is created but not added to <code>COMMANDS</code>: <code>reldoc</code> answers
+          <i>invalid choice</i>. The class exists; the console just does not know it.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el;
+
+  // --- the four contracts ---------------------------------------------------------------------
+  var CONTRACTS = {
+    layers: ["Layers", "layers",
+      "Nine layers, top to bottom: console, benchmark, bootstrap, ingestion and tuning, workload, the three domains, framework.etl, framework.infrastructure, framework.core. A layer may import any layer below it, never one above. Example forbidden: workload importing bootstrap, because the stores must not know how a command opens them."],
+    domains: ["Domains do not know each other", "independence",
+      "catalog, credits and ratings each own their ETL, tables and collection. None may import another, so each can be read, tested and changed alone. What they share lives below them, in the framework."],
+    adapters: ["The two adapters do not know each other", "independence",
+      "workload.mysql and workload.mongo implement the same interface, IMovieStore, each on its own. If one imported the other, a change to MySQL could silently change MongoDB and the comparison would no longer be fair."],
+    extras: ["The core does not know the extras", "forbidden",
+      "No core package (benchmark, bootstrap, ingestion, tuning, workload, the domains, framework) may import reldoc.extras. Only the console, at the very top, registers the extra commands. The core stays exactly what the assignment asks."]
+  };
+
+  // --- layer diagram ----------------------------------------------------------------------------
+  var L = 70, R = 560, rowH = 54, boxH = 38;
+  function y(r) { return 10 + r * rowH; }
+  var rows = [
+    [["console", "console"]],
+    [["benchmark", "benchmark"]],
+    [["bootstrap", "bootstrap"]],
+    [["ingestion", "ingestion"], ["tuning", "tuning"]],
+    "workload",
+    [["catalog", "catalog"], ["credits", "credits"], ["ratings", "ratings"]],
+    [["etl", "framework.etl"]],
+    [["infra", "framework.infrastructure"]],
+    [["core", "framework.core"]]
+  ];
+  var s = '<svg viewBox="0 0 720 ' + (y(rows.length) + 6) + '" role="img" aria-label="The nine layers of reldoc, the extras beside them, and the imports the four rules forbid">';
+  s += '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker>' +
+    '<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker>' +
+    '<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>';
+  var pos = {};
+  function box(key, label, x, yy, w, cls) {
+    pos[key] = { x: x, y: yy, w: w };
+    s += '<rect class="box' + (cls ? " " + cls : "") + '" x="' + x + '" y="' + yy + '" width="' + w + '" height="' + boxH + '" rx="8"/>' +
+      '<text x="' + (x + w / 2) + '" y="' + (yy + 24) + '" text-anchor="middle" font-size="14" font-weight="600">' + label + '</text>';
+  }
+  rows.forEach(function (row, r) {
+    if (row === "workload") {
+      s += '<rect class="box" x="' + L + '" y="' + y(r) + '" width="' + (R - L) + '" height="' + boxH + '" rx="8"/>' +
+        '<text x="' + (L + 14) + '" y="' + (y(r) + 24) + '" font-size="14" font-weight="600">workload</text>';
+      pos.workload = { x: L, y: y(r), w: R - L };
+      pos.mysql = { x: 200, y: y(r) + 6, w: 140 };
+      pos.mongo = { x: 400, y: y(r) + 6, w: 140 };
+      ["mysql", "mongo"].forEach(function (k) {
+        var p = pos[k];
+        s += '<rect class="inner" x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="26" rx="6"/>' +
+          '<text x="' + (p.x + p.w / 2) + '" y="' + (p.y + 18) + '" text-anchor="middle" font-size="13" class="' + k + '-ink" style="fill:var(--' + k + ')">' + k + '</text>';
+      });
+      return;
+    }
+    var gap = row.length === 3 ? 60 : 40, w = (R - L - gap * (row.length - 1)) / row.length;
+    row.forEach(function (b, i) { box(b[0], b[1], L + i * (w + gap), y(r), w); });
+  });
+  // allowed downward arrows between layers (centre)
+  for (var r = 0; r < rows.length - 1; r++) {
+    var cx = 315;
+    if (r === 3 || r === 4) continue;
+    s += '<path class="arrow" d="M' + cx + ' ' + (y(r) + boxH) + ' V ' + (y(r + 1) - 2) + '" marker-end="url(#ar)"/>';
+  }
+  s += '<path class="arrow" d="M150 ' + (y(3) + boxH) + ' V ' + (y(4) - 2) + '" marker-end="url(#ar)"/>';
+  s += '<path class="arrow" d="M480 ' + (y(4) + boxH) + ' V ' + (y(5) - 2) + '" marker-end="url(#ar)"/>';
+  // extras, beside console and benchmark
+  s += '<rect class="box dashed" x="600" y="' + y(0) + '" width="110" height="' + (rowH + boxH) + '" rx="8"/>' +
+    '<text x="655" y="' + (y(0) + 24) + '" text-anchor="middle" font-size="14" font-weight="600">extras</text>';
+  s += '<text x="655" y="' + (y(1) + 20) + '" text-anchor="middle" font-size="12" style="fill:var(--muted)">beside the core</text>';
+  s += '<path class="allowed" d="M' + R + ' ' + (y(0) + 19) + ' H 596" marker-end="url(#arg)"/>';
+  s += '<text x="578" y="' + (y(0) + 12) + '" text-anchor="middle" font-size="11" style="fill:var(--good)">allowed</text>';
+
+  function forbid(key, d, xx, yy, label) {
+    s += '<g class="forbid" data-c="' + key + '" tabindex="0" role="button" aria-label="Forbidden import: ' + label + '">' +
+      '<path class="hit" d="' + d + '"/><path class="line" d="' + d + '" marker-end="url(#arb)"/>' +
+      '<path class="x" d="M' + (xx - 6) + ' ' + (yy - 6) + ' l12 12 M' + (xx + 6) + ' ' + (yy - 6) + ' l-12 12"/></g>';
+  }
+  // workload up to bootstrap, along the left margin
+  forbid("layers", "M" + L + " " + (y(4) + 19) + " C 20 " + (y(4) + 19) + ", 20 " + (y(2) + 19) + ", " + (L - 2) + " " + (y(2) + 19), 25, y(3) + 19, "workload importing bootstrap, a layer above");
+  // catalog <-> credits
+  var c = pos.catalog, cr = pos.credits;
+  forbid("domains", "M" + (c.x + c.w + 2) + " " + (y(5) + 19) + " H " + (cr.x - 2), (c.x + c.w + cr.x) / 2, y(5) + 19, "one domain importing another");
+  // mysql <-> mongo
+  forbid("adapters", "M" + (pos.mysql.x + pos.mysql.w + 2) + " " + (pos.mysql.y + 13) + " H " + (pos.mongo.x - 2), (pos.mysql.x + pos.mysql.w + pos.mongo.x) / 2, pos.mysql.y + 13, "the MySQL adapter importing the MongoDB adapter");
+  // benchmark -> extras
+  forbid("extras", "M" + R + " " + (y(1) + 19) + " H 596", 578, y(1) + 19, "benchmark importing the extras");
+  s += '</svg>';
+  var host = document.getElementById("layers-svg");
+  host.innerHTML = s;
+
+  var panel = document.getElementById("layers-panel"), cards = {};
+  var cHost = document.getElementById("contracts");
+  Object.keys(CONTRACTS).forEach(function (k) {
+    var ct = CONTRACTS[k];
+    var card = el("button", { type: "button", class: "card", style: "text-align:left;font:inherit;color:inherit;cursor:pointer" },
+      [el("h3", { text: ct[0] }), el("div", { class: "kind", text: "type: " + ct[1] })]);
+    card.addEventListener("click", function () { show(k); });
+    cards[k] = card;
+    cHost.appendChild(card);
+  });
+  function show(k) {
+    var ct = CONTRACTS[k];
+    panel.innerHTML = "";
+    panel.appendChild(el("h3", { text: ct[0], style: "margin-top:0" }));
+    panel.appendChild(el("p", { text: ct[2] }));
+    Object.keys(cards).forEach(function (o) { cards[o].classList.toggle("on", o === k); });
+    UI.$$(".forbid", host).forEach(function (g) { g.classList.toggle("on", g.getAttribute("data-c") === k); });
+  }
+  UI.$$(".forbid", host).forEach(function (g) {
+    var k = g.getAttribute("data-c");
+    g.addEventListener("mouseenter", function () { show(k); });
+    g.addEventListener("focus", function () { show(k); });
+    g.addEventListener("click", function () { show(k); });
+  });
+
+  // --- conventions ---------------------------------------------------------------------------------
+  var CONV = [
+    ["One class per file", "The file is named after its only class: HealthCheck.py holds HealthCheck. A file may instead hold only type aliases (Ids.py).",
+      "src/reldoc/workload/model/Ids.py", "test_one_class_per_file_named_like_the_file"],
+    ["IContract: an interface", "An abstract class with only abstract methods starts with I and lives in a contracts/ folder: IMovieStore is just IMovieReader + IMovieWriter + close().",
+      "src/reldoc/workload/contracts/IMovieStore.py", "test_abstract_classes_are_interfaces_or_bases"],
+    ["XxxBase: an abstract with code", "An abstract class that also carries code ends with Base and lives in abstracts/: CommandBase declares run() and gives every command _improvements() and _mark().",
+      "src/reldoc/console/abstracts/CommandBase.py", "test_interfaces_and_bases_are_abstract"],
+    ["XxxDto: data only", "A dataclass with no methods only carries data, ends with Dto and lives in dtos/ (or results/): TimedStepDto is an operation name, the call, and an optional setup.",
+      "src/reldoc/benchmark/timing/dtos/TimedStepDto.py", "test_a_dto_is_a_dataclass_that_only_carries_data"],
+    ["Constants as ClassVar", "Numbers and texts a class needs are named on the class (RUNS, WARMUP, COLUMN_WIDTH), not scattered in the code, so a test or a reader finds them in one place.",
+      "src/reldoc/console/measure/TimeCommand.py:22", null]
+  ];
+  var conv = document.getElementById("conv-cards");
+  CONV.forEach(function (c) {
+    var card = el("div", { class: "card" }, [el("h3", { text: c[0] }), el("p", { text: c[1] })]);
+    card.appendChild(el("p", { class: "src", "data-files": c[2] }));
+    if (c[3]) card.appendChild(el("p", { class: "muted", style: "font-size:var(--fs-xs);margin:4px 0 0" }, ["checked by ", el("code", { text: c[3] })]));
+    conv.appendChild(card);
+  });
+
+  var ROLES = [
+    ["IExtractor", "Extractor"], ["ITransformer", "Transformer"], ["ILoader", "Loader"], ["CommandBase", "Command"],
+    ["StateBenchCommandBase", "Command"], ["HealthCheckBase", "HealthCheck"], ["ConnectionBase", "Connection"],
+    ["QualityCheckBase", "Check"], ["EngineKitBase", "EngineKit"], ["BatchLoaderBase", "Loader"], ["LoadPlanBase", "LoadPlan"],
+    ["IMovieReader", "Reader"], ["IMovieWriter", "Writer"], ["IMovieStore", "Store"], ["IStoreProbe", "Probe"],
+    ["IProbedStore", "Store"], ["ComposedStoreBase", "Store"], ["IIndexManager", "IndexManager"], ["IndexManagerBase", "IndexManager"],
+    ["NearbyQueryBase", "Query"], ["IStoredAverage", "StoredAverage"], ["IPlanCapture", "PlanCapture"], ["IVerifyReader", "VerifyReader"],
+    ["IMeasurement", "Measurement"], ["StateChangeBase", "StateChange"]
+  ];
+  var rolesHost = document.getElementById("roles"), rolesCount = document.getElementById("roles-count");
+  function renderRoles(q) {
+    q = (q || "").trim().toLowerCase();
+    var rowsShown = ROLES.filter(function (r) { return !q || (r[0] + " " + r[1]).toLowerCase().indexOf(q) >= 0; });
+    rolesHost.innerHTML = "";
+    rolesHost.appendChild(UI.table(rowsShown, [
+      { label: "Extends", value: function (r) { return el("code", { text: r[0] }); } },
+      { label: "Kind", value: function (r) { return /^I[A-Z]/.test(r[0]) ? "interface" : "base"; } },
+      { label: "The class must end with", value: function (r) { return el("code", { text: "…" + r[1] }); } }
+    ]));
+    rolesCount.textContent = rowsShown.length + " of " + ROLES.length;
+  }
+  document.getElementById("roles-filter").addEventListener("input", function (e) { renderRoles(e.target.value); });
+  renderRoles("");
+
+  // --- trace ---------------------------------------------------------------------------------------------
+  var TRACE = [
+    ["make time", "You type make time. make reads the root Makefile, which includes make/measure.mk; its time recipe runs the reldoc time command inside the bench container.",
+      "make/measure.mk:5", "time: ## The time of each query and write in both databases\n\t$(BENCH) reldoc time $(ARGS)"],
+    ["docker compose bench", "BENCH is docker compose run --rm bench: a throwaway container with Python and the project installed, on the same Docker network as both databases.",
+      "Makefile:12, compose.yaml:79", "BENCH := $(COMPOSE) run --rm bench"],
+    ["the reldoc script", "pyproject.toml declares the reldoc command as the run() function of reldoc.console. run() builds the Kernel with every command and exits with its return code.",
+      "pyproject.toml:18, src/reldoc/console/__init__.py:71", "reldoc = \"reldoc.console:run\"\n\ndef run() -> NoReturn:\n    raise SystemExit(Kernel(COMMANDS).run())"],
+    ["Kernel", "The Kernel installs the readable tracebacks, parses the arguments (each command adds its own subparser), loads the settings from .env, configures logging, and hands over to the chosen command.",
+      "src/reldoc/console/Kernel.py:34", "args = self.build_parser().parse_args(argv)\nsettings = Settings.load()\nLoggingSetup.configure(settings.app.log_level)\nreturn handler.run(settings, args)"],
+    ["TimeCommand", "The command only translates: it opens a Workbench, runs a QueryTimingMeasurement with the flags, and prints the table. No timing logic lives here.",
+      "src/reldoc/console/measure/TimeCommand.py:47", "with Workbench(settings) as workbench:\n    outcome = QueryTimingMeasurement(workbench, runs=args.runs, ...).run()\nself._print_table(...)"],
+    ["Workbench", "The Workbench opens one engine kit per database, MySQL and MongoDB, and closes both when the with block ends.",
+      "src/reldoc/bootstrap/Workbench.py:18", "self.mysql = MySQLEngineKit(settings, pool_size=pool_size)\nself.mongo = MongoEngineKit(settings, pool_size=pool_size)\nself.kits = (self.mysql, self.mongo)"],
+    ["QueryTimingMeasurement", "For each run it alternates the engine that goes first, uses a fresh reserved user, and builds the steps: the ten reads in a shuffled order, then W1 to W4. Each call is timed with perf_counter_ns.",
+      "src/reldoc/benchmark/timing/QueryTimingMeasurement.py:59", "stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}\n...\nsteps = TimedSteps.of(stores[target], inputs, user, seed=run)"],
+    ["engine kit → store", "Each kit builds its store: MySQL gets one engine for transactions and one in autocommit for reads; MongoDB gets its client. Both return an IProbedStore.",
+      "src/reldoc/bootstrap/abstracts/EngineKitBase.py:25, src/reldoc/bootstrap/MySQLEngineKit.py:35, src/reldoc/bootstrap/MongoEngineKit.py:44", "def _new_store(self, improvements):\n    engine, read_engine = self._store_engines(self._pool_size)\n    return MySQLMovieStore(engine, read_engine, improvements)"],
+    ["store → reader", "R1 is store.search_movies(...), defined once in PlannedOperations. The composed store passes it to its reader; writes go to its writer.",
+      "src/reldoc/tuning/plans/PlannedOperations.py:32, src/reldoc/workload/composition/ComposedStoreBase.py:37", "def search_movies(self, search):\n    return self._reader.search_movies(search)"],
+    ["reader → SQL or pipeline", "Here the two engines part. MySQLMovieReader asks MySQLQueries for the SQL text; MongoMovieReader asks MongoPipelines for the filter. Same question, two languages.",
+      "src/reldoc/workload/mysql/MySQLMovieReader.py:38, src/reldoc/workload/mysql/MySQLQueries.py:202, src/reldoc/workload/mongo/MongoMovieReader.py:46, src/reldoc/workload/mongo/MongoPipelines.py:53", null],
+    ["manifest", "When the with block ends, MeasurementReport writes the JSON report to data/manifests: status, session, code version, environment, the engines' state before and after, and the median and p95 of every operation.",
+      "src/reldoc/benchmark/reporting/MeasurementReport.py:46, src/reldoc/benchmark/reporting/ManifestFile.py:17", "self._manifest.save({\"status\": ..., **self._header, \"engines_after\": ..., **self.body})"]
+  ];
+  var steps = TRACE.map(function (t) {
+    return { title: t[0], render: function (stage) {
+      var box = el("div", { class: "trace-step" });
+      box.appendChild(el("p", { class: "what", text: t[1] }));
+      if (t[3]) box.appendChild(el("pre", { text: t[3] }));
+      else {
+        var split = el("div", { class: "split" });
+        split.appendChild(UI.code(UI.D.code && UI.D.code["sql.search_movies"], { title: "MySQL: MySQLQueries.search_movies" }));
+        split.appendChild(el("div", {}, [el("p", { class: "mongo-ink", text: "MongoDB: MongoPipelines.movie_search" }),
+          el("p", { text: "Builds a find() filter on genre, year and language, sorted by release date, with the same limit." })]));
+        box.appendChild(split);
+      }
+      box.appendChild(el("p", { class: "src loc", "data-files": t[2] }));
+      stage.appendChild(box);
+      UI.sources(stage);
+    } };
+  });
+  UI.stepper(document.getElementById("trace-steps"), steps);
+
+  // --- extras ------------------------------------------------------------------------------------------
+  var EXTRAS = [
+    ["make bench-batches", "BenchBatchesCommand", "The load time of each batch size, one worker, both engines interleaved."],
+    ["make bench-ingest", "BenchIngestCommand", "Sequential against parallel loads (fork-join), with a warm-up."],
+    ["make settle", "SettleCommand", "Runs the mixed workload once after a load, not counted, so caches settle."],
+    ["make lost-update", "LostUpdateCommand", "Shows the lost update in both engines when no transaction is used."],
+    ["make preflight", "PreflightCommand", "Checks everything that would spoil an official measurement (CPU, other load)."]
+  ];
+  document.getElementById("extras-table").appendChild(UI.table(EXTRAS, [
+    { label: "make", value: function (r) { return el("code", { text: r[0] }); } },
+    { label: "Command class", value: function (r) { return el("code", { text: r[1] }); } },
+    { label: "What it measures", value: function (r) { return r[2]; } }
+  ]));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -11,8 +11,6 @@ if TYPE_CHECKING:
 
 
 class ReferentialIntegrityCheck(QualityCheckBase):
-    """All the keys in `table.column` exist in `parent.parent_column` (no orphans)."""
-
     def __init__(
         self,
         table: str,

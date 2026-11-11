@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Where is…?</title>
+<meta name="description" content="Where each thing in reldoc is done, and where to look first when something breaks.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .finder { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 6px; }
+  .finder input {
+    height: 40px; border-radius: 8px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink);
+    padding: 0 12px; font: inherit; width: min(420px, 100%);
+  }
+  .finder .muted { font-size: var(--fs-sm); }
+  .qgroup h3 { margin: 22px 0 8px; }
+  .qa { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .qa li { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: 10px 14px; min-width: 0; }
+  .qa .q { font-weight: 700; color: var(--ink); margin: 0 0 4px; }
+  .qa .a { margin: 0 0 6px; }
+  .qa .links, .sym .links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-sm); }
+  .qa .links a, .sym .links a { overflow-wrap: anywhere; }
+  .qa .more { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-xs); margin-top: 4px; color: var(--muted); }
+  .sym { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .sym article { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+  .sym h3 { margin: 0 0 6px; font-size: 1rem; }
+  .sym dl { margin: 0; display: grid; gap: 4px; }
+  .sym dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 6px; }
+  .sym dd { margin: 0; }
+  .sym code.cmd { display: inline-block; background: var(--code-bg); border: 1px solid var(--edge); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+  .empty { padding: 10px 0; }
+  mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
+</style>
+</head>
+<body data-page="where">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Code · navigation</p>
+    <h1>Where is…?</h1>
+    <p class="lead">The questions people ask when they first open the code, each answered with the files
+      that do it, the page that explains it, and the classes to search for. Then
+      the other direction: something broke, where do you look first?</p>
+
+    <div class="oneliner"><b>In one sentence:</b> every answer is a link that opens the right file at the
+      right line; switch "Code:" in the top bar to open them in PyCharm or VS Code instead of the browser.</div>
+
+    <h3>Why it matters</h3>
+    <p>reldoc has one class per file, so there are almost three hundred small files. That makes each file
+      easy to read but hard to find. Most things are done in one obvious place once you know the name;
+      this page gives you the name. The rule of thumb: the domain packages (<code>catalog</code>,
+      <code>credits</code>, <code>ratings</code>) own their data, <code>workload</code> owns the reads and
+      writes, <code>tuning</code> owns indexes and plans, <code>benchmark</code> owns every measurement,
+      and <code>console</code> only turns command lines into calls.</p>
+
+    <h2 id="questions">Where is it done?</h2>
+    <p>Type to filter; the filter looks at the question, the answer and the file names.</p>
+    <div class="finder">
+      <label for="q-filter" class="sr">Filter questions</label>
+      <input id="q-filter" type="search" placeholder="Filter, e.g. retry, radius, batch" autocomplete="off">
+      <span id="q-count" class="muted" aria-live="polite"></span>
+    </div>
+    <div id="q-list"></div>
+
+    <h2 id="symptoms">Something broke: where to look</h2>
+    <p>Each card is a symptom you might see after a change (or after a bug is planted on purpose). It says
+      what the symptom means, the first file to open, the test or check that catches it, and the command
+      that shows it.</p>
+    <div class="finder">
+      <label for="s-filter" class="sr">Filter symptoms</label>
+      <input id="s-filter" type="search" placeholder="Filter symptoms, e.g. verify, mypy, R9" autocomplete="off">
+      <span id="s-count" class="muted" aria-live="polite"></span>
+    </div>
+    <div class="sym" id="s-list"></div>
+
+    <div class="callout"><b>If this breaks:</b> a link here that points to the wrong line is itself the bug
+      to look for: the code moved and this page did not. The class name stays right longer than a line
+      number, so when in doubt use your editor's
+      "go to class" (Cmd+O in PyCharm, Cmd+P in VS Code) with the name shown.</div>
+
+    <h3>Where in the code</h3>
+    <p>This page only points; the explanations are on the other pages. The architecture tests keep the
+      names honest, which is what makes the names worth searching for:</p>
+    <p class="src" data-files="tests/unit/architecture/test_naming.py, pyproject.toml:115"></p>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el;
+  var S = "src/reldoc/";
+
+  // [question, answer, [[file, line], ...], explainer page, [classes]]
+  var GROUPS = [
+    ["Data and ETL", [
+      ["Where are the 100,000 ratings chosen?",
+        "Users are shuffled with the seed and taken whole until the next user would pass the target, so no user is cut in half.",
+        [[S + "ratings/etl/UserSampler.py", 9], [S + "ratings/etl/SampleRatingsTransformer.py", 16]], "data.html#sample", ["UserSampler", "SampleRatingsTransformer"]],
+      ["Where does each user get a location?",
+        "Each user is placed near one of the 100 biggest cities, at a distance drawn from |N(0, 15 km)|.",
+        [[S + "ratings/etl/LocateUsersTransformer.py", 17], [S + "ratings/etl/LocateUsersTransformer.py", 51]], "data.html#sample", ["LocateUsersTransformer"]],
+      ["Where are MovieLens movies linked to TMDB?",
+        "Only 1:1 links to movies TMDB knows are kept; ratings of unlinked or ambiguous movies are dropped.",
+        [[S + "ratings/etl/RatingLinker.py", 1]], "data.html#sample", ["RatingLinker"]],
+      ["Where is the top-10 cast decided?",
+        "CreditRules holds the size; the subset transformer picks it, and both the ETL and MySQL's movie page use the same rule.",
+        [[S + "credits/CreditRules.py", 6], [S + "credits/etl/EmbedCreditsSubsetTransformer.py", 33]], "data.html#models", ["CreditRules", "EmbedCreditsSubsetTransformer"]],
+      ["Where are the ETL steps put together?",
+        "PipelineIngestionBuilder builds the pipeline: the four extractors, the transformers in order, the raw and clean gates, the Parquet store and the loaders.",
+        [[S + "ingestion/pipeline/PipelineIngestionBuilder.py", 35], [S + "framework/etl/pipeline/Pipeline.py", 74]], "etl.html#pipeline", ["PipelineIngestionBuilder", "Pipeline"]],
+      ["Where are the quality gates and their checks?",
+        "The raw gate checks every raw table is not empty; the clean gate adds keys, nulls, references and the exact rating count.",
+        [[S + "ingestion/pipeline/QualityRules.py", 36], [S + "ingestion/pipeline/QualityRules.py", 40], [S + "framework/etl/quality/QualityGate.py", 1]], "etl.html#gates", ["QualityRules", "QualityGate", "QualityCheckBase"]],
+      ["Where is the clean data written to Parquet?",
+        "ParquetStore writes each clean table once, zstd-compressed, and both loaders read the same files.",
+        [[S + "framework/etl/parquet/ParquetStore.py", 32]], "etl.html#parquet", ["ParquetStore"]],
+      ["Where is the batch size chosen?",
+        "AppSettings has one size per database and per mode (sequential or parallel); PipelineIngestionBuilder asks it for each loader.",
+        [[S + "framework/core/config/AppSettings.py", 35], [S + "ingestion/pipeline/PipelineIngestionBuilder.py", 87]], "etl.html#loads", ["AppSettings", "PipelineIngestionBuilder"]],
+      ["Where are the rows written level by level?",
+        "BatchWriter writes parents before children; with several workers it runs one level at a time, the calling thread working too.",
+        [[S + "framework/etl/batches/BatchWriter.py", 55], [S + "ingestion/batch/BatchLoaderBase.py", 27]], "etl.html#forkjoin", ["BatchWriter", "BatchLoaderBase"]],
+      ["Where is the finish step (statistics after the load)?",
+        "After loading, MySQL runs ANALYZE TABLE on every table so the optimizer sees the real sizes.",
+        [[S + "ingestion/batch/BatchLoaderBase.py", 36], [S + "ingestion/mysql/MySQLLoader.py", 32]], "etl.html#finish", ["MySQLLoader", "MongoLoader"]],
+      ["Where are the two databases compared after loading?",
+        "DatabaseVerifier runs the 13 checks: counts, totals against the ratings, and 200 movies field by field.",
+        [[S + "ingestion/verify/DatabaseVerifier.py", 30], [S + "ingestion/verify/DatabaseVerifier.py", 60]], "verify.html#checks", ["DatabaseVerifier"]]
+    ]],
+    ["Schemas and value rules", [
+      ["Where is the rating rule enforced (all three places)?",
+        "In Python when a Rating is created, in MySQL as a CHECK on the ratings table, and in MongoDB in the ratings $jsonSchema.",
+        [[S + "workload/model/Rating.py", 16], [S + "ratings/mysql/RatingsTables.py", 29], [S + "ratings/mongo/RatingsCollection.py", 27]], "data.html#rules", ["Rating", "RatingsTables", "RatingsCollection"]],
+      ["Where are the MySQL tables defined?",
+        "Each domain defines its own tables with SQLAlchemy; make schemas writes them all to schemas/sql/schema.sql.",
+        [[S + "catalog/mysql/CatalogTables.py", 1], [S + "credits/mysql/CreditsTables.py", 1], [S + "ratings/mysql/RatingsTables.py", 1]], "data.html#er", ["CatalogTables", "CreditsTables", "RatingsTables"]],
+      ["Where are the MongoDB collections and validators?",
+        "Each domain defines its collections; MongoSchema turns them into create options, written to schemas/mongo/collections.js.",
+        [[S + "catalog/mongo/MoviesCollection.py", 1], [S + "ingestion/mongo/MongoSchema.py", 1]], "data.html#models", ["MoviesCollection", "MongoSchema"]],
+      ["Where is a location stored as a spatial point?",
+        "MySQL stores a POINT with SRID 4326 (axis order said on every conversion); MongoDB stores a GeoJSON point.",
+        [[S + "ratings/mysql/GeographicPoint.py", 18], [S + "ratings/mongo/GeoJsonPoint.py", 23]], "queries.html#spatial", ["GeographicPoint", "GeoJsonPoint"]]
+    ]],
+    ["Reads", [
+      ["Where is the list of reads both databases must offer?",
+        "IMovieReader names R1 to R10; MySQLMovieReader and MongoMovieReader implement it.",
+        [[S + "workload/contracts/IMovieReader.py", 25], [S + "workload/mysql/MySQLMovieReader.py", 38], [S + "workload/mongo/MongoMovieReader.py", 74]], "queries.html#explorer", ["IMovieReader", "MySQLMovieReader", "MongoMovieReader"]],
+      ["Where is the SQL of each read?",
+        "Every statement is a constant or a builder in MySQLQueries, so the reader only maps rows.",
+        [[S + "workload/mysql/MySQLQueries.py", 26], [S + "workload/mysql/MySQLQueries.py", 99]], "queries.html#explorer", ["MySQLQueries"]],
+      ["Where is the MongoDB pipeline of each read?",
+        "MongoPipelines builds every aggregation; the reader runs them.",
+        [[S + "workload/mongo/MongoPipelines.py", 79]], "queries.html#explorer", ["MongoPipelines"]],
+      ["Where does the Earth radius live?",
+        "In one place, NearbyQueryBase, so MySQL's metres and MongoDB's radians use the same sphere.",
+        [[S + "workload/model/queries/abstracts/NearbyQueryBase.py", 15]], "queries.html#spatial", ["NearbyQueryBase"]],
+      ["Where are the fixed inputs of the reads chosen?",
+        "PlanInputsFinder picks the busiest user, movie and person; PlannedOperations calls each read with them.",
+        [[S + "tuning/plans/PlanInputsFinder.py", 16], [S + "tuning/plans/PlannedOperations.py", 30]], "queries.html#explorer", ["PlanInputsFinder", "PlannedOperations"]],
+      ["Where are the answers of both databases compared?",
+        "QueryAnswers runs every read in both and compares them as plain values, floats rounded to 6 digits.",
+        [[S + "benchmark/answers/QueryAnswers.py", 33], [S + "benchmark/answers/PlainValue.py", 8]], "queries.html#answers", ["QueryAnswers", "PlainValue"]],
+      ["Where would a new read (R11) be added?",
+        "Add it to IMovieReader, then to both readers (SQL in MySQLQueries, pipeline in MongoPipelines), then to PlannedOperations so plans, timing and answers pick it up.",
+        [[S + "workload/contracts/IMovieReader.py", 25], [S + "tuning/plans/PlannedOperations.py", 17], [S + "benchmark/timing/QueryTimingMeasurement.py", 34]], "code.html#trace", ["IMovieReader", "PlannedOperations"]]
+    ]],
+    ["Writes and transactions", [
+      ["Where does W1 (rate a movie) run in MongoDB?",
+        "rate_movie runs inside with_transaction: insert the rating with a copy of the user's location, then adjust both totals.",
+        [[S + "workload/mongo/MongoMovieWriter.py", 74], [S + "workload/mongo/MongoMovieWriter.py", 165]], "writes.html#w", ["MongoMovieWriter"]],
+      ["Where does W1 run in MySQL?",
+        "rate_movie runs in one transaction: lock and adjust the movie and user totals first, then insert the rating.",
+        [[S + "workload/mysql/MySQLMovieWriter.py", 47], [S + "workload/mysql/MySQLMovieWriter.py", 153]], "writes.html#w", ["MySQLMovieWriter"]],
+      ["Where does W4 (delete a user) take the ratings off the movie totals?",
+        "Both writers subtract the user's ratings from each movie first, then delete the user; the cascade removes the ratings in MySQL.",
+        [[S + "workload/mysql/MySQLMovieWriter.py", 101], [S + "workload/mongo/MongoMovieWriter.py", 141]], "writes.html#w", ["MySQLMovieWriter", "MongoMovieWriter"]],
+      ["Where do retries happen?",
+        "MySQL: RetryPolicy retries deadlocks and lock waits (20 attempts, 5 to 100 ms). MongoDB: with_transaction retries write conflicts itself.",
+        [[S + "workload/mysql/RetryPolicy.py", 13], [S + "workload/mysql/MySQLMovieWriter.py", 137], [S + "workload/mongo/MongoMovieWriter.py", 165]], "writes.html#errors", ["RetryPolicy"]],
+      ["Where are database errors turned into the project's errors?",
+        "MySQL codes 1062, 1452, 1213, 1205 and MongoDB codes 11000 and 121 become DuplicateRecordError, NotFoundError or InvalidValueError, the same in both.",
+        [[S + "workload/mysql/enums/MySQLErrorCode.py", 6], [S + "workload/mongo/MongoMovieWriter.py", 42], [S + "workload/errors/WorkloadError.py", 1]], "writes.html#errors", ["MySQLErrorCode", "NotFoundError", "DuplicateRecordError"]],
+      ["Where are conflicts counted?",
+        "ConflictCounter counts every retry, thread-safe, so the concurrency reports can say how often clients collided.",
+        [[S + "workload/concurrency/ConflictCounter.py", 1]], "concurrency.html#conflict", ["ConflictCounter"]]
+    ]],
+    ["Indexes and plans", [
+      ["Where is an index group defined?",
+        "IndexCatalog lists the six groups, each with the indexes it adds in each database and the reads it serves; KEPT is the groups the after state uses.",
+        [[S + "tuning/indexes/IndexCatalog.py", 21], [S + "tuning/indexes/IndexCatalog.py", 96]], "indexes.html#groups", ["IndexCatalog"]],
+      ["Where are the indexes actually created or dropped?",
+        "set_groups compares what exists with what the chosen groups want, drops the rest and adds what is missing.",
+        [[S + "tuning/indexes/abstracts/IndexManagerBase.py", 21], [S + "tuning/indexes/MySQLIndexManager.py", 1], [S + "tuning/indexes/MongoIndexManager.py", 1]], "indexes.html#groups", ["IndexManagerBase", "MySQLIndexManager", "MongoIndexManager"]],
+      ["Where is the stored average switched on?",
+        "MySQL adds a generated column and its index; MongoDB allows the field in the validator, fills it and indexes it.",
+        [[S + "tuning/average/MySQLStoredAverage.py", 24], [S + "tuning/average/MongoStoredAverage.py", 27]], "indexes.html#groups", ["MySQLStoredAverage", "MongoStoredAverage"]],
+      ["Where does make optimize go?",
+        "OptimizeCommand calls Workbench.set_optimized, which sets the index groups and the stored average on both kits.",
+        [[S + "console/tuning/OptimizeCommand.py", 33], [S + "bootstrap/Workbench.py", 41]], "indexes.html#groups", ["OptimizeCommand", "Workbench"]],
+      ["Where are the execution plans captured?",
+        "MySQL runs EXPLAIN ANALYZE on each statement; MongoDB listens to the commands and explains each one.",
+        [[S + "tuning/plans/MySQLPlanCapture.py", 23], [S + "tuning/plans/MongoPlanCapture.py", 24]], "indexes.html#plans", ["MySQLPlanCapture", "MongoPlanCapture"]]
+    ]],
+    ["Measurements and reports", [
+      ["Where is one read or write timed?",
+        "QueryTimingMeasurement: warm-up, then the runs in alternating engine order, reads shuffled, writes on reserved users.",
+        [[S + "benchmark/timing/QueryTimingMeasurement.py", 59], [S + "benchmark/timing/QueryTimingMeasurement.py", 107]], "method.html#timing", ["QueryTimingMeasurement"]],
+      ["Where are the concurrent clients run?",
+        "ClientRunner starts the client processes on reserved users; ConcurrencyMeasurement runs the blocks and checks mismatches at the end.",
+        [[S + "benchmark/concurrency/ClientRunner.py", 51], [S + "benchmark/concurrency/ConcurrencyMeasurement.py", 54], [S + "benchmark/concurrency/MoviePicker.py", 16]], "concurrency.html#block", ["ClientRunner", "ConcurrencyMeasurement", "MoviePicker"]],
+      ["Where is a report (manifest) written?",
+        "MeasurementReport wraps every measurement and saves its JSON, with the session and the environment, through ManifestFile.",
+        [[S + "benchmark/reporting/MeasurementReport.py", 22], [S + "benchmark/reporting/ManifestFile.py", 17]], "method.html#sessions", ["MeasurementReport", "ManifestFile"]],
+      ["Where are the reports turned into the results tables?",
+        "ReportShelf finds the reports of one session; ResultsSummary writes the markdown tables.",
+        [[S + "benchmark/summary/ReportShelf.py", 15], [S + "benchmark/summary/ResultsSummary.py", 31]], "results.html#times", ["ReportShelf", "ResultsSummary"]],
+      ["Where is storage measured?",
+        "StorageMeasurement reads each table's and collection's data and index sizes.",
+        [[S + "benchmark/storage/StorageMeasurement.py", 19]], "results.html#storage", ["StorageMeasurement"]]
+    ]],
+    ["Runner and make", [
+      ["Where is a command line turned into a call?",
+        "The console package registers every command; Kernel parses the arguments and runs the chosen command.",
+        [[S + "console/__init__.py", 49], [S + "console/Kernel.py", 34], [S + "console/measure/TimeCommand.py", 47]], "code.html#trace", ["Kernel", "TimeCommand"]],
+      ["Where are the levels defined?",
+        "scripts/run.sh lists each level's steps; make level-N calls it.",
+        [["scripts/run.sh", 62], ["make/run.mk", 5]], "method.html#levels", []],
+      ["Where is the session and resume logic?",
+        "measure.sh picks the unfinished session to resume (unless FRESH=1), writes plan.txt, and skips steps with a .done mark.",
+        [["scripts/lib/measure.sh", 27], ["scripts/lib/measure.sh", 51]], "method.html#sessions", []],
+      ["Where does make status read progress?",
+        "scripts/status.py reads plan.txt and the dated progress.log and estimates the time left.",
+        [["scripts/status.py", 39]], "method.html#sessions", []],
+      ["Where is the code version computed?",
+        "A hash of every file that can change a result, independent of git; it names each session folder.",
+        [["scripts/code_version.sh", 13]], "method.html#reproduce", []]
+    ]],
+    ["Tests", [
+      ["Where are the architecture rules checked?",
+        "test_naming checks one class per file, the role suffixes and folders.",
+        [["tests/unit/architecture/test_naming.py", 160]], "testing.html#tests", []],
+      ["Where are the import rules (layers)?",
+        "Four import-linter contracts in pyproject.toml; make check runs them.",
+        [["pyproject.toml", 115], ["make/quality.mk", 9]], "code.html#layers", []],
+      ["Where are rollback and same-answer tests?",
+        "Integration tests run against both real databases through the same store interface.",
+        [["tests/integration/workload/test_writes.py", 171], ["tests/integration/workload/test_same_answers.py", 31]], "writes.html#rollback", []]
+    ]]
+  ];
+
+  // symptom, meaning, first file [file, line], tests [[file, line, name]], make command
+  var SYMPTOMS = [
+    ["verify fails on the movie or user totals",
+      "rating_count or rating_sum no longer equals the ratings: a write changed the rating without its totals, or the load computed them wrongly.",
+      [S + "ingestion/verify/DatabaseVerifier.py", 120],
+      [["tests/unit/ingestion/verify/test_verify.py", 128, "test_stored_totals_that_drift_from_the_ratings_are_caught"], ["tests/integration/workload/test_writes.py", 234, "test_the_stored_totals_match_the_ratings"]],
+      "make verify"],
+    ["verify fails on credits or the embedded cast",
+      "MongoDB's embedded top-10 cast no longer matches MySQL's cast_credits: the cast size, the order or the copied names differ.",
+      [S + "credits/etl/EmbedCreditsSubsetTransformer.py", 33],
+      [["tests/unit/ingestion/verify/test_verify.py", 121, "test_a_broken_embedding_fails_its_check"], ["tests/unit/workload/mysql/test_mysql.py", 74, "test_the_movie_page_uses_the_same_cast_size_and_job_as_the_etl"]],
+      "make rebuild"],
+    ["verify fails on 200 movies field by field",
+      "A field is transformed differently for one database (a date, a language, a rounding).",
+      [S + "workload/mongo/MongoDocumentMapper.py", 1],
+      [["tests/unit/ingestion/verify/test_verify.py", 113, "test_a_movie_that_differs_fails_the_field_by_field_check"]],
+      "make verify"],
+    ["R9 or R10 answers differ between the databases",
+      "The two sides do not use the same radius or the same sphere, or the latitude and longitude are swapped.",
+      [S + "workload/model/queries/abstracts/NearbyQueryBase.py", 15],
+      [["tests/unit/workload/model/test_model.py", 75, "test_the_nearby_radius_is_given_in_metres_and_radians_on_the_same_sphere"], ["tests/integration/workload/test_same_answers.py", 46, "test_r9_counts_the_same_genres_ratings_and_users"]],
+      "make answers"],
+    ["the answers check fails only on averages",
+      "Floats differ in the last digits; PlainValue must round both sides the same way.",
+      [S + "benchmark/answers/PlainValue.py", 8],
+      [["tests/unit/benchmark/answers/test_answers.py", 26, "test_averages_that_differ_only_in_the_last_digits_are_the_same"]],
+      "make answers"],
+    ["a failed write leaves the totals changed",
+      "A step ran outside the transaction, or the error was swallowed so the transaction committed.",
+      [S + "workload/mysql/MySQLMovieWriter.py", 137],
+      [["tests/integration/workload/test_writes.py", 171, "test_a_rating_by_a_missing_user_leaves_the_movie_totals_untouched"], ["tests/integration/workload/test_writes.py", 193, "test_a_duplicate_rating_rolls_everything_back"]],
+      "make test-integration"],
+    ["deadlock (1213) or lock wait (1205) reaches the caller",
+      "The retry policy no longer treats it as a conflict, or the attempts run out because the lock order changed.",
+      [S + "workload/mysql/RetryPolicy.py", 13],
+      [["tests/unit/workload/mysql/test_mysql.py", 149, "test_deadlocks_and_lock_waits_are_retryable_duplicates_are_not"], ["tests/unit/workload/mysql/test_mysql.py", 156, "test_a_deadlock_is_retried_and_counted"]],
+      "make check"],
+    ["a duplicate key is retried or raised as the wrong error",
+      "1062 / 11000 must become DuplicateRecordError and never be retried.",
+      [S + "workload/mysql/enums/MySQLErrorCode.py", 6],
+      [["tests/unit/workload/mysql/test_mysql.py", 206, "test_an_error_that_is_not_a_conflict_is_never_retried"], ["tests/integration/workload/test_writes.py", 220, "test_a_duplicate_user_is_the_same_error_in_both"]],
+      "make check"],
+    ["MongoDB error 121 (document failed validation)",
+      "A document breaks its collection's $jsonSchema: a wrong type (int instead of double), a missing field, or a rating off the half steps.",
+      [S + "ratings/mongo/RatingsCollection.py", 19],
+      [["tests/unit/workload/mongo/test_mongo.py", 218, "test_a_document_the_validator_refuses_is_an_invalid_value"]],
+      "make rebuild"],
+    ["a rating like 3.3 is accepted",
+      "One of the three rating rules was loosened; the other two should still refuse it, so check which one let it through.",
+      [S + "workload/model/Rating.py", 16],
+      [["tests/unit/workload/model/test_model.py", 24, "test_any_other_rating_is_rejected_when_created"]],
+      "make check"],
+    ["the ETL stops at a quality gate",
+      "A check failed (empty table, duplicate key, null, broken reference, not exactly 100,000 ratings); the manifest still says which.",
+      [S + "ingestion/pipeline/QualityRules.py", 40],
+      [["tests/unit/framework/etl/pipeline/test_pipeline.py", 230, "test_a_failing_gate_stops_the_run_but_the_manifest_is_written"], ["tests/unit/ingestion/pipeline/test_pipeline.py", 54, "test_a_level_with_a_target_checks_the_number_of_ratings"]],
+      "make rebuild"],
+    ["a different sample with the same seed",
+      "The shuffle or the whole-user rule changed, so the 100,000 ratings are not the same users any more.",
+      [S + "ratings/etl/UserSampler.py", 9],
+      [["tests/unit/ratings/etl/test_etl.py", 103, "test_the_same_seed_draws_the_same_users"], ["tests/unit/ratings/etl/test_etl.py", 92, "test_users_are_taken_whole_and_never_beyond_the_target"]],
+      "make check"],
+    ["loading fails on a foreign key",
+      "A child table was written before its parent: the load levels are out of order.",
+      [S + "framework/etl/batches/BatchWriter.py", 55],
+      [["tests/unit/framework/etl/batches/test_batches.py", 54, "test_a_level_only_starts_after_the_previous_one"], ["tests/unit/ingestion/mysql/test_mysql.py", 47, "test_the_plan_has_three_levels_in_foreign_key_order"]],
+      "make load"],
+    ["import-linter fails",
+      "A module imports a layer above it, one domain imports another, MySQL code imports MongoDB code, or the core imports the extras.",
+      ["pyproject.toml", 115],
+      [["make/quality.mk", 13, "lint-imports (inside make check)"]],
+      "make check"],
+    ["the naming test fails",
+      "A file holds two classes, a class name does not match its file, or a class lacks its role suffix or sits in the wrong folder.",
+      ["tests/unit/architecture/test_naming.py", 160],
+      [["tests/unit/architecture/test_naming.py", 202, "test_implementations_end_with_their_role"], ["tests/unit/architecture/test_naming.py", 236, "test_each_kind_lives_in_its_folder"]],
+      "make check"],
+    ["mypy --strict reports an error",
+      "A type does not match its contract (often an implementation whose signature drifted from the interface).",
+      [S + "workload/contracts/IMovieStore.py", 1],
+      [["make/quality.mk", 12, "uv run mypy (inside make check)"]],
+      "make check"],
+    ["a level resumes when it should start over",
+      "The newest session for this level and code version has no finished mark, so it is continued; FRESH=1 starts a new one.",
+      ["scripts/lib/measure.sh", 27],
+      [["tests/unit/scripts/test_status.py", 143, "test_a_finished_level_reports_finished"]],
+      "make level-0 FRESH=1"],
+    ["a report is missing from the summary",
+      "The summary only pairs reports of one session; a report with another session, a label or a failed status is left out.",
+      [S + "benchmark/summary/ReportShelf.py", 15],
+      [["tests/unit/benchmark/summary/test_summary.py", 104, "test_only_the_reports_of_one_session_are_paired"], ["tests/unit/benchmark/summary/test_summary.py", 81, "test_a_failed_report_is_never_summarised"]],
+      "make summary"],
+    ["times look ten times off",
+      "The warm-up was counted, the engine order no longer alternates, or another process took the CPU; the report records the environment to check.",
+      [S + "benchmark/timing/QueryTimingMeasurement.py", 59],
+      [["tests/unit/benchmark/timing/test_timing.py", 47, "test_the_summary_leaves_the_warmup_out_and_sorts_by_operation"], ["tests/unit/benchmark/timing/test_timing.py", 100, "test_the_reads_change_order_each_run_but_the_writes_keep_theirs"]],
+      "make time"],
+    ["an index group does nothing",
+      "The index name lost the reldoc_ prefix (so it is never managed) or points at a table that does not exist.",
+      [S + "tuning/indexes/IndexCatalog.py", 21],
+      [["tests/unit/tuning/indexes/test_indexes.py", 21, "test_every_index_carries_the_prefix_so_the_schema_is_never_touched"], ["tests/unit/tuning/indexes/test_indexes.py", 28, "test_every_index_points_to_a_real_table_or_collection"]],
+      "make plans"]
+  ];
+
+  function classTag(name) { return el("code", { text: name }); }
+  function pageLink(href) {
+    var id = href.split(".html")[0], p = UI.PAGES.filter(function (x) { return x.id === id; })[0];
+    return el("a", { href: href, text: "→ " + (p ? p.title : href) });
+  }
+
+  // --- questions -------------------------------------------------------------------
+  var qHost = document.getElementById("q-list"), qItems = [], total = 0;
+  GROUPS.forEach(function (g) {
+    var box = el("section", { class: "qgroup" });
+    box.appendChild(el("h3", { text: g[0] }));
+    var ul = el("ul", { class: "qa" });
+    g[1].forEach(function (q) {
+      total++;
+      var links = el("div", { class: "links" });
+      q[2].forEach(function (f) { links.appendChild(UI.repoLink(f[0], f[1] > 1 ? f[1] : null)); });
+      var more = el("div", { class: "more" }, [pageLink(q[3])]);
+      if (q[4].length) { more.appendChild(document.createTextNode("classes:")); q[4].forEach(function (c) { more.appendChild(classTag(c)); }); }
+      var li = el("li", {}, [el("p", { class: "q", text: q[0] }), el("p", { class: "a", text: q[1] }), links, more]);
+      li._text = (q[0] + " " + q[1] + " " + q[2].map(function (f) { return f[0]; }).join(" ") + " " + q[4].join(" ")).toLowerCase();
+      qItems.push({ li: li, box: box });
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    qHost.appendChild(box);
+  });
+  var qEmpty = el("p", { class: "muted empty", text: "No question matches. Try a class name or a word like transaction.", hidden: "" });
+  qHost.appendChild(qEmpty);
+
+  function filter(items, query, count, empty, noun, all) {
+    var words = query.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    items.forEach(function (it) {
+      var show = words.every(function (w) { return it.li._text.indexOf(w) >= 0; });
+      it.li.hidden = !show;
+      if (show) n++;
+    });
+    count.textContent = n + " of " + all + " " + noun;
+    empty.hidden = n > 0;
+    return n;
+  }
+  var qCount = document.getElementById("q-count"), qInput = document.getElementById("q-filter");
+  function runQ() {
+    filter(qItems, qInput.value, qCount, qEmpty, "questions", total);
+    UI.$$(".qgroup", qHost).forEach(function (box) { box.hidden = !UI.$$("li", box).some(function (li) { return !li.hidden; }); });
+  }
+  qInput.addEventListener("input", runQ);
+  qInput.addEventListener("keydown", function (e) { if (e.key === "Escape") { qInput.value = ""; runQ(); } });
+  runQ();
+
+  // --- symptoms -----------------------------------------------------------------------
+  var sHost = document.getElementById("s-list"), sItems = [];
+  SYMPTOMS.forEach(function (s) {
+    var tests = el("dd", { class: "links" });
+    s[3].forEach(function (t) {
+      var a = UI.repoLink(t[0], t[1]);
+      a.textContent = t[2];
+      a.title = t[0] + ":" + t[1];
+      tests.appendChild(a);
+    });
+    var card = el("article", {}, [
+      el("h3", { text: s[0] }),
+      el("dl", {}, [
+        el("dt", { text: "What it means" }), el("dd", { text: s[1] }),
+        el("dt", { text: "Open first" }), el("dd", { class: "links" }, [UI.repoLink(s[2][0], s[2][1] > 1 ? s[2][1] : null)]),
+        el("dt", { text: "Caught by" }), tests,
+        el("dt", { text: "See it with" }), el("dd", {}, [el("code", { class: "cmd", text: s[4] })])
+      ])
+    ]);
+    card._text = (s[0] + " " + s[1] + " " + s[2][0] + " " + s[3].map(function (t) { return t[2]; }).join(" ") + " " + s[4]).toLowerCase();
+    sItems.push({ li: card });
+    sHost.appendChild(card);
+  });
+  var sEmpty = el("p", { class: "muted empty", text: "No symptom matches.", hidden: "" });
+  sHost.parentNode.insertBefore(sEmpty, sHost.nextSibling);
+  var sCount = document.getElementById("s-count"), sInput = document.getElementById("s-filter");
+  function runS() { filter(sItems, sInput.value, sCount, sEmpty, "symptoms", SYMPTOMS.length); }
+  sInput.addEventListener("input", runS);
+  sInput.addEventListener("keydown", function (e) { if (e.key === "Escape") { sInput.value = ""; runS(); } });
+  runS();
+
+  window.WHERE_LINKS = GROUPS.reduce(function (a, g) { return a.concat.apply(a, g[1].map(function (q) { return q[2]; })); }, [])
+    .concat(SYMPTOMS.reduce(function (a, s) { return a.concat([s[2]], s[3].map(function (t) { return [t[0], t[1]]; })); }, []));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

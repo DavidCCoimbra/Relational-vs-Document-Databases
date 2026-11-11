@@ -13,8 +13,6 @@ if TYPE_CHECKING:
 
 
 class QualityGate:
-    """A gate between pipeline stages."""
-
     def __init__(self, name: str, checks: Sequence[QualityCheckBase]) -> None:
         self.name = name
         self.checks = list(checks)
@@ -23,7 +21,6 @@ class QualityGate:
         return GateReportDto(self.name, [check.check(tables) for check in self.checks])
 
     def enforce(self, tables: TableSet) -> GateReportDto:
-        """Evaluates and raises `QualityGateError` if any check fails."""
         report = self.evaluate(tables)
         if not report.passed:
             summary = "; ".join(f"{r.check}: {r.detail}" for r in report.failures)

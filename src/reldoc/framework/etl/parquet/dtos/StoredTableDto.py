@@ -9,8 +9,6 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class StoredTableDto:
-    """A written file, with the evidence that goes into the manifest."""
-
     name: str
     path: Path
     rows: int

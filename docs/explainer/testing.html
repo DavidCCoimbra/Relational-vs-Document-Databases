@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Tests and debugging</title>
+<meta name="description" content="The unit, architecture and integration tests of reldoc, how to run each, and four tools that make a failure easier to read.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .tool pre, .run pre { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: var(--fs-xs); margin: 10px 0; white-space: pre; }
+  .tool .when { color: var(--ink); }
+  .kind-list li { margin: 6px 0; }
+  .kind-list code { font-size: var(--fs-xs); }
+  .page code, .page .src a, .page li a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-page="testing">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Code</p>
+    <h1>Tests and debugging</h1>
+    <p class="lead">Three kinds of tests guard the project. <span data-term="unit-test">Unit tests</span> run in
+      seconds with no database. Architecture tests read the source and enforce the layout. <span data-term="integration-test">Integration tests</span>
+      run against the real MySQL and MongoDB. Four development tools then help you read a failure when one appears.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> <code>make check</code> runs the format, types, import rules and
+      445 unit tests in a few seconds; <code>make test-integration</code> runs 37 more against both databases, proving
+      writes commit whole or roll back, and both engines give the same answers.</div>
+
+    <div class="stats" id="stats"></div>
+
+    <h3>Why it matters</h3>
+    <p>In the defence a bug is injected and you have to find it. The fastest route is almost always: run the
+      tests, read which one failed, and let its name tell you what broke. Test names here are sentences
+      (<code>test_a_duplicate_rating_rolls_everything_back</code>) for exactly that reason.</p>
+
+    <h2 id="tests">The tests</h2>
+    <p>Pick a kind to see what it covers, an example, and how to run it.</p>
+    <div id="kind"></div>
+    <div id="kind-panel" class="panel" aria-live="polite"></div>
+
+    <h3>Unit tests by package</h3>
+    <p>The folders of <code>tests/unit</code> mirror <code>src/reldoc</code>, so the tests of a class sit at
+      the same path. The bars count test cases (after parametrisation), from <code>pytest --collect-only</code>.</p>
+    <div id="unit-bars"></div>
+
+    <h3>How to run each</h3>
+    <div id="run-table"></div>
+
+    <h2 id="debug">Debugging tools</h2>
+    <p>Four development packages, in the <code>dev</code> group of <code>pyproject.toml</code>. They are on the
+      host after <code>make install</code> and inside the <code>bench</code> image, whose Dockerfile installs every group.
+      The project never needs them to run.</p>
+    <div id="tool-seg" class="controls"></div>
+    <div id="tool-panel" class="panel tool" aria-live="polite"></div>
+    <p class="src" data-files="pyproject.toml, src/reldoc/console/Kernel.py"></p>
+
+    <h3>Where in the code</h3>
+    <p class="where src" data-files="make/quality.mk, pyproject.toml, tests/unit/conftest.py, tests/unit/architecture/test_naming.py, tests/unit/ingestion/test_load_plan_equivalence.py, tests/integration/workload/test_writes.py, tests/integration/workload/test_same_answers.py, tests/integration/infrastructure/health/test_health.py"></p>
+
+    <div class="callout breaks"><b>If this breaks:</b>
+      <ul>
+        <li>A write forgets to update a stored total: <code>test_rating_a_movie_updates_both_totals_and_can_be_undone</code> and
+          <code>test_the_stored_totals_match_the_ratings</code> fail; <code>make verify</code> also reports the totals check.</li>
+        <li>A write commits half of its work before an error: <code>test_a_duplicate_rating_rolls_everything_back</code> fails,
+          because the movie page or the user's stats changed.</li>
+        <li>One engine's query returns different rows: <code>test_same_answers.py</code> fails, and pytest-icdiff shows exactly which fields differ.</li>
+        <li>Integration tests all fail at once with a connection error: the stack is not up (<code>make up</code>) or the data is not loaded (<code>make rebuild</code>).</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el;
+
+  var stats = [["445", "unit tests, no database"], ["8", "architecture tests"], ["4", "import rules"], ["37", "integration tests, both engines"]];
+  var sh = document.getElementById("stats");
+  stats.forEach(function (s) { sh.appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })])); });
+
+  // --- kinds of tests -----------------------------------------------------------------------------
+  var KINDS = {
+    unit: {
+      what: "Each class on its own, with fakes in place of the databases: the ETL transformers on small tables, the SQL text and pipelines each reader builds, the retry policy, the timing statistics, the summary tables. They run on the host in a few seconds.",
+      list: [["tests/unit/framework", "settings, ETL pipeline, quality gates, Parquet, batches, connections"],
+        ["tests/unit/workload", "the SQL of every read and write, the MongoDB pipelines, retries, errors"],
+        ["tests/unit/ingestion/test_load_plan_equivalence.py", "MySQL and MongoDB load the same rows at the same levels"],
+        ["tests/unit/benchmark", "median, p95, ABBA order, reports, summaries"]],
+      code: "def test_both_plans_have_the_same_levels(...)\ndef test_every_entity_is_written_at_the_same_level_with_the_same_rows(...)\ndef test_every_table_and_collection_is_accounted_for(...)",
+      file: "tests/unit/ingestion/test_load_plan_equivalence.py:71",
+      run: "make check                      # with everything else\nuv run pytest -m \"not integration\" tests/unit/workload"
+    },
+    arch: {
+      what: "They test the code's shape, not its behaviour. test_naming.py parses every file with ast, without importing it; lint-imports checks the four import rules. A wrong name, a second class in a file or a forbidden import fails here.",
+      list: [["test_one_class_per_file_named_like_the_file", "HealthCheck.py holds only HealthCheck"],
+        ["test_abstract_classes_are_interfaces_or_bases", "only abstract methods: ISomething; with code: SomethingBase"],
+        ["test_interfaces_and_bases_are_abstract", "an I… or …Base really is abstract"],
+        ["test_implementations_end_with_their_role", "the ROLES table: an IMovieReader ends with Reader"],
+        ["test_a_dto_is_a_dataclass_that_only_carries_data", "…Dto is a dataclass with no methods"],
+        ["test_each_kind_lives_in_its_folder", "interfaces in contracts/, bases in abstracts/, DTOs in dtos/"]],
+      code: "Layers KEPT\nDomains do not know each other KEPT\nThe two adapters do not know each other KEPT\nThe core does not know the extras KEPT\nContracts: 4 kept, 0 broken.",
+      file: "tests/unit/architecture/test_naming.py:160",
+      run: "uv run pytest tests/unit/architecture\nuv run lint-imports"
+    },
+    integration: {
+      what: "Against the real databases, with the data loaded. They are marked integration, so make check skips them. Every write is undone, or uses IDs above any in the data, so the data stays as loaded. Each write test runs twice, once per engine (params=TARGETS).",
+      list: [["test_writes.py (12, ×2 engines)", "W1–W4 commit whole or roll back: a duplicate rating, a missing user, movie or person leaves no trace; duplicate errors are the same class in both engines; the stored totals match the ratings"],
+        ["test_same_answers.py (3, parametrised)", "R5, R9 and R10 give the same answers in MySQL and MongoDB, for several users and centres"],
+        ["test_health.py (8)", "both databases answer, MongoDB is the primary of its replica set and supports transactions"]],
+      code: "def test_a_duplicate_rating_rolls_everything_back(store, new_user, movie):\n    store.rate_movie(rating(new_user, movie))\n    page = store.movie_page(movie)\n    user = store.user_stats(new_user, top_genres=1)\n\n    with pytest.raises(DuplicateRatingError):\n        store.rate_movie(rating(new_user, movie))\n\n    assert store.movie_page(movie) == page\n    assert store.user_stats(new_user, top_genres=1) == user",
+      file: "tests/integration/workload/test_writes.py:193",
+      run: "make up && make rebuild          # once: the stack and the data\nmake test-integration"
+    }
+  };
+  var kp = document.getElementById("kind-panel");
+  UI.segmented(document.getElementById("kind"), [
+    { label: "Unit", value: "unit" }, { label: "Architecture", value: "arch" }, { label: "Integration", value: "integration" }
+  ], function (k) {
+    var d = KINDS[k];
+    kp.innerHTML = "";
+    kp.appendChild(el("p", { text: d.what }));
+    var ul = el("ul", { class: "kind-list" });
+    d.list.forEach(function (x) { ul.appendChild(el("li", {}, [el("code", { text: x[0] }), " — " + x[1]])); });
+    kp.appendChild(ul);
+    kp.appendChild(el("div", { class: "run" }, [el("pre", { text: d.code })]));
+    kp.appendChild(el("p", { class: "src", "data-files": d.file }));
+    kp.appendChild(el("div", { class: "run" }, [el("b", { text: "Run it" }), el("pre", { text: d.run })]));
+    UI.sources(kp);
+  });
+
+  // --- unit counts ----------------------------------------------------------------------------------
+  var UNIT = [["framework", 125], ["workload", 76], ["benchmark", 57], ["ingestion", 41], ["catalog", 36], ["tuning", 27],
+    ["ratings", 25], ["credits", 23], ["extras", 12], ["architecture", 8], ["bootstrap", 6], ["scripts", 6], ["console", 3]];
+  document.getElementById("unit-bars").appendChild(UI.bars(UNIT.map(function (u) {
+    return { label: u[0], values: [{ name: "tests", value: u[1] }] };
+  }), { unit: " tests" }));
+  UI.$$("#unit-bars span").forEach(function (n) { n.textContent = n.textContent.replace(/\.0+ tests$/, " tests"); });
+
+  // --- how to run ---------------------------------------------------------------------------------------
+  var RUN = [
+    ["make check", "ruff format --check, ruff check, mypy --strict, lint-imports, then pytest without integration", "host, seconds"],
+    ["make format", "formats and applies ruff's automatic fixes", "host"],
+    ["make coverage", "unit tests with a coverage report: to see what is untested, not to chase a number", "host"],
+    ["make test-integration", "pytest -m integration tests/integration, inside the bench container", "needs make up and the data"],
+    ["uv run pytest tests/unit/workload -k retry", "one folder, only tests whose name contains retry", "host"],
+    ["uv run pytest -x --pdb …", "stop at the first failure and open the debugger there", "host"]
+  ];
+  document.getElementById("run-table").appendChild(UI.table(RUN, [
+    { label: "Command", value: function (r) { return el("code", { text: r[0] }); } },
+    { label: "What it runs", value: function (r) { return r[1]; } },
+    { label: "Where", value: function (r) { return r[2]; } }
+  ]));
+
+  // --- debugging tools -------------------------------------------------------------------------------------
+  var TOOLS = {
+    rich: ["rich: tracebacks with the values",
+      "reldoc installs rich.traceback when it starts (Kernel._install_tracebacks, show_locals=True). An error prints the code around every frame and the value of each local variable, so you see which movie, user or row broke it. Without rich installed, Python's plain traceback is used.",
+      "╭──────────── Traceback (most recent call last) ────────────╮\n│ in f:6                                                    │\n│ ╭─────── locals ───────╮                                  │\n│ │ x = {'movie_id': 13} │                                  │\n│ ╰──────────────────────╯                                  │\n╰───────────────────────────────────────────────────────────╯\nKeyError: 'rating'",
+      "src/reldoc/console/Kernel.py"],
+    icecream: ["icecream: print a value with its name",
+      "ic(x) prints the expression and its value and returns the value, so it fits inside an expression. Use it while hunting, then remove it: ruff's T20 rule rejects leftover prints in make check.",
+      "from icecream import ic\n\npage = ic(store.movie_page(movie_id))\n# prints, for example: ic| store.movie_page(movie_id): MoviePageDto(...)",
+      "pyproject.toml"],
+    icdiff: ["pytest-icdiff: readable failed comparisons",
+      "Works by itself once installed. When assert a == b fails on two dictionaries or lists, pytest shows both side by side in colour with only the differing fields marked. Best with the answers compared between MySQL and MongoDB.",
+      "an illustrative failure:\n\nE  assert {'genre': 'Drama', 'ratings': 41, 'users': 12}\n E      == {'genre': 'Drama', 'ratings': 40, 'users': 12}\n   (the 41 and 40 are highlighted, the rest is grey)",
+      "tests/integration/workload/test_same_answers.py"],
+    pyspy: ["py-spy: where a slow or stuck process spends its time",
+      "Reads a running Python process from outside, without stopping or changing it. dump when a level seems stuck (a lock wait, a retry loop); top or record to see where a measurement spends its time. On macOS it needs sudo; inside the bench container it needs the SYS_PTRACE capability, so run it on the host.",
+      "uv run py-spy top -- reldoc time --runs 2\nsudo uv run py-spy dump --pid <pid>\nuv run py-spy record -o profile.svg -- reldoc time --runs 2",
+      "pyproject.toml"]
+  };
+  var tp = document.getElementById("tool-panel");
+  UI.segmented(document.getElementById("tool-seg"), [
+    { label: "rich", value: "rich" }, { label: "icecream", value: "icecream" }, { label: "pytest-icdiff", value: "icdiff" }, { label: "py-spy", value: "pyspy" }
+  ], function (k) {
+    var t = TOOLS[k];
+    tp.innerHTML = "";
+    tp.appendChild(el("h3", { text: t[0], style: "margin-top:0" }));
+    tp.appendChild(el("p", { class: "when", text: t[1] }));
+    tp.appendChild(el("pre", { text: t[2] }));
+    tp.appendChild(el("p", { class: "src", "data-files": t[3] }));
+    UI.sources(tp);
+  });
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

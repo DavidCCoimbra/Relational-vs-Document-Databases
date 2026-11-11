@@ -53,7 +53,6 @@ class SessionTimes:
         return cls(started, ended)
 
     def steps(self) -> list[tuple[str, float]]:
-        """Each finished step and its seconds, in the order they ran."""
         return [
             (step, (self._ended[step] - start).total_seconds())
             for step, start in sorted(self._started.items(), key=lambda item: item[1])

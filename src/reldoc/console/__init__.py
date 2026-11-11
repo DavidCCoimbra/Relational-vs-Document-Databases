@@ -1,20 +1,3 @@
-"""Console: the `reldoc` command (the entry point in pyproject.toml, `[project.scripts]`).
-
-What: `run()` hands the terminal to the `Kernel`, which picks one of the `COMMANDS` and runs it.
-Why: the commands only translate arguments into calls and results into text; the work is in
-the layers below, so it can be tested and reused without the terminal.
-
-To add a command: create it in a subpackage and add it to `COMMANDS`.
-
-- `Kernel`: parses the terminal, loads the settings, configures logging, runs the command.
-- `CommandBase`: what every command declares (name, help, arguments) and implements (`run`).
-- `data/`, `measure/`, `tuning/`: the commands, by purpose. The commands of the extras live in
-  `reldoc.extras.console` and are registered here too: the console is the only part of the core
-  that may know the extras.
-
-Its supporting types live in `abstracts/`.
-"""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, NoReturn

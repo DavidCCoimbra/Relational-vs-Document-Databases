@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Reads R1–R10</title>
+<meta name="description" content="The ten reads of reldoc: the question each asks, the SQL and the MongoDB pipeline that answer it, their plans and times.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .opbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .opbar .btn { min-width: 52px; font-weight: 600; }
+  .opbar .btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .side { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+  .side > div { min-width: 0; }
+  .side h4 { margin: 6px 0 0; }
+  .side .code { margin-top: 6px; }
+  .code pre { max-height: 420px; }
+  .code header { flex-wrap: wrap; }
+  .code header a { min-width: 0; overflow-wrap: anywhere; }
+  p code, li code, .outcome code, .src a { overflow-wrap: anywhere; }
+  .plan-step { font-family: var(--mono); font-size: var(--fs-xs); }
+  .verdict { font-weight: 600; color: var(--ink); }
+  .pathrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+  .node { border: 1px solid var(--edge); background: var(--panel); border-radius: 8px; padding: 4px 10px; font-size: var(--fs-sm); font-family: var(--mono); }
+  .node.mysql { border-color: color-mix(in srgb, var(--mysql) 45%, var(--edge)); background: var(--mysql-soft); }
+  .node.mongo { border-color: color-mix(in srgb, var(--mongo) 45%, var(--edge)); background: var(--mongo-soft); }
+  .node.copy { border-color: color-mix(in srgb, var(--copy) 45%, var(--edge)); background: var(--copy-soft); }
+  .pathrow .to { color: var(--faint); }
+  .calc { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 10px; }
+  .calc .stat .v { font-size: 1.25rem; }
+  .pv { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .pv pre { margin: 0; background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 8px 10px; overflow-x: auto; font-size: var(--fs-xs); }
+  .same { color: var(--good); font-weight: 700; }
+  .diff { color: var(--bad); font-weight: 700; }
+  @media (max-width: 520px) { .pv { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-page="queries">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Domain · reads</p>
+    <h1>Reads R1–R10: one question, two answers</h1>
+    <p class="lead">The <span data-term="workload">workload</span> has ten reads. Each one is a question a movie
+      site would ask, written once as SQL for MySQL and once as a query or
+      <span data-term="pipeline">pipeline</span> for MongoDB. Both sit behind the same interface,
+      <span data-term="imoviestore">IMovieStore</span>, so the code that times them never knows which database it is talking to.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> the same ten questions are asked of both databases with the
+      same inputs; MySQL answers with <span data-term="join">joins</span> at read time, MongoDB reads data that was
+      <span data-term="embed">embedded</span> or <span data-term="copy">copied</span> at load time, and
+      <code>make answers</code> proves the two answers are equal.</div>
+
+    <h3>Why it matters</h3>
+    <p>The reads are where the two data models differ most. A question that needs four tables in MySQL may be
+      one document in MongoDB (R6), and a question that is one table in MySQL may need a
+      <span data-term="lookup">$lookup</span> per row in MongoDB (R9). Knowing which read touches which tables,
+      collections and <span data-term="index">indexes</span> is what explains every time on the
+      <a href="results.html">results page</a>.</p>
+
+    <h2 id="explorer">Query explorer</h2>
+    <p>Pick a read. You see the question, the call into the store, the real query text from the source files,
+      what each database's <span data-term="plan">execution plan</span> did before and after tuning, and the
+      <span data-term="median">median</span> time of each. The inputs are fixed by
+      <code>PlannedOperations</code>: genre <code>Drama</code>, year 1995, at most 20 rows, the top 5 genres,
+      100 km around a point, and the busiest user, movie and person (chosen by <code>PlanInputsFinder</code>, so a
+      plan always shows a real cost and never an empty result).</p>
+    <div class="card">
+      <div class="opbar" id="opbar" role="group" aria-label="Pick a read"></div>
+      <div id="op" aria-live="polite"></div>
+    </div>
+    <p class="src" data-src="plans.before.source"></p>
+    <p class="src" data-src="plans.after.source"></p>
+    <p class="src" data-src="times.before.source"></p>
+    <p class="src" data-src="times.after.source"></p>
+
+    <details class="card" style="margin-top:14px">
+      <summary><b>The fixed inputs, in code</b></summary>
+      <div id="inputs-code"></div>
+    </details>
+
+    <h2 id="r6">R6: the movie page</h2>
+    <p>R6 shows one movie: its title and totals, its genres, the first ten cast members
+      (the <span data-term="main-cast">main cast</span>) and its directors. It is the clearest case of the two
+      models. MySQL keeps each of those in its own table and must gather them; MongoDB stored them inside the
+      movie document when it was loaded.</p>
+    <div class="card">
+      <div class="controls" id="r6-seg"></div>
+      <div id="r6-path" class="pathrow" aria-live="polite"></div>
+      <p id="r6-note"></p>
+      <div id="r6-code"></div>
+      <div id="r6-times"></div>
+      <p class="src" data-src="times.before.source"></p>
+    </div>
+    <p>The one-statement version is an improvement switched on by <code>make optimize</code>
+      (<code>single_query_movie_page</code> in <code>StoreImprovementsDto</code>): the same four reads become
+      sub-queries that build JSON arrays, so the page costs one round trip to the server instead of four. The
+      answer does not change, and <code>make answers</code> runs before and after to prove it.</p>
+
+    <h2 id="spatial">R9 and R10: near a point</h2>
+    <p>R9 asks which genres the people within 100 km of a point rate best. R10 asks the same about
+      director and lead-actor pairs. They are the heavy reads: a <span data-term="spatial-query">spatial filter</span>
+      plus several joins. Each user has a location (<span data-term="srid">SRID 4326</span> in MySQL,
+      <span data-term="geojson">GeoJSON</span> in MongoDB).</p>
+    <div class="card">
+      <div class="controls" id="sp-seg"></div>
+      <div class="side">
+        <div><h4 class="mysql-ink">MySQL starts from users</h4><div id="sp-mysql-path"></div></div>
+        <div><h4 class="mongo-ink">MongoDB starts from ratings</h4><div id="sp-mongo-path"></div></div>
+      </div>
+      <p id="sp-note"></p>
+      <div id="sp-plan"></div>
+      <p class="src" data-src="plans.before.source"></p>
+      <p class="src" data-src="plans.after.source"></p>
+    </div>
+
+    <h3>The same circle in both</h3>
+    <p>MySQL measures distance with <code>ST_Distance_Sphere</code>, which uses an Earth of radius 6,370,986 m.
+      MongoDB's <code>$centerSphere</code> takes the radius as an angle in radians, so the code divides the
+      kilometres by the same Earth radius. MySQL also needs a shape its
+      <span data-term="rtree">R-tree</span> index can use: <code>ST_Buffer</code> draws a polygon
+      <em>inside</em> the circle, so the code draws it 2% wider. The buffer only lets the index skip far users;
+      the exact distance decides. Move the slider to see the numbers each database receives.</p>
+    <div class="card">
+      <label for="km">Radius: <b id="km-v">100</b> km</label><br>
+      <input type="range" id="km" min="1" max="500" step="1" value="100">
+      <div class="calc" id="calc"></div>
+    </div>
+    <div class="side" style="margin-top:12px"><div id="nearby-code"></div><div id="params-code"></div></div>
+
+    <h2 id="answers">Same answers</h2>
+    <p>A time only counts if both databases answered the same question with the same result.
+      <code>make answers</code> runs R1–R10 once in each database with the inputs above, turns every result into
+      <span data-term="plainvalue">plain values</span>, and compares them. If any answer differs, it exits with an
+      error and the run level stops. The answers are written side by side to
+      <code>data/results/&lt;session&gt;-answers.md</code>.</p>
+    <p>Each reader already maps its rows or documents to the same result classes (for example
+      <code>MovieSummaryDto</code>). Plain values go one step further: dataclasses become dictionaries, dates become
+      ISO text and floats are rounded to 6 decimals, so the answers can be compared and written to a file. The
+      rounding forgives the last digit of an average, which can differ when two engines add the same numbers in a
+      different order. Toggle to see one illustrative R2 row (an example, not taken from a run).</p>
+    <div class="card">
+      <div class="controls" id="pv-seg"></div>
+      <div class="pv" id="pv"></div>
+      <p id="pv-verdict" aria-live="polite"></p>
+    </div>
+    <div class="side" style="margin-top:12px"><div id="plain-code"></div><div id="answers-code"></div></div>
+    <p>The integration test <code>test_same_answers.py</code> checks more than one input: R5 for 20 users, and R9
+      and R10 around three points (New York, Lisbon, Tokyo), counting the same genres, pairs, ratings and users in
+      the same order.</p>
+
+    <h3>Where in the code</h3>
+    <p class="src" data-files="src/reldoc/workload/contracts/IMovieReader.py, src/reldoc/workload/model/queries/MovieSearchQuery.py, src/reldoc/workload/model/queries/abstracts/NearbyQueryBase.py, src/reldoc/workload/mysql/MySQLMovieReader.py, src/reldoc/workload/mysql/MySQLQueries.py, src/reldoc/workload/mongo/MongoMovieReader.py, src/reldoc/workload/mongo/MongoPipelines.py, src/reldoc/tuning/plans/PlannedOperations.py, src/reldoc/tuning/plans/PlanInputsFinder.py, src/reldoc/benchmark/answers/QueryAnswers.py, src/reldoc/benchmark/answers/PlainValue.py, tests/integration/workload/test_same_answers.py"></p>
+    <p>Read them in that order: the contract, the query objects, then each engine's reader with its query text,
+      then the fixed inputs and the answer check.</p>
+
+    <div class="callout breaks">
+      <p><b>If this breaks</b></p>
+      <ul>
+        <li><b>A query returns a different answer in one database</b> (a changed <code>ORDER BY</code>, a
+          missing tie-breaker like <code>movie_id</code>, a <code>$sort</code> without <code>_id</code>):
+          <code>make answers</code> names the read that differs and stops the level; for R5, R9 and R10 the
+          integration tests fail too.</li>
+        <li><b>R9 counts different ratings</b> (the Earth radius changed on one side, longitude and latitude
+          swapped, the 2% margin removed): <code>test_r9_counts_the_same_genres_ratings_and_users</code> fails;
+          the verify check on user locations catches a swapped axis in the data.</li>
+        <li><b>A read becomes slow but still correct</b> (an index dropped, <code>FORCE INDEX</code> removed,
+          <code>_id.user_id</code> taken out of R7's match): the answers still agree, so only the plan shows it.
+          Compare <code>make plans</code> with the before/after rows above: a table scan or
+          <code>COLLSCAN</code> where there was an index scan.</li>
+        <li><b>R6 misses a cast member</b> in one database: the embedded cast is checked by verify (the first
+          ten credits, exactly) and the page by <code>make answers</code>.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$;
+  function ex(key) { return (UI.D.code || {})[key]; }
+  function codeBox(key, title, hl) { return UI.code(ex(key), { title: title, highlight: hl }); }
+  function ms(v) { return v == null ? "–" : UI.fmt(v) + " ms"; }
+  function opTimes(op, when) { return UI.get("times." + when + ".ops." + op) || {}; }
+  function mysqlPlan(op, when) { return UI.get("plans." + when + ".mysql." + op); }
+  function mongoPlan(op, when) { return UI.get("plans." + when + ".mongo." + op); }
+  function mongoText(list) {
+    if (!list || !list.length) return "–";
+    return list.map(function (s) { return s.plan.slice().reverse().join(" → ") + (s.pipeline && s.pipeline.length ? " → " + s.pipeline.join(" → ") : ""); }).join("  ·  then  ·  ");
+  }
+  function mongoDocs(list) {
+    if (!list || !list.length) return "–";
+    return list.map(function (s) { return UI.int(s.docs_examined) + " docs, " + UI.int(s.keys_examined) + " keys"; }).join(" + ");
+  }
+
+  // --- the ten reads ---------------------------------------------------------------------------
+  var OPS = {
+    R1: { q: "Movies of a genre released in a year, newest first.", kind: "filter + sort", call: "search_movies(MovieSearchQuery(genre='Drama', year=1995, limit=20))",
+      sql: ["sql.search_movies", /release_date DESC/], mongo: ["mongo.movie_search", /genres\.name|release_date/], mongo2: "mongo.find_and_rank",
+      group: "Group 2 (genre and year), kept", why: "MySQL joins movies to movie_genres and genres; MongoDB filters the embedded genres directly. With group 2 both read the index already in date order and stop after 20 rows." },
+    R2: { q: "Movies of a genre, best average rating first.", kind: "filter + computed sort", call: "search_movies(MovieSearchQuery(genre='Drama', sort=AVERAGE_RATING, limit=20))",
+      sql: ["sql.ranked_by_average", /FORCE|STORED|COMPUTED/], mongo: ["mongo.top_movies", /average/], mongo2: "mongo.find_and_rank",
+      group: "Stored average (an improvement, not a group)", why: "Before tuning, both divide rating_sum by rating_count for every movie of the genre and sort all of them. After, the average is stored and indexed: MySQL as a VIRTUAL generated column with FORCE INDEX, MongoDB as an average_rating field kept by the writes." },
+    R3: { q: "The same, only movies with at least 20 ratings.", kind: "filter + computed sort", call: "top_movies_by_genre('Drama', min_ratings=20, limit=20)",
+      sql: ["sql.top_movies_by_genre", /min_ratings/], mongo: ["mongo.top_movies", /min_ratings/], mongo2: "mongo.find_and_rank",
+      group: "Stored average", why: "Like R2 with one more filter. Reading the best movies first, the index walk skips the ones with fewer than 20 ratings until it has 20." },
+    R4: { q: "How many ratings, and their sum, in each year.", kind: "full aggregation", call: "ratings_per_year()",
+      sql: ["sql.RATINGS_PER_YEAR", /GROUP BY/], mongo: ["mongo.ratings_per_year", /\$sort|\$group/],
+      group: "Group 4 (ratings per year), test only, not kept", why: "Every rating is read. Group 4 lets both scan an index instead of the table, but it costs every rating write, so it was not kept: R4 is the same before and after." },
+    R5: { q: "A user's totals and five favourite genres.", kind: "lookup + join + group", call: "user_stats(user_id, top_genres=5)",
+      sql: ["sql.user_totals", /GROUP BY|user_id/], mongo: ["mongo.favorite_genres", /\$push|\$lookup/], mongo2: "mongo.user_stats",
+      group: "Primary keys (no extra group)", why: "Totals are stored on the user, so they cost one key read. The genres need the user's ratings joined to genres. MongoDB pushes all the user's movie ids into one array and does a single $lookup for all of them, instead of one per rating." },
+    R6: { q: "The movie page: title, totals, genres, top 10 cast, directors.", kind: "point lookup", call: "movie_page(movie_id)",
+      sql: ["sql.MOVIE_PAGE", /JSON_ARRAYAGG/], mongo: ["mongo.movie_page", /find_one/],
+      group: "Primary keys; group 6 (MySQL only) not kept", why: "MongoDB reads one document by _id. MySQL reads four tables: four statements before tuning, one statement with JSON sub-queries after. See R6 below." },
+    R7: { q: "A user's last 20 ratings, with the movie titles.", kind: "range + sort + join", call: "user_history(user_id, limit=20)",
+      sql: ["sql.USER_HISTORY", /ORDER BY/], mongo: ["mongo.user_history", /_id\.user_id|\$limit/],
+      group: "Group 3 (user history), not kept", why: "Both read the user's ratings through the key whose first part is user_id, sort by time, keep 20, and only then fetch 20 titles. Group 3 would avoid the sort; the gain was too small to pay its write cost." },
+    R8: { q: "A person's filmography: every movie they acted in or worked on.", kind: "lookup + join", call: "filmography(person_id)",
+      sql: ["sql.FILMOGRAPHY", /UNION ALL/], mongo: ["mongo.filmography", /person_id|\$lookup/],
+      group: "Group 1 (parity with foreign keys), kept", why: "MySQL already has an index on person_id because it is a foreign key. MongoDB has no foreign keys, so without group 1 it scans every credit. Group 1 gives MongoDB the index MySQL got for free." },
+    R9: { q: "Which genres the people within 100 km of a point rate best.", kind: "spatial + 3 joins + group", call: "nearby_genres(NearbyGenresQuery(center, 100.0, min_ratings=5))",
+      sql: ["sql.NEARBY_GENRES", /ST_|JOIN/], mongo: ["mongo.nearby_genres", /\$lookup|_within_radius/],
+      group: "Group 5 (ratings near a point), kept", why: "MySQL filters users by location with its SPATIAL index, then joins ratings and genres. MongoDB starts from the ratings, which carry a copy of the user's location, but must $lookup each rating's movie for its genres." },
+    R10: { q: "Director and lead-actor pairs, by genre, best rated within 100 km.", kind: "spatial + 7 joins + group", call: "nearby_pairs(NearbyPairsQuery(center, 100.0, min_ratings=3, limit=20))",
+      sql: ["sql.NEARBY_PAIRS", /JOIN|ST_/], mongo: ["mongo.nearby_pairs", /\$lookup|\$unwind|order/],
+      group: "Group 5 (ratings near a point), kept", why: "The same question as R9, much deeper. MySQL needs seven joins (ratings, genres, crew, cast, people twice). MongoDB needs one $lookup: the genres, directors and main cast are already inside each movie." }
+  };
+
+  function renderOp(op) {
+    var o = OPS[op], host = $("#op");
+    host.innerHTML = "";
+    host.appendChild(el("h3", { style: "margin-top:4px", text: op + " · " + o.q }));
+    host.appendChild(el("p", {}, [el("span", { class: "chip", text: o.kind }), " ", el("span", { class: "chip", text: o.group })]));
+    host.appendChild(el("p", {}, ["Call: ", el("code", { text: "store." + o.call })]));
+    host.appendChild(el("p", { text: o.why }));
+
+    var side = el("div", { class: "side" });
+    var left = el("div"), right = el("div");
+    left.appendChild(el("h4", { class: "mysql-ink", text: "MySQL" }));
+    left.appendChild(codeBox(o.sql[0], "SQL", o.sql[1]));
+    right.appendChild(el("h4", { class: "mongo-ink", text: "MongoDB" }));
+    right.appendChild(codeBox(o.mongo[0], "query / pipeline", o.mongo[1]));
+    if (o.mongo2) right.appendChild(codeBox(o.mongo2, "how the reader runs it"));
+    side.append(left, right);
+    host.appendChild(side);
+
+    var plans = [];
+    ["before", "after"].forEach(function (when) {
+      var m = mysqlPlan(op, when), g = mongoPlan(op, when);
+      plans.push({ when: when === "before" ? "Before tuning" : "After make optimize", engine: "MySQL",
+        step: m ? m.step : "–", read: m ? UI.int(m.rows) + " rows" + (m.statements > 1 ? " · " + m.statements + " statements" : "") : "–" });
+      plans.push({ when: "", engine: "MongoDB", step: mongoText(g), read: mongoDocs(g) });
+    });
+    host.appendChild(el("h4", { text: "What each plan did" }));
+    host.appendChild(UI.table(plans, [
+      { label: "When", key: "when" }, { label: "Engine", key: "engine" },
+      { label: "First step (MySQL) / stages (MongoDB, in order)", value: function (r) { return el("span", { class: "plan-step", text: r.step }); } },
+      { label: "Read", key: "read" }
+    ]));
+
+    var b = opTimes(op, "before"), a = opTimes(op, "after");
+    host.appendChild(el("h4", { text: "Median time (p50)" }));
+    var rows = ["mysql", "mongo"].map(function (e) {
+      var x = b[e] || {}, y = a[e] || {};
+      var ratio = x.p50 && y.p50 ? (x.p50 / y.p50) : null;
+      return { engine: e === "mysql" ? "MySQL" : "MongoDB", before: ms(x.p50), after: ms(y.p50),
+        change: ratio == null ? "–" : ratio >= 1 ? UI.fmt(ratio, 1) + "× faster" : UI.fmt(1 / ratio, 1) + "× slower", runs: y.runs || x.runs };
+    });
+    host.appendChild(UI.table(rows, [
+      { label: "Engine", key: "engine" }, { label: "Before", key: "before", num: true }, { label: "After", key: "after", num: true },
+      { label: "Change", key: "change", num: true }, { label: "Runs each", key: "runs", num: true }
+    ]));
+    var after = a.mysql && a.mongo ? (a.mysql.p50 < a.mongo.p50 ? "MySQL" : "MongoDB") : null;
+    if (after) host.appendChild(el("p", { class: "verdict", text: "After tuning, " + after + " answers " + op + " faster." }));
+    UI.sources(host);
+  }
+
+  var bar = $("#opbar"), btns = {};
+  Object.keys(OPS).forEach(function (op) {
+    var b = el("button", { type: "button", class: "btn", "aria-pressed": "false", text: op });
+    b.addEventListener("click", function () { pick(op); });
+    btns[op] = b; bar.appendChild(b);
+  });
+  function pick(op) {
+    Object.keys(btns).forEach(function (k) { btns[k].setAttribute("aria-pressed", String(k === op)); });
+    renderOp(op);
+    UI.store("queries.op", op);
+  }
+  pick(OPS[UI.store("queries.op")] ? UI.store("queries.op") : "R1");
+
+  var inputs = UI.get("plans.after.inputs") || UI.get("plans.before.inputs");
+  var inHost = $("#inputs-code");
+  if (inputs) inHost.appendChild(el("p", {}, ["In the latest plans: user ", el("code", { text: String(inputs.user_id) }), ", movie ",
+    el("code", { text: String(inputs.movie_id) }), ", person ", el("code", { text: String(inputs.person_id) }), ", centre (",
+    el("code", { text: inputs.center.longitude + ", " + inputs.center.latitude }), ") as longitude, latitude: the busiest user's home."]));
+  inHost.appendChild(codeBox("plans.operations", "PlannedOperations"));
+  inHost.appendChild(codeBox("plans.inputs", "PlanInputsFinder"));
+
+  // --- R6 -------------------------------------------------------------------------------------------
+  function nodes(host, list) {
+    host.innerHTML = "";
+    list.forEach(function (n, i) {
+      if (i) host.appendChild(el("span", { class: "to", "aria-hidden": "true", text: n[2] || "+" }));
+      host.appendChild(el("span", { class: "node " + n[1], text: n[0] }));
+    });
+  }
+  var R6 = {
+    four: { path: [["SELECT … movies", "mysql"], ["SELECT … movie_genres ⋈ genres", "mysql"], ["SELECT … cast_credits ⋈ people LIMIT 10", "mysql"], ["SELECT … crew_credits ⋈ people (Director)", "mysql"]],
+      note: "Before tuning: four statements, four round trips to the server. Each one is fast on its own (primary or foreign key), but the waiting adds up.",
+      code: ["sql.reader_movie_page", /execute/], code2: ["sql.four_statements", /SELECT/], plan: "before" },
+    one: { path: [["SELECT movies + 3 JSON_ARRAYAGG sub-queries", "mysql"]],
+      note: "After make optimize: one statement. The three lists come back as JSON arrays built by sub-queries; the reader maps them to the same MoviePageDto.",
+      code: ["sql.MOVIE_PAGE", /JSON_ARRAYAGG/], plan: "after" },
+    mongo: { path: [["movies.find_one({_id})", "mongo"], ["genres, main_cast, directors already inside", "copy", "→"]],
+      note: "MongoDB: one read by _id. The ETL embedded the genres, the first ten cast members and every director in the movie document, so nothing is joined at read time. Verify checks the embedded lists match the credits exactly.",
+      code: ["mongo.movie_page", /find_one/], plan: "after" }
+  };
+  UI.segmented($("#r6-seg"), [
+    { label: "MySQL, 4 statements", value: "four" }, { label: "MySQL, 1 statement", value: "one" }, { label: "MongoDB, 1 find", value: "mongo" }
+  ], function (v) {
+    var r = R6[v];
+    nodes($("#r6-path"), r.path);
+    $("#r6-note").textContent = r.note;
+    var c = $("#r6-code"); c.innerHTML = "";
+    c.appendChild(codeBox(r.code[0], v === "mongo" ? "MongoMovieReader" : "MySQL", r.code[1]));
+    if (r.code2) c.appendChild(codeBox(r.code2[0], "the four statements", r.code2[1]));
+    var b = opTimes("R6", "before"), a = opTimes("R6", "after"), t = $("#r6-times");
+    t.innerHTML = "";
+    var vals = v === "four" ? [["MySQL, before tuning", (b.mysql || {}).p50, "mysql"]] : v === "one" ? [["MySQL, after tuning", (a.mysql || {}).p50, "mysql"]] : [["MongoDB, after tuning", (a.mongo || {}).p50, "mongo"]];
+    t.appendChild(el("p", {}, ["Median time: ", el("b", { text: ms(vals[0][1]) }), " (" + vals[0][0] + ")"]));
+    t.appendChild(UI.bars([{ label: "R6 median", values: [
+      { name: "MySQL before", value: (b.mysql || {}).p50, cls: "mysql" }, { name: "MySQL after", value: (a.mysql || {}).p50, cls: "mysql" },
+      { name: "MongoDB after", value: (a.mongo || {}).p50, cls: "mongo" }] }], { unit: " ms" }));
+  });
+
+  // --- R9 / R10 -------------------------------------------------------------------------------------------
+  var SP = {
+    R9: { mysql: [["users: SPATIAL index, ST_Within buffer", "mysql"], ["ST_Distance_Sphere ≤ r", "mysql", "→"], ["⋈ ratings", "mysql", "→"], ["⋈ movie_genres", "mysql", "→"], ["⋈ genres", "mysql", "→"], ["GROUP BY genre", "mysql", "→"]],
+      mongo: [["ratings: 2dsphere, $geoWithin", "mongo"], ["location is a copy", "copy", "·"], ["$lookup movie (genres)", "mongo", "→"], ["$unwind ×2", "mongo", "→"], ["$group by genre", "mongo", "→"]],
+      note: "3 joins in MySQL, 1 $lookup per rating in MongoDB. The users join disappears in MongoDB because each rating carries its user's location, but every rating in the circle still joins its movie, and that join dominates MongoDB's time." },
+    R10: { mysql: [["users: SPATIAL index", "mysql"], ["⋈ ratings", "mysql", "→"], ["⋈ movie_genres ⋈ genres", "mysql", "→"], ["⋈ crew_credits (Director) ⋈ people", "mysql", "→"], ["⋈ cast_credits (order 0) ⋈ people", "mysql", "→"], ["GROUP BY director, actor, genre", "mysql", "→"]],
+      mongo: [["ratings: 2dsphere, $geoWithin", "mongo"], ["$lookup movie", "mongo", "→"], ["$unwind main_cast, keep order 0", "mongo", "→"], ["$unwind directors, genres", "mongo", "→"], ["$group, $sort, $limit 20", "mongo", "→"]],
+      note: "7 joins in MySQL, still 1 $lookup in MongoDB: the directors and the main cast were embedded in each movie at load time. This is where the document model pays back the work done during the ETL." }
+  };
+  function pathBlock(list) { var d = el("div", { class: "pathrow" }); nodes(d, list); return d; }
+  UI.segmented($("#sp-seg"), [{ label: "R9: genres", value: "R9" }, { label: "R10: director + actor pairs", value: "R10" }], function (v) {
+    var s = SP[v];
+    var m = $("#sp-mysql-path"), g = $("#sp-mongo-path");
+    m.innerHTML = ""; g.innerHTML = "";
+    m.appendChild(pathBlock(s.mysql)); g.appendChild(pathBlock(s.mongo));
+    $("#sp-note").textContent = s.note;
+    var rows = [];
+    ["before", "after"].forEach(function (when) {
+      var mp = mysqlPlan(v, when), gp = mongoPlan(v, when), t = opTimes(v, when);
+      rows.push({ when: when === "before" ? "Before" : "After", mysql: mp ? mp.step + " (" + UI.int(mp.rows) + " rows)" : "–", mongo: mongoText(gp).split(" → ")[0] + " (" + mongoDocs(gp) + ")",
+        tm: ms((t.mysql || {}).p50), tg: ms((t.mongo || {}).p50) });
+    });
+    var p = $("#sp-plan"); p.innerHTML = "";
+    p.appendChild(UI.table(rows, [{ label: "", key: "when" }, { label: "MySQL first step", key: "mysql" }, { label: "MongoDB first stage", key: "mongo" },
+      { label: "MySQL p50", key: "tm", num: true }, { label: "MongoDB p50", key: "tg", num: true }]));
+  });
+
+  var EARTH_KM = 6370.986, MARGIN = 1.02;
+  function calc() {
+    var km = Number($("#km").value);
+    $("#km-v").textContent = km;
+    var c = $("#calc"); c.innerHTML = "";
+    [["radius_m (MySQL ST_Distance_Sphere)", UI.fmt(km * 1000, 0) + " m"], ["search_m (ST_Buffer, ×1.02)", UI.fmt(km * 1000 * MARGIN, 0) + " m"],
+     ["radius_radians (MongoDB $centerSphere)", (km / EARTH_KM).toFixed(6) + " rad"]].forEach(function (s) {
+      c.appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[1] }), el("div", { class: "k", text: s[0] })]));
+    });
+  }
+  $("#km").addEventListener("input", calc);
+  calc();
+  $("#nearby-code").appendChild(codeBox("model.nearby_base", "NearbyQueryBase", /EARTH_RADIUS_KM|radius_/));
+  $("#params-code").appendChild(codeBox("sql.nearby_params", "MySQL parameters", /search_m|radius_m/));
+  $("#params-code").appendChild(codeBox("mongo.join_and_radius", "MongoDB $lookup and circle", /centerSphere|lookup/));
+
+  // --- PlainValue -----------------------------------------------------------------------------------
+  var RAW = {
+    mysql: "MovieSummaryDto(\n  movie_id=862,\n  title='Toy Story',\n  release_date=date(1995, 10, 30),\n  original_language='en',\n  rating_count=31,\n  average_rating=4.300000000000001)",
+    mongo: "MovieSummaryDto(\n  movie_id=862,\n  title='Toy Story',\n  release_date=date(1995, 10, 30),\n  original_language='en',\n  rating_count=31,\n  average_rating=4.3)"
+  };
+  var PLAIN = '{\n  "movie_id": 862,\n  "title": "Toy Story",\n  "release_date": "1995-10-30",\n  "original_language": "en",\n  "rating_count": 31,\n  "average_rating": 4.3\n}';
+  UI.segmented($("#pv-seg"), [{ label: "As each driver returns it", value: "raw" }, { label: "After PlainValue.of", value: "plain" }], function (v) {
+    var host = $("#pv"); host.innerHTML = "";
+    ["mysql", "mongo"].forEach(function (e) {
+      host.appendChild(el("div", {}, [el("b", { class: e + "-ink", text: e === "mysql" ? "MySQL" : "MongoDB" }), el("pre", { text: v === "raw" ? RAW[e] : PLAIN })]));
+    });
+    var vd = $("#pv-verdict"); vd.innerHTML = "";
+    vd.appendChild(v === "raw" ? el("span", { class: "diff", text: "Not equal: the averages differ in the 16th digit." })
+      : el("span", { class: "same", text: "Equal: dates become ISO text, floats are rounded to 6 decimals, dataclasses become dictionaries." }));
+  });
+  $("#plain-code").appendChild(codeBox("answers.plain", "PlainValue", /round|isoformat/));
+  $("#answers-code").appendChild(codeBox("answers.run", "QueryAnswers.run", /PlainValue|same/));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

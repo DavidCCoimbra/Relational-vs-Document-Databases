@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Results and why</title>
+<meta name="description" content="The measured times, throughput, storage and robustness checks of reldoc, each tied back to the data models.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: var(--fs-xs); color: var(--muted); margin: 6px 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .why { background: var(--panel-2); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
+  .why h4 { margin: 0 0 4px; }
+  .why p { margin: 0.3em 0; }
+  .chart text { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+  .chart .grid-line { stroke: var(--edge); stroke-width: 1; }
+  .chart .line { fill: none; stroke-width: 2.5; }
+  .op-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .op-pick button { font: inherit; font-size: var(--fs-xs); border: 1px solid var(--edge); background: var(--panel); color: var(--body); border-radius: 999px; padding: 4px 12px; min-height: 32px; cursor: pointer; }
+  .op-pick button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .win-mysql { color: var(--mysql); font-weight: 600; }
+  .win-mongo { color: var(--mongo); font-weight: 600; }
+  .provisional { display: inline-block; font-size: var(--fs-xs); font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--copy-soft); color: var(--copy); }
+  .src a, .callout code, p code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-page="results">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="data.html">Data and models</a></li><li><a href="etl.html">The ETL pipeline</a></li><li><a href="verify.html">Same data: verify</a></li><li><a href="queries.html">Reads</a></li><li><a href="writes.html">Writes</a></li><li><a href="concurrency.html">Many clients</a></li><li><a href="indexes.html">Indexes and plans</a></li><li><a href="method.html">Method</a></li><li><a href="code.html">Code</a></li><li><a href="testing.html">Testing</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Performance</p>
+    <h1>Results and why</h1>
+    <p class="lead">What the measurements show, read straight from the project's reports, and why
+      each engine wins where it does. Every chart names the report it came from; after a new run,
+      <code>python3 scripts/explainer_data.py</code> updates them all.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> MongoDB wins where one document already holds the
+      answer and on single writes; MySQL wins where the answer needs many ratings joined or
+      aggregated; and the right <span data-term="index">index</span> matters more than the engine.</div>
+
+    <h3>Why it matters</h3>
+    <p>A number without its reason is not a conclusion. Each result below comes with the part of the
+      data model or the engine that explains it: an <span data-term="embed">embedded</span> array, a
+      <span data-term="join">join</span> done at read time, a <span data-term="copy">copy</span> kept
+      in step, a lock or a log flush. If a result cannot be explained this way, the measurement is
+      suspect before the engine is.</p>
+
+    <h2 id="times">Times before and after</h2>
+    <p>The <span data-term="median">median</span> of 100 measured calls per operation, on a log scale
+      (each grid step is 10× slower). "Before" is the schema with only its keys; "after" is
+      <code>make optimize</code>: the kept <span data-term="index-group">index groups</span> and the
+      two improvements. Pick a view, then an operation for its explanation.</p>
+    <div class="card">
+      <div id="t-pick" class="controls"></div>
+      <div id="t-legend" class="legend"></div>
+      <div id="t-bars"></div>
+      <p class="src" data-src="times.before.source"></p>
+      <p class="src" data-src="times.after.source"></p>
+      <div id="t-ops" class="op-pick" role="group" aria-label="Operation"></div>
+      <div id="t-why" class="why" aria-live="polite"></div>
+    </div>
+    <div id="t-table"></div>
+
+    <h2 id="throughput">Throughput</h2>
+    <p>Many client processes, each running a mix of reads (R1–R3, R5–R8) and writes for 20 to 30
+      seconds per run (30 by default). <span data-term="throughput">Throughput</span> is the operations per second
+      all clients completed together. The databases are limited to 2 CPU cores.</p>
+    <div class="card">
+      <div id="c-pick" class="controls"></div>
+      <div class="legend"><span><i style="background:var(--mysql)"></i>MySQL</span><span><i style="background:var(--mongo)"></i>MongoDB</span></div>
+      <div id="c-chart" class="chart"></div>
+      <div id="c-table"></div>
+      <p class="src" id="c-src"></p>
+      <div class="why"><h4>Why</h4>
+        <p><b>Before tuning MongoDB barely scales:</b> the mix includes R8, which without an index on
+          <code>credits.person_id</code> scans the whole credits collection on every call, so a few
+          scans fill both cores. MySQL already had that index from its foreign key.</p>
+        <p><b>After tuning both climb until about 8–16 clients, then flatten:</b> two cores are busy,
+          and more clients only queue. Past that point the database's CPU, not the client count, sets
+          the throughput.</p>
+        <p><b>Conflicts differ by design:</b> clients rating the same movie make MySQL wait on a
+          <span data-term="row-lock">row lock</span>, while MongoDB aborts one transaction with a
+          <span data-term="write-conflict">write conflict</span> and retries it. Either way the
+          <span data-term="mismatch">mismatches</span> column stays at zero: the stored totals still
+          equal the ratings after every block.</p></div>
+    </div>
+
+    <h2 id="storage">Storage</h2>
+    <p>How much disk the data and the indexes take, as each engine reports it, before and after
+      optimizing.</p>
+    <div class="card">
+      <div class="legend"><span><i style="background:var(--mysql)"></i>MySQL data</span><span><i style="background:var(--mongo)"></i>MongoDB data</span><span><i style="background:var(--muted)"></i>indexes (the lower bar of each pair)</span></div>
+      <div id="s-bars"></div>
+      <p class="src" data-src="storage.before.source"></p>
+      <p class="src" data-src="storage.after.source"></p>
+      <div class="why"><h4>Why</h4>
+        <p><b>MongoDB stores the same data in less space</b> even though it keeps copies (the genres,
+          cast and directors inside each movie; the location inside each rating): WiredTiger
+          compresses its blocks by default, while InnoDB keeps uncompressed 16 KB pages with free
+          room for later inserts.</p>
+        <p><b>Optimizing adds indexes, not data:</b> the kept groups grow the index size. MySQL's
+          stored average is a <code>VIRTUAL</code> column, computed on read, so only its index takes
+          space; MongoDB stores the field in every movie document.</p></div>
+    </div>
+
+    <h2 id="robust">Seeds, durability, cores</h2>
+    <p>Whether the conclusions survive other conditions: another sample of the same size, each
+      layer of <span data-term="durability">durability</span>, more or fewer cores, and how the load
+      itself behaves.</p>
+    <div class="card">
+      <div id="r-pick" class="controls"></div>
+      <div id="r-body" aria-live="polite"></div>
+    </div>
+
+    <h3>Where in the code</h3>
+    <p class="src" data-files="src/reldoc/benchmark/timing/QueryTimingMeasurement.py, src/reldoc/benchmark/concurrency/ConcurrencyMeasurement.py, src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/storage/StorageMeasurement.py, src/reldoc/benchmark/summary/ResultsSummary.py, scripts/explainer_data.py"></p>
+    <p class="muted">The measurements, then the summary that turns their reports into tables, then
+      the script that feeds this page, then the written results per level.</p>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li><b>A number changes for no reason:</b> check the session first. Every report records it;
+          the summary reads one session only, and the repeated timings say whether the medians
+          moved.</li>
+        <li><b>A winner flips after a code change:</b> check the plan before the engine. A missing
+          index shows up as a full scan in <code>make plans</code> (R8 in MongoDB, R10 in MySQL were
+          exactly that).</li>
+        <li><b>Mismatches above zero under load:</b> a write no longer keeps the stored totals in
+          step with the ratings, the bug the transactions exist to prevent; the integration tests in
+          <code>tests/integration/workload/test_writes.py</code> catch it without load.</li>
+        <li><b>This page shows "no data yet":</b> the manifests are missing; run a level and then
+          <code>python3 scripts/explainer_data.py</code>.</li>
+      </ul></div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, fmt = UI.fmt;
+  var ENG = { mysql: "MySQL", mongo: "MongoDB" };
+  var OPS = D.operations || [];
+
+  // --- times ---------------------------------------------------------------------------------
+  var WHY = {
+    R1: "Movies of a genre in a year. MongoDB has the genres embedded in each movie, so after optimize one index (genres.name, release_date, _id) returns the 20 newest and stops. MySQL joins movie_genres and genres; its index on release_date makes it cheap too, but it still joins.",
+    R2: "Movies of a genre by average rating. Before, both compute the average of every movie and sort them all. After, the average is stored and indexed (a VIRTUAL column in MySQL, a maintained field in MongoDB): both read the best movies first and stop at 20.",
+    R3: "The same as R2 with at least 20 ratings, so more movies are skipped before 20 qualify. Same fix, same gain.",
+    R4: "Ratings per year: a full aggregation over every rating, test only. No kept index helps it, so it is the same before and after. MySQL groups fixed-width rows; MongoDB sorts and groups whole documents, which costs about twice as much.",
+    R5: "A user's totals and favourite genres: the user's ratings joined to the genres of each movie. MySQL walks the ratings key by its user_id prefix and joins; MongoDB gathers the movie ids into one array and does a single $lookup. Close, MySQL ahead.",
+    R6: "The movie page. In MongoDB it is one document read by _id: genres, top-ten cast and directors are embedded. MySQL needs 4 queries before and 1 query with JSON_ARRAYAGG after optimize. The clearest case of the document model winning.",
+    R7: "A user's last 20 ratings with titles. MySQL's ratings key starts with user_id, so the user's rows are together; MongoDB takes the _id range, sorts, limits to 20 and only then looks up the titles.",
+    R8: "A person's filmography. MySQL had an index on credits by person from its foreign key. MongoDB had none: before, every call scanned the whole credits collection; index group 1 fixed that (about 30× faster).",
+    R9: "Genres rated near a point. MongoDB filters ratings by the location copied into each one, but then looks up each rated movie to read its genres. MySQL filters users with its spatial index and joins the ratings. Many ratings joined: MySQL wins.",
+    R10: "Director and lead actor pairs near a point: 7 joins in MySQL, 1 $lookup in MongoDB, because the cast and directors were embedded once, at load time. Before tuning MySQL took seconds with no spatial index; after, MongoDB is still faster. Where the two models differ most.",
+    W1: "Rate a movie: one transaction that inserts the rating and updates the movie's and the user's stored totals. MongoDB commits with w: majority and its journal; MySQL also writes its binary log on every commit, which level 5 shows is its biggest single cost.",
+    W2: "Change a rating: lock or read the old value, update it, adjust both totals by the difference. Same pattern and same reason as W1.",
+    W3: "Delete a rating and subtract it from both totals. Same pattern as W1.",
+    W4: "Delete a user. MySQL subtracts every rating from its movie in one UPDATE…JOIN and the foreign key cascade deletes the ratings; MongoDB has no cascade, so it bulk-updates the movies, deletes the ratings, then the user."
+  };
+  var view = "mysql", op = "R10";
+  var tBars = document.getElementById("t-bars"), tLegend = document.getElementById("t-legend");
+  function p50(state, o, e) { return UI.get("times." + state + ".ops." + o + "." + e + ".p50"); }
+  function renderTimes() {
+    var series = OPS.map(function (o) {
+      var vals = view === "both"
+        ? [{ name: "MySQL after", value: p50("after", o, "mysql"), cls: "mysql" }, { name: "MongoDB after", value: p50("after", o, "mongo"), cls: "mongo" }]
+        : [{ name: "before", value: p50("before", o, view), cls: "faint" }, { name: "after", value: p50("after", o, view), cls: view }];
+      return { label: o, values: vals };
+    });
+    var all = []; series.forEach(function (s) { s.values.forEach(function (v) { if (v.value) all.push(v.value); }); });
+    var max = Math.pow(10, Math.ceil(Math.log10(Math.max.apply(null, all.concat([1])))));
+    var min = Math.pow(10, Math.floor(Math.log10(Math.min.apply(null, all.concat([max])))));
+    tBars.innerHTML = "";
+    tBars.appendChild(UI.bars(series, { log: true, max: max, min: min / 2, unit: " ms" }));
+    tLegend.innerHTML = "";
+    var leg = view === "both" ? [["mysql", "MySQL, after"], ["mongo", "MongoDB, after"]] : [["faint", ENG[view] + ", before"], [view, ENG[view] + ", after"]];
+    leg.forEach(function (l) { tLegend.appendChild(el("span", {}, [el("i", { style: "background:var(--" + l[0] + ")" }), l[1]])); });
+    tLegend.appendChild(el("span", { text: "log scale, " + fmt(min / 2, min < 1 ? 2 : 0) + " to " + UI.int(max) + " ms" }));
+  }
+  UI.segmented(document.getElementById("t-pick"), [
+    { label: "MySQL before → after", value: "mysql" }, { label: "MongoDB before → after", value: "mongo" }, { label: "Both, after", value: "both" }
+  ], function (v) { view = v; renderTimes(); }, "mysql");
+
+  var opHost = document.getElementById("t-ops"), why = document.getElementById("t-why");
+  function pickOp(o) {
+    op = o;
+    UI.$$("button", opHost).forEach(function (b) { b.setAttribute("aria-pressed", String(b.textContent === o)); });
+    why.innerHTML = "";
+    var bm = p50("before", o, "mysql"), am = p50("after", o, "mysql"), bg = p50("before", o, "mongo"), ag = p50("after", o, "mongo");
+    var win = am < ag ? "mysql" : "mongo", ratio = am < ag ? ag / am : am / ag;
+    why.appendChild(el("h4", { text: o + ": why" }));
+    why.appendChild(el("p", { text: WHY[o] || "" }));
+    why.appendChild(el("p", {}, ["After optimize: ", el("span", { class: "win-" + win, text: ENG[win] + " " + fmt(ratio, 1) + "× faster" }),
+      " (MySQL " + fmt(bm) + " → " + fmt(am) + " ms, MongoDB " + fmt(bg) + " → " + fmt(ag) + " ms)."]));
+  }
+  OPS.forEach(function (o) {
+    var b = el("button", { type: "button", "aria-pressed": "false", text: o });
+    b.addEventListener("click", function () { pickOp(o); });
+    opHost.appendChild(b);
+  });
+  if (OPS.length) pickOp(op);
+  renderTimes();
+
+  document.getElementById("t-table").appendChild(UI.table(OPS, [
+    { label: "Op", value: function (o) { return o; } },
+    { label: "MySQL before", num: true, value: function (o) { return fmt(p50("before", o, "mysql")); } },
+    { label: "MySQL after", num: true, value: function (o) { return fmt(p50("after", o, "mysql")); } },
+    { label: "MongoDB before", num: true, value: function (o) { return fmt(p50("before", o, "mongo")); } },
+    { label: "MongoDB after", num: true, value: function (o) { return fmt(p50("after", o, "mongo")); } },
+    { label: "Faster after", value: function (o) { var m = p50("after", o, "mysql"), g = p50("after", o, "mongo"); return el("span", { class: m < g ? "win-mysql" : "win-mongo", text: m < g ? "MySQL" : "MongoDB" }); } }
+  ]));
+
+  // --- throughput ---------------------------------------------------------------------------------
+  function clientsOf(cells) { return Object.keys((cells && cells.mysql) || {}).map(Number).sort(function (a, b) { return a - b; }); }
+  function lineChart(host, series, xs, opts) {
+    var W = 640, H = 260, L = 56, R = 14, T = 12, B = 36;
+    var max = 0; series.forEach(function (s) { s.points.forEach(function (p) { if (p[1] > max) max = p[1]; }); });
+    var step = Math.pow(10, Math.floor(Math.log10(max || 1))); var top = Math.ceil((max || 1) / step) * step;
+    function x(i) { return L + (xs.length > 1 ? i * (W - L - R) / (xs.length - 1) : 0); }
+    function y(v) { return T + (H - T - B) * (1 - v / top); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + opts.label + '">';
+    for (var g = 0; g <= 4; g++) {
+      var v = top * g / 4;
+      svg += '<line class="grid-line" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+      svg += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + UI.int(Math.round(v)) + '</text>';
+    }
+    xs.forEach(function (c, i) { svg += '<text x="' + x(i) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + c + '</text>'; });
+    svg += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + opts.xlabel + '</text>';
+    series.forEach(function (s) {
+      var d = s.points.map(function (p, i) { return (i ? "L" : "M") + x(xs.indexOf(p[0])) + " " + y(p[1]); }).join(" ");
+      svg += '<path class="line" d="' + d + '" style="stroke:var(--' + s.cls + ')"' + (s.dash ? ' stroke-dasharray="6 4"' : '') + '/>';
+      s.points.forEach(function (p) { svg += '<circle cx="' + x(xs.indexOf(p[0])) + '" cy="' + y(p[1]) + '" r="4" style="fill:var(--' + s.cls + ')"><title>' + s.name + ', ' + p[0] + ' clients: ' + UI.int(Math.round(p[1])) + ' ops/s</title></circle>'; });
+    });
+    host.innerHTML = svg + "</svg>";
+  }
+  var cChart = document.getElementById("c-chart"), cTable = document.getElementById("c-table"), cSrc = document.getElementById("c-src");
+  function renderConc(state) {
+    var C = UI.get("concurrency." + state);
+    cTable.innerHTML = ""; cChart.innerHTML = "";
+    cSrc.removeAttribute("data-src"); cSrc._src = false; cSrc.innerHTML = "";
+    if (!C) { cChart.textContent = "no data yet"; return; }
+    var xs = clientsOf(C.cells);
+    lineChart(cChart, ["mysql", "mongo"].map(function (e) {
+      return { name: ENG[e], cls: e, points: xs.map(function (c) { return [c, C.cells[e][c].ops_per_s]; }) };
+    }), xs, { label: "Operations per second by number of clients, " + state + " tuning", xlabel: "concurrent clients" });
+    var rows = [];
+    xs.forEach(function (c) { ["mysql", "mongo"].forEach(function (e) { rows.push({ c: c, e: e, v: C.cells[e][c] }); }); });
+    cTable.appendChild(UI.table(rows, [
+      { label: "Clients", value: function (r) { return r.c; }, num: true },
+      { label: "Engine", value: function (r) { return el("span", { class: r.e + "-ink", text: ENG[r.e] }); } },
+      { label: "ops/s", num: true, value: function (r) { return UI.int(Math.round(r.v.ops_per_s)); } },
+      { label: "W1 p50 ms", num: true, value: function (r) { return fmt(r.v.by_kind && r.v.by_kind.W1 && r.v.by_kind.W1.p50); } },
+      { label: "conflicts / 1k", num: true, value: function (r) { return fmt(r.v.conflicts_per_1k); } },
+      { label: "mismatches", num: true, value: function (r) { return r.v.mismatches; } },
+      { label: "blocks", num: true, value: function (r) { return r.v.blocks; } }
+    ]));
+    cSrc.setAttribute("data-src", "concurrency." + state + ".source");
+    UI.sources(cSrc.parentNode);
+  }
+  UI.segmented(document.getElementById("c-pick"), [{ label: "Before tuning", value: "before" }, { label: "After tuning", value: "after" }], renderConc, "after");
+
+  // --- storage ------------------------------------------------------------------------------------------
+  var MB = 1048576;
+  var sSeries = [];
+  ["before", "after"].forEach(function (state) {
+    ["mysql", "mongo"].forEach(function (e) {
+      var s = UI.get("storage." + state + ".sizes." + e);
+      if (s) sSeries.push({ label: ENG[e] + ", " + state, values: [
+        { name: "data", value: s.data_bytes / MB, cls: e }, { name: "indexes", value: s.index_bytes / MB, cls: "muted" }] });
+    });
+  });
+  document.getElementById("s-bars").appendChild(sSeries.length ? UI.bars(sSeries, { unit: " MB" }) : el("p", { class: "muted", text: "no data yet" }));
+
+  // --- robustness ----------------------------------------------------------------------------------------
+  var rBody = document.getElementById("r-body");
+  function provisional(n, what) {
+    return n >= 30 ? null : el("p", {}, [el("span", { class: "provisional", text: "provisional" }), " Only " + n + " " + what + " per point in these reports: below the 30-samples rule. The next Linux make level-full measures 30; until then read the shape, not the digits."]);
+  }
+  var ROBUST = {
+    seeds: function (h) {
+      var S = D.times && D.times.seed;
+      if (!S) { h.appendChild(el("p", { class: "muted", text: "no data yet" })); return; }
+      h.appendChild(el("p", { html: "Level 5 rebuilt the database from <b>another sample</b> (seed " + S.seed + " instead of 42): other users, other ratings, the same size, the same final design. Did the same engine win each operation?" }));
+      var agree = 0;
+      h.appendChild(UI.table(OPS, [
+        { label: "Op", value: function (o) { return o; } },
+        { label: "Seed 42 MySQL", num: true, value: function (o) { return fmt(p50("after", o, "mysql")); } },
+        { label: "Seed 42 MongoDB", num: true, value: function (o) { return fmt(p50("after", o, "mongo")); } },
+        { label: "Seed " + S.seed + " MySQL", num: true, value: function (o) { return fmt(S.ops[o].mysql.p50); } },
+        { label: "Seed " + S.seed + " MongoDB", num: true, value: function (o) { return fmt(S.ops[o].mongo.p50); } },
+        { label: "Same winner", value: function (o) {
+          var a = p50("after", o, "mysql") < p50("after", o, "mongo"), b = S.ops[o].mysql.p50 < S.ops[o].mongo.p50;
+          if (a === b) agree++;
+          return el("span", { class: a === b ? "" : "win-mysql", text: a === b ? "yes" : "no" });
+        } }
+      ]));
+      h.appendChild(el("p", { html: "<b>" + agree + " of " + OPS.length + "</b> operations keep their winner." }));
+      h.appendChild(el("div", { class: "why" }, [el("h4", { text: "Why" }), el("p", { text: "The winners come from the data models (what is embedded, what is joined), not from which users were sampled. The times of R5, R7, R9 and R10 do move, because they depend on the chosen user and point: the busiest user and the centre of seed 7 differ from those of seed 42." })]));
+      h.appendChild(el("p", { class: "src", "data-src": "times.seed.source" }));
+      h.appendChild(el("p", { class: "src", "data-src": "times.after.source" }));
+    },
+    durability: function (h) {
+      var M = D.concurrency && D.concurrency.durability;
+      if (!M) { h.appendChild(el("p", { class: "muted", text: "no data yet" })); return; }
+      h.appendChild(el("p", { html: "Writes only (W1–W3), 1 and 8 clients, three settings. <b>Full</b>: MySQL with its binary log and <code>innodb_flush_log_at_trx_commit=1</code>, MongoDB with <code>w: majority</code> and its journal. <b>No binlog</b>: MySQL without the binary log (MongoDB unchanged). <b>Relaxed</b>: also MySQL flushing the log about once a second, and MongoDB with <code>w: 1</code> and no journal wait." }));
+      var modes = [["full", "full"], ["no_binlog", "no binlog"], ["relaxed", "relaxed"]];
+      var series = [];
+      ["mysql", "mongo"].forEach(function (e) {
+        Object.keys((M.full.cells || {})[e] || {}).forEach(function (c) {
+          series.push({ label: ENG[e] + ", " + c + (c === "1" ? " client" : " clients"), values: modes.map(function (m) {
+            var cell = M[m[0]] && M[m[0]].cells[e][c];
+            return { name: m[1], value: cell && cell.ops_per_s, cls: m[0] === "full" ? e : m[0] === "no_binlog" ? "muted" : "copy" };
+          }) });
+        });
+      });
+      h.appendChild(el("div", { class: "legend" }, [el("span", { text: "in each group: full (engine colour), no binlog (grey), relaxed (orange); operations per second" })]));
+      h.appendChild(UI.bars(series, { unit: " ops/s" }));
+      h.appendChild(el("div", { class: "why" }, [el("h4", { text: "Why" }),
+        el("p", { text: "Every write is a transaction, and a durable commit waits for the disk. MySQL by default writes two logs per commit, the redo log and the binary log; dropping the binary log alone is the biggest single gain on its writes. MongoDB's journal wait is cheaper, so its single-client writes start faster. Relaxing durability trades crash safety for speed: the delivered setup keeps full durability on both." })]));
+      modes.forEach(function (m) { if (M[m[0]]) h.appendChild(el("p", { class: "src", "data-src": "concurrency.durability." + m[0] + ".source" })); });
+    },
+    cores: function (h) {
+      var K = D.concurrency && D.concurrency.cores;
+      if (!K) { h.appendChild(el("p", { class: "muted", text: "no data yet" })); return; }
+      var cores = Object.keys(K).sort(function (a, b) { return a - b; });
+      h.appendChild(el("p", { html: "The same mixed workload, after tuning, with the databases limited to " + cores.join(", ") + " cores. <b>The delivery fixes the databases at 2 cores</b>; this sweep comes from the level-5 run of the campaign and is no longer part of level 5." }));
+      var pick = el("div", { class: "controls" }), chart = el("div", { class: "chart" });
+      h.append(pick, el("div", { class: "legend" }, cores.map(function (c, i) { return el("span", {}, [el("i", { style: "background:var(--" + (i === 0 ? "faint" : i === 1 ? "accent" : "copy") + ")" }), c + (c === "1" ? " core" : " cores")]); })), chart);
+      UI.segmented(pick, [{ label: "MySQL", value: "mysql" }, { label: "MongoDB", value: "mongo" }], function (e) {
+        var xs = clientsOf(K[cores[0]].cells);
+        lineChart(chart, cores.map(function (c, i) {
+          return { name: ENG[e] + ", " + c + " cores", cls: i === 0 ? "faint" : i === 1 ? "accent" : "copy", points: xs.map(function (x) { return [x, K[c].cells[e][x].ops_per_s]; }) };
+        }), xs, { label: ENG[e] + " operations per second by clients, for each core count", xlabel: "concurrent clients" });
+      }, "mysql");
+      var top = String(Math.max.apply(null, clientsOf(K[cores[0]].cells).filter(function (c) { return c <= 16; })));
+      h.appendChild(UI.table(cores, [
+        { label: "Cores", value: function (c) { return c; }, num: true },
+        { label: "MySQL ops/s at " + top + " clients", num: true, value: function (c) { return UI.int(Math.round(K[c].cells.mysql[top].ops_per_s)); } },
+        { label: "MongoDB ops/s at " + top + " clients", num: true, value: function (c) { return UI.int(Math.round(K[c].cells.mongo[top].ops_per_s)); } }
+      ]));
+      h.appendChild(el("div", { class: "why" }, [el("h4", { text: "Why" }),
+        el("p", { text: "With more cores MongoDB keeps scaling further than MySQL. Most reads in this mix are one document or one index range in MongoDB, while MySQL joins tables for the same answers and serialises every commit through its logs, so extra cores help it less. Four cores is the most the measuring machine gives cleanly while keeping the client on cores of its own." })]));
+      cores.forEach(function (c) { h.appendChild(el("p", { class: "src", "data-src": "concurrency.cores." + c + ".source" })); });
+    },
+    loading: function (h) {
+      var Bt = D.batches, P = D.parallel;
+      if (!Bt && !P) { h.appendChild(el("p", { class: "muted", text: "no data yet" })); return; }
+      if (Bt) {
+        h.appendChild(el("h4", { text: "Batch size: one worker, the whole load" }));
+        var pv = provisional(Bt.loads_per_size, "loads"); if (pv) h.appendChild(pv);
+        var sizes = Object.keys(Bt.medians_s.mysql).map(Number).sort(function (a, b) { return a - b; });
+        h.appendChild(UI.bars(sizes.map(function (s) {
+          return { label: UI.int(s) + " rows", values: [{ name: "MySQL", value: Bt.medians_s.mysql[s], cls: "mysql" }, { name: "MongoDB", value: Bt.medians_s.mongo[s], cls: "mongo" }] };
+        }), { unit: " s" }));
+        h.appendChild(el("p", { class: "muted", text: "The project loads with " + UI.int(UI.get("etl.batch_sizes.mysql")) + " rows per batch in MySQL and " + UI.int(UI.get("etl.batch_sizes.mongo")) + " in MongoDB: past a few thousand rows the time is flat, and the round trips no longer matter." }));
+        h.appendChild(el("p", { class: "src", "data-src": "batches.source" }));
+      }
+      if (P) {
+        h.appendChild(el("h4", { text: "Parallel loads: workers, fork-join per level" }));
+        var runs = Math.min.apply(null, Object.keys(P.runs.mysql).map(function (k) { return P.runs.mysql[k]; }));
+        var pv2 = provisional(runs, "runs"); if (pv2) h.appendChild(pv2);
+        var ws = Object.keys(P.medians_s.mysql).map(Number).sort(function (a, b) { return a - b; });
+        h.appendChild(UI.table(ws, [
+          { label: "Workers", num: true, value: function (w) { return w; } },
+          { label: "MySQL s", num: true, value: function (w) { return fmt(P.medians_s.mysql[w]); } },
+          { label: "speed-up", num: true, value: function (w) { return fmt(P.medians_s.mysql[ws[0]] / P.medians_s.mysql[w], 2) + "×"; } },
+          { label: "MongoDB s", num: true, value: function (w) { return fmt(P.medians_s.mongo[w]); } },
+          { label: "speed-up", num: true, value: function (w) { return fmt(P.medians_s.mongo[ws[0]] / P.medians_s.mongo[w], 2) + "×"; } },
+          { label: "runs (MySQL / MongoDB)", num: true, value: function (w) { return P.runs.mysql[w] + " / " + P.runs.mongo[w]; } }
+        ]));
+        h.appendChild(el("div", { class: "why" }, [el("h4", { text: "Why" }),
+          el("p", { html: "Each level of tables is split into batches that workers take from one shared queue (<a href=\"glossary.html#fork-join\">fork-join</a>, the calling thread works too), with a barrier before the next level. The gain stops well short of the worker count: the databases have 2 cores, and MySQL also checks every foreign key and writes its logs. See <a href=\"etl.html#forkjoin\">parallel loads</a>." })]));
+        h.appendChild(el("p", { class: "src", "data-src": "parallel.source" }));
+      }
+    }
+  };
+  UI.segmented(document.getElementById("r-pick"), [
+    { label: "Another seed", value: "seeds" }, { label: "Durability", value: "durability" }, { label: "Cores", value: "cores" }, { label: "Loading", value: "loading" }
+  ], function (v) { rBody.innerHTML = ""; ROBUST[v](rBody); UI.sources(rBody); }, "seeds");
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

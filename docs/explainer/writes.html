@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Writes and transactions</title>
+<meta name="description" content="The four writes of reldoc, step by step in MySQL and MongoDB: transactions, lock order, retries, errors and rollback.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .side { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+  .side > div { min-width: 0; }
+  .side h3 { margin: 4px 0 8px; }
+  .steps-list { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps-list li {
+    counter-increment: s; position: relative; margin: 6px 0; padding: 8px 10px 8px 40px;
+    border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); font-size: var(--fs-sm);
+  }
+  .steps-list li::before {
+    content: counter(s); position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--panel-2); color: var(--muted); font-size: var(--fs-xs); text-align: center; line-height: 20px; font-weight: 700;
+  }
+  .steps-list li code { font-size: var(--fs-xs); }
+  .steps-list li small { display: block; color: var(--muted); margin-top: 2px; }
+  .steps-list li.ok { border-color: color-mix(in srgb, var(--good) 45%, var(--edge)); }
+  .steps-list li.ok::before { background: var(--good); color: #fff; }
+  .steps-list li.undone { border-color: color-mix(in srgb, var(--copy) 50%, var(--edge)); background: var(--copy-soft); }
+  .steps-list li.undone::before { content: "↺"; background: var(--copy); color: #fff; }
+  .steps-list li.failed { border-color: var(--bad); background: var(--bad-soft); }
+  .steps-list li.failed::before { content: "✕"; background: var(--bad); color: #fff; }
+  .steps-list li.skipped { opacity: 0.45; }
+  .outcome { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--edge); background: var(--panel-2); font-size: var(--fs-sm); }
+  .outcome.good { border-color: color-mix(in srgb, var(--good) 45%, var(--edge)); }
+  .outcome.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--edge)); }
+  .outcome.retry { border-color: color-mix(in srgb, var(--copy) 45%, var(--edge)); }
+  .fault { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 8px; font-size: var(--fs-sm); }
+  .fault select { max-width: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: var(--fs-xs); color: var(--muted); margin-top: 8px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .legend .l-ok::before { background: var(--good); }
+  .legend .l-undone::before { background: var(--copy); }
+  .legend .l-failed::before { background: var(--bad); }
+  .legend .l-skip::before { background: var(--edge); }
+  .code pre { max-height: 420px; }
+  .code header { flex-wrap: wrap; }
+  .code header a { min-width: 0; overflow-wrap: anywhere; }
+  p code, li code, .outcome code, .src a { overflow-wrap: anywhere; }
+  .verdict { font-weight: 600; color: var(--ink); }
+  .cases { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .cases .card h3 { font-size: 1rem; }
+  .cases .card p { font-size: var(--fs-sm); }
+</style>
+</head>
+<body data-page="writes">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Domain · writes</p>
+    <h1>Writes W1–W4: all or nothing</h1>
+    <p class="lead">There are four writes: rate a movie (W1), change a rating (W2), delete a rating (W3) and
+      delete a user with all their ratings (W4). Each one changes several rows or documents, so each one runs
+      as a single <span data-term="transaction">transaction</span>: either every change is saved, or none is.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> every write changes the rating and, in the same transaction,
+      the <span data-term="stored-totals">stored totals</span> of its movie and its user; if any step fails, the
+      <span data-term="rollback">rollback</span> undoes the steps before it, and both databases raise the same
+      error.</div>
+
+    <h3>Why it matters</h3>
+    <p>The movies and users keep <code>rating_count</code> and <code>rating_sum</code> so that averages never
+      scan the ratings. That is only safe if those totals can never drift from the ratings. A write that saved the
+      rating but crashed before updating the totals would leave a wrong average forever. Transactions make that
+      impossible, and the same domain errors from both databases let one test suite and one benchmark run
+      against either.</p>
+
+    <h2 id="w">W1–W4 step by step</h2>
+    <p>Pick a write. Each column lists the steps that database runs, in the real order of the code. Choose a
+      failure to see where it happens: the steps before it are undone by the rollback, the failing step raises,
+      and the steps after it never run. Choose a conflict to see a retry instead.</p>
+    <div class="card">
+      <div class="controls" id="w-seg"></div>
+      <p id="w-what" class="verdict"></p>
+      <div class="side">
+        <div id="col-mysql"></div>
+        <div id="col-mongo"></div>
+      </div>
+      <div class="legend" aria-hidden="true"><span class="l-ok">committed</span><span class="l-undone">ran, then undone by the rollback</span><span class="l-failed">failed here</span><span class="l-skip">never ran</span></div>
+    </div>
+
+    <h3>Why the order of the steps matters</h3>
+    <ul>
+      <li><b>MySQL W1 updates the totals before inserting the rating.</b> The insert's
+        <span data-term="foreign-key">foreign keys</span> take shared locks on the movie and the user. If two
+        clients rated the same movie, both would hold a shared lock and then both would try to upgrade it to
+        update the totals: a <span data-term="deadlock">deadlock</span>. Updating the totals first takes the
+        exclusive <span data-term="row-lock">row lock</span> at once, so the second client simply waits.</li>
+      <li><b>MySQL W2 and W3 read the old rating with <code>SELECT … FOR UPDATE</code>.</b> That locks the rating
+        row, so no other client can change it between reading the old value and adjusting the totals by the
+        difference.</li>
+      <li><b>MongoDB W1 reads the user's location first</b>, because each rating stores a
+        <span data-term="copy">copy</span> of it for the spatial reads R9 and R10.</li>
+      <li><b>MongoDB W4 has no <span data-term="cascade">cascade</span>.</b> MySQL's <code>ON DELETE CASCADE</code>
+        removes the user's ratings by itself; MongoDB must find them, subtract each one from its movie (in
+        movie order, with one <code>bulk_write</code>), delete them, and then delete the user.</li>
+      <li><b>Both use <span data-term="snapshot">snapshot</span> reads and durable commits.</b> MySQL runs InnoDB's
+        default isolation (<code>REPEATABLE READ</code>) with the redo log flushed and the
+        <span data-term="binlog">binary log</span> on at every commit; MongoDB runs on a one-node
+        <span data-term="replica-set">replica set</span> (transactions need one) with read concern
+        <code>snapshot</code> and <span data-term="w-majority">write concern majority</span>.</li>
+    </ul>
+
+    <h3>The median time of each write</h3>
+    <p>Each write is timed on a reserved user: W1 rates a movie, W2 changes that rating, W3 deletes it, W4 deletes
+      the user. So every run ends with the data as it began.</p>
+    <div id="w-times"></div>
+    <p class="src" data-src="times.before.source"></p>
+    <p class="src" data-src="times.after.source"></p>
+
+    <h2 id="errors">Errors and retries</h2>
+    <p>The contract <code>IMovieWriter</code> promises the same domain errors whatever the database. Each writer
+      translates its driver's signal:</p>
+    <div id="err-table"></div>
+    <p>Two kinds of failure are not errors of the request but collisions between clients:
+      <span data-term="deadlock">deadlocks</span> (MySQL 1213) and lock wait timeouts (1205) in MySQL, and
+      <span data-term="write-conflict">write conflicts</span> in MongoDB. The same write would succeed if it ran
+      again, so it does.</p>
+    <div class="side">
+      <div class="card">
+        <h3 class="mysql-ink">MySQL: RetryPolicy</h3>
+        <p>Up to 20 attempts. After a failed attempt it waits a random time between 0 and a limit that doubles
+          from 5 ms and stops at 100 ms (<em>exponential backoff with jitter</em>, so clients that collided do
+          not collide again in step). Every retry is counted as one conflict.</p>
+        <label for="att">After attempt <b id="att-v">1</b> fails, wait at most:</label><br>
+        <input type="range" id="att" min="1" max="19" value="1">
+        <p id="att-out" class="verdict" aria-live="polite"></p>
+        <div id="att-bars"></div>
+      </div>
+      <div class="card">
+        <h3 class="mongo-ink">MongoDB: with_transaction</h3>
+        <p>The driver's <code>session.with_transaction</code> runs the whole write again when the server reports a
+          transient error such as a write conflict. The writer wraps the function it passes in and counts every
+          attempt after the first as one conflict, so both databases count contention the same way, and the
+          <a href="concurrency.html">concurrency benchmark</a> can compare them.</p>
+        <p>MongoDB does not wait for a lock as MySQL does: the second transaction to touch a document is aborted
+          and retried.</p>
+      </div>
+    </div>
+    <div class="side" style="margin-top:12px"><div id="retry-code"></div><div id="codes-code"></div></div>
+
+    <h2 id="rollback">Rollback</h2>
+    <p>The integration tests in <code>test_writes.py</code> run every case in both databases (the
+      <code>store</code> fixture is parametrised over MySQL and MongoDB) with the data loaded
+      (<code>make test-integration</code>). Each rollback case fails <em>after</em> a change has already been made
+      in the transaction, and then checks that nothing of it is left.</p>
+    <div class="cases" id="cases"></div>
+    <div id="tests-code"></div>
+
+    <h3>Where in the code</h3>
+    <p class="src" data-files="src/reldoc/workload/contracts/IMovieWriter.py, src/reldoc/workload/model/commands/RateMovieCommand.py, src/reldoc/workload/model/Rating.py, src/reldoc/workload/mysql/MySQLMovieWriter.py, src/reldoc/workload/mysql/MySQLQueries.py, src/reldoc/workload/mysql/RetryPolicy.py, src/reldoc/workload/mysql/enums/MySQLErrorCode.py, src/reldoc/workload/mongo/MongoMovieWriter.py, src/reldoc/workload/mongo/MongoPipelines.py, src/reldoc/workload/errors/NotFoundError.py, src/reldoc/workload/concurrency/ConflictCounter.py, tests/integration/workload/test_writes.py"></p>
+    <p>Read the contract and the command first, then each writer from <code>rate_movie</code> down to
+      <code>_transaction</code> and <code>_adjust_totals</code>.</p>
+
+    <div class="callout breaks">
+      <p><b>If this breaks</b></p>
+      <ul>
+        <li><b>A totals update is moved outside the transaction, or its <code>rowcount</code> check is
+          removed</b>: a failed write leaves the totals changed.
+          <code>test_a_rating_by_a_missing_user_leaves_the_movie_totals_untouched</code> fails, and
+          <code>total_mismatches()</code>, which the concurrency benchmark also checks, is no longer 0.</li>
+        <li><b>MySQL W1 inserts the rating before the totals</b>: with one client nothing changes, but under
+          concurrent clients the conflicts per 1,000 operations jump, because of deadlocks.</li>
+        <li><b>W2 adds the new rating instead of the difference</b>: <code>test_rating_a_movie_updates_both_totals_and_can_be_undone</code>
+          sees the wrong average, and verify's stored-totals checks fail after the next run.</li>
+        <li><b>An error is mapped to the wrong class</b> (1062 to <code>NotFoundError</code>, a missing case for
+          11000): the duplicate tests expect <code>DuplicateRatingError</code> / <code>DuplicateRecordError</code>
+          from both databases and fail on one.</li>
+        <li><b>MongoDB W4 forgets <code>delete_many</code></b>: the user is gone but their ratings stay;
+          <code>test_deleting_a_user_removes_its_ratings_and_fixes_the_movie_totals</code> fails.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, $ = UI.$;
+  function ex(key) { return (UI.D.code || {})[key]; }
+  function codeBox(key, title, hl) { return UI.code(ex(key), { title: title, highlight: hl }); }
+
+  // Each step: [what, detail]. Each fault: {at, label, raises, kind: "error"|"retry", note}.
+  var W = {
+    W1: { title: "W1 · rate a movie: store.rate_movie(RateMovieCommand(user, movie, Rating(score), at))",
+      mysql: { steps: [
+          ["<code>engine.begin()</code> opens a transaction", "inside RetryPolicy.run, one attempt"],
+          ["<code>UPDATE movies SET rating_count + 1, rating_sum + score</code>", "takes the movie's row lock first"],
+          ["<code>UPDATE users SET rating_count + 1, rating_sum + score</code>", "takes the user's row lock"],
+          ["<code>INSERT INTO ratings (user_id, movie_id, rating, rated_at)</code>", "the foreign keys and the CHECK are tested here"],
+          ["<code>COMMIT</code>", "leaving the <code>with</code> block without an error"]],
+        faults: [
+          { at: 1, label: "the movie does not exist (0 rows updated)", raises: "NotFoundError (movie)", kind: "error" },
+          { at: 2, label: "the user does not exist (0 rows updated)", raises: "NotFoundError (user)", kind: "error", note: "Tested: the movie's totals were already changed in this transaction, and the movie page reads the same afterwards." },
+          { at: 3, label: "the user already rated this movie (1062)", raises: "DuplicateRatingError", kind: "error" },
+          { at: 3, label: "deadlock (1213) or lock wait timeout (1205)", raises: "", kind: "retry" }],
+        code: ["write.mysql.rate_movie", /_adjust_totals|INSERT_RATING|case/] },
+      mongo: { steps: [
+          ["<code>start_session()</code>, <code>with_transaction(…)</code>", "read concern snapshot, write concern majority"],
+          ["<code>users.find_one({_id}, {location: 1})</code>", "the rating will carry a copy of it"],
+          ["<code>ratings.insert_one(…)</code> with the location copy", "the validator and the unique _id are tested here"],
+          ["<code>movies.update_one({_id}, $inc totals)</code>", "a pipeline update that also recomputes average_rating when the stored average is on"],
+          ["<code>users.update_one({_id}, $inc totals)</code>", ""],
+          ["commit", ""]],
+        faults: [
+          { at: 1, label: "the user does not exist (no document)", raises: "NotFoundError (user)", kind: "error" },
+          { at: 2, label: "the user already rated this movie (11000)", raises: "DuplicateRatingError", kind: "error" },
+          { at: 3, label: "the movie does not exist (0 matched)", raises: "NotFoundError (movie)", kind: "error", note: "Tested: the rating was already inserted in this transaction, and the user has no rating afterwards." },
+          { at: 3, label: "write conflict with another client", raises: "", kind: "retry" }],
+        code: ["write.mongo.rate_movie", /_location_of|insert_one|_adjust_totals/] } },
+    W2: { title: "W2 · change a rating: store.update_rating(user, movie, Rating(new))",
+      mysql: { steps: [
+          ["<code>engine.begin()</code>", ""],
+          ["<code>SELECT rating … FOR UPDATE</code>", "reads the old value and locks the row"],
+          ["<code>UPDATE ratings SET rating = :new</code>", ""],
+          ["<code>UPDATE movies</code> totals by <code>new − old</code>", "count + 0"],
+          ["<code>UPDATE users</code> totals by <code>new − old</code>", ""],
+          ["<code>COMMIT</code>", ""]],
+        faults: [
+          { at: 1, label: "there is no such rating", raises: "NotFoundError (rating)", kind: "error" },
+          { at: 1, label: "lock wait timeout (1205): another client holds the row", raises: "", kind: "retry" }],
+        code: ["mysql.update_rating", /_locked_rating|UPDATE_RATING|delta/] },
+      mongo: { steps: [
+          ["<code>with_transaction(…)</code>", ""],
+          ["<code>ratings.find_one_and_update($set rating)</code>", "returns the old document, so the old value comes with the change"],
+          ["<code>movies.update_one</code> totals by <code>new − old</code>", ""],
+          ["<code>users.update_one</code> totals by <code>new − old</code>", ""],
+          ["commit", ""]],
+        faults: [
+          { at: 1, label: "there is no such rating", raises: "NotFoundError (rating)", kind: "error" },
+          { at: 1, label: "write conflict with another client", raises: "", kind: "retry" }],
+        code: ["mongo.update_rating", /_replace_rating|delta/] } },
+    W3: { title: "W3 · delete a rating: store.delete_rating(user, movie)",
+      mysql: { steps: [
+          ["<code>engine.begin()</code>", ""],
+          ["<code>SELECT rating … FOR UPDATE</code>", "the old value, locked"],
+          ["<code>DELETE FROM ratings</code>", ""],
+          ["<code>UPDATE movies</code> totals − 1, − old", ""],
+          ["<code>UPDATE users</code> totals − 1, − old", ""],
+          ["<code>COMMIT</code>", ""]],
+        faults: [
+          { at: 1, label: "there is no such rating", raises: "NotFoundError (rating)", kind: "error" },
+          { at: 2, label: "deadlock (1213)", raises: "", kind: "retry" }],
+        code: ["mysql.delete_rating", /_locked_rating|DELETE_RATING|count=-1/] },
+      mongo: { steps: [
+          ["<code>with_transaction(…)</code>", ""],
+          ["<code>ratings.find_one_and_delete(…)</code>", "returns the deleted document with the old value"],
+          ["<code>movies.update_one</code> totals − 1, − old", ""],
+          ["<code>users.update_one</code> totals − 1, − old", ""],
+          ["commit", ""]],
+        faults: [
+          { at: 1, label: "there is no such rating", raises: "NotFoundError (rating)", kind: "error" },
+          { at: 2, label: "write conflict with another client", raises: "", kind: "retry" }],
+        code: ["mongo.delete_rating", /_remove_rating|count=-1/] } },
+    W4: { title: "W4 · delete a user and every rating: store.delete_user(user)",
+      mysql: { steps: [
+          ["<code>engine.begin()</code>", ""],
+          ["<code>UPDATE movies m JOIN ratings r … SET count − 1, sum − r.rating</code>", "one statement subtracts every rating of the user from its movie"],
+          ["<code>DELETE FROM users</code>", "<code>ON DELETE CASCADE</code> removes the user's ratings in the same transaction"],
+          ["<code>COMMIT</code>", ""]],
+        faults: [
+          { at: 2, label: "the user does not exist (0 rows deleted)", raises: "NotFoundError (user)", kind: "error" },
+          { at: 1, label: "deadlock (1213) with a client rating one of those movies", raises: "", kind: "retry" }],
+        code: ["mysql.delete_user", /SUBTRACT|DELETE_USER|rowcount/] },
+      mongo: { steps: [
+          ["<code>with_transaction(…)</code>", ""],
+          ["<code>ratings.find(user's _id range).sort(_id)</code>", "the ratings in movie order"],
+          ["<code>movies.bulk_write([UpdateOne …])</code>", "one update per rated movie"],
+          ["<code>ratings.delete_many(user's _id range)</code>", "no cascade: an explicit step"],
+          ["<code>users.delete_one({_id})</code>", ""],
+          ["commit", ""]],
+        faults: [
+          { at: 4, label: "the user does not exist (0 deleted)", raises: "NotFoundError (user)", kind: "error" },
+          { at: 2, label: "write conflict with another client", raises: "", kind: "retry" }],
+        code: ["mongo.delete_user", /_subtract_from_movies|delete_many|delete_one/] } }
+  };
+
+  function column(host, engine, spec, title) {
+    host.innerHTML = "";
+    host.appendChild(el("h3", { class: engine + "-ink", text: title }));
+    var row = el("div", { class: "fault" });
+    var id = "fault-" + engine;
+    row.appendChild(el("label", { for: id, text: "Make it fail:" }));
+    var sel = el("select", { id: id });
+    sel.appendChild(el("option", { value: "-1", text: "nothing fails: commit" }));
+    spec.faults.forEach(function (f, i) { sel.appendChild(el("option", { value: String(i), text: "step " + (f.at + 1) + ": " + f.label })); });
+    row.appendChild(sel);
+    host.appendChild(row);
+    var list = el("ol", { class: "steps-list" });
+    spec.steps.forEach(function (s) {
+      var li = el("li", { html: s[0] });
+      if (s[1]) li.appendChild(el("small", { html: s[1] }));
+      list.appendChild(li);
+    });
+    host.appendChild(list);
+    var out = el("div", { class: "outcome", "aria-live": "polite" });
+    host.appendChild(out);
+    var codeHost = el("div");
+    host.appendChild(codeHost);
+    codeHost.appendChild(codeBox(spec.code[0], engine === "mysql" ? "MySQLMovieWriter" : "MongoMovieWriter", spec.code[1]));
+    function show() {
+      var k = Number(sel.value), f = spec.faults[k], items = UI.$$("li", list);
+      items.forEach(function (li, i) {
+        li.className = "";
+        if (!f) li.classList.add("ok");
+        else if (f.kind === "retry") li.classList.add(i < f.at ? "undone" : i === f.at ? "failed" : "skipped");
+        else li.classList.add(i < f.at ? "undone" : i === f.at ? "failed" : "skipped");
+      });
+      out.className = "outcome " + (!f ? "good" : f.kind === "retry" ? "retry" : "bad");
+      out.innerHTML = "";
+      if (!f) {
+        out.appendChild(el("span", { text: "Committed: the rating change and both totals are saved together." }));
+      } else if (f.kind === "retry") {
+        out.appendChild(el("span", { text: engine === "mysql"
+          ? "The attempt rolls back, RetryPolicy counts one conflict, waits a random time (at most 5 ms after the first attempt, doubling each time up to 100 ms), and runs the whole transaction again from step 1. The caller sees nothing unless 20 attempts fail."
+          : "The transaction is aborted and with_transaction runs the whole function again from step 1; the writer counts the extra attempt as one conflict. The caller sees nothing unless the driver gives up." }));
+      } else {
+        out.appendChild(el("span", {}, ["Raises ", el("code", { text: f.raises }), engine === "mysql"
+          ? ". engine.begin() sees the exception and sends ROLLBACK: every step above is undone, nothing reaches the tables."
+          : ". with_transaction aborts the transaction: every step above is undone, nothing reaches the collections."]));
+        if (f.note) out.appendChild(el("div", { class: "muted", style: "margin-top:4px", text: f.note }));
+      }
+    }
+    sel.addEventListener("change", show);
+    show();
+  }
+
+  UI.segmented($("#w-seg"), ["W1", "W2", "W3", "W4"].map(function (w) { return { label: w, value: w }; }), function (w) {
+    var spec = W[w];
+    $("#w-what").textContent = spec.title;
+    column($("#col-mysql"), "mysql", spec.mysql, "MySQL");
+    column($("#col-mongo"), "mongo", spec.mongo, "MongoDB");
+    UI.sources($("#col-mysql")); UI.sources($("#col-mongo"));
+  });
+
+  var rows = ["W1", "W2", "W3", "W4"].map(function (w) {
+    var b = UI.get("times.before.ops." + w) || {}, a = UI.get("times.after.ops." + w) || {};
+    function p(x, e) { return x[e] && x[e].p50 != null ? UI.fmt(x[e].p50) + " ms" : "–"; }
+    return { w: w, mb: p(b, "mysql"), ma: p(a, "mysql"), gb: p(b, "mongo"), ga: p(a, "mongo"), n: (a.mysql || b.mysql || {}).runs };
+  });
+  $("#w-times").appendChild(UI.table(rows, [
+    { label: "Write", key: "w" }, { label: "MySQL before", key: "mb", num: true }, { label: "MySQL after", key: "ma", num: true },
+    { label: "MongoDB before", key: "gb", num: true }, { label: "MongoDB after", key: "ga", num: true }, { label: "Runs each", key: "n", num: true }]));
+  var after = ["W1", "W2", "W3", "W4"].map(function (w) {
+    var a = UI.get("times.after.ops." + w) || {};
+    return { label: w, values: [{ name: "MySQL", value: (a.mysql || {}).p50, cls: "mysql" }, { name: "MongoDB", value: (a.mongo || {}).p50, cls: "mongo" }] };
+  });
+  $("#w-times").appendChild(el("p", { class: "muted", text: "After tuning (median, ms):" }));
+  $("#w-times").appendChild(UI.bars(after, { unit: " ms" }));
+
+  // --- errors ------------------------------------------------------------------------------------------
+  var ERR = [
+    { s: "Rating the same movie twice", my: "IntegrityError 1062 (duplicate key)", mo: "DuplicateKeyError 11000", r: "DuplicateRatingError" },
+    { s: "Adding a user or movie that exists", my: "IntegrityError 1062", mo: "DuplicateKeyError 11000 (or inside a BulkWriteError)", r: "DuplicateRecordError" },
+    { s: "A missing user, movie, rating or person", my: "0 rows updated / deleted, or IntegrityError 1452 (foreign key)", mo: "0 documents matched, or no document found", r: "NotFoundError" },
+    { s: "A value the schema refuses", my: "any other IntegrityError (a CHECK)", mo: "WriteError 121 (the $jsonSchema validator)", r: "InvalidValueError" },
+    { s: "Two clients collide", my: "1213 deadlock, 1205 lock wait timeout", mo: "transient write conflict", r: "retried, counted as a conflict" }
+  ];
+  $("#err-table").appendChild(UI.table(ERR, [
+    { label: "Situation", key: "s" }, { label: "MySQL signal", key: "my" }, { label: "MongoDB signal", key: "mo" },
+    { label: "Raised to the caller", value: function (r) { return el("code", { text: r.r }); } }]));
+  $("#err-table").appendChild(el("p", { class: "muted", text: "A rating outside 0.5–5 or not in half steps never reaches either database: the Rating class refuses it first with InvalidValueError. The CHECK and the validator are the second and third guard." }));
+
+  var FIRST = 0.005, MAX = 0.1;
+  function limit(a) { return Math.min(MAX, FIRST * Math.pow(2, a)); }
+  function att() {
+    var n = Number($("#att").value);
+    $("#att-v").textContent = n;
+    $("#att-out").textContent = UI.fmt(limit(n - 1) * 1000, 0) + " ms (a random wait between 0 and this)";
+    var series = [];
+    for (var i = 0; i < 7; i++) series.push({ label: "after attempt " + (i + 1), values: [{ name: "limit", value: limit(i) * 1000, cls: i === n - 1 ? "copy" : "mysql" }] });
+    var h = $("#att-bars"); h.innerHTML = "";
+    h.appendChild(UI.bars(series, { unit: " ms", max: 100 }));
+  }
+  $("#att").addEventListener("input", att);
+  att();
+  $("#retry-code").appendChild(codeBox("retry.policy", "RetryPolicy", /delay_limit|uniform|is_retryable/));
+  $("#codes-code").appendChild(codeBox("retry.codes", "MySQLErrorCode", /1213|1205/));
+  $("#codes-code").appendChild(codeBox("write.mongo.transaction", "MongoMovieWriter._transaction", /attempts|with_transaction/));
+
+  // --- rollback cases ---------------------------------------------------------------------------------
+  var CASES = [
+    ["A rating by a missing user leaves the movie totals untouched", "test_a_rating_by_a_missing_user_leaves_the_movie_totals_untouched",
+      "In MySQL the movie's totals are already updated when the user's update finds no row. The test reads the movie page before and after: equal, and total_mismatches() is 0."],
+    ["A rating of a missing movie leaves the user untouched", "test_a_rating_of_a_missing_movie_leaves_the_user_untouched",
+      "In MongoDB the rating is already inserted when the movie's update matches nothing. Afterwards the user has 0 ratings and an empty history."],
+    ["A duplicate rating rolls everything back", "test_a_duplicate_rating_rolls_everything_back",
+      "The second rating of the same movie fails with DuplicateRatingError; the movie page and the user's stats are exactly as after the first."],
+    ["A movie with a missing person is not created", "test_a_movie_with_a_missing_person_is_not_created",
+      "add_movie with a cast member who does not exist raises NotFoundError, and the movie itself is not there afterwards."],
+    ["Rate, change, delete, and back to the start", "test_rating_a_movie_updates_both_totals_and_can_be_undone",
+      "The success path: W1, W2 and W3 each move both totals by the right amount, and the movie ends where it began."],
+    ["The totals check finds a broken total", "test_the_totals_check_finds_a_broken_total",
+      "Breaks one movie's count on purpose and expects total_mismatches() to be exactly 1: the check that guards every other test really works."]
+  ];
+  var cases = $("#cases");
+  CASES.forEach(function (c) {
+    cases.appendChild(el("div", { class: "card" }, [el("h3", { text: c[0] }), el("p", { text: c[2] }), el("p", {}, [el("code", { style: "font-size:var(--fs-xs);word-break:break-all", text: c[1] })])]));
+  });
+  $("#tests-code").appendChild(codeBox("tests.rollback", "test_writes.py, the rollback cases", /pytest.raises|assert/));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

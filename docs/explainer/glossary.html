@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Glossary</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+  .terms { display: grid; gap: 10px; }
+  .terms dt { font-weight: 700; color: var(--ink); scroll-margin-top: 80px; }
+  .terms dd { margin: 0 0 8px; }
+  .terms .entry { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 16px; }
+  .terms .entry:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+  .letters a { min-width: 32px; text-align: center; padding: 4px 6px; border: 1px solid var(--edge); border-radius: 6px; text-decoration: none; background: var(--panel); }
+</style>
+</head>
+<body data-page="glossary">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Reference</p>
+    <h1>Glossary</h1>
+    <p class="lead">Every term the guide uses, in plain words, with the page that explains it in context.
+      Dotted words on any page open the same definition.</p>
+    <div class="controls">
+      <label for="filter" class="sr">Filter terms</label>
+      <input id="filter" type="search" placeholder="Filter terms" style="height:40px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit;width:min(360px,100%)">
+      <span id="count" class="muted"></span>
+    </div>
+    <div class="letters" id="letters"></div>
+    <dl class="terms" id="terms"></dl>
+    <noscript><p>This list needs JavaScript; the terms are in docs/explainer/assets/glossary.js.</p></noscript>
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el;
+  var titles = {};
+  UI.PAGES.forEach(function (p) { titles[p.id] = p; });
+  var terms = UI.G.slice().sort(function (a, b) { return a.term.replace(/^\W+/, "").localeCompare(b.term.replace(/^\W+/, ""), "en", { sensitivity: "base" }); });
+  var list = document.getElementById("terms"), letters = document.getElementById("letters"), seen = {};
+  terms.forEach(function (t) {
+    var first = t.term.replace(/^\W+/, "").charAt(0).toUpperCase();
+    var entry = el("div", { class: "entry", id: t.id, "data-letter": first });
+    if (!seen[first]) { seen[first] = true; entry.setAttribute("data-first", first); letters.appendChild(el("a", { href: "#" + t.id, text: first })); }
+    entry.appendChild(el("dt", { text: t.term }));
+    var dd = el("dd", {}, [t.def + " "]);
+    if (titles[t.page]) dd.appendChild(el("a", { href: titles[t.page].file, text: "→ " + titles[t.page].title }));
+    entry.appendChild(dd);
+    list.appendChild(entry);
+  });
+  var count = document.getElementById("count");
+  function filter(q) {
+    q = q.trim().toLowerCase();
+    var n = 0;
+    UI.$$(".entry", list).forEach(function (e) {
+      var show = !q || e.textContent.toLowerCase().indexOf(q) >= 0;
+      e.hidden = !show;
+      if (show) n++;
+    });
+    count.textContent = n + " of " + terms.length + " terms";
+  }
+  document.getElementById("filter").addEventListener("input", function (e) { filter(e.target.value); });
+  filter("");
+  if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

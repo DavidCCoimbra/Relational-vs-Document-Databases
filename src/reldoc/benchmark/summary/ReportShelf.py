@@ -28,7 +28,6 @@ class ReportShelf:
         return next(self._matching(pattern, accept, newest_first=True), None)
 
     def all(self, pattern: str, accept: Callable[[Report], bool] = lambda _: True) -> list[Report]:
-        """Every succeeded report of the session that matches, oldest first."""
         return list(self._matching(pattern, accept, newest_first=False))
 
     def _matching(
