@@ -115,6 +115,24 @@ def test_only_the_reports_of_one_session_are_paired(tmp_path: Path) -> None:
     assert row.count("| -") >= 2, "the optimized report of another session is never used"
 
 
+def test_the_reports_inside_a_session_folder_are_found(tmp_path: Path) -> None:
+    folder = tmp_path / "2026_11_04_095900_level-0_abc"
+    folder.mkdir()
+    save(tmp_path, "2026_11_04_090000_time-100k.json", {**timing(None, 1.0, 1.0), "session": "old"})
+    save(
+        folder,
+        "2026_11_04_100000_time-100k.json",
+        {**timing(None, 7.0, 7.0), "session": folder.name},
+    )
+
+    shelf = ReportShelf(tmp_path)
+    report = shelf.latest("*_time-*.json")
+
+    assert shelf.session == folder.name
+    assert report is not None
+    assert report["summary"][0]["p50_ms"] == 7.0
+
+
 def test_both_mixes_of_a_state_benchmark_are_shown(tmp_path: Path) -> None:
     rows = [{"state": [], "target": "mysql", "clients": 1, "operations_per_s": 10.0}]
     for share, name in ((0.8, "2026_11_04_100000"), (0, "2026_11_04_110000")):

@@ -21,9 +21,9 @@ window.RELDOC = {
    "text": "class UserSampler:\n    @staticmethod\n    def whole_users(ratings: pd.DataFrame, target: int, seed: int) -> pd.DataFrame:\n        counts = ratings.groupby(\"userId\").size().sample(frac=1, random_state=seed)\n        chosen: list[int] = []\n        total = 0\n\n        for user, rating_count in counts.items():\n            if total + rating_count <= target:\n                chosen.append(int(str(user)))\n                total += int(rating_count)\n\n            if total == target:\n                break\n\n        return ratings[ratings[\"userId\"].isin(chosen)]"
   },
   "etl.write_levels": {
-   "end": 84,
+   "end": 82,
    "file": "src/reldoc/framework/etl/batches/BatchWriter.py",
-   "line": 55,
+   "line": 53,
    "text": "    def _write_in_parallel(self, tasks: Sequence[tuple[str, Sequence[Row]]]) -> None:\n        \"\"\"Fork the other threads, compute in this one, join at the end: none idles.\n\n        All of them take batches from the same queue, so whoever finishes earlier helps with what\n        is left. With `workers` working, the pool only needs `workers - 1` threads. If one fails,\n        the others stop.\n        \"\"\"\n        pending = iter(tasks)\n        lock = Lock()\n        failed = Event()\n\n        def drain() -> None:\n            while not failed.is_set():\n                with lock:\n                    task = next(pending, None)\n                if task is None:\n                    return\n                try:\n                    self._write_batch(*task)\n                except BaseException:\n                    failed.set()\n                    raise\n\n        with ThreadPoolExecutor(max_workers=self._workers - 1) as pool:\n            forked = [pool.submit(drain) for _ in range(self._workers - 1)]\n            try:\n                drain()\n            finally:\n                for future in forked:\n                    future.result()"
   },
   "index.catalog": {
@@ -1512,7 +1512,165 @@ window.RELDOC = {
  "generated_by": "scripts/explainer_data.py",
  "improvements": {},
  "indexes": {},
- "levels": {},
+ "levels": {
+  "0": {
+   "answers": "The assignment, fastest: build, verify, time every query and write, optimize, time again, with 30 runs each and no answers check",
+   "not_run_yet": [],
+   "results": [
+    {
+     "file": "data/results/2026_11_11_005956_level-0_765b596c03f3.md"
+    }
+   ],
+   "seconds": 216,
+   "session": "2026_11_11_005956_level-0_765b596c03f3",
+   "steps": [
+    {
+     "command": "make rebuild",
+     "in_script": true,
+     "make": "rebuild",
+     "name": "01-rebuild",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_11_005956_level-0_765b596c03f3/2026_11_11_010011_etl_b84f1b4d.json",
+       "kind": "etl",
+       "values": [
+        [
+         "gate checks",
+         "23 of 23 passed"
+        ],
+        [
+         "clean tables",
+         "6; ratings 100,000"
+        ],
+        [
+         "rows loaded",
+         "mysql 826,627 · mongo 683,657"
+        ],
+        [
+         "load time",
+         "mysql 8.5 s · mongo 2.2 s"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_11_005956_level-0_765b596c03f3/2026_11_11_010107_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 52
+     },
+     "seconds": 72,
+     "start": "00:59:56"
+    },
+    {
+     "command": "make time ARGS=\"--runs 30 --warmup 1\"",
+     "in_script": true,
+     "make": "time",
+     "name": "02-time",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_11_005956_level-0_765b596c03f3/2026_11_11_010110_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "30 per operation, warm-up 1, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 0.67 ms · mongo 0.17 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 19.11 ms · mongo 92.97 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 4.42 ms · mongo 3.31 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 53
+     },
+     "seconds": 120,
+     "start": "01:01:08"
+    },
+    {
+     "command": "make optimize",
+     "in_script": true,
+     "make": "optimize",
+     "name": "03-optimize",
+     "reports": [],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 54
+     },
+     "seconds": 4,
+     "start": "01:03:08"
+    },
+    {
+     "command": "make time ARGS=\"--optimized --runs 30 --warmup 1\"",
+     "in_script": true,
+     "make": "time",
+     "name": "04-time-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_11_005956_level-0_765b596c03f3/2026_11_11_010314_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "30 per operation, warm-up 1, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 0.52 ms · mongo 0.13 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 8.40 ms · mongo 56.77 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 4.06 ms · mongo 3.16 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 55
+     },
+     "seconds": 18,
+     "start": "01:03:12"
+    },
+    {
+     "command": "make summary ARGS=\"--out data/results/2026_11_11_005956_level-0_765b596c03f3.md\"",
+     "in_script": true,
+     "make": "summary",
+     "name": "98-summary",
+     "reports": [],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 117
+     },
+     "seconds": 2,
+     "start": "01:03:30"
+    }
+   ]
+  }
+ },
  "make_targets": {
   "answers": {
    "file": "make/measure.mk",
@@ -2241,7 +2399,7 @@ window.RELDOC = {
   }
  },
  "sessions": {
-  "level-0": null,
+  "level-0": "2026_11_11_005956_level-0_765b596c03f3",
   "level-1": null,
   "level-2": null,
   "level-3": null,
@@ -2250,5 +2408,78 @@ window.RELDOC = {
  },
  "storage": {},
  "times": {},
- "verify": {}
+ "verify": {
+  "checks": [
+   {
+    "detail": "equal values: 5",
+    "name": "counts",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 10300",
+    "name": "ratings per movie",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 1092",
+    "name": "ratings per user",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 10300",
+    "name": "movie totals in MySQL vs ratings",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 1092",
+    "name": "user totals in MySQL vs ratings",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 10300",
+    "name": "movie totals in MongoDB vs ratings",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 1092",
+    "name": "user totals in MongoDB vs ratings",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 200",
+    "name": "200 movies compared field by field",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 1798",
+    "name": "ratings of the 200 movies, value and time",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 8260",
+    "name": "credits of the 200 movies, every field",
+    "passed": true
+   },
+   {
+    "detail": "equal values: 1092",
+    "name": "user locations",
+    "passed": true
+   },
+   {
+    "detail": "0 ratings with a stale copy",
+    "name": "rating locations match their users",
+    "passed": true
+   },
+   {
+    "detail": "200 of 200 movies",
+    "name": "embedded subset matches credits",
+    "passed": true
+   }
+  ],
+  "passed": true,
+  "source": {
+   "file": "data/manifests/2026_11_11_005956_level-0_765b596c03f3/2026_11_11_010107_verify.json",
+   "session": "2026_11_11_005956_level-0_765b596c03f3"
+  }
+ }
 };

@@ -167,7 +167,17 @@ def test_data_directories_derive_from_data_dir(monkeypatch: pytest.MonkeyPatch) 
 
     assert app.raw_dir == Path("/srv/data/raw")
     assert app.clean_dir == Path("/srv/data/clean/100k-s42")
+    assert app.manifests_root == Path("/srv/data/manifests")
     assert app.manifests_dir == Path("/srv/data/manifests")
+
+
+def test_a_session_keeps_its_manifests_in_its_own_folder(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RELDOC_DATA_DIR", "/srv/data")
+    monkeypatch.setenv("RELDOC_SESSION", "2026_11_11_005956_level-0_765b596c03f3")
+
+    app = AppSettings()
+
+    assert app.manifests_dir == Path("/srv/data/manifests/2026_11_11_005956_level-0_765b596c03f3")
 
 
 def test_each_sample_seed_has_its_own_clean_directory(monkeypatch: pytest.MonkeyPatch) -> None:

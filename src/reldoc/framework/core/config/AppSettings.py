@@ -51,8 +51,12 @@ class AppSettings(BaseSettings):
         return self.data_dir / "clean" / f"{self.level}-s{self.sample_seed}"
 
     @property
-    def manifests_dir(self) -> Path:
+    def manifests_root(self) -> Path:
         return self.data_dir / "manifests"
+
+    @property
+    def manifests_dir(self) -> Path:
+        return self.manifests_root / self.session if self.session else self.manifests_root
 
     @property
     def results_dir(self) -> Path:

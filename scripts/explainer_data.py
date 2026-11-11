@@ -56,7 +56,7 @@ class Shelf:
             if (match := SESSION_NAME.match(folder.name)) and (folder / "finished").exists()
         }
         self.reports: list[tuple[Path, Report]] = []
-        for path in sorted(MANIFESTS.glob("*.json")):
+        for path in sorted(MANIFESTS.rglob("*.json"), key=lambda p: p.name):
             try:
                 report = json.loads(path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, UnicodeDecodeError):

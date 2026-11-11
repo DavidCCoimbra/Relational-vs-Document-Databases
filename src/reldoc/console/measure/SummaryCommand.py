@@ -30,7 +30,7 @@ class SummaryCommand(CommandBase):
     def run(self, settings: Settings, args: argparse.Namespace) -> int:
         app = settings.app
         markdown = ResultsSummary(
-            ReportShelf(app.manifests_dir, args.session or app.session or None)
+            ReportShelf(app.manifests_root, args.session or app.session or None)
         ).markdown()
         path: Path = args.out or app.results_dir / f"{RecordName.of('summary')}.md"
         path.parent.mkdir(parents=True, exist_ok=True)

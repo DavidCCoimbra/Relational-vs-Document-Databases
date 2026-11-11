@@ -177,15 +177,21 @@ class Pipeline:
     ) -> None:
         loader.prepare(tables)
         gc.collect()
+
         with Stopwatch() as sw:
             written = loader.load()
+
         counts = dict(loader.count())
         expected = dict(loader.expected_counts(tables))
+
         logger.info("load %s: %.1f ms, %s", loader.target, sw.elapsed_ms, dict(written))
+
         manifest.loads.append(
             LoadRecordDto(loader.target, load_round, dict(written), counts, expected, sw.elapsed_ns)
         )
+
         if counts != expected:
             msg = f"wrong counts in '{loader.target}': {counts}, expected {expected}"
             raise PipelineError(msg)
+
         loader.finish()

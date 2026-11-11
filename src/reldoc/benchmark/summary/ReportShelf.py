@@ -33,7 +33,7 @@ class ReportShelf:
     def _matching(
         self, pattern: str, accept: Callable[[Report], bool], *, newest_first: bool
     ) -> Iterator[Report]:
-        paths = sorted(self._directory.glob(pattern), key=lambda p: p.name, reverse=newest_first)
+        paths = sorted(self._directory.rglob(pattern), key=lambda p: p.name, reverse=newest_first)
         for path in paths:
             report: Report = json.loads(path.read_text(encoding="utf-8"))
             if (
@@ -44,7 +44,7 @@ class ReportShelf:
                 yield report
 
     def _newest_session(self) -> str:
-        for path in sorted(self._directory.glob("*.json"), key=lambda p: p.name, reverse=True):
+        for path in sorted(self._directory.rglob("*.json"), key=lambda p: p.name, reverse=True):
             session = json.loads(path.read_text(encoding="utf-8")).get("session")
             if session:
                 return str(session)
