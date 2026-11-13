@@ -12,8 +12,6 @@ if TYPE_CHECKING:
 
 
 class IMovieWriter(ABC):
-    """W1 to W4. Each write is one transaction: the rating and both totals change, or nothing."""
-
     @abstractmethod
     def add_user(self, user_id: UserId, location: GeoPoint) -> None: ...
 

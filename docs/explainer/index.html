@@ -4,9 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reldoc explainer — Start here</title>
-<meta name="description" content="An interactive guide to the reldoc project: MySQL and MongoDB on the same movie data.">
+<meta name="description" content="What reldoc is, in plain words; the whole project in one picture; the assignment's deliverables and where each one is shown; how to read this guide.">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .big { font-size: 1.15rem; line-height: 1.55; }
+  .parts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .parts .card h3 { margin: 0 0 4px; font-size: 1rem; }
+  .parts .card p, .parts .card li { font-size: var(--fs-sm); margin: 3px 0; }
+  .parts .card ol { margin: 4px 0 0; padding-left: 20px; }
+  .legend { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .legend .card p { font-size: var(--fs-sm); }
+</style>
 </head>
 <body data-page="index">
 <a class="skip" href="#main">Skip to the content</a>
@@ -22,53 +32,147 @@
 </header>
 <div class="shell">
   <nav class="sidebar" id="nav" aria-label="Pages">
-    <noscript><ol><li><a href="data.html">Data and models</a></li><li><a href="etl.html">The ETL pipeline</a></li><li><a href="verify.html">Same data: verify</a></li><li><a href="queries.html">Reads</a></li><li><a href="writes.html">Writes</a></li><li><a href="concurrency.html">Many clients</a></li><li><a href="indexes.html">Indexes and plans</a></li><li><a href="method.html">Method</a></li><li><a href="results.html">Results</a></li><li><a href="code.html">Code</a></li><li><a href="testing.html">Testing</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
   </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Start here</p>
-    <h1>MySQL and MongoDB, the same data, compared fairly</h1>
-    <p class="lead">reldoc loads one movie dataset into a relational database (MySQL) and a document
-      database (MongoDB), proves both hold the same data and give the same answers, and then measures
-      every read and write before and after each one is tuned. This guide explains every part, what it
-      does, why it was built that way, and where it lives in the code.</p>
+    <p class="kicker">Begin · 1 of 3</p>
+    <h1>Start here</h1>
 
-    <div class="oneliner"><b>In one sentence:</b> the same 100,000 movie ratings, modelled two ways, loaded,
-      checked, queried and timed under the same conditions, so every difference measured comes from the
-      engine and its data model.</div>
+    <p class="lead big">reldoc puts the <b>same movie data</b> into two different kinds of database,
+      <b>MySQL</b> and <b>MongoDB</b>, asks both the same questions, makes both do the same changes,
+      and measures which one is faster at what, and why.</p>
 
-    <div class="stats" id="stats"></div>
+    <div class="oneliner"><b>In one sentence:</b> same data, same questions, same machine, two
+      databases: every difference we measure comes from the database and from the shape we gave the
+      data in it, not from anything else.</div>
+
+    <h2 id="what">What reldoc is</h2>
+    <p>A <b>database</b> is a program that keeps data on disk and answers questions about it. There are
+      two big families today, and this project compares one of each:</p>
+    <ul>
+      <li><b>MySQL</b> is a <i>relational</i> database. Data lives in <b>tables</b>: rows and columns, like
+        a spreadsheet. A movie, its genres and its actors are in different tables, and a question that
+        needs all three has to <b>join</b> them.</li>
+      <li><b>MongoDB</b> is a <i>document</i> database. Data lives in <b>documents</b>, which look like
+        JSON. A movie can carry its genres and its main actors inside its own document, so that question
+        needs no join.</li>
+    </ul>
+    <p>Neither is "better". Each one is faster at some things and slower at others. The only honest way
+      to see where is to give both <b>exactly the same data</b>, ask both <b>exactly the same questions</b>,
+      and time them in the same conditions. That is the whole project, and it goes in this order:</p>
+    <ol>
+      <li><b>Get the data</b> from three public files: TMDB movies, TMDB credits (actors and crew), and
+        MovieLens ratings (what users rated), plus a list of cities to give each user a home. We keep
+        exactly <b>100,000 ratings</b>, so everything stays small enough to run on a laptop.</li>
+      <li><b>Load it into both databases</b> with one program, the ETL, and prove with 13 checks that
+        both ended up holding the same facts. If they did not, nothing measured later would mean anything.</li>
+      <li><b>Use it</b>: 10 read questions (R1 to R10) and 4 changes (W1 to W4), written twice, once in
+        SQL for MySQL and once as MongoDB pipelines, and checked to give the same answers.</li>
+      <li><b>Make it fast</b>: add indexes, change two queries, and time everything <b>before and after</b>,
+        many times, in a fair order.</li>
+      <li><b>Explain</b> what was measured: which database wins which operation, and what in its
+        design makes that happen.</li>
+    </ol>
+    <p>Everything runs from one command, <code>make level-0</code>, in about six minutes, and leaves a
+      folder of JSON reports and a results page. The numbers in this guide come from those reports.</p>
 
     <h2 id="map">The project in one picture</h2>
-    <p>The code is one Python package, <code>reldoc</code>, in layers: each layer may only use the
-      layers below it (<a href="code.html#layers">the import rules</a>). Click a box to see what it is,
-      what it does, and where to read more.</p>
+    <p>Left to right is the order things happen. Click a box to read what it does and where it is explained.</p>
     <div class="card">
       <div id="map-svg" class="diagram"></div>
       <div id="map-panel" class="panel" aria-live="polite"><p class="muted">Pick a box above.</p></div>
     </div>
+    <div class="stats" id="stats"></div>
+    <p class="src" data-src="verify.source"></p>
 
-    <h2 id="paths">Learning paths</h2>
-    <p>Each page builds on the ones before it. Pick a path, or read in the order of the menu.</p>
-    <div class="grid" id="paths-grid"></div>
+    <h2 id="deliverables">The assignment, deliverable by deliverable</h2>
+    <p>The course assignment has four goals, each with things to show in class. This table says where
+      each one is in this guide. Every linked section shows the real script or output and the code behind it.
+      For the files behind each deliverable, see <a href="goals.html">Files by goal</a>.</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Deliverable</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><th colspan="2">Goal 1 — Dataset and database design</th></tr>
+        <tr><td>Dataset description and source</td><td><a href="data.html#sources">The three sources</a></td></tr>
+        <tr><td>ER diagram and relational schema</td><td><a href="models.html#er">Entities and relationships</a>, <a href="models.html#mysql">MySQL: 13 tables</a></td></tr>
+        <tr><td>MongoDB document model, with example documents</td><td><a href="models.html#mongo">MongoDB: 5 collections</a>, <a href="models.html#one">One movie, one user, one rating</a></td></tr>
+        <tr><td>Justification of the design decisions</td><td><a href="models.html#totals">Stored totals</a>, <a href="models.html#copies">Copies</a>, <a href="models.html#rules">Value rules</a></td></tr>
+        <tr><th colspan="2">Goal 2 — Implementation and ingestion</th></tr>
+        <tr><td>MySQL database creation scripts</td><td><a href="loading.html#creation">Creation and validation scripts</a></td></tr>
+        <tr><td>MongoDB collection creation and validation scripts</td><td><a href="loading.html#creation">Creation and validation scripts</a></td></tr>
+        <tr><td>Data preparation and loading scripts</td><td><a href="etl.html">ETL: from CSV to Parquet</a>, <a href="loading.html">Loading both databases</a></td></tr>
+        <tr><td>Evidence of data consistency</td><td><a href="verify.html#evidence">Verify: the evidence</a></td></tr>
+        <tr><td>Comparison of data ingestion times</td><td><a href="loading.html#ingestion">Ingestion times</a></td></tr>
+        <tr><th colspan="2">Goal 3 — Queries, updates and transactions</th></tr>
+        <tr><td>Documented SQL queries and MongoDB pipelines</td><td><a href="queries.html#explorer">Query explorer</a></td></tr>
+        <tr><td>Examples of outputs and correctness checks</td><td><a href="queries.html#answers">Same answers</a></td></tr>
+        <tr><td>Insert, update and delete operations</td><td><a href="writes.html#w">W1–W4 step by step</a></td></tr>
+        <tr><td>Transaction examples, including rollback</td><td><a href="writes.html#rollback">Rollback</a></td></tr>
+        <tr><td>Concurrency scripts and observed behaviour</td><td><a href="concurrency.html">Many clients at once</a></td></tr>
+        <tr><th colspan="2">Goal 4 — Indexes, plans and performance</th></tr>
+        <tr><td>Index definitions and justification</td><td><a href="indexes.html#groups">The six groups</a></td></tr>
+        <tr><td>Query plans and their interpretation</td><td><a href="plans.html">Query plans</a></td></tr>
+        <tr><td>Benchmarking scripts and experimental setup</td><td><a href="method.html">How we measure</a>, <a href="levels.html">Levels, sessions and resume</a></td></tr>
+        <tr><td>Tables or plots, before and after</td><td><a href="results.html#times">Times before and after</a></td></tr>
+        <tr><td>Discussion of the results and limitations</td><td><a href="results.html#verdict">Which database for what</a></td></tr>
+      </tbody>
+    </table></div>
 
-    <h3>Every page has the same parts</h3>
-    <div class="grid two">
-      <div class="card"><h3>In one sentence</h3><p>The page's idea in one line, before any detail.</p></div>
-      <div class="card"><h3>Interactive parts</h3><p>Steppers, toggles and charts. The numbers come from the project's own reports, with a link to each.</p></div>
-      <div class="card"><h3>Where in the code</h3><p>The classes and files involved, in the order to read them, each a link into the repository.</p></div>
-      <div class="card"><h3>If this breaks</h3><p>What a bug here would look like, and which test or check would catch it: useful for the practical defence.</p></div>
+    <h2 id="machine">The official machine: why your numbers differ from the report</h2>
+    <p><b>In one sentence:</b> every number in the report comes from one Linux PC that we slowed down on
+      purpose, so that the same run twice gives the same times and both databases get exactly the same
+      hardware.</p>
+    <p>On your laptop the same commands run faster, because nothing is slowed down. That is expected.
+      Compare <b>ratios</b> (how many times faster one database is), not seconds: loading, for example, is
+      about 5&times; faster in MongoDB on the official machine and about 4&times; on a Mac.</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Setting</th><th>Official Linux PC</th><th>Any other machine</th><th>Why we limit it</th></tr></thead>
+      <tbody>
+        <tr><td>CPU</td><td>Intel i9-14900KF</td><td>yours</td><td>One machine for every number, so they can be compared.</td></tr>
+        <tr><td>Turbo</td><td><b>off</b></td><td>usually on</td><td>Turbo raises the clock while the chip is cool and drops it when it heats up: the same run twice would give different times.</td></tr>
+        <tr><td>SMT (hyper-threading)</td><td><b>off</b></td><td>usually on</td><td>With SMT two threads share one core, so work next door slows yours down.</td></tr>
+        <tr><td>Governor</td><td><b>performance</b></td><td>the system decides</td><td>The clock never drops to save power in the middle of a measurement.</td></tr>
+        <tr><td>Database CPUs</td><td>2 each, <b>pinned</b> to performance cores 0 and 2</td><td>2 each, on any core</td><td>Always the same fast cores. Unpinned, a database can land on a slower efficiency core.</td></tr>
+        <tr><td>Client CPUs</td><td>cores 8 and 10, <b>apart</b> from the databases</td><td>any core</td><td>The program that measures never competes with what it measures.</td></tr>
+        <tr><td>Memory</td><td>4&nbsp;GB per database, 1&nbsp;GB cache</td><td>the same</td><td>Set in <code>compose.yaml</code>, so it is equal on every machine.</td></tr>
+        <tr><td>Docker</td><td>native engine</td><td>Docker Desktop (a virtual machine) on Mac and Windows</td><td>No virtual machine between the databases and the CPU.</td></tr>
+        <tr><td>Checked by</td><td><code>make preflight</code>: refuses the run if any of the above is wrong</td><td>nothing (levels 0 to 2 run anywhere)</td><td>An official number can only come from a checked machine.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="def"><b>Turbo, SMT, governor, pinning.</b> Turbo: the CPU runs faster than its base speed
+      for a while. SMT: one physical core pretends to be two. Governor: the rule that picks the clock speed.
+      Pinning: telling Docker which exact cores a container may use.</div>
+    <p class="src" data-files="scripts/extras/quiet_cpu.sh, scripts/extras/lib/linux.sh, compose.yaml, .env.example, src/reldoc/extras/benchmark/preflight/"></p>
+    <p>More in <a href="method.html#fair">What makes it fair</a> and <a href="levels.html">Levels, sessions and resume</a>.</p>
+
+    <h2 id="how">How to read this guide</h2>
+    <p>Read it in the order of the menu. It is six parts, and each part only uses what the parts before it
+      explained. Nothing here assumes you know databases, Python or Docker; the first page of each part
+      says the words it needs.</p>
+    <div class="parts">
+      <div class="card"><h3>0 · Begin</h3><p>What it is, the words, and running it once.</p></div>
+      <div class="card"><h3>1 · The data</h3><p>Where the data comes from, what we keep, and the same movie in the two shapes.</p></div>
+      <div class="card"><h3>2 · Getting the data in</h3><p>The ETL, the loading of both databases, and the proof they hold the same.</p></div>
+      <div class="card"><h3>3 · Using the data</h3><p>The 10 reads, the 4 writes, and many clients at once.</p></div>
+      <div class="card"><h3>4 · Making it fast</h3><p>Indexes, plans, how we measure, and what we found.</p></div>
+      <div class="card"><h3>5 · Running it</h3><p>Every command, the levels and sessions, the reports, the configuration.</p></div>
+      <div class="card"><h3>6 · The code</h3><p>How the code is organised, the patterns it uses (with the call followed line by line), where things are, the tests.</p></div>
     </div>
 
-    <h2 id="read">Read the code in this order</h2>
-    <p>Twenty files take you from the settings to a measurement, the same way the data flows. Each file
-      is one class; the explainer pages say what each package holds and why.</p>
-    <div id="read-list"></div>
-
-    <h3>Try it</h3>
-    <p>Everything runs with Docker and <span data-term="make">make</span>; <code>make help</code> lists the commands.
-      The fastest full check is <code>make level-0</code> (about 6 minutes): it rebuilds both databases,
-      checks them, and times every read and write before and after tuning.</p>
+    <h3>Every page has the same parts</h3>
+    <div class="legend">
+      <div class="card"><h3>In one sentence</h3><p>The page's idea in one line, before any detail.</p></div>
+      <div class="card"><h3>Why it matters</h3><p>What would go wrong without this part. This is the part to remember.</p></div>
+      <div class="card"><h3>A word explained where it is used</h3><p>A box like the one below. The glossary has them all, but you never need to leave the page.</p>
+        <span class="def"><b>Example.</b> A word that is new is explained like this, the first time it appears.</span></div>
+      <div class="card"><h3>Follow the call</h3><p>Step by step through the real code, one line at a time: which line runs, what the variables hold, what runs next. Use the arrow keys.</p></div>
+      <div class="card"><h3>Where in the code</h3><p>The files, in the order to read them. Each is a link into the repository; the "Code:" button in the top bar makes the links open in PyCharm or VS Code.</p></div>
+      <div class="card"><h3>If this breaks</h3><p>What a bug here would look like, and which test or check would catch it.</p></div>
+    </div>
+    <p>Numbers with a <span class="src" style="display:inline">source:</span> line under them come from a real
+      run on this machine: the link opens the JSON report they were read from. Pages say "no data yet" until
+      a level has run; <a href="setup.html">Install and first run</a> shows how.</p>
 
     <footer class="pager" id="pager"></footer>
   </article>
@@ -79,129 +183,44 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, D = UI.D;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
 
-  // --- key numbers ------------------------------------------------------------------------
-  var clean = (D.etl && D.etl.clean) || {};
-  var stats = [
-    [UI.int(clean.ratings), "ratings, from " + UI.int(D.etl && D.etl.raw && D.etl.raw.ratings) + " in MovieLens"],
-    [UI.int(clean.movies), "movies they rate"],
-    ["13 · 5", "MySQL tables · MongoDB collections"],
-    ["10 + 4", "reads (R1–R10) and writes (W1–W4)"],
-    [(D.verify && D.verify.checks ? D.verify.checks.filter(function (c) { return c.passed; }).length : "–") + " / 13", "verify checks passed"]
+  var E = D.etl || {}, V = D.verify || {}, clean = E.clean || {};
+  // --- the picture ------------------------------------------------------------------------------
+  var BOXES = [
+    { key: "files", t: "3 CSV files", s: "TMDB, MovieLens, cities", page: "data.html", d: "Public files from Kaggle: 45,466 movies, 45,476 credit lists, 26 million ratings, 34,135 cities. We read them as they are." },
+    { key: "etl", t: "ETL", s: "clean, sample, check", page: "etl.html", d: "One program reads the files, keeps exactly 100,000 ratings and the movies and people they need, gives each user a home city, checks the result, and writes six clean tables to disk (Parquet files)." },
+    { key: "load", t: "Load", s: "MySQL + MongoDB", page: "loading.html", d: "The same six tables go into MySQL (13 tables) and into MongoDB (5 collections), in batches, and the time of each load is measured." },
+    { key: "verify", t: "Verify", s: "13 checks", page: "verify.html", d: "Both databases are read back and compared: counts, totals, 200 movies field by field, every user's location. If any check fails, the run stops." },
+    { key: "use", t: "Use", s: "R1–R10, W1–W4", page: "queries.html", d: "Ten read questions and four changes, written for each database, checked to give the same answers in both." },
+    { key: "tune", t: "Tune", s: "indexes, improvements", page: "indexes.html", d: "Six groups of indexes and two query improvements, each measured on its own; the ones that pay off are kept." },
+    { key: "measure", t: "Measure", s: "before and after", page: "method.html", d: "Each operation timed 30 to 100 times in each database, in a fair order, before and after tuning. Also many clients at once, storage, and query plans." },
+    { key: "results", t: "Results", s: "which wins what", page: "results.html", d: "Tables and charts from the reports, and the reason behind each difference." }
   ];
-  var host = document.getElementById("stats");
-  stats.forEach(function (s) { host.appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })])); });
-  host.appendChild(el("p", { class: "src", "data-src": "etl.source", style: "flex-basis:100%" }));
-
-  // --- package map -----------------------------------------------------------------------------
-  var rows = [
-    [["console", "console", "the reldoc command"]],
-    [["benchmark", "benchmark", "measurements and reports"], ["extras", "extras", "beyond the assignment"]],
-    [["bootstrap", "bootstrap", "wires each engine"]],
-    [["ingestion", "ingestion", "load and verify"], ["tuning", "tuning", "indexes, plans"]],
-    [["workload", "workload", "R1–R10, W1–W4"]],
-    [["catalog", "catalog", "movies, genres…"], ["credits", "credits", "people, cast, crew"], ["ratings", "ratings", "users, ratings"]],
-    [["framework", "framework", "config, ETL, connections"]]
-  ];
-  var W = 720, rowH = 64, boxH = 46, svg = '<svg viewBox="0 0 ' + W + ' ' + (rows.length * rowH + 10) + '" role="img" aria-label="The packages of reldoc, from the command line at the top to the framework at the bottom">';
-  rows.forEach(function (row, r) {
-    var gap = 14, bw = (W - 40 - gap * (row.length - 1)) / row.length;
-    if (row.length === 1) bw = 300;
-    row.forEach(function (b, i) {
-      var x = row.length === 1 ? (W - bw) / 2 : 20 + i * (bw + gap), y = 8 + r * rowH;
-      var dashed = b[0] === "extras" ? ' stroke-dasharray="6 4"' : "";
-      svg += '<g data-key="' + b[0] + '" class="box-g"><rect class="box" x="' + x + '" y="' + y + '" width="' + bw + '" height="' + boxH + '" rx="8"' + dashed + '/>' +
-        '<text x="' + (x + bw / 2) + '" y="' + (y + 20) + '" text-anchor="middle" font-weight="700" font-size="15">' + b[1] + '</text>' +
-        '<text x="' + (x + bw / 2) + '" y="' + (y + 37) + '" text-anchor="middle" font-size="12" style="fill:var(--muted)">' + b[2] + '</text></g>';
-    });
-    if (r < rows.length - 1) svg += '<path class="arrow" d="M' + (W / 2) + ' ' + (8 + r * rowH + boxH) + ' v ' + (rowH - boxH) + '" marker-end="url(#ah)"/>';
+  var W = 760, bw = 84, gap = (W - 20 - bw * BOXES.length) / (BOXES.length - 1);
+  var svg = '<svg viewBox="0 0 ' + W + ' 86" role="img" aria-label="The steps of the project, left to right">';
+  BOXES.forEach(function (b, i) {
+    var x = 10 + i * (bw + gap);
+    if (i) svg += '<path class="arrow" d="M' + (x - gap) + ' 40 h ' + (gap - 2) + '"/>';
+    svg += '<rect class="box" data-key="' + b.key + '" x="' + x + '" y="14" width="' + bw + '" height="52" rx="8"/>' +
+      '<text x="' + (x + bw / 2) + '" y="38" text-anchor="middle" font-size="13" font-weight="600">' + b.t + '</text>' +
+      '<text x="' + (x + bw / 2) + '" y="55" text-anchor="middle" font-size="10" style="fill:var(--muted)">' + b.s + '</text>';
   });
-  svg += '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs></svg>';
-  var mapHost = document.getElementById("map-svg");
-  mapHost.innerHTML = svg;
-  UI.$$("g[data-key]", mapHost).forEach(function (g) { var r = g.querySelector("rect"); r.setAttribute("data-key", g.getAttribute("data-key")); g.removeAttribute("data-key"); });
-
-  var PKG = {
-    console: ["The command line: reldoc time, reldoc verify… Each command is a class; the Kernel reads the settings and runs it.",
-      "src/reldoc/console/Kernel.py, src/reldoc/console/measure/TimeCommand.py", "code.html#trace", "How a command flows"],
-    benchmark: ["Every measurement: query timing, concurrent clients, index and improvement benches, storage, answers, and the summary tables. Each writes a JSON report.",
-      "src/reldoc/benchmark/timing/QueryTimingMeasurement.py, src/reldoc/benchmark/concurrency/ClientRunner.py, src/reldoc/benchmark/summary/ResultsSummary.py", "method.html", "How it is measured"],
-    extras: ["Measurements beyond the assignment (batch sizes, parallel loads, settle, lost update, preflight). The core never imports them; only the console registers their commands.",
-      "src/reldoc/extras/__init__.py", "code.html#extras", "Core and extras"],
-    bootstrap: ["Wires each engine: the Workbench opens a kit per database (store, index manager, loader, plan capture) and closes it at the end.",
-      "src/reldoc/bootstrap/Workbench.py, src/reldoc/bootstrap/abstracts/EngineKitBase.py", "code.html#trace", "The trace through the code"],
-    ingestion: ["Loads the clean tables into both databases, level by level in batches, then verify compares them with 13 checks.",
-      "src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py, src/reldoc/ingestion/verify/DatabaseVerifier.py", "etl.html#loads", "Loading"],
-    tuning: ["The six index groups, the stored average, and the capture of each engine's execution plan.",
-      "src/reldoc/tuning/indexes/IndexCatalog.py, src/reldoc/tuning/plans/PlannedOperations.py", "indexes.html", "Indexes and plans"],
-    workload: ["The ten reads and four writes, once per engine behind one interface (IMovieStore): the SQL for MySQL, the pipelines for MongoDB, transactions and retries.",
-      "src/reldoc/workload/contracts/IMovieStore.py, src/reldoc/workload/mysql/MySQLQueries.py, src/reldoc/workload/mongo/MongoPipelines.py", "queries.html", "Reads R1–R10"],
-    catalog: ["Movies and what describes them: genres, keywords, companies, collections. Its ETL cleans and builds the movies; it defines their tables and the movies collection.",
-      "src/reldoc/catalog/etl/BuildMoviesTransformer.py, src/reldoc/catalog/mysql/CatalogTables.py, src/reldoc/catalog/mongo/MoviesCollection.py", "data.html#models", "Data and models"],
-    credits: ["People and their credits (cast roles, crew jobs). Its ETL parses TMDB's credit lists and embeds the top ten cast and the directors in each movie.",
-      "src/reldoc/credits/etl/BuildCreditsTransformer.py, src/reldoc/credits/CreditRules.py", "data.html#models", "Data and models"],
-    ratings: ["Users and their ratings. Its ETL links MovieLens to TMDB, samples whole users up to 100,000 ratings and gives each user a location.",
-      "src/reldoc/ratings/etl/SampleRatingsTransformer.py, src/reldoc/ratings/etl/LocateUsersTransformer.py", "data.html#sample", "The sample"],
-    framework: ["The generic base: settings, errors, logging, the ETL pipeline (extract, transform, gates, Parquet), and the database connections.",
-      "src/reldoc/framework/core/config/AppSettings.py, src/reldoc/framework/etl/pipeline/Pipeline.py", "etl.html", "The ETL pipeline"]
-  };
+  $("#map-svg").innerHTML = svg + "</svg>";
   var details = {};
-  Object.keys(PKG).forEach(function (k) {
-    details[k] = function (panel) {
-      var p = PKG[k];
-      panel.appendChild(el("h3", { text: k, style: "margin-top:0" }));
-      panel.appendChild(el("p", { text: p[0] }));
-      panel.appendChild(el("p", { class: "src", "data-files": p[1] }));
-      panel.appendChild(el("p", {}, [el("a", { href: p[2], text: p[3] + " →" })]));
-      UI.sources(panel);
+  BOXES.forEach(function (b) {
+    details[b.key] = function (panel) {
+      panel.appendChild(el("h3", { style: "margin-top:0", text: b.t }));
+      panel.appendChild(el("p", { text: b.d }));
+      panel.appendChild(el("p", {}, [el("a", { href: b.page, text: "Read: " + b.page.replace(".html", "") + " →" })]));
     };
   });
-  UI.clickable(mapHost, document.getElementById("map-panel"), details);
-
-  // --- learning paths ------------------------------------------------------------------------------
-  var paths = [
-    ["Domain", "What the data is and how each engine holds, loads, checks and changes it.", ["data", "etl", "verify", "queries", "writes"]],
-    ["Performance", "How indexes, plans and many clients change the times, and how it is measured fairly.", ["indexes", "method", "concurrency", "results"]],
-    ["Code", "How the code is organised, how a command flows, and how to test and debug it.", ["code", "testing", "glossary"]]
-  ];
-  var grid = document.getElementById("paths-grid");
-  var titles = {};
-  UI.PAGES.forEach(function (p) { titles[p.id] = p; });
-  paths.forEach(function (p) {
-    var card = el("div", { class: "card" }, [el("h3", { text: p[0] }), el("p", { class: "muted", text: p[1] })]);
-    var ol = el("ol");
-    p[2].forEach(function (id) { ol.appendChild(el("li", {}, [el("a", { href: titles[id].file, text: titles[id].title })])); });
-    card.appendChild(ol);
-    grid.appendChild(card);
+  UI.clickable($("#map-svg"), $("#map-panel"), details).pick("etl");
+  // --- the numbers of the last run -------------------------------------------------------------
+  var checks = (V.checks || []).length, ok = (V.checks || []).filter(function (c) { return c.passed; }).length;
+  [[UI.int(clean.ratings), "ratings"], [UI.int(clean.movies), "movies"], [UI.int(clean.users), "users"], [UI.int(clean.people), "people"], [checks ? ok + " / " + checks : "–", "verify checks passed"]].forEach(function (s) {
+    $("#stats").appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })]));
   });
-
-  // --- reading order ------------------------------------------------------------------------------------
-  var read = [
-    ["src/reldoc/framework/core/config/AppSettings.py", "Every setting in one place: data level, seeds, batch sizes, pool sizes."],
-    ["src/reldoc/framework/core/config/enums/Target.py", "MySQL and MongoDB as the two targets every comparison runs on."],
-    ["src/reldoc/catalog/mysql/CatalogTables.py", "How a domain declares its MySQL tables (keys, foreign keys, checks)."],
-    ["src/reldoc/ratings/mongo/RatingsCollection.py", "How a domain declares a MongoDB collection: the validator and the document shape."],
-    ["src/reldoc/framework/etl/pipeline/Pipeline.py", "The ETL: extract, raw gate, transform, clean gate, Parquet, load."],
-    ["src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py", "Which extractors, transformers, gates and loaders make up the real ETL."],
-    ["src/reldoc/ratings/etl/SampleRatingsTransformer.py", "The 100,000-rating sample: whole users, a fixed seed."],
-    ["src/reldoc/ingestion/batch/BatchLoaderBase.py", "Loading: plan the rows, write level by level in batches, check the counts."],
-    ["src/reldoc/ingestion/verify/DatabaseVerifier.py", "The 13 checks that prove both databases hold the same data."],
-    ["src/reldoc/workload/contracts/IMovieStore.py", "The one interface both engines implement: every read and write."],
-    ["src/reldoc/workload/mysql/MySQLQueries.py", "The SQL of every read and write."],
-    ["src/reldoc/workload/mongo/MongoPipelines.py", "The MongoDB pipelines for the same reads."],
-    ["src/reldoc/workload/mysql/MySQLMovieWriter.py", "MySQL writes: one transaction each, totals first, retries."],
-    ["src/reldoc/workload/mongo/MongoMovieWriter.py", "MongoDB writes: with_transaction, copies kept in step."],
-    ["src/reldoc/tuning/indexes/IndexCatalog.py", "The six index groups and the three kept."],
-    ["src/reldoc/bootstrap/Workbench.py", "How a command opens both engines and their tools."],
-    ["src/reldoc/console/Kernel.py", "How reldoc <command> reaches its class."],
-    ["src/reldoc/benchmark/timing/QueryTimingMeasurement.py", "The timing loop: warm-up, alternation, median and p95."],
-    ["src/reldoc/benchmark/concurrency/ClientRunner.py", "Concurrent clients: reserved users, conflicts, the consistency check."],
-    ["scripts/run.sh", "The run levels: which steps each level runs, in order."]
-  ];
-  var ol = el("ol", { class: "where" });
-  read.forEach(function (r) { ol.appendChild(el("li", {}, [UI.repoLink(r[0]), " — " + r[1]])); });
-  document.getElementById("read-list").appendChild(ol);
 };
 </script>
 <script src="assets/app.js"></script>

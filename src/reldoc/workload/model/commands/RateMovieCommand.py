@@ -20,5 +20,4 @@ class RateMovieCommand:
 
     @property
     def stored_at(self) -> datetime:
-        """In UTC with whole seconds: the precision of the MySQL column."""
         return self.rated_at.astimezone(UTC).replace(microsecond=0)

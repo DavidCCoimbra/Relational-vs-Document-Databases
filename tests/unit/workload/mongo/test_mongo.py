@@ -40,9 +40,6 @@ def movie(cast_size: int) -> AddMovieCommand:
     )
 
 
-# --- MongoPipelines ---------------------------------------------------------
-
-
 def test_a_users_ratings_are_a_range_over_the_composite_id() -> None:
     match = MongoPipelines.user_ratings(UserId(7))["_id"]
 
@@ -71,9 +68,6 @@ def test_with_a_stored_average_the_update_recomputes_it() -> None:
 
     assert isinstance(change, list)
     assert change[-1] == {"$set": {"average_rating": MongoPipelines.COMPUTED_AVERAGE}}
-
-
-# --- MongoDocumentFactory ---------------------------------------------------
 
 
 def test_a_rating_is_keyed_by_the_user_and_movie_pair() -> None:
@@ -126,9 +120,6 @@ def test_every_cast_credit_becomes_a_credit_document() -> None:
     assert {d["type"] for d in documents} == {CreditType.CAST.value}
 
 
-# --- MongoDocumentMapper ----------------------------------------------------
-
-
 def test_a_movie_page_sorts_the_genres_by_id() -> None:
     document = {
         "_id": 862,
@@ -158,9 +149,6 @@ def test_a_summary_without_a_release_date_has_none() -> None:
     assert summary.average_rating is None
 
 
-# --- MongoMovieWriter -------------------------------------------------------
-
-
 def writer_failing_with(error: Exception) -> MongoMovieWriter:
     client = MagicMock()
     client.start_session.return_value.__enter__.return_value.with_transaction.side_effect = error
@@ -179,9 +167,6 @@ def test_any_other_bulk_error_is_left_as_it_is() -> None:
 
     with pytest.raises(BulkWriteError):
         writer.add_movie(movie(2))
-
-
-# --- R9 and the copy of the location ----------------------------------------
 
 
 def test_r9_starts_from_the_ratings_near_the_point_with_one_lookup() -> None:

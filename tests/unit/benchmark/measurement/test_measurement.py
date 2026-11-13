@@ -5,8 +5,6 @@ import pytest
 from reldoc.benchmark.measurement.dtos.SampleDto import SampleDto
 from reldoc.benchmark.measurement.LatencyStats import LatencyStats
 
-# --- LatencyStats --------------------------------------------------------------
-
 
 def test_the_percentile_is_the_nearest_rank() -> None:
     values = [float(v) for v in range(1, 101)]

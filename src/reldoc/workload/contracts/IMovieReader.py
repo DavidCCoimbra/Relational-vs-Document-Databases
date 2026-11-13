@@ -19,8 +19,6 @@ if TYPE_CHECKING:
 
 
 class IMovieReader(ABC):
-    """R1 to R10. Results must be the same in both databases, order included: ties break by id."""
-
     @abstractmethod
     def search_movies(self, search: MovieSearchQuery) -> list[MovieSummaryDto]: ...
 
@@ -48,5 +46,4 @@ class IMovieReader(ABC):
     def nearby_genres(self, query: NearbyGenresQuery) -> list[NearbyGenreDto]: ...
 
     @abstractmethod
-    def nearby_pairs(self, query: NearbyPairsQuery) -> list[NearbyPairDto]:
-        """R10: the director and lead actor pairs, by genre, best rated by users near a point."""
+    def nearby_pairs(self, query: NearbyPairsQuery) -> list[NearbyPairDto]: ...

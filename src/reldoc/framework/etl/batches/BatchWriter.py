@@ -26,12 +26,6 @@ class BatchWriter:
         self._workers = workers
 
     def write_levels(self, levels: Sequence[Sequence[TablePlanDto]]) -> dict[str, int]:
-        """Writes level by level: a level only starts when the previous one ends (the FKs).
-
-        Within a level, the batches are independent and run on `workers` threads, counting the
-        current one. Threads are enough because the work is waiting on the DB. Returns the rows
-        per table.
-        """
         written: dict[str, int] = {}
         for level in levels:
             tasks = [
@@ -51,12 +45,6 @@ class BatchWriter:
             self._write_batch(name, batch)
 
     def _write_in_parallel(self, tasks: Sequence[tuple[str, Sequence[Row]]]) -> None:
-        """Fork the other threads, compute in this one, join at the end: none idles.
-
-        All of them take batches from the same queue, so whoever finishes earlier helps with what
-        is left. With `workers` working, the pool only needs `workers - 1` threads. If one fails,
-        the others stop.
-        """
         pending = iter(tasks)
         lock = Lock()
         failed = Event()

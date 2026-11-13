@@ -11,8 +11,6 @@ if TYPE_CHECKING:
 
 
 class MongoCommandListener(CommandListener):
-    """Keeps the reads the store sends while `active`, without the fields only a request has."""
-
     EXPLAINED: ClassVar[frozenset[str]] = frozenset({"aggregate", "find"})
     REQUEST_ONLY_FIELDS: ClassVar[frozenset[str]] = frozenset(
         {"lsid", "$db", "$clusterTime", "$readPreference", "readConcern"}

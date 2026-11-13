@@ -8,7 +8,6 @@ import pytest
 
 @pytest.fixture
 def clean_tables() -> dict[str, pd.DataFrame]:
-    """The six clean tables of the Parquet set, as the domains' transformers leave them."""
     movies = pd.DataFrame(
         {
             "movie_id": [862],

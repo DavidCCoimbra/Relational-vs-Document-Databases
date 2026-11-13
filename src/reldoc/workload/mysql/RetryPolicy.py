@@ -11,8 +11,6 @@ if TYPE_CHECKING:
 
 
 class RetryPolicy:
-    """Exponential backoff with jitter, as in MongoDB, but bounded by attempts."""
-
     DEFAULT_MAX_ATTEMPTS: ClassVar[int] = 20
     DEFAULT_FIRST_DELAY_S: ClassVar[float] = 0.005
     DEFAULT_MAX_DELAY_S: ClassVar[float] = 0.1

@@ -53,8 +53,6 @@ class MySQLMovieWriter(IMovieWriter):
         }
 
         def operation(connection: Connection) -> None:
-            # Totals first: the insert's foreign keys take shared locks on the movie and user,
-            # and two clients upgrading those to exclusive for the same movie deadlock.
             self._adjust_totals(
                 connection, command.user_id, command.movie_id, count=1, delta=command.score.value
             )
@@ -99,8 +97,6 @@ class MySQLMovieWriter(IMovieWriter):
 
     @override
     def delete_user(self, user_id: UserId) -> None:
-        """The cascade removes the ratings but not their effect on the movie totals, so one
-        statement updates the totals first, through the `(user_id, movie_id)` key."""
 
         def operation(connection: Connection) -> None:
             connection.execute(MySQLQueries.SUBTRACT_USER_RATINGS_FROM_MOVIES, {"user_id": user_id})
@@ -153,7 +149,6 @@ class MySQLMovieWriter(IMovieWriter):
     def _adjust_totals(
         connection: Connection, user_id: UserId, movie_id: MovieId, *, count: int, delta: float
     ) -> None:
-        """The increments are atomic. A missing row means the transaction must not commit."""
         params = {"count": count, "delta": delta}
         moved = connection.execute(
             MySQLQueries.ADJUST_MOVIE_TOTALS, {**params, "movie_id": movie_id}

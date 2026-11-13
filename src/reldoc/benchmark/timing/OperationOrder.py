@@ -5,8 +5,6 @@ from typing import ClassVar
 
 
 class OperationOrder:
-    """R1 to R10, then W1 to W4: by kind, then by number, never as text (where R10 comes second)."""
-
     NAME: ClassVar[re.Pattern[str]] = re.compile(r"^([A-Z]+)(\d+)$")
     KINDS: ClassVar[tuple[str, ...]] = ("R", "W")
 

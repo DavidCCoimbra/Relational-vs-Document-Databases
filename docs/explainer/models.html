@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — The two models</title>
+<meta name="description" content="The same data as 13 MySQL tables and as 5 MongoDB collections: the entities, one movie in each shape, the stored totals, the copies MongoDB keeps and what guards them, and the value rules.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .diagram text { pointer-events: none; }
+  .er-edge { stroke: var(--faint); stroke-width: 1.4; fill: none; }
+  .er-edge.cascade { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 5 3; }
+  .model-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .mini { background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 8px 10px; font-size: var(--fs-xs); }
+  .mini h4 { margin: 0 0 4px; font-size: var(--fs-sm); font-family: var(--mono); }
+  .mini table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: var(--fs-xs); }
+  .mini td, .mini th { border-bottom: 1px solid var(--edge); padding: 2px 4px; text-align: left; white-space: nowrap; }
+  .mini th { color: var(--muted); font-weight: 600; }
+  .doc { font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.55; background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; margin: 0; }
+  .doc .embed { background: var(--mongo-soft); }
+  .doc .copy { background: var(--copy-soft); }
+  .doc .ref { background: var(--accent-soft); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .totals-demo { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .verdicts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 10px; }
+  .verdict { border: 1px solid var(--edge); border-radius: 8px; padding: 8px 10px; background: var(--panel); }
+  .verdict.ok { border-color: color-mix(in srgb, var(--good) 45%, var(--edge)); }
+  .verdict.no { border-color: color-mix(in srgb, var(--bad) 45%, var(--edge)); background: var(--bad-soft); }
+  .verdict b { display: block; color: var(--ink); }
+  .tbl-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .tbl-list .card { padding: 10px 12px; }
+  .tbl-list .card b { font-family: var(--mono); font-size: var(--fs-sm); }
+  .tbl-list .card p { margin: 3px 0; font-size: var(--fs-xs); color: var(--muted); }
+</style>
+</head>
+<body data-page="models">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">The data · 2 of 2</p>
+    <h1>The two models</h1>
+
+    <p class="lead">The same movies, people, users and ratings, stored two ways. MySQL spreads a movie over
+      13 tables linked by keys; MongoDB folds what a movie page needs into one document and keeps a few
+      copies. This page shows both shapes side by side and why each choice was made.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> MySQL is <b>normalised</b> (each fact in one place, joins to
+      put them together); MongoDB <b>embeds</b> what is read together and <b>copies</b> two things on purpose,
+      and the writes and the verify checks keep every copy in step.</div>
+
+    <h3>Why it matters</h3>
+    <p>The data model decides what every query has to do. The movie page needs four queries in MySQL and one
+      read in MongoDB. The "near a point" query needs a join in MySQL and none in MongoDB, because each rating
+      carries its user's location. Every speed difference measured later traces back to a choice on this page.</p>
+
+    <h2 id="er">Entities and relationships</h2>
+    <span class="def"><b>Entity.</b> A kind of thing the data is about. Here there are four: movies, people,
+      users and ratings. <b>Relationship:</b> how they connect: a rating belongs to one user and one movie; a
+      credit links one person to one movie as cast or crew. The diagram below is the <b>ER diagram</b>
+      (entity–relationship), drawn with MySQL's tables.</span>
+    <p>Click a table to see its definition and where the same data lives in MongoDB. Solid lines are foreign
+      keys; the dashed red one is the only <code>ON DELETE CASCADE</code>: deleting a user deletes their ratings.</p>
+    <div class="card">
+      <div id="er-svg" class="diagram"></div>
+      <div class="legend"><span class="chip">solid line: foreign key, RESTRICT</span><span class="chip copy">dashed red: ON DELETE CASCADE</span></div>
+      <div id="er-panel" class="panel" aria-live="polite"><p class="muted">Pick a table above.</p></div>
+    </div>
+    <p class="src" data-src="etl.source"></p>
+
+    <h2 id="mysql">MySQL: 13 tables</h2>
+    <span class="def"><b>Normalisation.</b> Each fact is stored once. A genre's name lives in the
+      <code>genres</code> table only; a movie does not repeat it, it points at it. The price is a <b>join</b>
+      whenever a question needs both. <b>Link table:</b> a table with two foreign keys and nothing else, for a
+      many-to-many relationship: a movie has many genres and a genre has many movies, so
+      <code>movie_genres</code> holds one row per pair.</span>
+    <div class="tbl-list">
+      <div class="card"><b>movies</b><p>one row per movie: title, dates, money, TMDB votes, and the two stored totals</p></div>
+      <div class="card"><b>collections, genres, companies, keywords</b><p>4 dictionary tables: id and name, each name once</p></div>
+      <div class="card"><b>movie_genres, movie_companies, movie_keywords</b><p>3 link tables: (movie_id, x_id) pairs</p></div>
+      <div class="card"><b>people</b><p>one row per person: name, gender</p></div>
+      <div class="card"><b>cast_credits, crew_credits</b><p>one row per credit: movie, person, and the character and order (cast) or department and job (crew)</p></div>
+      <div class="card"><b>users</b><p>one row per user: the two totals and a POINT location</p></div>
+      <div class="card"><b>ratings</b><p>one row per rating, key (user_id, movie_id): value and time</p></div>
+    </div>
+    <p>Every id is TMDB's or MovieLens' own, never generated by the database, so the same movie has the same
+      id in both databases and in the files. The tables are defined once in Python (SQLAlchemy) and
+      <code>make schemas</code> prints them as SQL; <a href="loading.html#creation">Loading</a> shows the script.</p>
+
+    <h2 id="mongo">MongoDB: 5 collections</h2>
+    <span class="def"><b>Embedding.</b> Putting related data inside the document that uses it. A movie document
+      holds its genres as a list of <code>{id, name}</code>, so reading the movie gives the genres with no second
+      read. <b>Reference:</b> keeping only the id of the other thing, like a foreign key, when the related data
+      is big or unbounded: a movie's full cast (up to hundreds of credits) is referenced, not embedded.</span>
+    <div class="tbl-list">
+      <div class="card"><b>movies</b><p>one document per movie, with genres, companies, keywords and collection embedded, plus a copy of the top 10 cast and the directors</p></div>
+      <div class="card"><b>people</b><p>_id, name, gender</p></div>
+      <div class="card"><b>credits</b><p>cast and crew in one collection, told apart by <code>type</code>; movie_id and person_id are references</p></div>
+      <div class="card"><b>users</b><p>_id, the two totals, a GeoJSON location</p></div>
+      <div class="card"><b>ratings</b><p>_id is <code>{user_id, movie_id}</code>; value, time, and a copy of the user's location</p></div>
+    </div>
+    <p>Every collection has a <code>$jsonSchema</code> validator, so MongoDB refuses a document with a missing
+      field, a wrong type or an unknown field; <a href="loading.html#creation">Loading</a> shows them.</p>
+
+    <h2 id="one">One movie, one user, one rating</h2>
+    <p>The same movie, <i>Toy Story</i>, as it sits in each database after loading the seed-42 sample
+      (values from <code>data/clean/100k-s42/</code>; long lists are cut). Switch between the two and look at
+      where each piece ends up.</p>
+    <div class="card">
+      <div id="model-toggle"></div>
+      <div class="legend" id="model-legend"></div>
+      <div id="model-view"></div>
+    </div>
+    <p class="src" data-files="src/reldoc/catalog/mysql/CatalogTables.py, src/reldoc/catalog/mongo/MoviesCollection.py, src/reldoc/ratings/mongo/RatingsCollection.py"></p>
+    <h3>Why each choice</h3>
+    <div class="grid two" id="choices"></div>
+
+    <h2 id="totals">Stored totals</h2>
+    <p>Each movie and each user keeps two <b>stored totals</b>: <code>rating_count</code> and
+      <code>rating_sum</code>. The average is <code>sum / count</code>. They exist so that "movies by average
+      rating" (R2, R3) and "a user's average" (R5) never have to read all the ratings. Both databases store
+      them, so the comparison stays like with like.</p>
+    <span class="def"><b>Derived data.</b> A value that could be computed from other data (the sum of a movie's
+      ratings) but is stored anyway, for speed. The price: every write that touches a rating must also update
+      both totals, in the same <b>transaction</b>, or the stored value drifts from the truth.</span>
+    <p>Try it on Toy Story and one of its raters:</p>
+    <div class="card">
+      <div class="controls" id="totals-ctrl"></div>
+      <div class="totals-demo" id="totals-view"></div>
+      <p class="muted" id="totals-note" aria-live="polite"></p>
+    </div>
+    <p>If a write forgot one of the two updates, the stored totals would drift from the ratings.
+      <a href="verify.html#checks">Verify</a> recomputes the totals from the ratings and compares them, in
+      each database, and the concurrency benchmark counts such "mismatches" after every run.</p>
+
+    <h2 id="copies">Copies and what guards them</h2>
+    <p>MongoDB keeps two facts in two places on purpose. Each copy makes one query faster and costs one
+      extra thing a write must do. Each has a verify check that proves the copies agree:</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Copy</th><th>Original</th><th>Why</th><th>Who keeps it in step</th><th>Who checks it</th></tr></thead>
+      <tbody>
+        <tr><td><code>ratings.location</code></td><td><code>users.location</code></td><td>R9 and R10 ("near a point") start from the ratings with a spatial index and never join to users</td><td>W1 reads the user's location inside its transaction and writes it into the new rating</td><td>"rating locations match their users": a <code>$lookup</code> finds any rating whose copy differs</td></tr>
+        <tr><td><code>movies.main_cast</code>, <code>movies.directors</code></td><td><code>credits</code> + <code>people.name</code></td><td>The movie page (R6) is one read</td><td>the ETL builds them; adding a movie (add_movie) embeds them with names looked up from people</td><td>"embedded subset matches credits": the first 10 cast in billing order and every director, compared</td></tr>
+      </tbody>
+    </table></div>
+    <p>MySQL keeps no copies except the stored totals (which both databases keep). That is the trade: MySQL
+      joins at read time, MongoDB does a little more at write time and at load time.</p>
+
+    <h2 id="rules">Value rules</h2>
+    <p>A rating is 0.5 to 5 stars in steps of 0.5. The rule is written down three times, so a bad
+      value is stopped wherever it comes from: by the Python value object before any database is
+      touched, by a <b>CHECK constraint</b> in MySQL, and by the <b>$jsonSchema validator</b> in MongoDB. Type a value:</p>
+    <div class="card">
+      <div class="controls">
+        <label for="rule-input">Rating</label>
+        <input id="rule-input" type="number" step="0.1" value="4.5" style="width:110px;min-height:40px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);padding:0 10px;font:inherit">
+        <span class="muted">try 0, 0.5, 3.7, 5, 5.5</span>
+      </div>
+      <div class="verdicts" id="rule-verdicts" aria-live="polite"></div>
+    </div>
+    <div id="rule-code"></div>
+    <p>Other rules the databases enforce themselves: totals are never negative (<code>CHECK rating_count >= 0</code>,
+      <code>minimum: 0</code>); a rating's user and movie must exist (foreign keys in MySQL; in MongoDB the
+      writer checks, since documents have no foreign keys); a user rates a movie once (the primary key
+      <code>(user_id, movie_id)</code>; the <code>_id {user_id, movie_id}</code>).</p>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="src/reldoc/catalog/mysql/CatalogTables.py, src/reldoc/credits/mysql/CreditsTables.py, src/reldoc/ratings/mysql/RatingsTables.py"></p> the 13 tables, in SQLAlchemy; the generated <code>schemas/sql/schema.sql</code>.</li>
+        <li><p class="src" data-files="src/reldoc/catalog/mongo/MoviesCollection.py, src/reldoc/credits/mongo/PeopleCollection.py, src/reldoc/credits/mongo/CreditsCollection.py, src/reldoc/ratings/mongo/UsersCollection.py, src/reldoc/ratings/mongo/RatingsCollection.py"></p> the 5 collections with their validators; the generated <code>schemas/mongo/collections.js</code>.</li>
+        <li><p class="src" data-files="src/reldoc/ratings/mysql/GeographicPoint.py, src/reldoc/ratings/mongo/GeoJsonPoint.py"></p> the two spellings of a point.</li>
+        <li><p class="src" data-files="src/reldoc/workload/model/Rating.py, src/reldoc/credits/CreditRules.py"></p> the rating value object and MAIN_CAST_SIZE = 10.</li>
+      </ol>
+    </div>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li>The CHECK constraint or the validator loses its half-step rule: the database would accept 3.7, but the
+          <code>Rating</code> value object still rejects it first, so only a direct insert shows it. The unit tests
+          in <code>tests/unit/ratings/mysql</code> and <code>tests/unit/ratings/mongo</code> check both rules.</li>
+        <li>Longitude and latitude swapped for one database: <a href="verify.html#break">verify</a>'s "user locations" check fails on every user.</li>
+        <li><code>main_cast</code> built in the wrong order: "embedded subset matches credits" fails for every sampled movie.</li>
+        <li>A foreign key dropped from <code>ratings.movie_id</code>: MySQL would accept a rating of a movie that does not exist; the integration test <code>test_a_rating_of_a_missing_movie_leaves_the_user_untouched</code> fails.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  var etl = D.etl || {}, written = etl.rows_written || {};
+  // --- ER diagram -------------------------------------------------------------------------------
+  var BW = 150, BH = 40;
+  var T = {
+    collections: [20, 20], genres: [200, 20], companies: [380, 20], keywords: [560, 20],
+    movie_genres: [200, 110], movie_companies: [380, 110], movie_keywords: [560, 110],
+    movies: [290, 205],
+    cast_credits: [110, 300], crew_credits: [290, 300], ratings: [530, 300],
+    people: [200, 395], users: [530, 395]
+  };
+  var EDGES = [["collections", "movies"], ["genres", "movie_genres"], ["movie_genres", "movies"], ["companies", "movie_companies"], ["movie_companies", "movies"],
+    ["keywords", "movie_keywords"], ["movie_keywords", "movies"], ["movies", "cast_credits"], ["movies", "crew_credits"], ["movies", "ratings"],
+    ["people", "cast_credits"], ["people", "crew_credits"], ["users", "ratings", "cascade"]];
+  function c(n) { return [T[n][0] + BW / 2, T[n][1] + BH / 2]; }
+  var svg = '<svg viewBox="0 0 730 450" role="img" aria-label="The 13 MySQL tables and their foreign keys">';
+  EDGES.forEach(function (e) { var a = c(e[0]), b = c(e[1]); svg += '<line class="er-edge' + (e[2] ? " cascade" : "") + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; });
+  Object.keys(T).forEach(function (n) {
+    var x = T[n][0], y = T[n][1], rows = written.mysql && written.mysql[n];
+    svg += '<rect class="box" data-key="' + n + '" x="' + x + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="7"' + (n === "movies" ? ' style="stroke:var(--accent)"' : "") + '/>' +
+      '<text x="' + (x + BW / 2) + '" y="' + (y + 17) + '" text-anchor="middle" font-size="13" font-weight="700">' + n + '</text>' +
+      '<text x="' + (x + BW / 2) + '" y="' + (y + 32) + '" text-anchor="middle" font-size="11" style="fill:var(--muted)">' + (rows != null ? UI.int(rows) + " rows" : "") + '</text>';
+  });
+  $("#er-svg").innerHTML = svg + "</svg>";
+  var MONGO = {
+    movies: ["movies collection", "One document per movie, with the genres, companies, keywords and collection embedded, plus a copy of the top 10 cast and the directors."],
+    collections: ["embedded in movies", "Each movie document carries its collection as {id, name}."],
+    genres: ["embedded in movies", "A movie document holds a list of {id, name} genres; no genres collection."],
+    movie_genres: ["the genres list in movies", "The link table disappears: the list inside the movie document is the link."],
+    companies: ["embedded in movies", "A list of {id, name} in each movie document."],
+    movie_companies: ["the companies list in movies", "The list inside the movie document replaces the link table."],
+    keywords: ["embedded in movies", "A list of {id, name} in each movie document."],
+    movie_keywords: ["the keywords list in movies", "The list inside the movie document replaces the link table."],
+    people: ["people collection", "One document per person: _id, name, gender."],
+    cast_credits: ["credits collection, type \"cast\"", "Cast and crew share one collection, told apart by type. The first 10 cast are also copied into each movie."],
+    crew_credits: ["credits collection, type \"crew\"", "Same collection as the cast. Every director is also copied into the movie."],
+    ratings: ["ratings collection", "_id is {user_id, movie_id}, so a duplicate rating is impossible, like MySQL's primary key. Each rating also holds a copy of its user's location."],
+    users: ["users collection", "_id, the stored totals and a GeoJSON location."]
+  };
+  var details = {};
+  Object.keys(T).forEach(function (n) {
+    details[n] = function (panel) {
+      var m = MONGO[n];
+      panel.appendChild(el("h3", { style: "margin-top:0" }, [el("code", { text: n }), " ", el("span", { class: "chip mysql", text: "MySQL" })]));
+      panel.appendChild(el("p", {}, [el("span", { class: "chip mongo", text: "MongoDB" }), " ", el("b", { text: m[0] + ". " }), m[1]]));
+      if (n === "ratings" || n === "users") panel.appendChild(el("p", { class: "muted", text: "Deleting a user (W4) cascades to their ratings in MySQL; MongoDB has no foreign keys, so the writer deletes them in the same transaction." }));
+      var s = D.schemas && D.schemas.sql && D.schemas.sql[n];
+      if (s) panel.appendChild(UI.code(s, { title: "schemas/sql/schema.sql", highlight: /PRIMARY KEY|FOREIGN KEY|CHECK|UNIQUE/ }));
+    };
+  });
+  UI.clickable($("#er-svg"), $("#er-panel"), details).pick("ratings");
+
+  // --- the same movie in both models --------------------------------------------------------------
+  function mini(name, cols, rows, more) {
+    var t = el("table"), tr = el("tr");
+    cols.forEach(function (c) { tr.appendChild(el("th", { text: c })); });
+    t.appendChild(tr);
+    rows.forEach(function (r) { var row = el("tr"); r.forEach(function (v) { row.appendChild(el("td", { text: String(v) })); }); t.appendChild(row); });
+    return el("div", { class: "mini" }, [el("h4", { text: name }), el("div", { class: "scroll-x" }, [t]), more ? el("div", { class: "muted", text: more }) : null]);
+  }
+  function mysqlView(host) {
+    var g = el("div", { class: "model-grid" });
+    g.appendChild(mini("movies", ["movie_id", "title", "collection_id", "rating_count", "rating_sum"], [[862, "Toy Story", 10194, 257, 1001.5]], "+ release_date, runtime, budget, revenue, imdb_id…"));
+    g.appendChild(mini("collections", ["collection_id", "name"], [[10194, "Toy Story Collection"]]));
+    g.appendChild(mini("movie_genres", ["movie_id", "genre_id"], [[862, 16], [862, 35], [862, 10751]]));
+    g.appendChild(mini("genres", ["genre_id", "name"], [[16, "Animation"], [35, "Comedy"], [10751, "Family"]]));
+    g.appendChild(mini("movie_companies → companies", ["company_id", "name"], [[3, "Pixar Animation Studios"]]));
+    g.appendChild(mini("movie_keywords → keywords", ["keyword_id", "name"], [[931, "jealousy"], [4290, "toy"]], "9 keywords"));
+    g.appendChild(mini("cast_credits", ["person_id", "character_name", "cast_order"], [[31, "Woody (voice)", 0], [12898, "Buzz Lightyear (voice)", 1]], "13 cast credits"));
+    g.appendChild(mini("crew_credits", ["person_id", "job"], [[7879, "Director"]], "106 crew credits"));
+    g.appendChild(mini("people", ["person_id", "name"], [[31, "Tom Hanks"], [7879, "John Lasseter"]]));
+    g.appendChild(mini("ratings", ["user_id", "movie_id", "rating", "rated_at"], [[512, 862, 3.5, "2004-10-14 02:33:06"]], "257 ratings"));
+    g.appendChild(mini("users", ["user_id", "rating_count", "location"], [[512, 194, "POINT, SRID 4326 (near Tokyo)"]]));
+    host.appendChild(g);
+    host.appendChild(el("p", { html: "Every one of the 13 tables holds a piece of this movie. The movie page (R6) reads six of them in four queries; nothing is stored twice except the totals, which summarise <code>ratings</code>." }));
+  }
+  function line(text, cls) { return el("span", { class: cls || "", text: text + "\n" }); }
+  function mongoView(host) {
+    var movie = el("pre", { class: "doc", "aria-label": "The movie document" });
+    [["// movies", ""], ["{", ""], ['  "_id": 862, "title": "Toy Story", "release_date": ISODate("1995-10-30"),', ""],
+      ['  "rating_count": 257, "rating_sum": 1001.5,', ""],
+      ['  "collection": {"id": 10194, "name": "Toy Story Collection"},', "embed"],
+      ['  "genres": [{"id": 16, "name": "Animation"}, {"id": 35, "name": "Comedy"}, {"id": 10751, "name": "Family"}],', "embed"],
+      ['  "companies": [{"id": 3, "name": "Pixar Animation Studios"}],', "embed"],
+      ['  "keywords": [{"id": 931, "name": "jealousy"}, {"id": 4290, "name": "toy"}, … 9 in all],', "embed"],
+      ['  "main_cast": [{"person_id": 31, "name": "Tom Hanks", "character": "Woody (voice)", "order": 0},', "copy"],
+      ['                {"person_id": 12898, "name": "Tim Allen", "character": "Buzz Lightyear (voice)", "order": 1}, … 10 in all],', "copy"],
+      ['  "directors": [{"person_id": 7879, "name": "John Lasseter"}]', "copy"], ["}", ""]
+    ].forEach(function (l) { movie.appendChild(line(l[0], l[1])); });
+    var rating = el("pre", { class: "doc" });
+    [["// ratings", ""], ['{"_id": {"user_id": 512, "movie_id": 862},', "ref"], [' "rating": 3.5, "rated_at": ISODate("2004-10-14T02:33:06Z"),', ""],
+      [' "location": {"type": "Point", "coordinates": [139.711316, 35.688643]}}', "copy"]].forEach(function (l) { rating.appendChild(line(l[0], l[1])); });
+    var credit = el("pre", { class: "doc" });
+    [["// credits", ""], ['{"_id": "52fe4284c3a36847f8024f95", "type": "cast",', ""], [' "movie_id": 862, "person_id": 31,', "ref"], [' "character": "Woody (voice)", "order": 0}', ""]].forEach(function (l) { credit.appendChild(line(l[0], l[1])); });
+    var user = el("pre", { class: "doc" });
+    [["// users", ""], ['{"_id": 512, "rating_count": 194, "rating_sum": 562.5,', ""], [' "location": {"type": "Point", "coordinates": [139.711316, 35.688643]}}', ""]].forEach(function (l) { user.appendChild(line(l[0], l[1])); });
+    var people = el("pre", { class: "doc" });
+    [["// people", ""], ['{"_id": 31, "name": "Tom Hanks", "gender": 2}', ""]].forEach(function (l) { people.appendChild(line(l[0], l[1])); });
+    host.appendChild(movie);
+    host.appendChild(el("div", { class: "model-grid", style: "margin-top:10px" }, [rating, credit, user, people]));
+    host.appendChild(el("p", { html: "The movie page (R6) is one <code>find_one</code> by <code>_id</code>. The orange lines are <b>copies</b>: the 10 cast members also live in <code>credits</code> and <code>people</code>, and the rating's location is the user's. Every write that changes the original must change the copy too, and <a href=\"verify.html\">verify</a> checks that they agree." }));
+  }
+  var legend = $("#model-legend"), view = $("#model-view");
+  UI.segmented($("#model-toggle"), [{ label: "MySQL: 13 tables", value: "mysql" }, { label: "MongoDB: 5 collections", value: "mongo" }], function (v) {
+    view.innerHTML = ""; legend.innerHTML = "";
+    if (v === "mysql") { legend.append(el("span", { class: "chip mysql", text: "rows linked by foreign keys" })); mysqlView(view); }
+    else { legend.append(el("span", { class: "chip mongo", text: "embedded" }), el("span", { class: "chip copy", text: "copy, kept in step" }), el("span", { class: "chip", style: "background:var(--accent-soft)", text: "reference by id" })); mongoView(view); }
+  });
+  var CHOICES = [
+    ["Embed genres, companies, keywords, collection", "Always read with the movie, small and bounded. Replaces three link tables and their joins.", "Renaming a genre would touch every movie that has it (never happens in the workload)."],
+    ["Copy the top 10 cast and the directors", "The movie page is one read.", "A second copy of credits and people; verify checks the exact order."],
+    ["Reference the full cast and crew", "Hundreds of credits per movie would bloat every movie read.", "The filmography (R8) needs a $lookup to movies."],
+    ["Reference ratings, _id {user_id, movie_id}", "Unbounded per movie and per user; the key makes a duplicate impossible.", "R5 and R9 need a $lookup to movies."],
+    ["Copy the user's location into each rating", "R9 starts from ratings with a 2dsphere index and skips the users join.", "W1 reads the user first; verify counts stale copies."],
+    ["Store the totals in both databases", "R2, R3 and R5 never read all the ratings. Both databases pay the same price on writes, so the comparison is fair.", "Every write updates two totals in its transaction."]
+  ];
+  var ch = $("#choices");
+  CHOICES.forEach(function (c) { ch.appendChild(el("div", { class: "card" }, [el("h3", { text: c[0] }), el("p", {}, [el("b", { text: "Why: " }), c[1]]), el("p", { class: "muted" }, [el("b", { text: "Cost: " }), c[2]])])); });
+
+  // --- stored totals demo ------------------------------------------------------------------------
+  var st = { movie: { count: 257, sum: 1001.5 }, user: { count: 194, sum: 562.5 }, rated: false, broken: false };
+  function card(title, t, stale) {
+    return el("div", { class: "verdict" + (stale ? " no" : " ok") }, [el("b", { text: title }),
+      el("div", { text: "rating_count " + t.count + ", rating_sum " + t.sum.toFixed(1) }),
+      el("div", { class: "muted", text: "average " + (t.sum / t.count).toFixed(3) })]);
+  }
+  function renderTotals() {
+    var v = $("#totals-view"); v.innerHTML = "";
+    v.append(card("movies 862 (Toy Story)", st.movie, false), card("users 512", st.user, st.broken));
+  }
+  var tc = $("#totals-ctrl");
+  tc.append(
+    el("button", { class: "btn primary", type: "button", text: "W2: user 512 changes 3.5 to 5", onclick: function () {
+      if (st.rated) return;
+      st.rated = true; st.movie.sum += 1.5; st.user.sum += 1.5;
+      $("#totals-note").textContent = "One transaction: the rating row, the movie's sum and the user's sum all change, or none does.";
+      renderTotals();
+    } }),
+    el("button", { class: "btn", type: "button", text: "Same, but forget the user", onclick: function () {
+      if (st.rated) return;
+      st.rated = true; st.broken = true; st.movie.sum += 1.5;
+      $("#totals-note").textContent = "The user's stored sum no longer equals the sum of their ratings: verify's \"user totals vs ratings\" check would fail, and the concurrency benchmark would count a mismatch.";
+      renderTotals();
+    } }),
+    el("button", { class: "btn", type: "button", text: "Reset", onclick: function () { st = { movie: { count: 257, sum: 1001.5 }, user: { count: 194, sum: 562.5 }, rated: false, broken: false }; $("#totals-note").textContent = ""; renderTotals(); } })
+  );
+  renderTotals();
+
+  // --- value rules ---------------------------------------------------------------------------------
+  function judge() {
+    var raw = $("#rule-input").value, v = parseFloat(raw), host = $("#rule-verdicts");
+    host.innerHTML = "";
+    var inRange = v >= 0.5 && v <= 5, half = Math.abs(v * 2 - Math.round(v * 2)) < 1e-9, ok = !isNaN(v) && inRange && half;
+    var why = isNaN(v) ? "not a number" : !inRange ? "outside 0.5 to 5" : !half ? "not a multiple of 0.5" : "";
+    [["Rating value object (Python)", "MIN <= value <= MAX and (value * 2) % 1 == 0", "InvalidValueError"],
+      ["MySQL CHECK ratings_half_steps", "rating BETWEEN 0.5 AND 5 AND MOD(rating * 2, 1) = 0", "error 3819: check constraint violated"],
+      ["MongoDB $jsonSchema", "minimum 0.5, maximum 5, multipleOf 0.5", "error 121: document failed validation"]
+    ].forEach(function (l) {
+      host.appendChild(el("div", { class: "verdict " + (ok ? "ok" : "no") }, [el("b", { text: l[0] }), el("code", { text: l[1] }),
+        el("div", { text: ok ? "accepted" : "rejected (" + why + "): " + l[2] })]));
+    });
+  }
+  $("#rule-input").addEventListener("input", judge);
+  judge();
+  var rc = $("#rule-code");
+  if (D.schemas && D.schemas.sql && D.schemas.sql.ratings) {
+    rc.appendChild(UI.code(D.schemas.sql.ratings, { title: "MySQL: the ratings table", highlight: /half_steps|CASCADE/ }));
+    rc.appendChild(UI.code(D.schemas.mongo.ratings, { title: "MongoDB: the ratings validator", highlight: /minimum|maximum|multipleOf/ }));
+  }
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

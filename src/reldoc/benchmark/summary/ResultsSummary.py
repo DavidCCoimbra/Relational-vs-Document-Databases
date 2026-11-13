@@ -138,7 +138,6 @@ class ResultsSummary:
         return f"## Time of each query and write\n\nMedian in ms, one call at a time.\n\n{table}"
 
     def _every_group(self) -> str | None:
-        """The final design against every index group at once, to see what the others would add."""
         kept = self._shelf.latest(self.TIME_REPORTS, ReportShelf.optimized)
         every = self._shelf.latest(
             self.TIME_REPORTS,
@@ -173,7 +172,6 @@ class ResultsSummary:
         )
 
     def _repeats(self) -> str | None:
-        """Each time measured more than once in the session, first against last."""
         rows: list[Cells] = []
         for (level, state), reports in self._repeat_groups().items():
             if len(reports) >= self.REPEATS:

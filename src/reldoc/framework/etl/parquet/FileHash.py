@@ -12,7 +12,6 @@ class FileHash:
 
     @classmethod
     def sha256(cls, path: Path) -> str:
-        """Read in chunks, so a big file never sits whole in memory."""
         digest = hashlib.sha256()
         with path.open("rb") as fh:
             while chunk := fh.read(cls.CHUNK_BYTES):

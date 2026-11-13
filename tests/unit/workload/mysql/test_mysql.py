@@ -26,8 +26,6 @@ from reldoc.workload.mysql.MySQLRowMapper import MySQLRowMapper
 from reldoc.workload.mysql.MySQLStoreProbe import MySQLStoreProbe
 from reldoc.workload.mysql.RetryPolicy import RetryPolicy
 
-# --- MySQLQueries -----------------------------------------------------------
-
 
 def sql(search: MovieSearchQuery, *, stored_average: bool = False) -> tuple[str, dict[str, object]]:
     statement = MySQLQueries.search_movies(search, stored_average=stored_average)
@@ -78,9 +76,6 @@ def test_the_movie_page_uses_the_same_cast_size_and_job_as_the_etl() -> None:
     assert f"LIMIT {size}" in str(MySQLQueries.MAIN_CAST)
     assert f"c.job = '{job}'" in str(MySQLQueries.DIRECTORS)
     assert f"LIMIT {size}" in str(MySQLQueries.MOVIE_PAGE)
-
-
-# --- MySQLRowMapper ---------------------------------------------------------
 
 
 def test_a_summary_wraps_the_id_and_derives_the_average() -> None:
@@ -139,9 +134,6 @@ def test_user_stats_take_the_genre_names_in_order() -> None:
     assert stats.average_rating == 4.0
 
 
-# --- MySQLErrorCode and the writer's retries --------------------------------
-
-
 def error(code: int) -> DBAPIError:
     return DBAPIError("INSERT", {}, SimpleNamespace(errno=code))  # type: ignore[arg-type]
 
@@ -169,9 +161,6 @@ def test_a_deadlock_is_retried_and_counted() -> None:
         writer.delete_user(UserId(1))
 
     conflicts.add.assert_called_once_with()
-
-
-# --- RetryPolicy ---------------------------------------------------------------
 
 
 class ConflictError(Exception):
@@ -248,9 +237,6 @@ def test_the_mismatch_query_compares_each_table_with_its_own_ratings() -> None:
     assert "ON r.user_id = t.user_id" in sql
 
 
-# --- R9 ---------------------------------------------------------------------
-
-
 def test_r9_lets_the_spatial_index_narrow_then_measures_on_the_sphere() -> None:
     query = NearbyGenresQuery(GeoPoint(-9.14, 38.72), 100.0, min_ratings=5)
 
@@ -269,9 +255,6 @@ def test_r9_lets_the_spatial_index_narrow_then_measures_on_the_sphere() -> None:
 def test_a_new_user_is_written_with_its_location() -> None:
     assert "ST_GeomFromText(:location, 4326, 'axis-order=long-lat')" in str(MySQLQueries.ADD_USER)
     assert MySQLQueries.location(GeoPoint(-9.14, 38.72)) == "POINT(-9.14 38.72)"
-
-
-# --- Errors of the writes ----------------------------------------------------
 
 
 def integrity(code: int) -> IntegrityError:

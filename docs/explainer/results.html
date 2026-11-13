@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: var(--fs-xs); color: var(--muted); margin: 6px 0; }
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
   .why { background: var(--panel-2); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
@@ -39,15 +40,16 @@
 </header>
 <div class="shell">
   <nav class="sidebar" id="nav" aria-label="Pages">
-    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="data.html">Data and models</a></li><li><a href="etl.html">The ETL pipeline</a></li><li><a href="verify.html">Same data: verify</a></li><li><a href="queries.html">Reads</a></li><li><a href="writes.html">Writes</a></li><li><a href="concurrency.html">Many clients</a></li><li><a href="indexes.html">Indexes and plans</a></li><li><a href="method.html">Method</a></li><li><a href="code.html">Code</a></li><li><a href="testing.html">Testing</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
   </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Performance</p>
+    <p class="kicker">Making it fast · 4 of 4</p>
     <h1>Results and why</h1>
+
     <p class="lead">What the measurements show, read straight from the project's reports, and why
       each engine wins where it does. Every chart names the report it came from; after a new run,
-      <code>python3 scripts/explainer_data.py</code> updates them all.</p>
+      <code>python3 scripts/docs/explainer_data.py</code> updates them all.</p>
 
     <div class="oneliner"><b>In one sentence:</b> MongoDB wins where one document already holds the
       answer and on single writes; MySQL wins where the answer needs many ratings joined or
@@ -127,8 +129,31 @@
       <div id="r-body" aria-live="polite"></div>
     </div>
 
+    <h2 id="verdict">Which database for what</h2>
+    <p>From the last run on this machine, after tuning: for each operation, who is faster, by how much, and the
+      reason in the data model or the engine. "about the same" means within 10%.</p>
+    <div id="verdict-table"></div>
+    <p class="src" data-src="times.after.source"></p>
+    <h3>The pattern behind the table</h3>
+    <ul>
+      <li><b>MongoDB wins what it embedded or copied.</b> The movie page (R6) is one document; the location
+        copy puts the spatial index on the ratings (R10). No join at read time.</li>
+      <li><b>MySQL wins what needs joining or grouping across many rows.</b> R4 groups 100,000 ratings;
+        R5, R7, R8 join through indexed keys; MySQL's optimizer and its covering indexes do this well.
+        A <code>$lookup</code> per document is MongoDB's weak spot.</li>
+      <li><b>MongoDB is faster on the four writes</b> on this laptop: one document per rating, no foreign keys
+        to check, fewer indexes to maintain. With full durability on both (level 5), the gap narrows.</li>
+      <li><b>Indexes change the ranking.</b> Before tuning MySQL lost R1 to R3 to MongoDB; after group 2 and
+        the stored average it is "about the same" or ahead. The spatial index turned R10 from 3,245 ms into
+        under 200 ms. The numbers before tuning say little about the engines; the ones after say more.</li>
+      <li><b>Limitations.</b> 100,000 ratings fit in memory in both; a dataset larger than the cache would
+        move every number. One machine, one configuration per engine, no replication for MySQL. The levels
+        3 to 5 on Linux (quiet machine, settled, another seed, durability) are what let these numbers be
+        quoted at all.</li>
+    </ul>
+
     <h3>Where in the code</h3>
-    <p class="src" data-files="src/reldoc/benchmark/timing/QueryTimingMeasurement.py, src/reldoc/benchmark/concurrency/ConcurrencyMeasurement.py, src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/storage/StorageMeasurement.py, src/reldoc/benchmark/summary/ResultsSummary.py, scripts/explainer_data.py"></p>
+    <p class="src" data-files="src/reldoc/benchmark/timing/QueryTimingMeasurement.py, src/reldoc/benchmark/concurrency/ConcurrencyMeasurement.py, src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/storage/StorageMeasurement.py, src/reldoc/benchmark/summary/ResultsSummary.py, scripts/docs/explainer_data.py"></p>
     <p class="muted">The measurements, then the summary that turns their reports into tables, then
       the script that feeds this page, then the written results per level.</p>
 
@@ -144,8 +169,9 @@
           step with the ratings, the bug the transactions exist to prevent; the integration tests in
           <code>tests/integration/workload/test_writes.py</code> catch it without load.</li>
         <li><b>This page shows "no data yet":</b> the manifests are missing; run a level and then
-          <code>python3 scripts/explainer_data.py</code>.</li>
+          <code>python3 scripts/docs/explainer_data.py</code>.</li>
       </ul></div>
+
 
     <footer class="pager" id="pager"></footer>
   </article>
@@ -156,7 +182,46 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, D = UI.D, fmt = UI.fmt;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  var fmt = UI.fmt, int = UI.int;
+  // --- verdict ----------------------------------------------------------------------------------------
+  (function () {
+    var host = document.getElementById("verdict-table"); if (!host) return;
+    var T = (D.times || {}), after = (T.after || {}).ops || {}, before = (T.before || {}).ops || {};
+    var WHY = {
+      R1: "a filter on genre and year, sorted by date: group 2 gives both an index that serves the filter and the sort",
+      R2: "sorted by average: the stored average with its index lets both read best first and stop at 20",
+      R3: "as R2, with a minimum count",
+      R4: "groups all 100,000 ratings by year: MySQL's covering index scan beats MongoDB's $group over every document",
+      R5: "a user's ratings joined to the movies' genres: MySQL joins on indexed keys; MongoDB needs a $lookup per rating",
+      R6: "the movie page: one document in MongoDB; four tables in MySQL, even in one statement",
+      R7: "a user's last 20 ratings with titles: an index range in MySQL; a $lookup for the titles in MongoDB",
+      R8: "a person's filmography: MySQL joins credits to movies on indexed keys; MongoDB $lookups the movies",
+      R9: "ratings near a point, grouped by genre: MySQL's spatial index on 1,092 users prunes fast; MongoDB $lookups every rating in the circle",
+      R10: "the same circle, 7 joins: MongoDB's embedded directors and main_cast avoid most of them; MySQL joins credits and people twice",
+      W1: "insert one rating and update two totals: MongoDB has no foreign keys to check and fewer indexes to maintain",
+      W2: "update one rating and two sums: as W1",
+      W3: "delete one rating: as W1",
+      W4: "delete a user and their ratings: MySQL's cascade is one statement; MongoDB does it in three, but still with less bookkeeping per row"
+    };
+    var ops = Object.keys(after).length ? after : before;
+    if (!Object.keys(ops).length) { host.appendChild(el("p", { class: "muted", text: "No timing on disk yet: run make level-0, then python3 scripts/docs/explainer_data.py." })); return; }
+    var rows = Object.keys(ops).sort(function (a, b) { return (a[0] === b[0] ? 0 : a[0] < b[0] ? -1 : 1) || (parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10)); }).map(function (op) {
+      var my = (ops[op].mysql || {}).p50, mo = (ops[op].mongo || {}).p50, ratio = my && mo ? my / mo : null;
+      var who = ratio == null ? "–" : ratio > 1.1 ? "MongoDB" : ratio < 1 / 1.1 ? "MySQL" : "about the same";
+      var by = ratio == null ? "" : who === "about the same" ? "" : (ratio > 1 ? ratio : 1 / ratio).toFixed(1) + "×";
+      return { op: op, my: my, mo: mo, who: who, by: by, why: WHY[op] || "" };
+    });
+    host.appendChild(UI.table(rows, [
+      { label: "Op", key: "op" },
+      { label: "MySQL (ms)", num: true, value: function (r) { return UI.fmt(r.my); } },
+      { label: "MongoDB (ms)", num: true, value: function (r) { return UI.fmt(r.mo); } },
+      { label: "Faster", value: function (r) { return r.who === "about the same" ? el("span", { class: "muted", text: r.who }) : el("b", { class: r.who === "MySQL" ? "mysql-ink" : "mongo-ink", text: r.who + (r.by ? " by " + r.by : "") }); } },
+      { label: "Why", key: "why" }
+    ]));
+    host.appendChild(el("p", { class: "muted", text: Object.keys(after).length ? "After tuning (the kept index groups and the two improvements), medians of the last run." : "Before tuning: the last run has no optimized timing yet." }));
+  })();
   var ENG = { mysql: "MySQL", mongo: "MongoDB" };
   var OPS = D.operations || [];
 

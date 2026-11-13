@@ -28,8 +28,6 @@ class DatabaseVerifier:
         self._mongo = MongoVerifyReader(database)
 
     def verify(self, *, seed: int) -> VerifyReportDto:
-        """Each database is read on its own thread, so the comparison waits for the slower one
-        and not for both in turn. Nothing is measured here, so the overlap costs nothing."""
         with ThreadPoolExecutor(2) as pool:
             mysql_totals = pool.submit(self._mysql.totals)
             mongo_totals = pool.submit(self._mongo.totals)
@@ -120,7 +118,6 @@ class DatabaseVerifier:
     def _totals_checks(
         cls, mysql: dict[str, Totals], mongo: dict[str, Totals]
     ) -> list[VerifyCheckDto]:
-        """Totals grouped from the ratings, against each other and against those stored."""
         return [
             cls.compare(
                 "ratings per movie", mysql[IVerifyReader.BY_MOVIE], mongo[IVerifyReader.BY_MOVIE]

@@ -10,35 +10,57 @@
 
   // Every page, in reading order. sections: [id, title] for search and the page outline.
   var PAGES = [
-    { id: "index", file: "index.html", title: "Start here", group: "Start",
-      sections: [["map", "The project in one picture"], ["paths", "Learning paths"], ["read", "Read the code in this order"]] },
-    { id: "data", file: "data.html", title: "Data and models", group: "Domain",
-      sections: [["sources", "The three sources"], ["sample", "The 100,000-rating sample"], ["er", "Entities and relationships"], ["models", "One movie in MySQL and in MongoDB"], ["totals", "Stored totals"], ["rules", "Value rules"]] },
-    { id: "etl", file: "etl.html", title: "The ETL pipeline", group: "Domain",
-      sections: [["pipeline", "From CSV to both databases"], ["transformers", "The seven transformers"], ["gates", "Quality gates"], ["parquet", "Parquet, written once"], ["loads", "Loading: levels and batches"], ["forkjoin", "Parallel loads: fork-join"], ["finish", "The finish step"]] },
-    { id: "verify", file: "verify.html", title: "Same data: verify", group: "Domain",
-      sections: [["checks", "The 13 checks"], ["break", "Break the data"]] },
-    { id: "queries", file: "queries.html", title: "Reads R1–R10", group: "Domain",
-      sections: [["explorer", "Query explorer"], ["r6", "R6: the movie page"], ["spatial", "R9 and R10: near a point"], ["answers", "Same answers"]] },
-    { id: "writes", file: "writes.html", title: "Writes and transactions", group: "Domain",
-      sections: [["w", "W1–W4 step by step"], ["errors", "Errors and retries"], ["rollback", "Rollback"]] },
-    { id: "concurrency", file: "concurrency.html", title: "Many clients", group: "Performance",
-      sections: [["block", "One block of clients"], ["conflict", "Wait or abort"], ["numbers", "Response times and conflicts"]] },
-    { id: "indexes", file: "indexes.html", title: "Indexes and plans", group: "Performance",
-      sections: [["existing", "Indexes before tuning"], ["groups", "The six groups"], ["plans", "Plans before and after"], ["cost", "Cost on writes"]] },
-    { id: "method", file: "method.html", title: "How it is measured", group: "Performance",
-      sections: [["timing", "The timing loop"], ["levels", "Run levels"], ["sessions", "Sessions and resume"], ["reproduce", "Reproduce it"]] },
-    { id: "flows", file: "flows.html", title: "Each level, end to end", group: "Performance",
-      sections: [["overview", "Main classes, level by level"], ["words", "Words you will meet"], ["pick", "Pick a level"], ["map", "The map"], ["layers", "What each layer did"]] },
-    { id: "results", file: "results.html", title: "Results and why", group: "Performance",
-      sections: [["times", "Times before and after"], ["throughput", "Throughput"], ["storage", "Storage"], ["robust", "Seeds, durability, cores"]] },
-    { id: "code", file: "code.html", title: "How the code is organised", group: "Code",
-      sections: [["layers", "Layers and import rules"], ["conventions", "Conventions"], ["trace", "Trace make time to the SQL"], ["extras", "Core and extras"]] },
-    { id: "where", file: "where.html", title: "Where is…?", group: "Code",
+    { id: "index", file: "index.html", title: "Start here", group: "0 · Begin",
+      sections: [["what", "What reldoc is"], ["map", "The project in one picture"], ["deliverables", "The assignment, deliverable by deliverable"], ["machine", "The official machine"], ["how", "How to read this guide"]] },
+    { id: "goals", file: "goals.html", title: "Files by goal", group: "0 · Begin",
+      sections: [["goal1", "Goal 1 — Dataset and design"], ["goal2", "Goal 2 — Implementation and ingestion"], ["goal3", "Goal 3 — Queries, updates and transactions"], ["goal4", "Goal 4 — Indexes, plans and performance"], ["shared", "Shared by every goal"]] },
+    { id: "words", file: "words.html", title: "Words first", group: "0 · Begin",
+      sections: [["db", "Databases"], ["two", "The two databases"], ["moving", "Moving data"], ["speed", "Speed"], ["code", "Code"]] },
+    { id: "setup", file: "setup.html", title: "Install and first run", group: "0 · Begin",
+      sections: [["need", "What you need"], ["steps", "Six commands"], ["screen", "What you will see"], ["check", "Check it worked"], ["trouble", "When it does not"]] },
+    { id: "data", file: "data.html", title: "The dataset and the sample", group: "1 · The data",
+      sections: [["sources", "The three sources"], ["sample", "The 100,000-rating sample"], ["locations", "Where the users live"], ["numbers", "The numbers of the sample"]] },
+    { id: "models", file: "models.html", title: "The two models", group: "1 · The data",
+      sections: [["er", "Entities and relationships"], ["mysql", "MySQL: 13 tables"], ["mongo", "MongoDB: 5 collections"], ["one", "One movie, one user, one rating"], ["totals", "Stored totals"], ["copies", "Copies and what guards them"], ["rules", "Value rules"]] },
+    { id: "etl", file: "etl.html", title: "ETL: from CSV to Parquet", group: "2 · Getting the data in",
+      sections: [["pipeline", "The whole pipeline"], ["extract", "Extract"], ["transformers", "The seven transformers"], ["gates", "Quality gates"], ["parquet", "Parquet, written once"], ["trace", "Follow the call"]] },
+    { id: "loading", file: "loading.html", title: "Loading both databases", group: "2 · Getting the data in",
+      sections: [["creation", "Creation and validation scripts"], ["levels", "Levels and batches"], ["timed", "What is timed"], ["ingestion", "Ingestion times"], ["forkjoin", "Parallel loads"], ["finish", "The finish step"], ["trace", "Follow the call"]] },
+    { id: "verify", file: "verify.html", title: "Verify: the same data", group: "2 · Getting the data in",
+      sections: [["evidence", "The evidence"], ["checks", "The 13 checks"], ["break", "Break the data"]] },
+    { id: "queries", file: "queries.html", title: "Reads R1–R10", group: "3 · Using the data",
+      sections: [["kinds", "Four kinds of question"], ["explorer", "Query explorer"], ["r6", "R6: the movie page"], ["spatial", "R9 and R10: near a point"], ["answers", "Same answers"]] },
+    { id: "writes", file: "writes.html", title: "Writes and transactions", group: "3 · Using the data",
+      sections: [["why", "Why a transaction"], ["w", "W1–W4 step by step"], ["errors", "Errors and retries"], ["rollback", "Rollback"]] },
+    { id: "concurrency", file: "concurrency.html", title: "Many clients at once", group: "3 · Using the data",
+      sections: [["block", "One block of clients"], ["mix", "What a client does"], ["conflict", "Wait or abort"], ["numbers", "Response times and conflicts"]] },
+    { id: "indexes", file: "indexes.html", title: "Indexes and improvements", group: "4 · Making it fast",
+      sections: [["what", "What an index is"], ["existing", "Indexes before tuning"], ["groups", "The six groups"], ["improvements", "The two improvements"], ["cost", "Cost on writes"]] },
+    { id: "plans", file: "plans.html", title: "Query plans", group: "4 · Making it fast",
+      sections: [["read", "How to read a plan"], ["before", "Plans before and after"], ["capture", "How we capture them"]] },
+    { id: "method", file: "method.html", title: "How we measure", group: "4 · Making it fast",
+      sections: [["timing", "The timing loop"], ["stats", "Median, p95 and the 10% rule"], ["states", "State benchmarks"], ["fair", "What keeps it fair"]] },
+    { id: "results", file: "results.html", title: "Results and why", group: "4 · Making it fast",
+      sections: [["times", "Times before and after"], ["throughput", "Throughput"], ["storage", "Storage"], ["robust", "Seeds, durability, cores"], ["verdict", "Which database for what"]] },
+    { id: "commands", file: "commands.html", title: "Every command", group: "5 · Running it",
+      sections: [["make", "make targets"], ["reldoc", "reldoc commands"], ["output", "What each one prints"]] },
+    { id: "levels", file: "levels.html", title: "Levels, sessions and resume", group: "5 · Running it",
+      sections: [["levels", "The six levels"], ["steps", "Every step and why"], ["sessions", "Sessions and resume"], ["status", "Watching a run"]] },
+    { id: "reports", file: "reports.html", title: "Reports and the summary", group: "5 · Running it",
+      sections: [["folder", "The data folder"], ["json", "One report, field by field"], ["summary", "The summary, section by section"], ["explainer", "This guide's numbers"]] },
+    { id: "config", file: "config.html", title: "Configuration", group: "5 · Running it",
+      sections: [["env", "The .env file"], ["settings", "Settings in the code"], ["compose", "Docker Compose"], ["seeds", "Seeds and versions"]] },
+    { id: "code", file: "code.html", title: "How the code is organised", group: "6 · The code",
+      sections: [["folders", "The folders"], ["layers", "Layers and import rules"], ["naming", "Naming rules"], ["extras", "Core and extras"]] },
+    { id: "patterns", file: "patterns.html", title: "Patterns, with the call followed", group: "6 · The code",
+      sections: [["interface", "Interface (I…)"], ["base", "Base class and template method"], ["dto", "DTOs and enums"], ["di", "Dependency injection"], ["dip", "Dependency inversion"], ["builder", "Builder"], ["with", "Context manager (with)"], ["command", "Command"], ["chain", "Chain of transformers"], ["settings", "Settings"]] },
+    { id: "trace", file: "trace.html", title: "A command, start to end", group: "6 · The code",
+      sections: [["rebuild", "make rebuild"], ["time", "make time"], ["level", "make level-0"]] },
+    { id: "where", file: "where.html", title: "Where is…?", group: "6 · The code",
       sections: [["questions", "Where is it done?"], ["symptoms", "Something broke: where to look"]] },
-    { id: "testing", file: "testing.html", title: "Tests and debugging", group: "Code",
-      sections: [["tests", "The tests"], ["debug", "Debugging tools"]] },
-    { id: "glossary", file: "glossary.html", title: "Glossary", group: "Code", sections: [] }
+    { id: "testing", file: "testing.html", title: "Tests and debugging", group: "6 · The code",
+      sections: [["tests", "The tests"], ["run", "How to run them"], ["debug", "Debugging tools"]] },
+    { id: "glossary", file: "glossary.html", title: "Glossary", group: "6 · The code", sections: [] }
   ];
 
   // --- small helpers ------------------------------------------------------------
@@ -295,7 +317,7 @@
       node._src = true;
       var s = get(node.getAttribute("data-src"));
       var list = Array.isArray(s) ? s : s ? [s] : [];
-      if (!list.length) { node.textContent = "no data yet: run a level, then scripts/explainer_data.py"; return; }
+      if (!list.length) { node.textContent = "no data yet: run a level, then scripts/docs/explainer_data.py"; return; }
       list.forEach(function (x, i) {
         if (i) node.appendChild(document.createTextNode(", "));
         node.appendChild(repoLink(x.file));
@@ -323,7 +345,8 @@
     box.appendChild(el("header", {}, [el("span", { text: opts.title || "" }), repoLink(c.file, first)]));
     var pre = el("pre");
     lines.forEach(function (ln, i) {
-      var row = el("span", { class: "row" + (opts.highlight && opts.highlight.test(ln) ? " hl" : "") });
+      var hl = (opts.highlight && opts.highlight.test(ln)) || (opts.lines && opts.lines.indexOf(first + i) >= 0);
+      var row = el("span", { class: "row" + (hl ? " hl" : "") });
       row.appendChild(el("span", { class: "ln", text: String(first + i) }));
       row.appendChild(document.createTextNode(ln));
       pre.appendChild(row);
@@ -391,6 +414,44 @@
     });
     go(opts.start || 0);
     return { go: go };
+  }
+
+  // trace(host, steps): "follow the call", one step per line that runs.
+  // step: { title, code: excerpt key ("etl.timed_load") or excerpt object, line: number or [numbers] to
+  //         highlight, say: html (what happens), memory: [[name, value]] (what the variables hold now) }
+  function trace(host, steps, opts) {
+    opts = opts || {};
+    host.classList.add("trace");
+    return stepper(host, steps.map(function (s, k) {
+      return { title: s.title, render: function (stage) {
+        var grid = el("div", { class: "trace-grid" });
+        var left = el("div", { class: "trace-code" });
+        var c = typeof s.code === "string" ? (D.code || {})[s.code] : s.code;
+        var lines = s.line == null ? [] : [].concat(s.line);
+        if (c) left.appendChild(code(c, { title: s.file || (c.file + (lines.length ? ":" + lines[0] : "")), lines: lines, highlight: s.highlight }));
+        else left.appendChild(el("p", { class: "muted", text: "(excerpt not found: " + s.code + ")" }));
+        var right = el("div", { class: "trace-say" });
+        right.appendChild(el("div", { class: "trace-step", text: "Step " + (k + 1) + " of " + steps.length }));
+        right.appendChild(el("div", { html: s.say || "" }));
+        if (s.memory && s.memory.length) {
+          var mem = el("table", { class: "t mem" });
+          mem.appendChild(el("thead", {}, [el("tr", {}, [el("th", { text: "In memory now" }), el("th", { text: "" })])]));
+          var tb = el("tbody");
+          s.memory.forEach(function (m) {
+            tb.appendChild(el("tr", {}, [el("td", {}, [el("code", { text: m[0] })]), el("td", { html: m[1] })]));
+          });
+          mem.appendChild(tb);
+          right.appendChild(mem);
+        }
+        if (s.next) right.appendChild(el("p", { class: "trace-next", html: "<b>Next:</b> " + s.next }));
+        grid.append(left, right);
+        stage.appendChild(grid);
+        requestAnimationFrame(function () {
+          var pre = left.querySelector("pre"), hl = pre && pre.querySelector(".row.hl");
+          if (pre && hl) pre.scrollTop = Math.max(0, hl.offsetTop - pre.clientHeight / 3);
+        });
+      } };
+    }), opts);
   }
 
   // table(rows, columns): columns [{label, key|value(row), num}]
@@ -467,7 +528,7 @@
   window.UI = {
     D: D, G: G, STATIC: STATIC, REDUCED: REDUCED, REPO: REPO, PAGES: PAGES,
     $: $, $$: $$, el: el, fmt: fmt, int: int, get: get, repoLink: repoLink, hrefFor: hrefFor,
-    code: code, sources: initSources, segmented: segmented, stepper: stepper, table: table, bars: bars, clickable: clickable, store: store
+    code: code, sources: initSources, segmented: segmented, stepper: stepper, trace: trace, table: table, bars: bars, clickable: clickable, store: store
   };
 
   function boot() {

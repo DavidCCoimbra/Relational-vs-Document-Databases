@@ -14,8 +14,6 @@ if TYPE_CHECKING:
 
 
 class MongoStoredAverage(IStoredAverage):
-    """A plain field: the store's writes keep it right once the improvement is on."""
-
     FIELD: ClassVar[str] = StoredAverageSchema.FIELD
     INDEX: ClassVar[str] = "imp_movies_genre_average"
 

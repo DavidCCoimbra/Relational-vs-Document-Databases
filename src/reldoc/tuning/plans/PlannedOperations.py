@@ -15,8 +15,6 @@ if TYPE_CHECKING:
 
 
 class PlannedOperations:
-    """R1 to R10 with fixed arguments, so every plan describes the same calls."""
-
     GENRE: ClassVar[str] = "Drama"
     YEAR: ClassVar[int] = 1995
     MIN_RATINGS: ClassVar[int] = 20

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Every command</title>
+<meta name="description" content="Every make target and every reldoc command: what it does, its flags, what it prints, and its exit code.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .runs { display: grid; gap: 4px; margin: 10px 0; font-size: var(--fs-sm); }
+  .runs .r { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; align-items: center; }
+  .runs .r.warm { opacity: 0.55; }
+  .runs .lane { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .blk { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: var(--fs-xs); border: 1px solid transparent; }
+  .blk.mysql { background: var(--mysql-soft); color: var(--mysql); }
+  .blk.mongo { background: var(--mongo-soft); color: var(--mongo); }
+  .blk.ghost { background: var(--panel-2); color: var(--muted); border-color: var(--edge); }
+  .level-steps { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+  .level-steps li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 10px; font-size: var(--fs-sm); border-bottom: 1px solid var(--edge); padding: 3px 0; max-width: none; }
+  .level-steps code { white-space: nowrap; }
+  .level-steps .cmd { color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+  .level-steps .why { grid-column: 1 / -1; color: var(--body); font-size: var(--fs-sm); margin: 2px 0 4px; }
+  .faq dt { font-weight: 600; margin-top: 14px; color: var(--ink); }
+  .faq dd { margin: 4px 0 0; }
+  .term-box { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; margin: 6px 0; }
+  .folder { list-style: none; padding: 0; margin: 6px 0; font-family: var(--mono); font-size: var(--fs-xs); }
+  .folder li { padding: 1px 0; }
+  .folder .new { color: var(--good); font-weight: 700; }
+  .chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: c; }
+  .chain .card { position: relative; padding-top: 30px; }
+  .chain .card::before { counter-increment: c; content: counter(c); position: absolute; top: 10px; left: 18px; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
+  .chain code { display: inline-block; margin: 2px 0; }
+  .targets { display: grid; gap: 6px; margin-top: 10px; }
+  .target { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .target code { white-space: nowrap; }
+  .target p { margin: 0; font-size: var(--fs-sm); }
+  @media (max-width: 600px) {
+    .target { grid-template-columns: 1fr; gap: 2px; }
+    .level-steps li { grid-template-columns: 1fr; gap: 0; }
+    .runs .r { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .src a, .callout code, p code { overflow-wrap: anywhere; }
+  .cmdtab td:first-child { font-family: var(--mono); font-size: var(--fs-xs); white-space: nowrap; }
+  .out { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 8px 12px; font-family: var(--mono); font-size: var(--fs-xs); white-space: pre; overflow-x: auto; margin: 6px 0; }
+</style>
+</head>
+<body data-page="commands">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Running it · 1 of 4</p>
+    <h1>Every command</h1>
+
+    <p class="lead">Everything in reldoc is run two ways: <code>make &lt;target&gt;</code> from your shell, which
+      starts a container and runs <code>reldoc &lt;command&gt;</code> inside it. This page lists both, with what
+      each one prints and how it says it failed.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> <code>make</code> is the front door and takes care of Docker;
+      <code>reldoc</code> is the program inside, one subcommand per job; <code>ARGS="…"</code> passes flags from one to the other.</div>
+
+    <span class="def"><b>make target.</b> A named recipe in the <code>Makefile</code> (and the files it includes from
+      <code>make/</code>). <code>make time</code> runs the recipe <code>time</code>, which is one line:
+      <code>$(BENCH) reldoc time $(ARGS)</code>, where <code>BENCH</code> is <code>docker compose run --rm bench</code>.
+      <b>Exit code:</b> the number a command returns when it ends; 0 means success, anything else is a failure, and a
+      level stops at the first step whose exit code is not 0.</span>
+
+    <h3>Every make command</h3>
+    <p><span data-term="make">make</span> runs short recipes of
+      <span data-term="docker-compose">Docker Compose</span> and Python, one file per area in
+      <code>make/</code>. Most commands run <code>reldoc &lt;command&gt;</code> inside the
+      <code>bench</code> container; <code>ARGS="..."</code> passes flags through. Starred ones are the
+      essentials that <code>make help</code> shows; <code>make help-all</code> lists all of them.</p>
+    <div class="card">
+      <div class="controls">
+        <div id="mk-pick"></div>
+        <label for="mk-filter" class="sr">Filter commands</label>
+        <input id="mk-filter" type="search" placeholder="Filter commands" style="height:40px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit;width:min(260px,100%)">
+      </div>
+      <div id="mk" class="targets"></div>
+    </div>
+
+
+    <div id="bench-code"></div>
+
+    <h2 id="reldoc">reldoc commands</h2>
+    <p>The program inside the container. <code>reldoc --help</code> lists them; each has <code>--help</code> for its
+      flags. On your machine, <code>uv run reldoc …</code> runs the same program against <code>localhost</code>
+      (the ports are published), which is handy for <code>schema-sql</code> and the debugging tools.</p>
+    <div class="scroll-x"><table class="t cmdtab">
+      <thead><tr><th>Command</th><th>What it does</th><th>Flags</th><th>Writes</th></tr></thead>
+      <tbody>
+        <tr><th colspan="4">Data</th></tr>
+        <tr><td>doctor</td><td>Checks that MySQL answers and that MongoDB is the primary of its replica set.</td><td></td><td>nothing</td></tr>
+        <tr><td>etl</td><td>Runs the ETL: extract, transform, gates, Parquet, then both loads.</td><td><code>--stage transform|load</code>, <code>--rounds N</code>, <code>--parallel [N]</code></td><td><code>…_etl_&lt;id&gt;.json</code></td></tr>
+        <tr><td>verify</td><td>Reads both databases and compares them in 13 checks.</td><td></td><td><code>…_verify.json</code></td></tr>
+        <tr><td>schema-sql</td><td>Prints the 13 <code>CREATE TABLE</code> statements.</td><td></td><td>stdout</td></tr>
+        <tr><td>schema-mongo</td><td>Prints the 5 <code>createCollection</code> calls with their validators.</td><td></td><td>stdout</td></tr>
+        <tr><th colspan="4">Tuning</th></tr>
+        <tr><td>optimize</td><td>Applies the final design: the kept index groups and the stored average; or removes it.</td><td><code>--off</code>, <code>--groups 1 2 5</code></td><td>nothing</td></tr>
+        <tr><td>plans</td><td>Runs R1 to R10 once and saves each database's plan for each.</td><td><code>--label</code>, <code>--optimized</code></td><td><code>…_plans-&lt;label&gt;-100k.json</code></td></tr>
+        <tr><th colspan="4">Measure</th></tr>
+        <tr><td>time</td><td>Times every read and write, one call at a time, in alternating order.</td><td><code>--runs 30</code>, <code>--warmup 3</code>, <code>--optimized</code>, <code>--label</code>, <code>--detailed</code></td><td><code>…_time-100k.json</code></td></tr>
+        <tr><td>answers</td><td>Runs each read once in both and compares the answers.</td><td><code>--optimized</code>, <code>--out</code></td><td><code>…_answers-100k.json</code> and a Markdown file</td></tr>
+        <tr><td>storage</td><td>Saves the bytes of data and of indexes per table and collection.</td><td><code>--label</code></td><td><code>…_storage-&lt;label&gt;-100k.json</code></td></tr>
+        <tr><td>bench-concurrency</td><td>Client processes against both databases for a fixed time.</td><td><code>--clients 1 4 16</code>, <code>--duration 20</code>, <code>--blocks 2</code>, <code>--read-share</code>, <code>--optimized</code></td><td><code>…_concurrency-100k.json</code></td></tr>
+        <tr><td>bench-indexes</td><td>The mixed workload in each cumulative index state.</td><td><code>--groups</code>, <code>--read-share</code>, <code>--clients</code>, <code>--blocks</code></td><td><code>…_indexes-100k.json</code></td></tr>
+        <tr><td>bench-improvements</td><td>The same, for the two improvements.</td><td>as above</td><td><code>…_improvements-100k.json</code></td></tr>
+        <tr><td>summary</td><td>Reads a session's reports and writes the results as Markdown tables.</td><td><code>--session</code>, <code>--out</code></td><td><code>data/results/&lt;session&gt;.md</code></td></tr>
+        <tr><th colspan="4">Extras (levels 3 to 5)</th></tr>
+        <tr><td>preflight</td><td>Checks the machine is fit for an official measurement (turbo, SMT, governor, cores, durability, indexes).</td><td><code>--optimized</code></td><td><code>…_preflight.json</code></td></tr>
+        <tr><td>settle</td><td>Runs the mixed workload after a load, not counted, so caches reach a steady state.</td><td><code>--clients</code>, <code>--optimized</code></td><td><code>…_settle-100k.json</code></td></tr>
+        <tr><td>bench-batches</td><td>Loads with each batch size, one worker, both databases interleaved.</td><td><code>--batch-sizes</code>, <code>--rounds</code></td><td><code>…_batch-sizes-100k.json</code></td></tr>
+        <tr><td>bench-ingest</td><td>Sequential against parallel loads, interleaved.</td><td>worker counts, <code>--blocks</code>, <code>--warmup</code></td><td><code>…_ingestion-100k.json</code></td></tr>
+        <tr><td>lost-update</td><td>Shows the lost update with and without an atomic increment, in both.</td><td></td><td>stdout</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Follow the call: from <code>make time</code> to <code>TimeCommand.run</code></h3>
+    <div class="card" id="cmd-trace"></div>
+
+    <h2 id="output">What each one prints</h2>
+    <p>Every command prints a short human summary and the path of the report it wrote; the report has
+      everything. The exit code says whether the <i>result</i> is good, not only whether the program ran:</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Command</th><th>Prints</th><th>Exit 1 when</th></tr></thead>
+      <tbody>
+        <tr><td><code>etl</code></td><td>one line per extractor, transformer and load; then <code>round 0  mysql  8.17 s</code> per load</td><td>a gate fails, or a load's counts differ from the plan</td></tr>
+        <tr><td><code>verify</code></td><td>13 lines <code>OK</code>/<code>FAIL</code> with the detail, then the report path</td><td>any check fails</td></tr>
+        <tr><td><code>time</code></td><td>a table: operation × database, <code>median / p95</code> in ms</td><td>an operation raises</td></tr>
+        <tr><td><code>answers</code></td><td><code>OK</code>/<code>DIFF</code> per read</td><td>any read differs between the databases</td></tr>
+        <tr><td><code>bench-concurrency</code></td><td>per run: ops/s, retried, lock waits, aborted, errors, CPU, mismatches</td><td>any mismatch (stored totals drifted from the ratings)</td></tr>
+        <tr><td><code>bench-indexes</code>, <code>bench-improvements</code></td><td>per state × clients: ops/s and mismatches</td><td>any mismatch</td></tr>
+        <tr><td><code>storage</code>, <code>plans</code>, <code>optimize</code></td><td>the sizes in MB; the report path; the seconds the indexes took</td><td>only on an error</td></tr>
+      </tbody>
+    </table></div>
+    <p>The <code>time</code> table of a real run, from <code>02-time.log</code>:</p>
+    <div class="out">                       MySQL                 MongoDB
+R1           2.03 / 2.25             5.00 / 5.21
+R6           0.63 / 0.82             0.16 / 0.25
+W1           4.52 / 6.18             3.09 / 6.52
+median and p95 in ms, n=30; report at /app/data/manifests/…/2026_11_11_011027_time-100k.json</div>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="Makefile, make/setup.mk, make/data.mk, make/measure.mk, make/run.mk, make/quality.mk, make/extras.mk, make/report.mk"></p> every target, one file per area.</li>
+        <li><p class="src" data-files="src/reldoc/console/__init__.py, src/reldoc/console/Kernel.py, src/reldoc/console/abstracts/CommandBase.py"></p> the command line: the list of commands, the parser, the base class.</li>
+        <li><p class="src" data-files="src/reldoc/console/data/ETLCommand.py, src/reldoc/console/data/VerifyCommand.py, src/reldoc/console/measure/TimeCommand.py, src/reldoc/console/measure/AnswersCommand.py, src/reldoc/console/measure/BenchConcurrencyCommand.py, src/reldoc/console/measure/abstracts/StateBenchCommandBase.py, src/reldoc/console/tuning/OptimizeCommand.py"></p> the commands themselves.</li>
+      </ol>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  // --- make target browser ---------------------------------------------------------------------------------
+  var MK = [["data.mk","data-check",0,"Check that the CSVs are exactly the ones used in the project"],["data.mk","rebuild",0,"Recreate both databases from scratch: empty databases, Parquet, both loads, verification"],["data.mk","transform",0,"Only produce the Parquet files"],["data.mk","load",0,"Only load the existing Parquet (ROUNDS=n to repeat)"],["data.mk","verify",0,"Compare the contents of the two DBs"],["data.mk","schemas",0,"Writes the creation scripts from the code: schemas/sql/schema.sql, schemas/mongo/collections.js"],["extras.mk","bench-batches",0,"Load time of each batch size, one worker, both databases interleaved"],["extras.mk","bench-ingest",0,"Measure ingestion, with sequential and parallel interleaved and a warmup"],["extras.mk","settle",0,"Runs the mixed workload on both databases after a load, not counted"],["extras.mk","lost-update",0,"Demonstrates the lost update, with no transaction, in both databases"],["extras.mk","cpu-quiet",0,"Linux, sudo: SMT off, turbo off, performance governor (what preflight expects) until reboot"],["extras.mk","cpu-restore",0,"Linux, sudo: SMT, turbo and the default governor back"],["extras.mk","preflight",0,"Checks everything that would spoil an official measurement"],["measure.mk","time",0,"The time of each query and write in both databases; ARGS=\"--optimized --detailed\""],["measure.mk","bench-indexes",0,"Measures each index group, adding them one at a time"],["measure.mk","bench-improvements",0,"Measures the query and schema improvements"],["measure.mk","bench-concurrency",0,"Measures concurrent clients against both databases"],["measure.mk","storage",0,"Saves how much space data and indexes take, with ARGS=\"--label baseline\""],["measure.mk","answers",0,"Each query once in both databases, the answers compared; ARGS=\"--optimized\""],["measure.mk","plans",0,"Saves the execution plans of R1 to R10, with ARGS=\"--label baseline\""],["measure.mk","optimize",0,"Applies the final indexes and improvements, or removes them with ARGS=--off"],["measure.mk","rebuild-optimized",0,"Rebuild from scratch, with the final physical design"],["quality.mk","format",1,"Format and apply automatic fixes"],["quality.mk","check",1,"ruff format --check + ruff check + mypy --strict + architecture rules + pytest (no integration)"],["quality.mk","coverage",0,"Unit tests with a coverage report: to see what is not tested, not to chase a number"],["quality.mk","test-integration",0,"Integration tests inside bench, with the stack up"],["report.mk","paper",0,"Compiles the report to report/report.pdf"],["run.mk","level-0",1,"The assignment, fastest (~6 min): build, verify, time reads and writes, optimize, again"],["run.mk","level-1",1,"Class, minutes: build, verify, compare answers, time every query and write, optimize, again"],["run.mk","level-2",1,"Assignment, ~1 h: plans, storage, concurrency, write cost, before and after"],["run.mk","level-3",1,"Fair method, Linux: a quiet machine, settling, more blocks, database CPU, lost update"],["run.mk","level-4",1,"Loading, Linux: sequential against parallel loads, interleaved"],["run.mk","level-5",1,"Robustness, Linux: another sample seed, and each layer of durability"],["run.mk","level-full",1,"Every level, 1 to 5, one after the other (MAX=2 stops at 2; 3 to 5 need Linux); resumes"],["run.mk","summary",1,"The latest results as tables, also saved as Markdown in data/results"],["run.mk","status",1,"Progress of the running (or latest) level: steps, elapsed, time left; read-only (SESSION=<name>)"],["setup.mk","env",1,"Create .env from .env.example, with generated secrets (does not replace an existing one)"],["setup.mk","install",1,"Install the local dependencies and generate uv.lock"],["setup.mk","data",1,"Download the movies and the world cities from Kaggle (README: \"Getting the data\") and check the hashes"],["setup.mk","up",1,"Start MySQL and MongoDB and wait for the healthchecks"],["setup.mk","down",1,"Stop the stack, keep the volumes"],["setup.mk","reset",1,"Delete the stack and the volumes"],["setup.mk","clean",1,"Delete every run's records (manifests, results, code archives); keeps the data"],["setup.mk","reset-databases",0,"Delete only MySQL and MongoDB with their data"],["setup.mk","build",1,"Build the client image (bench)"],["setup.mk","doctor",0,"Check the connection to MySQL and MongoDB from the compose network"],["setup.mk","shell",0,"Open a shell in the bench container"],["setup.mk","logs",0,"Follow the stack logs"]];
+  var FILES = ["setup.mk", "data.mk", "run.mk", "measure.mk", "quality.mk", "report.mk", "extras.mk"];
+  var mkHost = document.getElementById("mk"), mkFilter = document.getElementById("mk-filter"), mkFile = "all";
+  function renderMake() {
+    var q = mkFilter.value.trim().toLowerCase();
+    mkHost.innerHTML = "";
+    var rows = MK.filter(function (m) { return (mkFile === "all" || m[0] === mkFile) && (!q || (m[1] + " " + m[3]).toLowerCase().indexOf(q) >= 0); });
+    rows.forEach(function (m) {
+      mkHost.appendChild(el("div", { class: "target" }, [
+        el("code", { text: "make " + m[1] + (m[2] ? " ★" : "") }),
+        el("p", { text: m[3] }),
+        UI.repoLink("make/" + m[0])
+      ]));
+    });
+    if (!rows.length) mkHost.appendChild(el("p", { class: "muted", text: "No command matches." }));
+  }
+  var mkSel = el("select", { "aria-label": "File" }, [el("option", { value: "all", text: "All files" })].concat(FILES.map(function (f) { return el("option", { value: f, text: "make/" + f }); })));
+  mkSel.addEventListener("change", function () { mkFile = mkSel.value; renderMake(); });
+  document.getElementById("mk-pick").appendChild(mkSel);
+  mkFilter.addEventListener("input", renderMake);
+  renderMake();
+  $("#bench-code").appendChild(UI.code(C["mk.time"], { title: "make/measure.mk: the time target", highlight: /BENCH|ARGS/ }));
+  var K = C["kernel.run"], KP = C["kernel.parser"], CR = C["console.run"], TC = C["bench.time_command"];
+  function at(c, n) { return c ? c.line + n : 0; }
+  UI.trace($("#cmd-trace"), [
+    { title: "make time", code: C["mk.time"], line: at(C["mk.time"], 1), say: "make runs the recipe: <code>docker compose run --rm bench reldoc time --runs 30 --warmup 1</code>. Compose waits for both databases to be healthy, starts a fresh <code>bench</code> container with <code>./src</code> and <code>./data</code> mounted, and runs <code>reldoc</code> in it.", memory: [["ARGS", "--runs 30 --warmup 1"], ["RELDOC_SESSION", "2026_11_11_010915_level-0_476873234d7d (exported by run.sh)"]] },
+    { title: "reldoc: the entry point", code: CR, line: at(CR, 1), say: "<code>pyproject.toml</code> says <code>reldoc = reldoc.console:run</code>. This function builds a <code>Kernel</code> with the list of every command and exits with whatever <code>run()</code> returns.", memory: [["COMMANDS", "19 command objects, one per subcommand"]] },
+    { title: "Kernel.build_parser", code: KP, line: [at(KP, 2), at(KP, 4), at(KP, 5)], say: "One argparse subparser per command, named after <code>command.name</code>. <code>command.configure(subparser)</code> adds its flags (<code>--runs</code>, <code>--warmup</code>…), and <code>set_defaults(handler=command)</code> stores the command object itself under the name <code>handler</code>.", memory: [["subparsers.choices", "{doctor, etl, verify, …, time, …}"]] },
+    { title: "Kernel.run", code: K, line: [at(K, 2), at(K, 3), at(K, 5)], say: "<code>parse_args</code> reads <code>sys.argv[1:]</code> = <code>['time', '--runs', '30', '--warmup', '1']</code>, picks the <code>time</code> subparser, and returns a namespace where <code>args.handler</code> is the <code>TimeCommand</code> object. <code>Settings.load()</code> reads the environment and <code>.env</code>. Then <code>handler.run(settings, args)</code>.", memory: [["args.runs", "30"], ["args.warmup", "1"], ["args.handler", "TimeCommand instance"], ["settings.app.session", "2026_11_11_010915_…"]] },
+    { title: "TimeCommand.run", code: TC, line: [at(TC, 1), at(TC, 2), at(TC, 9), at(TC, 10)], say: "Opens a <code>Workbench</code> (both connections), builds a <code>QueryTimingMeasurement</code> with the flags, runs it, closes the connections, prints the table, returns 0. The 0 becomes the process exit code, so <code>make</code> sees success and <code>step()</code> writes <code>02-time.done</code>.", memory: [["outcome.report_path", "data/manifests/<session>/…_time-100k.json"], ["return", "0"]] }
+  ]);
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

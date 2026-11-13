@@ -19,7 +19,6 @@ class ReportShelf:
 
     @property
     def session_folder(self) -> Path | None:
-        """Where the level kept its progress log, when the session came from a level."""
         return self._directory / self.session if self.session else None
 
     def latest(
@@ -55,7 +54,6 @@ class ReportShelf:
 
     @staticmethod
     def labeled(report: Report) -> bool:
-        """A timing run with a label (`time --label`) is a side measurement, not before or after."""
         return bool(report.get("parameters", {}).get("label"))
 
     @staticmethod

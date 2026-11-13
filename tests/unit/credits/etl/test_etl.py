@@ -55,9 +55,6 @@ def tables() -> dict[str, pd.DataFrame]:
     }
 
 
-# --- CreditsExtractor -------------------------------------------------------
-
-
 def test_the_extractor_reads_the_credits_file(tmp_path: Path) -> None:
     (tmp_path / "credits.csv").write_text('cast,crew,id\n"[]","[]",862\n', encoding="utf-8")
     extractor = CreditsExtractor(tmp_path)
@@ -66,9 +63,6 @@ def test_the_extractor_reads_the_credits_file(tmp_path: Path) -> None:
 
     assert extractor.source == "tmdb_credits"
     assert raw["id"].tolist() == [862]
-
-
-# --- CreditsParser ----------------------------------------------------------
 
 
 def rows() -> list[CreditsRow]:
@@ -98,9 +92,6 @@ def test_in_parallel_the_result_is_the_same_and_in_the_same_order(
 @pytest.mark.parametrize(("total", "workers", "forked"), [(4, 2, 2), (10, 4, 7), (3, 4, 2)])
 def test_the_pool_parses_all_but_one_worker_share(total: int, workers: int, forked: int) -> None:
     assert CreditsParser.forked_share(total, workers) == forked
-
-
-# --- BuildCreditsTransformer ------------------------------------------------
 
 
 @pytest.fixture
@@ -141,9 +132,6 @@ def test_cast_and_crew_keep_only_their_columns(built: dict[str, pd.DataFrame]) -
         "department",
         "job",
     ]
-
-
-# --- EmbedCreditsSubsetTransformer ------------------------------------------
 
 
 def test_each_movie_gets_its_main_cast_and_directors(built: dict[str, pd.DataFrame]) -> None:

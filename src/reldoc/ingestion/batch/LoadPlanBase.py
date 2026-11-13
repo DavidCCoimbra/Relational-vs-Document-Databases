@@ -15,8 +15,7 @@ class LoadPlanBase(ABC):
 
     @classmethod
     @abstractmethod
-    def _independent(cls, tables: TableSet) -> list[TablePlanDto]:
-        """What points to nothing else: people, users and any lookup tables."""
+    def _independent(cls, tables: TableSet) -> list[TablePlanDto]: ...
 
     @classmethod
     @abstractmethod
@@ -24,5 +23,4 @@ class LoadPlanBase(ABC):
 
     @classmethod
     @abstractmethod
-    def _dependent(cls, tables: TableSet) -> list[TablePlanDto]:
-        """What points to the movies: ratings, credits and any link tables."""
+    def _dependent(cls, tables: TableSet) -> list[TablePlanDto]: ...

@@ -1,5 +1,3 @@
-"""Unit tests: the stores are replaced by mocks. The real ones are in tests/integration."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
@@ -52,9 +50,6 @@ def fail(error: Exception) -> Callable[[], str]:
     return probe
 
 
-# --- HealthCheckBase.run ----------------------------------------------------
-
-
 def test_a_probe_that_answers_is_healthy() -> None:
     status = FakeCheck(lambda: "v1.0").run()
 
@@ -93,9 +88,6 @@ def test_the_latency_is_measured_even_when_the_probe_fails(
     assert status.latency_ms == 3.0
 
 
-# --- MySQLHealthCheck -------------------------------------------------------
-
-
 def mysql_engine(version: str) -> MagicMock:
     engine = MagicMock()
     conn = engine.connect.return_value.__enter__.return_value
@@ -132,9 +124,6 @@ def test_mysql_is_unhealthy_when_it_cannot_connect() -> None:
 
     assert status.healthy is False
     assert status.detail.startswith("OperationalError")
-
-
-# --- MongoHealthCheck -------------------------------------------------------
 
 
 def mongo_client(hello: dict[str, Any], version: str = "8.2.12") -> MagicMock:
@@ -184,12 +173,8 @@ def test_mongo_is_unhealthy_when_no_server_answers() -> None:
     assert status.detail.startswith("ServerSelectionTimeoutError")
 
 
-# --- HealthCheckRunner ------------------------------------------------------
-
-
 @pytest.fixture
 def probes(monkeypatch: pytest.MonkeyPatch) -> dict[str, Callable[[], str]]:
-    """Replaces each real probe with one the test controls; no store is reached."""
     answers: dict[str, Callable[[], str]] = {
         "mysql": lambda: "MySQL 8.4",
         "mongo": lambda: "MongoDB 8.2",
@@ -202,7 +187,6 @@ def probes(monkeypatch: pytest.MonkeyPatch) -> dict[str, Callable[[], str]]:
 
 @pytest.fixture
 def closed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Records the class of every connection that is closed."""
     names: list[str] = []
     original = ConnectionBase.close
 

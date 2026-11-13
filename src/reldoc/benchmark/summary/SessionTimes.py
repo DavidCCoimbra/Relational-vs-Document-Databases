@@ -60,7 +60,6 @@ class SessionTimes:
         ]
 
     def total_seconds(self) -> float:
-        """From the first step's start to the last line logged so far."""
         moments = [*self._started.values(), *self._ended.values()]
         return (max(moments) - min(moments)).total_seconds() if moments else 0.0
 

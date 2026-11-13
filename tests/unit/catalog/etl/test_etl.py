@@ -19,9 +19,6 @@ if TYPE_CHECKING:
 CONTEXT = RunContextDto(seed=42, level=DataLevel.BASE, code_version="test")
 
 
-# --- TmdbExtractor ----------------------------------------------------------
-
-
 def test_the_extractor_reads_both_files_as_text(tmp_path: Path) -> None:
     (tmp_path / "movies_metadata.csv").write_text("id,budget\n862,30000000\n", encoding="utf-8")
     (tmp_path / "keywords.csv").write_text("id,keywords\n862,[]\n", encoding="utf-8")
@@ -33,9 +30,6 @@ def test_the_extractor_reads_both_files_as_text(tmp_path: Path) -> None:
     assert [path.name for path in extractor.inputs] == ["movies_metadata.csv", "keywords.csv"]
     assert sorted(tables) == ["raw_keywords", "raw_movies"]
     assert tables["raw_movies"]["budget"].tolist() == ["30000000"]
-
-
-# --- TmdbCellParser --------------------------------------------------------------
 
 
 def test_pairs_parses_a_text_list_of_id_and_name() -> None:
@@ -69,9 +63,6 @@ def test_positive_int_turns_zero_and_garbage_into_null() -> None:
     assert str(result.dtype) == "Int64"
 
 
-# --- CleanMoviesTransformer -------------------------------------------------
-
-
 def test_clean_movies_drops_corrupted_and_repeated_ids() -> None:
     raw = pd.DataFrame({"id": ["862", "1997-08-20", "862", "8844"], "title": list("abcd")})
 
@@ -86,9 +77,6 @@ def test_clean_movies_keeps_the_other_tables() -> None:
     tables = {"raw_movies": pd.DataFrame({"id": ["1"]}), "other": pd.DataFrame()}
 
     assert "other" in CleanMoviesTransformer().transform(tables, CONTEXT)
-
-
-# --- BuildMoviesTransformer -------------------------------------------------
 
 
 def raw_tables() -> dict[str, pd.DataFrame]:

@@ -31,8 +31,6 @@ type Step = tuple[str, Operation, Callable[[], None]]
 class SimulatedClient:
     READ_SHARE: ClassVar[float] = 0.8
     MIXED_READS: ClassVar[tuple[str, ...]] = ("R1", "R2", "R3", "R5", "R6", "R7", "R8")
-    """R4 aggregates every rating: in the mix it took most of the databases' time, so it is
-    measured on its own."""
     REVISIT_SHARE: ClassVar[float] = 0.5
     RATING_VALUES: ClassVar[tuple[Rating, ...]] = tuple(Rating(v / 2) for v in range(1, 11))
     GENRES: ClassVar[tuple[str, ...]] = ("Drama", "Comedy", "Action", "Thriller", "Romance")
@@ -81,7 +79,6 @@ class SimulatedClient:
                 self.errors += 1
             else:
                 on_success()
-            # Failures count too, or the slowest operations would vanish from the percentiles.
             self.samples.append(SampleDto(kind, elapsed_ns))
 
     def _next(self) -> Step:

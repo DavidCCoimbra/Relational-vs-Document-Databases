@@ -32,9 +32,6 @@ if TYPE_CHECKING:
 NOW = datetime(2026, 11, 4, 12, tzinfo=UTC)
 
 
-# --- fakes ------------------------------------------------------------------
-
-
 class FakeExtractor(IExtractor):
     def __init__(self, source: str, tables: TableSet, inputs: Sequence[Path]) -> None:
         self._source = source
@@ -106,8 +103,6 @@ class FakeLoader(ILoader):
         self.finished = True
 
 
-# --- setup ------------------------------------------------------------------
-
 MOVIES = pd.DataFrame({"movie_id": [1, 2]})
 RATINGS = pd.DataFrame({"movie_id": [1, 2, 2], "rating": [1.0, 2.0, 3.0]})
 
@@ -147,9 +142,6 @@ def make_pipeline(  # noqa: PLR0913 - test builder with defaults
         clock=lambda: NOW,
         load_rounds=load_rounds,
     )
-
-
-# --- a full run -------------------------------------------------------------
 
 
 def test_a_full_run_succeeds_and_loads_every_target(
@@ -196,9 +188,6 @@ def test_the_manifest_is_written_to_disk(tmp_path: Path, raw_file: Path, log: li
     assert manifest.run_id.startswith("20261104T120000Z-")
 
 
-# --- running one stage ------------------------------------------------------
-
-
 def test_only_transform_writes_parquet_without_loading(
     tmp_path: Path, raw_file: Path, log: list[str]
 ) -> None:
@@ -222,9 +211,6 @@ def test_only_load_uses_the_parquet_on_disk_without_extracting(
     assert extractor.calls == 0
     assert [a.name for a in manifest.artifacts] == ["movies", "ratings"]
     assert len(manifest.loads) == 2
-
-
-# --- failures ---------------------------------------------------------------
 
 
 def test_a_failing_gate_stops_the_run_but_the_manifest_is_written(
@@ -261,9 +247,6 @@ def test_wrong_counts_after_a_load_fail_the_run(
 
     with pytest.raises(PipelineError, match="wrong counts in 'mysql'"):
         make_pipeline(tmp_path, raw_file, log, loaders=loaders).run()
-
-
-# --- load order -------------------------------------------------------------
 
 
 def test_each_round_rotates_which_target_loads_first(

@@ -14,9 +14,6 @@ if TYPE_CHECKING:
 
 
 class PlanInputsFinder:
-    """The most active user, movie and person: a plan should show a real cost, not an empty
-    result."""
-
     @classmethod
     def busiest(cls, settings: Settings) -> PlanInputsDto:
         tables = ParquetStore(settings.app.clean_dir).read(["movies", "users", "cast_credits"])

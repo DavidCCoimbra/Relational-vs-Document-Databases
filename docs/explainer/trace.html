@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — A command, start to end</title>
+<meta name="description" content="Two commands followed line by line through every layer: make rebuild, from the shell to the JSON manifest, and make time, from the shell to the SQL; and what make level-0 does around them.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .old-step .what { color: var(--ink); }
+  .old-step pre { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: var(--fs-xs); margin: 10px 0; }
+  .old-step .loc { font-size: var(--fs-xs); }
+  .hops { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin: 10px 0; }
+  .hops .card { padding: 8px 10px; text-align: center; font-size: var(--fs-xs); }
+  .hops .card b { display: block; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink); }
+  .hops .card span { color: var(--muted); }
+</style>
+</head>
+<body data-page="trace">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">The code · 3 of 5</p>
+    <h1>A command, start to end</h1>
+
+    <p class="lead">The pattern pages show one shape at a time. This page walks through two whole commands
+      without skipping a step, from the word you type to the file on disk, naming the layer at each hop. If
+      you can follow these two, you can follow any command in the project.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> make → Docker → <code>reldoc</code> → Kernel → one Command →
+      Workbench → (builder → Pipeline → loaders) or (measurement → stores → SQL/pipelines) → a JSON report.</div>
+
+    <h2 id="rebuild">make rebuild</h2>
+    <p>The layers it crosses, in order:</p>
+    <div class="hops">
+      <div class="card"><b>make</b><span>make/data.mk</span></div>
+      <div class="card"><b>docker compose</b><span>compose.yaml</span></div>
+      <div class="card"><b>console</b><span>run, Kernel, ETLCommand</span></div>
+      <div class="card"><b>bootstrap</b><span>Workbench</span></div>
+      <div class="card"><b>ingestion</b><span>PipelineIngestionBuilder</span></div>
+      <div class="card"><b>framework.etl</b><span>Pipeline</span></div>
+      <div class="card"><b>ingestion</b><span>loaders</span></div>
+      <div class="card"><b>data/</b><span>Parquet, manifest</span></div>
+    </div>
+    <div class="card" id="rebuild-trace"></div>
+    <p>From step 8 on, the two pages of part 2 continue inside the pipeline: <a href="etl.html#trace">Pipeline.run</a>
+      (extract, gates, transformers, Parquet) and <a href="loading.html#trace">one load</a> (schema, batches, the stopwatch).</p>
+
+    <h2 id="time">make time</h2>
+    <p>The same first four hops, then a measurement instead of a pipeline. Each step names the file and line.</p>
+    <div id="time-trace"></div>
+    <h3>Inside the measurement</h3>
+    <div class="card" id="timing-trace"></div>
+
+    <h2 id="level">make level-0</h2>
+    <p>A level is a shell script around those commands. What happens between <code>make level-0</code> and
+      the first <code>make rebuild</code>, and after the last step:</p>
+    <div class="card" id="level-trace"></div>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="make/run.mk, make/data.mk, make/measure.mk, Makefile"></p> the targets.</li>
+        <li><p class="src" data-files="scripts/run.sh, scripts/lib/measure.sh"></p> the level and its steps.</li>
+        <li><p class="src" data-files="src/reldoc/console/__init__.py, src/reldoc/console/Kernel.py, src/reldoc/console/data/ETLCommand.py, src/reldoc/console/measure/TimeCommand.py"></p> the console.</li>
+        <li><p class="src" data-files="src/reldoc/bootstrap/Workbench.py, src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py, src/reldoc/framework/etl/pipeline/Pipeline.py, src/reldoc/benchmark/timing/QueryTimingMeasurement.py"></p> what each command drives.</li>
+      </ol>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  function at(c, n) { return c ? c.line + n : 0; }
+  var MK = C["mk.rebuild"], CR = C["console.run"], KR = C["kernel.run"], EC = C["etl.command"], WB = C["boot.workbench"], BU = C["etl.builder"], BLd = C["etl.builder_loaders"], PR = C["etl.pipeline_run"], RS = C["etl.run_stages"];
+  UI.trace($("#rebuild-trace"), [
+    { title: "make rebuild", code: MK, line: [at(MK, 0), at(MK, 1), at(MK, 2), at(MK, 3)], say: "Three lines. <code>$(MAKE) reset-databases up build</code>: delete the two database containers and their volumes, start them again and wait for the health checks, build the <code>bench</code> image. Then <code>$(BENCH) reldoc etl</code>. Then <code>$(MAKE) verify</code>.", memory: [["BENCH", "docker compose run --rm bench"]] },
+    { title: "docker compose run bench reldoc etl", code: C["compose.bench"], highlight: /env_file|RELDOC_DATA_DIR|RELDOC_SESSION|volumes|depends_on/, say: "A new container from the <code>bench</code> image, with <code>.env</code> loaded and the hosts overridden to <code>mysql</code> and <code>mongo</code>, <code>./src</code> and <code>./data</code> mounted, both databases healthy. Inside it, the command <code>reldoc etl</code>.", memory: [["RELDOC_DATA_DIR", "/app/data"], ["MYSQL_HOST", "mysql"]] },
+    { title: "reldoc: the entry point", code: CR, line: at(CR, 1), say: "<code>pyproject.toml</code> maps the word <code>reldoc</code> to this function. It builds the Kernel with the 19 commands and exits with the code <code>run()</code> returns.", memory: [["sys.argv", "['reldoc', 'etl']"]] },
+    { title: "Kernel.run", code: KR, line: [at(KR, 2), at(KR, 3), at(KR, 5)], say: "Parse: the <code>etl</code> subparser matches, <code>args.handler</code> is the <code>ETLCommand</code> object, <code>args.stage</code> is <code>None</code> (both stages). Load the settings from the environment and <code>.env</code>. Call <code>handler.run(settings, args)</code>.", memory: [["args.handler", "ETLCommand"], ["args.stage", "None"], ["args.rounds", "1"], ["settings.app.session", "from RELDOC_SESSION"]] },
+    { title: "ETLCommand.run: open the Workbench", code: EC, line: [at(EC, 1), at(EC, 2), at(EC, 7)], say: "<code>stages</code> becomes <code>[TRANSFORM, LOAD]</code>. LOAD is in it, so the <code>with Workbench(settings)</code> block opens: two engine kits, one per database. The connections open lazily, on first use.", memory: [["stages", "[TRANSFORM, LOAD]"], ["workbench.kits", "(MySQLEngineKit, MongoEngineKit)"]] },
+    { title: "workbench.databases()", code: WB, highlight: /def databases|DatabasesDto\(/, say: "The two connections, packed into a <code>DatabasesDto</code>. This is the only thing the ETL takes from the Workbench.", memory: [["databases.mysql", "Engine (mysql+mysqlconnector://reldoc@mysql/movies)"], ["databases.mongo", "Database 'movies'"]] },
+    { title: "PipelineIngestionBuilder.build", code: BU, line: [at(BU, 0), at(BU, 6), at(BU, 26)], say: "The builder assembles the <code>Pipeline</code>: extractors, transformers, gates, store, and <code>loaders=self._loaders(databases)</code>, which creates the <code>MySQLLoader</code> and the <code>MongoLoader</code> with their batch sizes.", memory: [["pipeline._loaders", "[MySQLLoader(batch 10000), MongoLoader(batch 25000)]"], ["pipeline._load_rounds", "1"]] },
+    { title: "pipeline.run(stages)", code: PR, line: [at(PR, 4), at(PR, 17), at(PR, 25)], say: "The manifest is created, <code>_run_stages</code> runs inside <code>try</code>, and the manifest is written in <code>finally</code>. <a href=\"etl.html#trace\">The ETL page</a> follows the transform half; <a href=\"loading.html#trace\">the loading page</a> follows one load.", memory: [["manifest.run_id", "20261111T010929Z-9ed0dac0"]] },
+    { title: "_run_stages: transform, then both loads", code: RS, line: [at(RS, 1), at(RS, 2), at(RS, 10), at(RS, 11), at(RS, 12)], say: "Extract, gates, transformers, Parquet, read back; then for round 0, MySQL then MongoDB: prepare, timed load, counts, finish. About 70 seconds on this laptop.", memory: [["manifest.loads", "[mysql 8.17 s, mongo 2.14 s]"]] },
+    { title: "Back in the command: print, return 0", code: EC, line: [at(EC, 14), at(EC, 16), at(EC, 17)], say: "The <code>with</code> block ends: <code>Workbench.__exit__</code> closes both connections. <code>_print_loads</code> prints <code>round 0  mysql  8.17 s</code> and the Mongo line. <code>return 0</code> becomes the process exit code; Compose removes the container; <code>make</code> moves on to <code>verify</code>.", memory: [["exit code", "0"], ["next", "make verify"]] }
+  ]);
+
+  // --- make time (overview) ---------------------------------------------------------------------------------------------
+  var TRACE = [
+    ["make time", "You type make time. make reads the root Makefile, which includes make/measure.mk; its time recipe runs the reldoc time command inside the bench container.",
+      "make/measure.mk:5", "time: ## The time of each query and write in both databases\n\t$(BENCH) reldoc time $(ARGS)"],
+    ["docker compose bench", "BENCH is docker compose run --rm bench: a throwaway container with Python and the project installed, on the same Docker network as both databases.",
+      "Makefile:12, compose.yaml:79", "BENCH := $(COMPOSE) run --rm bench"],
+    ["the reldoc script", "pyproject.toml declares the reldoc command as the run() function of reldoc.console. run() builds the Kernel with every command and exits with its return code.",
+      "pyproject.toml:18, src/reldoc/console/__init__.py:71", "reldoc = \"reldoc.console:run\"\n\ndef run() -> NoReturn:\n    raise SystemExit(Kernel(COMMANDS).run())"],
+    ["Kernel", "The Kernel installs the readable tracebacks, parses the arguments (each command adds its own subparser), loads the settings from .env, configures logging, and hands over to the chosen command.",
+      "src/reldoc/console/Kernel.py:34", "args = self.build_parser().parse_args(argv)\nsettings = Settings.load()\nLoggingSetup.configure(settings.app.log_level)\nreturn handler.run(settings, args)"],
+    ["TimeCommand", "The command only translates: it opens a Workbench, runs a QueryTimingMeasurement with the flags, and prints the table. No timing logic lives here.",
+      "src/reldoc/console/measure/TimeCommand.py:47", "with Workbench(settings) as workbench:\n    outcome = QueryTimingMeasurement(workbench, runs=args.runs, ...).run()\nself._print_table(...)"],
+    ["Workbench", "The Workbench opens one engine kit per database, MySQL and MongoDB, and closes both when the with block ends.",
+      "src/reldoc/bootstrap/Workbench.py:18", "self.mysql = MySQLEngineKit(settings, pool_size=pool_size)\nself.mongo = MongoEngineKit(settings, pool_size=pool_size)\nself.kits = (self.mysql, self.mongo)"],
+    ["QueryTimingMeasurement", "For each run it alternates the engine that goes first, uses a fresh reserved user, and builds the steps: the ten reads in a shuffled order, then W1 to W4. Each call is timed with perf_counter_ns.",
+      "src/reldoc/benchmark/timing/QueryTimingMeasurement.py:59", "stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}\n...\nsteps = TimedSteps.of(stores[target], inputs, user, seed=run)"],
+    ["engine kit → store", "Each kit builds its store: MySQL gets one engine for transactions and one in autocommit for reads; MongoDB gets its client. Both return an IProbedStore.",
+      "src/reldoc/bootstrap/abstracts/EngineKitBase.py:25, src/reldoc/bootstrap/MySQLEngineKit.py:35, src/reldoc/bootstrap/MongoEngineKit.py:44", "def _new_store(self, improvements):\n    engine, read_engine = self._store_engines(self._pool_size)\n    return MySQLMovieStore(engine, read_engine, improvements)"],
+    ["store → reader", "R1 is store.search_movies(...), defined once in PlannedOperations. The composed store passes it to its reader; writes go to its writer.",
+      "src/reldoc/tuning/plans/PlannedOperations.py:32, src/reldoc/workload/composition/ComposedStoreBase.py:37", "def search_movies(self, search):\n    return self._reader.search_movies(search)"],
+    ["reader → SQL or pipeline", "Here the two engines part. MySQLMovieReader asks MySQLQueries for the SQL text; MongoMovieReader asks MongoPipelines for the filter. Same question, two languages.",
+      "src/reldoc/workload/mysql/MySQLMovieReader.py:38, src/reldoc/workload/mysql/MySQLQueries.py:202, src/reldoc/workload/mongo/MongoMovieReader.py:46, src/reldoc/workload/mongo/MongoPipelines.py:53", null],
+    ["manifest", "When the with block ends, MeasurementReport writes the JSON report to data/manifests: status, session, code version, environment, the engines' state before and after, and the median and p95 of every operation.",
+      "src/reldoc/benchmark/reporting/MeasurementReport.py:46, src/reldoc/benchmark/reporting/ManifestFile.py:17", "self._manifest.save({\"status\": ..., **self._header, \"engines_after\": ..., **self.body})"]
+  ];
+  var steps = TRACE.map(function (t) {
+    return { title: t[0], render: function (stage) {
+      var box = el("div", { class: "old-step" });
+      box.appendChild(el("p", { class: "what", text: t[1] }));
+      if (t[3]) box.appendChild(el("pre", { text: t[3] }));
+      else {
+        var split = el("div", { class: "split" });
+        split.appendChild(UI.code(UI.D.code && UI.D.code["sql.search_movies"], { title: "MySQL: MySQLQueries.search_movies" }));
+        split.appendChild(el("div", {}, [el("p", { class: "mongo-ink", text: "MongoDB: MongoPipelines.movie_search" }),
+          el("p", { text: "Builds a find() filter on genre, year and language, sorted by release date, with the same limit." })]));
+        box.appendChild(split);
+      }
+      box.appendChild(el("p", { class: "src loc", "data-files": t[2] }));
+      stage.appendChild(box);
+      UI.sources(stage);
+    } };
+  });
+  UI.stepper($("#time-trace"), steps);
+
+
+
+  var TR = C["bench.timing_run"], TS = C["bench.timed_steps"], TCl = C["bench.timing_call"];
+  UI.trace($("#timing-trace"), [
+    { title: "QueryTimingMeasurement.run: the inputs and the stores", code: TR, highlight: /PlanInputsFinder|kit\.store|MeasurementReport|require_even/, say: "The busiest user, movie and person are found in the Parquet. One store per database is built from its kit. A <code>MeasurementReport</code> of kind <code>time</code> is opened (a <code>with</code>: it will write the JSON at the end). <code>require_even(runs)</code> refuses an odd number.", memory: [["stores", "{mysql: MySQLMovieStore, mongo: MongoMovieStore}"], ["runs, warmup", "30, 1"]] },
+    { title: "The loop: warm-up + runs, ABBA", code: TR, highlight: /for run in range|alternated|RESERVED_USER_BASE|_forget|TimedSteps\.of/, say: "31 runs (1 warm-up + 30). Each run alternates the order of the two databases, creates a fresh reserved user, builds the steps (the 10 reads shuffled with this run's seed, then W1 to W4), calls each, and deletes the user in a <code>finally</code>.", memory: [["run 0", "warm-up, not measured; order mysql, mongo"], ["run 1", "measured; order mongo, mysql"], ["user", "9200001"]] },
+    { title: "TimedSteps.of: what is timed", code: TS, highlight: /shuffle|rate_movie|update_rating|delete_rating|delete_user|setup/, say: "Reads R1 to R10 in a shuffled order, then W1 (rate 4.0, with <code>add_user</code> as setup outside the clock), W2 (to 2.5), W3 (delete), W4 (delete the user, with a new rating as setup).", memory: [["steps", "14 TimedStepDto"]] },
+    { title: "_call: one timed call", code: TCl, highlight: /setup\(\)|perf_counter_ns|step\.call\(\)|measured|run >= self\._warmup/, say: "Setup runs first, untimed. Then the clock, the call (<code>store.search_movies(...)</code> → reader → SQL or pipeline → the database), the clock again. The call is marked measured only when <code>run >= warmup</code>.", memory: [["elapsed_ms", "2.03 (R1, mysql)"]] },
+    { title: "summarize, and the report on exit", code: TR, highlight: /summarize|report\.body|asdict/, say: "After the loop: per operation and database, the median and p95 of the measured calls. <code>report.body[\"summary\"]</code> is set; when the <code>with report</code> block ends, the JSON is written with the header, the environment and the engines' counters. The command prints the table.", memory: [["report.path", "data/manifests/<session>/…_time-100k.json"]] }
+  ]);
+
+  var L0 = C["sh.level0"], STP = C["sh.step"], WL = C["sh.whole_level"], MKL = C["mk.level"], SES = C["sh.session"];
+  UI.trace($("#level-trace"), [
+    { title: "make level-0", code: MKL, line: at(MKL, 1), say: "The target runs <code>bash scripts/run.sh 0</code>, passing <code>FRESH</code> and <code>RUNS</code> through if you set them.", memory: [["LEVEL_NUMBER", "0"]] },
+    { title: "run.sh sources measure.sh: the session", code: SES, highlight: /latest=|finished|FRESH|SESSION_NAME=|mkdir -p/, say: "The code version is computed and archived. The latest session folder of level 0 with this version and no <code>finished</code> file is resumed; otherwise a new one is named with the UTC time. <code>RELDOC_SESSION</code> is exported so every report records it.", memory: [["VERSION", "476873234d7d"], ["SESSION", "data/manifests/2026_11_11_010915_level-0_476873234d7d"]] },
+    { title: "level_0: five steps", code: L0, line: [at(L0, 1), at(L0, 2), at(L0, 3), at(L0, 4)], say: "The level is a function of <code>step</code> calls: a name and a command each. <code>plan_steps</code> first runs it in planning mode to write <code>plan.txt</code>; then it runs for real.", memory: [["QUICK_RUNS", "--runs 30 --warmup 1"]] },
+    { title: "step(): once, logged, resumable", code: STP, highlight: /\.done|\.log|skip|start|failed|exit 1|touch/, say: "If <code>01-rebuild.done</code> exists, skip. Otherwise log <code>start</code> with the position, run the command with its whole output into <code>01-rebuild.log</code>, and on failure log it and exit 1 (the level stops). On success touch <code>.done</code> and log <code>done</code>. Then the next step.", memory: [["01-rebuild", "make rebuild, 70 s, done"], ["02-time", "make time ARGS=\"--runs 30 --warmup 1\""]] },
+    { title: "whole_level: the summary and finished", code: WL, highlight: /98-summary|summary|finished|results/, say: "After the level's own steps, <code>98-summary</code> runs <code>make summary</code> with the session's results file, the last line names it, and <code>finished</code> is touched: this session is never resumed again.", memory: [["data/results/2026_11_11_010915_level-0_476873234d7d.md", "written"]] }
+  ]);
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

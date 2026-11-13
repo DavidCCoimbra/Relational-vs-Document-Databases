@@ -59,7 +59,6 @@ class MongoStoreProbe(IStoreProbe):
 
     @override
     def delete_movie(self, movie_id: MovieId) -> None:
-        """One transaction, as in MySQL, so the cost measured for the indexes compares."""
         with self._database.client.start_session() as session:
 
             def operation(session: ClientSession) -> None:
@@ -75,7 +74,6 @@ class MongoStoreProbe(IStoreProbe):
         self._database.client.admin.command("ping")
 
     def _mismatches(self, collection: str, key: str) -> int:
-        """Compared in the server: group the ratings, then look up the stored totals by `_id`."""
         pipeline = self._mismatch_pipeline(collection, key)
         rows = list(self._database[RatingsCollection.NAME].aggregate(pipeline))
         summary = rows[0] if rows else {}

@@ -1,11 +1,4 @@
 # ruff: noqa: T201 - a command-line tool: it prints what it wrote
-"""Writes docs/explainer/assets/data.js: every number and code excerpt the explainer shows.
-
-It reads only what the project already keeps: the JSON reports in `data/manifests/` (each one names
-its session), the session folders (a `finished` mark), and the source files the pages quote. Every
-value carries the file it came from, so each widget can link to it. Standard library only, so it
-runs anywhere: `python3 -I scripts/explainer_data.py` (or `--check` to only verify the links).
-"""
 
 from __future__ import annotations
 
@@ -21,7 +14,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MANIFESTS = ROOT / "data" / "manifests"
 OUT = ROOT / "docs" / "explainer" / "assets" / "data.js"
 SESSION_NAME = re.compile(r"^\d{4}_\d{2}_\d{2}_\d{6}_level-(?P<level>\d)(?:-s\d+)?_[0-9a-f]+$")
@@ -47,8 +40,6 @@ def median(values: list[float]) -> float | None:
 
 
 class Shelf:
-    """The reports of the finished sessions, by session and kind."""
-
     def __init__(self) -> None:
         self.finished = {
             folder.name: int(match["level"])
@@ -68,7 +59,6 @@ class Shelf:
                 self.reports.append((path, report))
 
     def session(self, level: int) -> str | None:
-        """The newest finished session of a level."""
         found = sorted(name for name, lvl in self.finished.items() if lvl == level)
         return found[-1] if found else None
 
@@ -115,11 +105,12 @@ def source(path: Path, report: Report | None = None) -> Report:
     return {"file": rel(path), "session": (report or {}).get("session", "")}
 
 
-# --- each section of the data ------------------------------------------------
-
-
 def etl(shelf: Shelf) -> Report:
-    transform = shelf.latest(2, "etl", lambda r: bool(r.get("gates")))
+    transform = (
+        shelf.latest(2, "etl", lambda r: bool(r.get("gates")))
+        or shelf.latest(1, "etl", lambda r: bool(r.get("gates")))
+        or shelf.latest(0, "etl", lambda r: bool(r.get("gates")))
+    )
     raw: dict[str, int] = {}
     gates: list[Report] = []
     if transform:
@@ -132,7 +123,11 @@ def etl(shelf: Shelf) -> Report:
     loads: dict[str, list[float]] = defaultdict(list)
     rows: dict[str, dict[str, int]] = {}
     first: dict[str, float] = {}
-    load_reports = shelf.all(2, "etl", lambda r: bool(r.get("loads")))
+    load_reports = (
+        shelf.all(2, "etl", lambda r: bool(r.get("loads")))
+        or shelf.all(1, "etl", lambda r: bool(r.get("loads")))
+        or shelf.all(0, "etl", lambda r: bool(r.get("loads")))
+    )
     for _path, report in load_reports:
         for load in report["loads"]:
             seconds = load["elapsed_ns"] / 1e9
@@ -193,7 +188,7 @@ def times(shelf: Shelf) -> Report:
         ("after", lambda r: improved(r) and not labeled(r)),
         ("every_group", lambda r: params(r).get("label") == "every-group"),
     ):
-        for level in (3, 2, 1):
+        for level in (3, 2, 1, 0):
             found = shelf.latest(level, "time", accept)
             if found:
                 out[state] = {"ops": time_summary(found[1]), "source": source(*found)}
@@ -226,7 +221,7 @@ def mysql_first_step(plan: list[str]) -> Report:
 def plans(shelf: Shelf) -> Report:
     out: Report = {}
     for state, kind in (("before", "plans-baseline"), ("after", "plans-optimized")):
-        found = shelf.latest(3, kind) or shelf.latest(2, kind)
+        found = shelf.latest(3, kind) or shelf.latest(2, kind) or shelf.latest(1, kind)
         if not found:
             continue
         path, report = found
@@ -242,7 +237,7 @@ def plans(shelf: Shelf) -> Report:
 def storage(shelf: Shelf) -> Report:
     out: Report = {}
     for state, kind in (("before", "storage-baseline"), ("after", "storage-optimized")):
-        found = shelf.latest(3, kind) or shelf.latest(2, kind)
+        found = shelf.latest(3, kind) or shelf.latest(2, kind) or shelf.latest(1, kind)
         if found:
             out[state] = {"sizes": found[1].get("sizes"), "source": source(*found)}
     return out
@@ -300,7 +295,7 @@ def concurrency(shelf: Shelf) -> Report:
         ("after", lambda r: mixed(r) and improved(r)),
     )
     for state, accept in wanted:
-        found = shelf.latest(3, "concurrency", accept)
+        found = shelf.latest(3, "concurrency", accept) or shelf.latest(2, "concurrency", accept)
         if found:
             out[state] = {"cells": concurrency_rows(found[1]), "source": source(*found)}
     writes_only = shelf.all(5, "concurrency", lambda r: params(r).get("read_share") == 0)
@@ -323,7 +318,7 @@ def concurrency(shelf: Shelf) -> Report:
 
 def states(shelf: Shelf, kind: str) -> Report:
     out: Report = {}
-    for path, report in shelf.all(3, kind):
+    for path, report in shelf.all(3, kind) or shelf.all(2, kind):
         mix = "writes" if params(report).get("read_share") == 0 else "mixed"
         cells: dict[str, dict[str, dict[str, list[float]]]] = defaultdict(
             lambda: defaultdict(lambda: defaultdict(list))
@@ -370,7 +365,6 @@ def parallel(shelf: Shelf) -> Report:
     candidates = shelf.all(4, "ingestion")
     if not candidates:
         return {}
-    # The parallel run is the one that tried the most worker counts (others test bulk options).
     path, report = max(
         candidates, key=lambda item: len({s["workers"] for s in item[1].get("samples", [])})
     )
@@ -386,8 +380,6 @@ def parallel(shelf: Shelf) -> Report:
         "source": source(path, report),
     }
 
-
-# --- levels: each run level, step by step --------------------------------------
 
 RUNNERS = ("scripts/run.sh", "scripts/extras/levels.sh")
 MAKEFILES = ("Makefile", *sorted(f"make/{p.name}" for p in (ROOT / "make").glob("*.mk")))
@@ -405,7 +397,6 @@ MAKE_TARGET = re.compile(r"^(?P<target>[a-zA-Z0-9_-]+):(?!=)(?P<rest>.*)$")
 RECIPE_RELDOC = re.compile(r"\breldoc\s+(?P<command>[a-z][\w-]*)")
 RECIPE_MAKE = re.compile(r"\$\(MAKE\)\s+(?P<targets>[\w\s-]+)")
 STEP_MAKE = re.compile(r"\bmake\s+(?P<target>[a-z][\w-]*)")
-# A step that is no longer in the scripts still shows what it ran, through the reports it wrote.
 COMMAND_OF_KIND = {
     "etl": "etl",
     "verify": "verify",
@@ -430,7 +421,6 @@ HEADLINE_CLIENTS = 8
 
 
 def shell_lines(file: str) -> list[tuple[int, str]]:
-    """The lines of a shell script, with backslash continuations joined onto their first line."""
     out: list[tuple[int, str]] = []
     pending: tuple[int, str] | None = None
     for number, line in enumerate((ROOT / file).read_text(encoding="utf-8").splitlines(), 1):
@@ -444,8 +434,6 @@ def shell_lines(file: str) -> list[tuple[int, str]]:
 
 
 class Runner:
-    """The steps of every level as the scripts write them today, with their variables filled in."""
-
     def __init__(self) -> None:
         self.functions: dict[str, list[tuple[str, int, str]]] = defaultdict(list)
         self.variables: dict[str, str] = {}
@@ -489,11 +477,13 @@ class Runner:
         return out
 
     def expand(self, command: str, results: str) -> str:
-        text = command.replace('"${seed[@]}"', "$" + "{seed[@]}")
+        text = re.sub(r'"\$\{(\w+)\[@\]\}"', r"${\1[@]}", command)
         for name, value in sorted(self.variables.items(), key=lambda item: -len(item[0])):
             text = text.replace(f"${name}", value)
         session = results.rsplit("/", 1)[-1]
         text = text.replace("$SESSION_NAME", session)
+        text = re.sub(r"\$\{RUNS:-(\d+)\}", r"\1", text)
+        text = re.sub(r"\$\{RUNS:\+[^}]*\}", "", text)
         return re.sub(r"\s+", " ", text.replace('""', "")).strip()
 
     def level(self, number: int, results: str) -> list[Report]:
@@ -503,7 +493,6 @@ class Runner:
 
 
 def make_targets() -> Report:
-    """Every make target: its file, line, help, and what its recipe runs, in order."""
     out: Report = {}
     for file in MAKEFILES:
         current: Report | None = None
@@ -531,7 +520,6 @@ def module_file(module: str) -> Path:
 
 
 def runtime_imports(tree: ast.Module) -> dict[str, str]:
-    """Names imported from reldoc outside `if TYPE_CHECKING`, mapped to their module."""
     out: dict[str, str] = {}
     for node in tree.body:
         if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("reldoc."):
@@ -562,7 +550,6 @@ def worth_showing(name: str, module: str) -> bool:
 
 
 def command_chain() -> Report:
-    """Each reldoc command: its class, and the classes it reaches, a few hops deep, by layer."""
     classes: Report = {}
 
     def visit(name: str, module: str, depth: int) -> None:
@@ -768,13 +755,11 @@ HEADLINES: dict[str, Callable[[Report], list[list[str]]]] = {
 
 
 def headline(kind: str, report: Report) -> list[list[str]]:
-    """Two to four values that say what a report found, as label and text."""
     found = HEADLINES.get(kind)
     return found(report) if found else []
 
 
 def progress(session: str) -> list[Report]:
-    """The steps a session ran, from its progress.log, with their start and length."""
     log = MANIFESTS / session / "progress.log"
     if not log.exists():
         return []
@@ -868,8 +853,6 @@ def levels(shelf: Shelf, runner: Runner) -> Report:
     return out
 
 
-# --- code excerpts -------------------------------------------------------------
-
 EXCERPTS: dict[str, tuple[str, str]] = {
     "sql.NEARBY_GENRES": (
         "src/reldoc/workload/mysql/MySQLQueries.py",
@@ -936,6 +919,27 @@ EXCERPTS: dict[str, tuple[str, str]] = {
         "BatchWriter._write_in_parallel",
     ),
     "etl.sampler": ("src/reldoc/ratings/etl/UserSampler.py", "UserSampler"),
+    "etl.mysql_create": (
+        "src/reldoc/ingestion/mysql/MySQLLoader.py",
+        "MySQLLoader._create_schema",
+    ),
+    "etl.mongo_create": (
+        "src/reldoc/ingestion/mongo/MongoLoader.py",
+        "MongoLoader._create_schema",
+    ),
+    "etl.mongo_options": ("src/reldoc/ingestion/mongo/MongoSchema.py", "MongoSchema.options"),
+    "etl.clean_checks": (
+        "src/reldoc/ingestion/pipeline/QualityRules.py",
+        "QualityRules.clean_checks",
+    ),
+    "etl.driver_rows": ("src/reldoc/framework/etl/steps/DriverRows.py", "DriverRows.of"),
+    "etl.mysql_write": ("src/reldoc/ingestion/mysql/MySQLLoader.py", "MySQLLoader._write"),
+    "etl.mongo_write": ("src/reldoc/ingestion/mongo/MongoLoader.py", "MongoLoader._write"),
+    "etl.timed_load": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline._load"),
+    "verify.checks": (
+        "src/reldoc/ingestion/verify/DatabaseVerifier.py",
+        "DatabaseVerifier.verify",
+    ),
     "index.catalog": ("src/reldoc/tuning/indexes/IndexCatalog.py", "IndexCatalog.KEPT"),
     "index.set_groups": (
         "src/reldoc/tuning/indexes/abstracts/IndexManagerBase.py",
@@ -1069,6 +1073,152 @@ EXCERPTS: dict[str, tuple[str, str]] = {
         "src/reldoc/workload/mysql/enums/MySQLErrorCode.py",
         "MySQLErrorCode",
     ),
+    "console.run": ("src/reldoc/console/__init__.py", "run"),
+    "kernel.parser": ("src/reldoc/console/Kernel.py", "Kernel.build_parser"),
+    "kernel.run": ("src/reldoc/console/Kernel.py", "Kernel.run"),
+    "command.base": ("src/reldoc/console/abstracts/CommandBase.py", "CommandBase"),
+    "etl.command": ("src/reldoc/console/data/ETLCommand.py", "ETLCommand.run"),
+    "etl.builder": (
+        "src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py",
+        "PipelineIngestionBuilder.build",
+    ),
+    "etl.builder_loaders": (
+        "src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py",
+        "PipelineIngestionBuilder._loaders",
+    ),
+    "etl.pipeline_init": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline.__init__"),
+    "etl.pipeline_run": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline.run"),
+    "etl.run_stages": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline._run_stages"),
+    "etl.round_order": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline._round_order"),
+    "etl.extract": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline._extract"),
+    "etl.transform": ("src/reldoc/framework/etl/pipeline/Pipeline.py", "Pipeline._transform"),
+    "etl.extract_and_transform": (
+        "src/reldoc/framework/etl/pipeline/Pipeline.py",
+        "Pipeline._extract_and_transform",
+    ),
+    "etl.iloader": ("src/reldoc/framework/etl/contracts/ILoader.py", "ILoader"),
+    "etl.itransformer": ("src/reldoc/framework/etl/contracts/ITransformer.py", "ITransformer"),
+    "etl.iextractor": ("src/reldoc/framework/etl/contracts/IExtractor.py", "IExtractor"),
+    "etl.loader_base": ("src/reldoc/ingestion/batch/BatchLoaderBase.py", "BatchLoaderBase"),
+    "etl.mysql_loader": ("src/reldoc/ingestion/mysql/MySQLLoader.py", "MySQLLoader"),
+    "etl.mongo_loader": ("src/reldoc/ingestion/mongo/MongoLoader.py", "MongoLoader"),
+    "etl.load_plan_base": ("src/reldoc/ingestion/batch/LoadPlanBase.py", "LoadPlanBase"),
+    "etl.mysql_plan": ("src/reldoc/ingestion/mysql/MySQLLoadPlan.py", "MySQLLoadPlan"),
+    "etl.batch_levels": (
+        "src/reldoc/framework/etl/batches/BatchWriter.py",
+        "BatchWriter.write_levels",
+    ),
+    "etl.keep_tables": (
+        "src/reldoc/framework/etl/steps/KeepTablesTransformer.py",
+        "KeepTablesTransformer",
+    ),
+    "etl.gate": ("src/reldoc/framework/etl/quality/QualityGate.py", "QualityGate"),
+    "etl.check_base": (
+        "src/reldoc/framework/etl/quality/abstracts/QualityCheckBase.py",
+        "QualityCheckBase",
+    ),
+    "etl.ri_check": (
+        "src/reldoc/framework/etl/quality/ReferentialIntegrityCheck.py",
+        "ReferentialIntegrityCheck.evaluate",
+    ),
+    "etl.quality_rules": ("src/reldoc/ingestion/pipeline/QualityRules.py", "QualityRules"),
+    "etl.parquet_write": ("src/reldoc/framework/etl/parquet/ParquetStore.py", "ParquetStore.write"),
+    "etl.manifest_dto": (
+        "src/reldoc/framework/etl/manifest/dtos/RunManifestDto.py",
+        "RunManifestDto",
+    ),
+    "etl.sample_transformer": (
+        "src/reldoc/ratings/etl/SampleRatingsTransformer.py",
+        "SampleRatingsTransformer.transform",
+    ),
+    "etl.locate": (
+        "src/reldoc/ratings/etl/LocateUsersTransformer.py",
+        "LocateUsersTransformer.transform",
+    ),
+    "etl.embed": (
+        "src/reldoc/credits/etl/EmbedCreditsSubsetTransformer.py",
+        "EmbedCreditsSubsetTransformer.transform",
+    ),
+    "core.stopwatch": ("src/reldoc/framework/core/bench/Stopwatch.py", "Stopwatch"),
+    "core.settings": ("src/reldoc/framework/core/config/Settings.py", "Settings"),
+    "core.settings_config": (
+        "src/reldoc/framework/core/config/SettingsConfig.py",
+        "SettingsConfig.create",
+    ),
+    "core.app_settings": ("src/reldoc/framework/core/config/AppSettings.py", "AppSettings"),
+    "core.mysql_settings": ("src/reldoc/framework/core/config/MySQLSettings.py", "MySQLSettings"),
+    "core.target": ("src/reldoc/framework/core/config/enums/Target.py", "Target"),
+    "core.stage": (
+        "src/reldoc/framework/etl/pipeline/enums/PipelineStage.py",
+        "PipelineStage",
+    ),
+    "core.databases_dto": (
+        "src/reldoc/framework/infrastructure/connections/dtos/DatabasesDto.py",
+        "DatabasesDto",
+    ),
+    "core.connection_base": (
+        "src/reldoc/framework/infrastructure/connections/abstracts/ConnectionBase.py",
+        "ConnectionBase",
+    ),
+    "core.mysql_connection": (
+        "src/reldoc/framework/infrastructure/connections/MySQLConnection.py",
+        "MySQLConnection._open",
+    ),
+    "boot.workbench": ("src/reldoc/bootstrap/Workbench.py", "Workbench"),
+    "boot.kit_base": ("src/reldoc/bootstrap/abstracts/EngineKitBase.py", "EngineKitBase"),
+    "boot.mysql_kit": ("src/reldoc/bootstrap/MySQLEngineKit.py", "MySQLEngineKit"),
+    "bench.time_command": ("src/reldoc/console/measure/TimeCommand.py", "TimeCommand.run"),
+    "bench.timing_run": (
+        "src/reldoc/benchmark/timing/QueryTimingMeasurement.py",
+        "QueryTimingMeasurement.run",
+    ),
+    "bench.timing_call": (
+        "src/reldoc/benchmark/timing/QueryTimingMeasurement.py",
+        "QueryTimingMeasurement._call",
+    ),
+    "bench.timed_steps": ("src/reldoc/benchmark/timing/TimedSteps.py", "TimedSteps.of"),
+    "bench.balanced": ("src/reldoc/benchmark/scheduling/BalancedOrder.py", "BalancedOrder"),
+    "bench.latency": ("src/reldoc/benchmark/measurement/LatencyStats.py", "LatencyStats"),
+    "bench.report": ("src/reldoc/benchmark/reporting/MeasurementReport.py", "MeasurementReport"),
+    "bench.state_schedule": (
+        "src/reldoc/benchmark/scheduling/StateSchedule.py",
+        "StateSchedule.build",
+    ),
+    "bench.cumulative": (
+        "src/reldoc/benchmark/states/abstracts/StateChangeBase.py",
+        "StateChangeBase.cumulative",
+    ),
+    "bench.client_mix": (
+        "src/reldoc/benchmark/concurrency/SimulatedClient.py",
+        "SimulatedClient",
+    ),
+    "bench.movie_picker": ("src/reldoc/benchmark/concurrency/MoviePicker.py", "MoviePicker"),
+    "bench.summary_repeat": (
+        "src/reldoc/benchmark/summary/ResultsSummary.py",
+        "ResultsSummary",
+    ),
+    "bench.shelf": ("src/reldoc/benchmark/summary/ReportShelf.py", "ReportShelf"),
+    "tune.catalog": ("src/reldoc/tuning/indexes/IndexCatalog.py", "IndexCatalog"),
+    "tune.set_groups": (
+        "src/reldoc/tuning/indexes/abstracts/IndexManagerBase.py",
+        "IndexManagerBase.set_groups",
+    ),
+    "tune.mysql_average": (
+        "src/reldoc/tuning/average/MySQLStoredAverage.py",
+        "MySQLStoredAverage",
+    ),
+    "tune.mysql_plans": ("src/reldoc/tuning/plans/MySQLPlanCapture.py", "MySQLPlanCapture"),
+    "tune.mongo_explain": (
+        "src/reldoc/tuning/plans/MongoExplainSummary.py",
+        "MongoExplainSummary",
+    ),
+    "verify.verifier": ("src/reldoc/ingestion/verify/DatabaseVerifier.py", "DatabaseVerifier"),
+    "verify.command": ("src/reldoc/console/data/VerifyCommand.py", "VerifyCommand.run"),
+    "work.ireader": ("src/reldoc/workload/contracts/IMovieReader.py", "IMovieReader"),
+    "work.iwriter": ("src/reldoc/workload/contracts/IMovieWriter.py", "IMovieWriter"),
+    "work.mysql_store": ("src/reldoc/workload/mysql/MySQLMovieStore.py", "MySQLMovieStore"),
+    "work.mysql_errors": ("src/reldoc/workload/mysql/enums/MySQLErrorCode.py", "MySQLErrorCode"),
+    "tests.naming_roles": ("tests/unit/architecture/test_naming.py", "ROLES"),
     "tests.rollback": (
         "tests/integration/workload/test_writes.py",
         "test_a_rating_by_a_missing_user_leaves_the_movie_totals_untouched..test_a_movie_with_a_missing_person_is_not_created",
@@ -1132,10 +1282,11 @@ def schema_blocks() -> Report:
         for match in re.finditer(r'db\.createCollection\("(\w+)".*?\n\}\);', text, flags=re.S):
             line = text[: match.start()].count("\n") + 1
             out["mongo"][match[1]] = {"file": rel(js_path), "line": line, "text": match[0]}
+    for key, path in (("sql_file", sql_path), ("mongo_file", js_path)):
+        if path.exists():
+            text = path.read_text(encoding="utf-8").rstrip()
+            out[key] = {"file": rel(path), "line": 1, "text": text}
     return out
-
-
-# --- output --------------------------------------------------------------------
 
 
 def build() -> Report:
@@ -1143,7 +1294,7 @@ def build() -> Report:
     runner = Runner()
     code = {key: excerpt(file, name) for key, (file, name) in EXCERPTS.items()}
     return {
-        "generated_by": "scripts/explainer_data.py",
+        "generated_by": "scripts/docs/explainer_data.py",
         "sessions": {f"level-{lvl}": shelf.session(lvl) for lvl in range(6)},
         "operations": OPERATIONS,
         "etl": etl(shelf),
@@ -1156,12 +1307,101 @@ def build() -> Report:
         "improvements": states(shelf, "improvements"),
         "batches": batches(shelf),
         "parallel": parallel(shelf),
-        "code": {key: value for key, value in code.items() if value},
+        "code": {
+            key: value
+            for key, value in {
+                **code,
+                **{k: text_excerpt(*v) for k, v in TEXT_EXCERPTS.items()},
+            }.items()
+            if value
+        },
+        "tests": test_counts(),
+        "env": env_names(),
         "schemas": schema_blocks(),
         "levels": levels(shelf, runner),
         "make_targets": make_targets(),
         "command_chain": command_chain(),
     }
+
+
+TEXT_EXCERPTS: dict[str, tuple[str, str, str | None]] = {
+    "sh.step": ("scripts/lib/measure.sh", r"^step\(\) \{", r"^\}"),
+    "sh.session": (
+        "scripts/lib/measure.sh",
+        r"^unfinished_session\(\) \{",
+        r"^is_dry_run \|\| mkdir",
+    ),
+    "sh.level0": ("scripts/run.sh", r"^level_0\(\) \{", r"^\}"),
+    "sh.level1": ("scripts/run.sh", r"^level_1\(\) \{", r"^\}"),
+    "sh.whole_level": ("scripts/run.sh", r"^whole_level\(\) \{", r"^\}"),
+    "sh.code_version": ("scripts/code_version.sh", r"^PATHS=", r"^echo \"\$version\""),
+    "mk.rebuild": ("make/data.mk", r"^rebuild:", r"^\S"),
+    "mk.load": ("make/data.mk", r"^load:", r"^\S"),
+    "mk.time": ("make/measure.mk", r"^time:", r"^\S"),
+    "mk.bench": ("Makefile", r"^BENCH", None),
+    "mk.level": ("make/run.mk", r"^level-0:", r"^\S"),
+    "compose.bench": ("compose.yaml", r"^  bench:", r"^\S"),
+    "compose.mysql": ("compose.yaml", r"^  mysql:", r"^  \S"),
+    "compose.mongo": ("compose.yaml", r"^  mongo:", r"^  \S"),
+    "dockerfile": ("docker/bench/Dockerfile", r"^FROM", None),
+}
+
+
+def text_excerpt(file: str, start: str, end: str | None) -> Report | None:
+    path = ROOT / file
+    if not path.exists():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    first = next((i for i, line in enumerate(lines) if re.search(start, line)), None)
+    if first is None:
+        return None
+    if end is None:
+        last = first + 1
+    else:
+        found = next((i for i in range(first + 1, len(lines)) if re.search(end, lines[i])), None)
+        last = len(lines) if found is None else found + 1 if lines[found].startswith("}") else found
+    body = lines[first:last]
+    while body and not body[-1].strip():
+        body.pop()
+    return {"file": file, "line": first + 1, "text": "\n".join(body)}
+
+
+def test_counts() -> Report:
+    counts: dict[str, int] = {}
+    for path in sorted((ROOT / "tests").rglob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        n = sum(
+            1
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+        )
+        parts = path.relative_to(ROOT / "tests").parts
+        kind = parts[0] if parts[0] != "unit" or parts[1] != "architecture" else "architecture"
+        counts[kind] = counts.get(kind, 0) + n
+        counts[str(path.relative_to(ROOT))] = n
+    return counts
+
+
+def env_names() -> list[Report]:
+    path = ROOT / ".env.example"
+    out: list[Report] = []
+    comment: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+        if line.startswith("#"):
+            comment.append(line.lstrip("# ").strip())
+        elif "=" in line:
+            name = line.split("=", 1)[0].strip()
+            out.append(
+                {
+                    "name": name,
+                    "note": " ".join(comment),
+                    "secret": "PASSWORD" in name or "KEY" in name,
+                }
+            )
+            comment = []
+        else:
+            comment = []
+    return out
 
 
 def missing_paths(data: object) -> list[str]:
@@ -1182,7 +1422,7 @@ def missing_paths(data: object) -> list[str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Writes docs/explainer/assets/data.js.")
     parser.add_argument("--check", action="store_true", help="only check that every source exists")
     args = parser.parse_args()
     data = build()
@@ -1196,7 +1436,7 @@ def main() -> None:
     body = json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
-        f"// Generated by scripts/explainer_data.py. Do not edit.\nwindow.RELDOC = {body};\n",
+        f"// Generated by scripts/docs/explainer_data.py. Do not edit.\nwindow.RELDOC = {body};\n",
         encoding="utf-8",
     )
     print(f"wrote {rel(OUT)} ({OUT.stat().st_size // 1024} KB)")

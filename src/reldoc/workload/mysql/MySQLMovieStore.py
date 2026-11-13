@@ -14,8 +14,6 @@ if TYPE_CHECKING:
 
 
 class MySQLMovieStore(ComposedStoreBase):
-    """Reads use their own autocommit engine: a single statement needs no transaction."""
-
     def __init__(
         self, engine: Engine, read_engine: Engine, improvements: StoreImprovementsDto | None = None
     ) -> None:

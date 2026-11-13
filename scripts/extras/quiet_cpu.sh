@@ -11,20 +11,19 @@ CPU=/sys/devices/system/cpu
 mode="${1:?usage: quiet_cpu.sh quiet|restore}"
 [[ "$(uname -s)" == Linux ]] || { echo "only on Linux: macOS does not expose SMT or turbo"; exit 1; }
 
-write() { # write FILE VALUE: only if the kernel has that setting
+write() {
   if [[ -e "$1" ]]; then echo "$2" | sudo tee "$1" >/dev/null && echo "$1 = $2"; fi
 }
 
 case "$mode" in
-  quiet) smt=off turbo_intel=1 boost=0 governor=performance ;;
-  restore) smt=on turbo_intel=0 boost=1 governor=powersave ;;
+  quiet) smt=off intel_no_turbo=1 amd_boost=0 governor=performance ;;
+  restore) smt=on intel_no_turbo=0 amd_boost=1 governor=powersave ;;
   *) echo "usage: quiet_cpu.sh quiet|restore, got '$mode'" >&2; exit 1 ;;
 esac
 
 write "$CPU/smt/control" "$smt"
-write "$CPU/intel_pstate/no_turbo" "$turbo_intel"   # Intel
-write "$CPU/cpufreq/boost" "$boost"                 # AMD and acpi-cpufreq
-# Only the CPUs still online: with SMT off the siblings are gone, and their policies refuse a write.
+write "$CPU/intel_pstate/no_turbo" "$intel_no_turbo"
+write "$CPU/cpufreq/boost" "$amd_boost"
 for policy in "$CPU"/cpufreq/policy*; do
   cpus="$(cat "$policy/affected_cpus" 2>/dev/null || true)"
   [[ -n "$cpus" ]] || continue

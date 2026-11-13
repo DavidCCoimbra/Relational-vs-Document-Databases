@@ -1,5 +1,3 @@
-"""Unit tests: no store is reached. Engines and clients only connect on the first request."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -22,12 +20,7 @@ if TYPE_CHECKING:
 POOL_SIZE = 7
 
 
-# --- ConnectionBase (base) --------------------------------------------------
-
-
 class FakeConnection(ConnectionBase[object]):
-    """Counts how many clients it creates and which ones it releases."""
-
     def __init__(self) -> None:
         super().__init__()
         self.opened = 0
@@ -105,9 +98,6 @@ def test_with_closes_the_client_even_when_the_block_fails() -> None:
     assert len(conn.closed) == 1
 
 
-# --- MySQLConnection --------------------------------------------------------
-
-
 def test_both_databases_have_the_same_connection_limit() -> None:
     with (
         MySQLConnection(MySQLSettings(), pool_size=POOL_SIZE) as engine,
@@ -129,7 +119,6 @@ def test_mysql_connects_with_the_settings_url() -> None:
 
 @pytest.fixture
 def engine_kwargs(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    """Records the options MySQLConnection passes to SQLAlchemy's create_engine."""
     captured: dict[str, Any] = {}
 
     def spy(url: URL, **kwargs: Any) -> Engine:
@@ -180,9 +169,6 @@ def test_every_connection_shares_the_same_metadata() -> None:
         MySQLConnection(MySQLSettings(), pool_size=1).metadata
         is MySQLConnection(MySQLSettings(), pool_size=2).metadata
     )
-
-
-# --- MongoConnection --------------------------------------------------------
 
 
 def test_mongo_write_concern_is_explicit() -> None:

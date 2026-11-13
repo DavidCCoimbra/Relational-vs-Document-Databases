@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Query plans</title>
+<meta name="description" content="What a query plan is and how to read one, the plans of R1 to R10 before and after tuning, and how reldoc captures them from each database.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .src, .src a { overflow-wrap: anywhere; }
+  .groups { display: grid; gap: 8px; margin: 10px 0; }
+  .group {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start;
+    border: 1px solid var(--edge); border-radius: var(--radius); padding: 10px 12px; background: var(--panel);
+  }
+  .group[data-on="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .group button {
+    grid-row: span 3; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--edge);
+    background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .group[data-on="true"] button { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .group .name { font-weight: 700; color: var(--ink); }
+  .group .ix { font-size: var(--fs-xs); color: var(--muted); font-family: var(--mono); }
+  .delta { font-size: var(--fs-xs); margin-left: 6px; }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
+  .plan { font-family: var(--mono); font-size: var(--fs-xs); }
+  details pre { white-space: pre-wrap; font-size: var(--fs-xs); background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 8px; overflow-x: auto; }
+  details summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); }
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .side h4 { margin: 0 0 6px; }
+</style>
+</head>
+<body data-page="plans">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Making it fast · 2 of 4</p>
+    <h1>Query plans</h1>
+
+    <p class="lead">A plan is the database's own account of how it will answer a query: which index it uses,
+      in what order it visits the tables, how many rows it expects to read. Reading the plan is how you know
+      whether an index is being used, before you time anything.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> ask the database to <b>explain</b> a query instead of running
+      it, and it tells you the steps; a step that reads every row is the sign that an index is missing.</div>
+
+    <span class="def"><b>Query optimizer.</b> The part of the database that chooses the plan. It looks at the
+      query, the indexes that exist and the <b>statistics</b> it keeps about the tables (how many rows, how
+      spread the values are) and picks the route it expects to be cheapest. It can pick wrong when the
+      statistics are stale: that is why every load ends with <code>ANALYZE TABLE</code>.</span>
+
+    <h3>Why it matters</h3>
+    <p>A time says <i>that</i> something is slow; a plan says <i>why</i>. R10 took 3,245 ms before tuning in MySQL
+      because its plan read every user's point to find the ones in the circle; after the spatial index it reads
+      only the points inside. The plan shows that change; the time only shows the result.</p>
+
+    <h2 id="read">How to read a plan</h2>
+    <div class="grid two">
+      <div class="card"><h3><span class="mysql-ink">MySQL</span>: <code>EXPLAIN ANALYZE</code></h3>
+        <p>A tree of steps, innermost first. The words to look for:</p>
+        <ul>
+          <li><b>Table scan</b>: reads every row of the table. The sign of a missing index.</li>
+          <li><b>Index lookup</b> / <b>Index range scan</b>: uses an index to find the rows.</li>
+          <li><b>Covering index</b>: the index alone answers; the rows are not read.</li>
+          <li><b>rows=</b>: how many rows the step produced; <b>actual time</b>: how long, in ms.</li>
+        </ul></div>
+      <div class="card"><h3><span class="mongo-ink">MongoDB</span>: <code>explain("executionStats")</code></h3>
+        <p>A tree of stages, and three numbers:</p>
+        <ul>
+          <li><b>COLLSCAN</b>: reads every document. The sign of a missing index.</li>
+          <li><b>IXSCAN</b>: walks an index; the plan names it.</li>
+          <li><b>FETCH</b>: reads the documents the index pointed at.</li>
+          <li><b>docsExamined</b>, <b>keysExamined</b>, <b>nReturned</b>: how much was read to return how little. A good plan examines about as many as it returns.</li>
+        </ul></div>
+    </div>
+    <p>This guide reduces each plan to its first step (MySQL) or its stages (MongoDB) and the rows or documents
+      examined, so the two can sit side by side.</p>
+
+    <h2 id="before">Plans before and after</h2>
+    <p>A plan is the route the database chooses to answer a query. Pick a query to see the first step
+      of MySQL's plan and the stages of MongoDB's, before tuning and after <code>make optimize</code>,
+      with how many rows or documents each had to read.</p>
+    <div class="card">
+      <div class="controls"><label for="plan-op">Query</label><select id="plan-op"></select></div>
+      <div id="plan-view"></div>
+      <p class="src" data-src="plans.before.source"></p>
+      <p class="src" data-src="plans.after.source"></p>
+    </div>
+    <p>Words to look for: <span data-term="collscan">COLLSCAN</span> and "Table scan" read
+      everything; <span data-term="ixscan">IXSCAN</span>, "Index range scan" and "Index lookup" use an
+      index. A <span data-term="covering-index">covering index</span> answers without reading the rows.</p>
+
+
+    <h2 id="capture">How we capture them</h2>
+    <p><code>make plans</code> runs R1 to R10 once with the plan inputs and asks each database to explain what it
+      just did. The trick is to explain <b>the exact statement the code sent</b>, parameters included, not a
+      copy typed by hand:</p>
+    <div class="grid two">
+      <div class="card"><h4 class="mysql-ink">MySQL</h4>
+        <p>A listener on the read engine records every SQL statement and its parameters as the query runs
+          (<code>before_cursor_execute</code>). Then each one is run again as <code>EXPLAIN ANALYZE &lt;sql&gt;</code>
+          on a separate connection, and the text is saved.</p></div>
+      <div class="card"><h4 class="mongo-ink">MongoDB</h4>
+        <p>A command listener records every <code>find</code> and <code>aggregate</code> command the driver sends.
+          Each one goes through <code>db.command("explain", cmd, verbosity="executionStats")</code>, and the
+          output is reduced to the stage names, the index used, and the three counts.</p></div>
+    </div>
+    <div class="grid two">
+      <div id="mysql-capture-code"></div>
+      <div id="mongo-explain-code"></div>
+    </div>
+    <p>The plans are saved as a <code>plans-&lt;label&gt;</code> report in the session folder, once before
+      (<code>--label baseline</code>) and once after (<code>--label optimized --optimized</code>); the summary and
+      this page read them from there.</p>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="src/reldoc/console/tuning/PlansCommand.py, src/reldoc/bootstrap/Workbench.py"></p> the command, and <code>capture_plans</code>.</li>
+        <li><p class="src" data-files="src/reldoc/tuning/plans/MySQLPlanCapture.py, src/reldoc/tuning/plans/MongoPlanCapture.py, src/reldoc/tuning/plans/MongoCommandListener.py, src/reldoc/tuning/plans/MongoExplainSummary.py"></p> the capture of each database.</li>
+        <li><p class="src" data-files="src/reldoc/tuning/plans/PlannedOperations.py, src/reldoc/tuning/plans/PlanInputsFinder.py"></p> the ten operations and their inputs.</li>
+      </ol>
+    </div>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li>MySQL's statistics are not refreshed after a load or an index change: the optimizer keeps a plan that
+          ignores the new index, and the "after" plan still shows a table scan. The finish step and
+          <code>OptimizeCommand</code>'s <code>refresh_statistics</code> are what prevent it.</li>
+        <li>The listener is attached to the wrong engine (the write one): no statements are recorded and the
+          report has no plans. <code>test_the_capture_records_the_statements_of_the_reads</code> fails.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  // --- plans ------------------------------------------------------------------------------
+  var P = D.plans || {}, sel = document.getElementById("plan-op");
+  var opsList = Object.keys((P.before && P.before.mysql) || (P.after && P.after.mysql) || {}).sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
+  opsList.forEach(function (o) { sel.appendChild(el("option", { value: o, text: o })); });
+  function planCol(state, op) {
+    var p = P[state], box = el("div", { class: "card" }, [el("h4", { text: state === "before" ? "Before tuning" : "After make optimize" })]);
+    if (!p) { box.appendChild(el("p", { class: "muted", text: "Not measured yet." })); return box; }
+    var my = p.mysql && p.mysql[op];
+    if (my) {
+      box.appendChild(el("p", {}, [el("span", { class: "mysql-ink", text: "MySQL " }), el("span", { class: "plan", text: my.step })]));
+      box.appendChild(el("p", { class: "muted", text: UI.fmt(my.rows, 0) + " rows read in the first step · " + UI.fmt(my.ms) + " ms · " + my.statements + (my.statements === 1 ? " statement" : " statements") }));
+      var d = el("details", {}, [el("summary", { text: "Full EXPLAIN ANALYZE" })]);
+      (my.text || []).forEach(function (t) { d.appendChild(el("pre", { text: t })); });
+      box.appendChild(d);
+    }
+    (p.mongo && p.mongo[op] || []).forEach(function (m, k) {
+      box.appendChild(el("p", {}, [el("span", { class: "mongo-ink", text: "MongoDB" + (p.mongo[op].length > 1 ? " (" + (k + 1) + ")" : "") + " " }),
+        el("span", { class: "plan", text: (m.plan || []).join(" ← ") + (m.pipeline && m.pipeline.length ? "  then " + m.pipeline.join(", ") : "") })]));
+      box.appendChild(el("p", { class: "muted", text: UI.int(m.docs_examined) + " documents and " + UI.int(m.keys_examined) + " index keys examined · " + UI.int(m.returned) + " returned · " + m.milliseconds + " ms" }));
+    });
+    return box;
+  }
+  function showPlan() {
+    var v = document.getElementById("plan-view"), op = sel.value;
+    v.innerHTML = "";
+    if (!op) { v.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." })); return; }
+    v.appendChild(el("div", { class: "side" }, [planCol("before", op), planCol("after", op)]));
+  }
+  sel.addEventListener("change", showPlan);
+  if (opsList.indexOf("R8") >= 0) sel.value = "R8";
+  showPlan();
+
+
+  $("#mysql-capture-code").appendChild(UI.code(C["tune.mysql_plans"], { title: "MySQLPlanCapture", highlight: /before_cursor_execute|EXPLAIN ANALYZE/ }));
+  $("#mongo-explain-code").appendChild(UI.code(C["tune.mongo_explain"], { title: "MongoExplainSummary", highlight: /nReturned|docsExamined|keysExamined|IXSCAN|COLLSCAN|stage/ }));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

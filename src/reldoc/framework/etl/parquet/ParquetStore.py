@@ -46,7 +46,6 @@ class ParquetStore:
         return stored
 
     def describe(self, tables: TableSet) -> list[StoredTableDto]:
-        """The same evidence as `write`, for a load that uses an already existing set."""
         return [
             StoredTableDto(name, self.path_of(name), len(df), FileHash.sha256(self.path_of(name)))
             for name, df in sorted(tables.items())

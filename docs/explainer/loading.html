@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Loading both databases</title>
+<meta name="description" content="How the six clean tables go into MySQL and MongoDB: the creation and validation scripts, the load in three levels of batches, what the stopwatch covers, the ingestion times, parallel loads, the finish step; the call followed through the loaders.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .diagram text { pointer-events: none; }
+  .levels { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 10px; }
+  .level { border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+  .level h4 { margin: 0 0 6px; }
+  .level li { font-size: var(--fs-sm); }
+  .gantt rect.task { stroke: var(--panel); stroke-width: 1; transition: opacity 0.25s; }
+  .gantt .l1 { fill: var(--accent); }
+  .gantt .l2 { fill: var(--copy); }
+  .gantt .l3 { fill: var(--mongo); }
+  .gantt .barrier { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .gantt text { font-size: 11px; fill: var(--muted); font-family: var(--sans); }
+  .layers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 10px 0; }
+  .layers .card h4 { margin: 0 0 4px; font-size: 0.95rem; }
+  .layers .card p, .layers .card li { font-size: var(--fs-sm); }
+  .layers .card ul { margin: 4px 0; padding-left: 18px; }
+</style>
+</head>
+<body data-page="loading">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Getting the data in · 2 of 3</p>
+    <h1>Loading both databases</h1>
+
+    <p class="lead">The six clean tables go into MySQL as 13 tables and into MongoDB as 5 collections, by
+      the same code, in the same order, in batches. This page shows the scripts that create the databases,
+      how the load is organised, exactly what the stopwatch measures, and the ingestion times.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> each <b>loader</b> recreates its schema, turns the
+      tables into rows or documents, writes them in <b>three levels</b> of <b>batches</b> (parents before
+      children), counts what landed, and refreshes the database's statistics; only the batch writing is timed.</div>
+
+    <h3>Why it matters</h3>
+    <p>The ingestion time is a deliverable, and it is only comparable if both databases do the same work from
+      the same input, with nothing else inside the clock. And the order matters: MySQL refuses a rating whose
+      movie is not there yet, so parents are loaded before children, and MongoDB follows the same order so that
+      both loads are the same job.</p>
+
+    <h2 id="creation">Creation and validation scripts</h2>
+    <p>Neither script is written by hand. Each domain defines its tables (SQLAlchemy <code>Table</code>s in
+      <code>CatalogTables</code>, <code>CreditsTables</code>, <code>RatingsTables</code>) and its collections
+      (a <code>SCHEMA</code> in <code>MoviesCollection</code>, <code>UsersCollection</code>…) once, in Python.
+      Those definitions are used twice: <code>make schemas</code> prints them as the two scripts the assignment
+      asks for, and every load runs them to create the databases. So the scripts below are exactly what is
+      loaded; they cannot drift apart.</p>
+    <div class="card"><div class="diagram"><svg viewBox="0 0 760 210" role="img" aria-label="One definition in the code, used twice: written as the two creation scripts, and run by every load"><defs><marker id="ah-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><rect class="box" x="10" y="75" width="190" height="60" rx="8"/><text x="105.0" y="101.0" text-anchor="middle" font-size="13" font-weight="600">Definitions in the code</text><text x="105.0" y="118.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">*Tables.py · *Collection.py</text><rect class="box" x="285" y="10" width="200" height="60" rx="8"/><text x="385.0" y="36.0" text-anchor="middle" font-size="13" font-weight="600">make schemas</text><text x="385.0" y="53.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">reldoc schema-sql / schema-mongo</text><rect class="box" x="560" y="10" width="190" height="60" rx="8"/><text x="655.0" y="36.0" text-anchor="middle" font-size="13" font-weight="600">The two scripts</text><text x="655.0" y="53.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">schema.sql · collections.js</text><rect class="box" x="285" y="140" width="200" height="60" rx="8"/><text x="385.0" y="166.0" text-anchor="middle" font-size="13" font-weight="600">Every load</text><text x="385.0" y="183.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">_create_schema: drop + create</text><rect class="box" x="560" y="140" width="190" height="60" rx="8"/><text x="655.0" y="166.0" text-anchor="middle" font-size="13" font-weight="600">The live databases</text><text x="655.0" y="183.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">13 tables · 5 validated collections</text><path class="arrow" d="M200 95 C 240 95, 240 40, 283 40" marker-end="url(#ah-l)"/><path class="arrow" d="M485 40 H 558" marker-end="url(#ah-l)"/><path class="arrow" d="M200 115 C 240 115, 240 170, 283 170" marker-end="url(#ah-l)"/><path class="arrow" d="M485 170 H 558" marker-end="url(#ah-l)"/><text x="380" y="112" text-anchor="middle" font-size="11" style="fill:var(--muted)">same definitions, so the scripts never drift from what is loaded</text></svg></div></div>
+    <span class="def"><b>DDL.</b> Data Definition Language: the SQL statements that create tables
+      (<code>CREATE TABLE</code>) rather than read or write rows. <code>schema.sql</code> is 13 of them.
+      MongoDB's equivalent is <code>db.createCollection(name, {validator: …})</code>; <code>collections.js</code>
+      is 5 of them, runnable with <code>mongosh</code>.</span>
+    <h3>Validation, in each database</h3>
+    <div class="grid two">
+      <div class="card"><h3><span class="mysql-ink">MySQL</span>: constraints in the tables</h3>
+        <ul>
+          <li><b>Types</b>: <code>INTEGER</code>, <code>VARCHAR(n)</code>, <code>NUMERIC(2,1)</code>, <code>DATETIME</code>, <code>POINT SRID 4326</code>.</li>
+          <li><b><code>NOT NULL</code></b> on every required column.</li>
+          <li><b>Primary keys</b>: a duplicate fails with error 1062.</li>
+          <li><b>Foreign keys</b>: a row whose parent is missing fails with error 1452.</li>
+          <li><b><code>CHECK</code></b>: totals never negative; a rating from 0.5 to 5 in steps of 0.5.</li>
+        </ul></div>
+      <div class="card"><h3><span class="mongo-ink">MongoDB</span>: a <code>$jsonSchema</code> per collection</h3>
+        <ul>
+          <li><b><code>required</code></b> fields and <b><code>bsonType</code></b> for each one.</li>
+          <li><b>Ranges</b>: <code>minimum</code>, <code>maximum</code>, <code>multipleOf: 0.5</code> for a rating.</li>
+          <li><b><code>additionalProperties: false</code></b>: an unknown field is rejected.</li>
+          <li><b><code>validationLevel: strict</code></b>: every insert and update is checked.</li>
+          <li><b><code>validationAction: error</code></b>: a bad document is refused (error 121), not just logged.</li>
+        </ul></div>
+    </div>
+    <h3>The scripts</h3>
+    <p>Pick a table or a collection, or the whole file. The files are in the repository, generated by
+      <code>make schemas</code>; the link on each block opens the file at that line.</p>
+    <div class="card">
+      <div id="script-engine"></div>
+      <div id="script-pick" style="margin-top:8px"></div>
+      <div id="script-code"></div>
+    </div>
+    <h3>The code that creates them on every load</h3>
+    <div class="grid two">
+      <div id="create-mysql"></div>
+      <div id="create-mongo"></div>
+    </div>
+    <div id="mongo-options"></div>
+
+    <h2 id="levels">Levels and batches</h2>
+    <span class="def"><b>Load level.</b> A group of tables that can be written at the same time because none of
+      them points at another in the group. Three levels: what points to nothing (people, users, the
+      dictionaries), then the movies, then what points to the movies (ratings, credits, the link tables). A level
+      starts only when the previous one has finished, so a foreign key never points at a row that is not there
+      yet. MongoDB has no foreign keys, so there the order is not required; it is kept so both loads are the same job.</span>
+    <span class="def"><b>Batch.</b> A slice of a table's rows sent to the database in one call: one
+      multi-row <code>INSERT</code> in its own transaction in MySQL, one <code>insert_many</code> in MongoDB.
+      10,000 rows per batch in MySQL, 25,000 in MongoDB (the sizes are settings; the extras benchmark that
+      picked them is on the results page).</span>
+    <div class="card">
+      <div id="load-toggle"></div>
+      <div class="levels" id="load-levels"></div>
+      <div class="stats" id="load-stats"></div>
+    </div>
+    <p class="src" data-src="etl.source"></p>
+    <h3>From columns to rows</h3>
+    <p>The clean tables are columns (pandas, Parquet). The drivers want rows. <code>DriverRows.of</code>
+      cleans each column at once (<code>pd.NA</code> to <code>None</code>, numpy values to plain Python) and then
+      zips the columns into one <code>dict</code> per row. Each database's row builders then shape the rows:
+      MySQL renames <code>character</code> and <code>order</code> (reserved words in SQL) to
+      <code>character_name</code> and <code>cast_order</code>; MongoDB nests the location as GeoJSON and the
+      rating's key as <code>{user_id, movie_id}</code>. All of this happens in <code>prepare</code>, before the timing starts.</p>
+    <div id="code-driver-rows"></div>
+    <h3>One call per batch</h3>
+    <div class="grid two">
+      <div id="code-mysql-write"></div>
+      <div id="code-mongo-write"></div>
+    </div>
+    <p>With several rounds (<code>make load ROUNDS=n</code>), the order of the two databases rotates each
+      round (MySQL first, then MongoDB first, …), so neither always goes first on a fresh machine. After each
+      load the loader counts the rows and compares them with the plan; a difference fails the run.</p>
+
+    <h2 id="timed">What is timed</h2>
+    <p>Only the batch writing. Building the rows, creating the schema and refreshing the statistics happen
+      outside the stopwatch, so the number compares how fast each engine takes the same data, not how fast
+      Python prepares it.</p>
+    <div class="card"><div class="diagram"><svg viewBox="0 0 760 120" role="img" aria-label="One load: only load() is inside the stopwatch"><defs><marker id="ah-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><rect class="box" x="20" y="50" width="94" height="44" rx="6"/><text x="67.0" y="77" text-anchor="middle" font-size="13" font-weight="600">read Parquet</text><rect class="box" x="120" y="50" width="144" height="44" rx="6"/><text x="192.0" y="77" text-anchor="middle" font-size="13" font-weight="600">prepare</text><rect class="box" x="270" y="50" width="44" height="44" rx="6"/><text x="292.0" y="77" text-anchor="middle" font-size="13" font-weight="600">gc</text><rect class="box" x="320" y="50" width="204" height="44" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="422.0" y="77" text-anchor="middle" font-size="13" font-weight="600">load()</text><path class="arrow" d="M320 40 V 30 H 524 V 40" style="stroke:var(--accent)"/><text x="422.0" y="22" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--accent)">Stopwatch: the ingestion time</text><rect class="box" x="530" y="50" width="74" height="44" rx="6"/><text x="567.0" y="77" text-anchor="middle" font-size="13" font-weight="600">count</text><rect class="box" x="610" y="50" width="114" height="44" rx="6"/><text x="667.0" y="77" text-anchor="middle" font-size="13" font-weight="600">finish</text><text x="20" y="112" font-size="11" style="fill:var(--muted)">prepare = recreate the schema and build the rows or documents · finish = ANALYZE TABLE / planCacheClear</text></svg></div></div>
+    <ol>
+      <li>Both loaders read the same clean Parquet.</li>
+      <li><code>prepare</code>: create the schema and build the rows or documents (not timed).</li>
+      <li><code>gc.collect()</code>, so a Python garbage collection does not fall inside the timing.</li>
+      <li><b>Timed</b>: <code>load()</code>, every batch of every level.</li>
+      <li>The rows in the database are counted against the plan; a difference fails the run.</li>
+      <li><code>finish</code>: statistics for the queries that follow (not timed).</li>
+    </ol>
+    <div id="code-timed-load"></div>
+
+    <h2 id="ingestion">Ingestion times</h2>
+    <p>Level 2 loads 30 times (<code>make load ROUNDS=30</code>), swapping which database goes first each
+      round, and reports the median; level 0 reports the one load of its rebuild.</p>
+    <div class="card">
+      <div class="stats" id="ingest-stats"></div>
+      <div id="ingest-bars"></div>
+      <div id="ingest-table"></div>
+    </div>
+    <p class="src" data-src="etl.source"></p>
+    <h3>Why MySQL takes longer</h3>
+    <ul>
+      <li><b>More to write.</b> A movie is spread over rows in several of 13 tables (its genres, companies,
+        keywords, credits); in MongoDB it is one document in one of 5 collections. 826,627 rows against 683,657 documents.</li>
+      <li><b>Foreign keys.</b> MySQL checks each row's parents while inserting; MongoDB has none to check.</li>
+      <li><b>More indexes.</b> Every primary and foreign key in MySQL has an index that is updated on each insert.</li>
+      <li><b>Durability per batch.</b> Each MySQL batch is a transaction flushed to disk at commit; MongoDB
+        acknowledges with the journal, in larger batches.</li>
+      <li>Batch size is not the reason: above 10,000 rows per batch neither engine gets faster.</li>
+    </ul>
+
+    <h2 id="forkjoin">Parallel loads</h2>
+    <span class="def"><b>Thread.</b> A second line of execution inside the same program. Here the work is
+      waiting for the database to answer, so several threads can each wait on their own batch at once.
+      <b>Fork-join:</b> start helper threads (fork), let everyone take batches from one shared queue, then
+      wait for all to finish (join) before the next level. The calling thread works too, so <i>w</i> workers
+      means the caller plus <i>w − 1</i> helpers.</span>
+    <p>With <code>RELDOC_WORKERS</code> above 1 (or <code>reldoc etl --parallel 4</code>), the batches of one
+      level are written by several threads. The batches are independent, so this is "embarrassingly parallel":
+      no coordination except the queue and the barrier at the end of each level.</p>
+    <div class="card">
+      <div class="controls">
+        <label for="fj-w">Workers <i>w</i></label>
+        <input id="fj-w" type="range" min="1" max="8" value="4">
+        <span class="chip" id="fj-wv"></span>
+        <span id="fj-target"></span>
+        <button class="btn" type="button" id="fj-play">Replay</button>
+      </div>
+      <div id="fj-svg" class="gantt"></div>
+      <p class="muted" id="fj-note" aria-live="polite"></p>
+      <p class="muted" style="font-size:var(--fs-sm)">A model, not a measurement: one bar per batch, its length
+        proportional to its rows. Colours are the three levels; dashed red lines are the barriers.</p>
+    </div>
+    <h3>Measured</h3>
+    <p>Median load time by number of workers (level 4, Linux). The extra threads help MySQL more in absolute
+      terms; both flatten out because one database server does the work.</p>
+    <div id="fj-measured"></div>
+    <p class="src" data-src="parallel.source"></p>
+    <div id="fj-code"></div>
+
+    <h2 id="finish">The finish step</h2>
+    <p>After the counts, and outside the timed part, each loader prepares its database for querying:</p>
+    <div class="grid two">
+      <div class="card"><h3><span class="mysql-ink">MySQL</span>: <code>ANALYZE TABLE</code></h3>
+        <p>Refreshes the statistics on every table, so the query optimizer knows how many rows each one has and
+          how values are spread. Without it, the optimizer plans as if the tables were empty.</p></div>
+      <div class="card"><h3><span class="mongo-ink">MongoDB</span>: <code>planCacheClear</code></h3>
+        <p>Drops the cached query plans of every collection, so no plan chosen on an empty collection survives.</p></div>
+    </div>
+    <div class="callout"><b>Why it exists.</b> Without it, the first queries ran with the statistics of
+      empty tables, and the "before" timings looked far worse than they were: R9 measured 992 ms instead of
+      19 ms. The step is not part of the load time, so it does not change the ingestion numbers.</div>
+
+    <h2 id="trace">Follow the call: one load, MySQL</h2>
+    <p>The loop in <code>Pipeline._run_stages</code> calls <code>_load</code> once per loader per round. This
+      follows the first call, with the MySQL loader. Watch how the <code>Pipeline</code> only ever talks to
+      <code>ILoader</code>, and how each call lands in <code>BatchLoaderBase</code> and then in <code>MySQLLoader</code>.</p>
+    <div class="card" id="load-trace"></div>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="make/data.mk"></p> the commands: rebuild, transform, load, verify, schemas.</li>
+        <li><p class="src" data-files="src/reldoc/framework/etl/contracts/ILoader.py, src/reldoc/ingestion/batch/BatchLoaderBase.py"></p> the contract, and the shared order of a load.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/mysql/MySQLLoader.py, src/reldoc/ingestion/mongo/MongoLoader.py"></p> schema, batches and finish of each engine.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/batch/LoadPlanBase.py, src/reldoc/ingestion/mysql/MySQLLoadPlan.py, src/reldoc/ingestion/mongo/MongoLoadPlan.py"></p> the three levels per engine.</li>
+        <li><p class="src" data-files="src/reldoc/catalog/mysql/CatalogRows.py, src/reldoc/credits/mysql/CreditsRows.py, src/reldoc/ratings/mysql/RatingsRows.py, src/reldoc/catalog/mongo/MoviesCollection.py, src/reldoc/ratings/mongo/RatingsCollection.py"></p> the row and document builders.</li>
+        <li><p class="src" data-files="src/reldoc/framework/etl/batches/BatchWriter.py, src/reldoc/framework/etl/steps/DriverRows.py"></p> batches, fork-join, columns to rows.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/mysql/MySQLSchema.py, src/reldoc/ingestion/mongo/MongoSchema.py, schemas/sql/schema.sql, schemas/mongo/collections.js"></p> the validators and the two creation scripts.</li>
+      </ol>
+    </div>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li>The level order changes so ratings load before movies: MySQL fails with error 1452. <code>test_the_plan_has_three_levels_in_foreign_key_order</code> and <code>test_the_levels_follow_the_same_order_as_mysql</code> fail.</li>
+        <li>A loader skips a batch: the counts after the load differ and the run fails. <code>test_wrong_counts_after_a_load_fail_the_run</code>.</li>
+        <li>The validator is set to <code>warn</code> instead of <code>error</code>: MongoDB accepts bad documents. <code>test_prepare_recreates_every_collection_with_a_strict_validator</code> fails.</li>
+        <li>The shared queue is not locked: two threads can take the same batch, giving a duplicate-key error or wrong counts. <code>test_in_parallel_every_batch_is_written_once</code> fails.</li>
+        <li>The Stopwatch is moved around <code>prepare</code> too: the load times grow with the row building. No test catches it; compare with the times above.</li>
+        <li>The finish step is skipped: nothing fails, but the "before" timings get much slower. Only the numbers show it.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  var etl = D.etl || {}, written = etl.rows_written || {}, SCH = D.schemas || {};
+  // --- scripts -------------------------------------------------------------------------------------
+  var scriptEngine = "sql";
+  function showScript() {
+    var parts = SCH[scriptEngine] || {}, names = Object.keys(parts).sort();
+    var pick = $("#script-pick"); pick.innerHTML = "";
+    var label = el("label", { for: "script-select", text: (scriptEngine === "sql" ? "Table" : "Collection") + ": " });
+    var select = el("select", { id: "script-select" });
+    [["__file", "the whole file"]].concat(names.map(function (n) { return [n, n]; })).forEach(function (o) {
+      select.appendChild(el("option", { value: o[0], text: o[1] }));
+    });
+    function render() {
+      var host = $("#script-code"); host.innerHTML = "";
+      var block = select.value === "__file" ? SCH[scriptEngine + "_file"] : parts[select.value];
+      host.appendChild(block ? UI.code(block, { title: block.file, highlight: scriptEngine === "sql" ? /PRIMARY KEY|FOREIGN KEY|CHECK|UNIQUE/ : /validator|validationLevel|validationAction|multipleOf/ })
+        : el("p", { class: "muted", text: "Script not found: run make schemas, then python3 scripts/docs/explainer_data.py." }));
+    }
+    select.addEventListener("change", render);
+    pick.appendChild(label); pick.appendChild(select);
+    render();
+  }
+  UI.segmented($("#script-engine"), [{ label: "MySQL: schema.sql", value: "sql" }, { label: "MongoDB: collections.js", value: "mongo" }], function (v) { scriptEngine = v; showScript(); }, "sql");
+  $("#create-mysql").appendChild(UI.code(C["etl.mysql_create"], { title: "MySQLLoader._create_schema", highlight: /drop_all|create_all/ }));
+  $("#create-mongo").appendChild(UI.code(C["etl.mongo_create"], { title: "MongoLoader._create_schema", highlight: /drop_collection|create_collection/ }));
+  $("#mongo-options").appendChild(UI.code(C["etl.mongo_options"], { title: "MongoSchema.options: the validator of every collection", highlight: /jsonSchema|validationLevel|validationAction/ }));
+  $("#code-driver-rows").appendChild(UI.code(C["etl.driver_rows"], { title: "DriverRows.of: columns to rows", highlight: /tolist|zip\(\*values/ }));
+  $("#code-mysql-write").appendChild(UI.code(C["etl.mysql_write"], { title: "MySQLLoader._write", highlight: /insert\(/ }));
+  $("#code-mongo-write").appendChild(UI.code(C["etl.mongo_write"], { title: "MongoLoader._write", highlight: /insert_many/ }));
+  $("#code-timed-load").appendChild(UI.code(C["etl.timed_load"], { title: "Pipeline._load: what the stopwatch covers", highlight: /Stopwatch|loader\.load\(\)|gc\.collect/ }));
+
+  // --- load levels ------------------------------------------------------------------------------------
+  var PLAN = {
+    mysql: [["collections", "companies", "genres", "keywords", "people", "users"], ["movies"], ["movie_companies", "movie_genres", "movie_keywords", "cast_credits", "crew_credits", "ratings"]],
+    mongo: [["people", "users"], ["movies"], ["credits", "ratings"]]
+  };
+  var NAMES = ["1. Independent: points to nothing", "2. Movies", "3. Dependent: points to the movies"];
+  var batchSizes = etl.batch_sizes || {};
+  function tasksOf(target) {
+    var size = batchSizes[target] || (target === "mysql" ? 10000 : 25000), rows = written[target] || {};
+    return PLAN[target].map(function (lvl, li) {
+      var out = [];
+      lvl.forEach(function (t) {
+        var n = rows[t] || 0;
+        for (var r = 0; r < n; r += size) out.push({ table: t, rows: Math.min(size, n - r), level: li });
+      });
+      return out;
+    });
+  }
+  var ls = etl.load_seconds || {}, fjTarget = "mysql", timers = [];
+  UI.segmented($("#load-toggle"), [{ label: "MySQL", value: "mysql" }, { label: "MongoDB", value: "mongo" }], function (target) {
+    var host = $("#load-levels"); host.innerHTML = "";
+    var tasks = tasksOf(target), rows = written[target] || {}, size = batchSizes[target] || (target === "mysql" ? 10000 : 25000);
+    PLAN[target].forEach(function (lvl, li) {
+      var ul = el("ul");
+      lvl.forEach(function (t) { ul.appendChild(el("li", {}, [el("code", { text: t }), " " + UI.int(rows[t]) + " rows"])); });
+      host.appendChild(el("div", { class: "level" }, [el("h4", { text: NAMES[li] }), ul, el("div", { class: "muted", text: tasks[li].length + " batches of up to " + UI.int(size) + " rows" })]));
+    });
+    var st = $("#load-stats"); st.innerHTML = "";
+    var x = ls[target] || {};
+    [[UI.fmt(x.first) + " s", "first load"], [UI.fmt(x.median) + " s", "median of " + (x.n || "–") + " loads"], [UI.int(size), "rows per batch"]].forEach(function (s) {
+      st.appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })]));
+    });
+    fjTarget = target; simulate();
+  });
+
+  // --- fork-join simulator --------------------------------------------------------------------------
+  function schedule(levels, w) {
+    var bars = [], t0 = 0, barriers = [];
+    levels.forEach(function (tasks) {
+      if (!tasks.length) return;
+      var lanes = tasks.length === 1 ? 1 : w, free = [];
+      for (var k = 0; k < lanes; k++) free.push(t0);
+      tasks.forEach(function (task) {
+        var best = 0;
+        for (var k = 1; k < lanes; k++) if (free[k] < free[best]) best = k;
+        var dur = task.rows + 400;
+        bars.push({ lane: best, start: free[best], end: free[best] + dur, task: task });
+        free[best] += dur;
+      });
+      t0 = Math.max.apply(null, free);
+      barriers.push(t0);
+    });
+    return { bars: bars, end: t0, barriers: barriers };
+  }
+  function simulate() {
+    timers.forEach(clearTimeout); timers = [];
+    var w = +$("#fj-w").value, levels = tasksOf(fjTarget);
+    $("#fj-wv").textContent = w === 1 ? "1: the caller alone" : w + ": caller + " + (w - 1) + " forked";
+    $("#fj-target").textContent = fjTarget === "mysql" ? "MySQL plan" : "MongoDB plan";
+    var s = schedule(levels, w), serial = schedule(levels, 1).end;
+    if (!serial) { $("#fj-svg").innerHTML = ""; $("#fj-note").textContent = "No load on disk yet to draw from."; return; }
+    var X0 = 76, WW = 700, rowH = 22, H = w * rowH + 30, sc = (WW - X0 - 10) / serial;
+    var out = '<svg viewBox="0 0 ' + WW + ' ' + H + '" role="img" aria-label="Batches per thread over time, with ' + w + ' workers">';
+    for (var k = 0; k < w; k++) out += '<text x="4" y="' + (k * rowH + 15) + '">' + (k === 0 ? "caller" : "thread " + k) + "</text>";
+    s.bars.forEach(function (b, i) {
+      out += '<rect class="task l' + (b.task.level + 1) + '" data-i="' + i + '" x="' + (X0 + b.start * sc) + '" y="' + (b.lane * rowH + 3) + '" width="' + Math.max(1.5, (b.end - b.start) * sc) + '" height="' + (rowH - 6) + '" rx="2"' + (UI.REDUCED ? "" : ' style="opacity:0"') + '><title>' + b.task.table + ": " + b.task.rows + " rows</title></rect>";
+    });
+    s.barriers.forEach(function (x) { out += '<line class="barrier" x1="' + (X0 + x * sc) + '" x2="' + (X0 + x * sc) + '" y1="0" y2="' + (w * rowH) + '"/>'; });
+    out += '<text x="' + X0 + '" y="' + (H - 6) + '">time →  total ' + Math.round(100 * s.end / serial) + "% of one worker</text></svg>";
+    $("#fj-svg").innerHTML = out;
+    var lvl2 = levels[1] ? levels[1].length : 0;
+    $("#fj-note").textContent = "Speed-up in this model: " + (serial / s.end).toFixed(2) + "×. " + (lvl2 === 1 ? "Level 2 has a single batch (the movies), so the caller writes it alone: with one task, nothing is forked. " : "") + "The barriers are where idle threads wait for the slowest one.";
+    if (!UI.REDUCED) {
+      var rects = $$("rect.task", $("#fj-svg")).sort(function (a, b) { return s.bars[+a.getAttribute("data-i")].start - s.bars[+b.getAttribute("data-i")].start; });
+      rects.forEach(function (r, i) { timers.push(setTimeout(function () { r.style.opacity = "1"; }, 30 * i)); });
+    }
+  }
+  $("#fj-w").addEventListener("input", simulate);
+  $("#fj-play").addEventListener("click", simulate);
+  simulate();
+  var par = D.parallel || {}, med = par.medians_s || {}, runs = par.runs || {};
+  var ws = Object.keys(med.mysql || {}).sort(function (a, b) { return a - b; });
+  if (ws.length) {
+    $("#fj-measured").appendChild(UI.bars(ws.map(function (w) {
+      return { label: w + (w === "1" ? " worker" : " workers"), values: [
+        { name: "MySQL", value: med.mysql[w], cls: "mysql" }, { name: "MongoDB", value: (med.mongo || {})[w], cls: "mongo" }] };
+    }), { unit: " s" }));
+    $("#fj-measured").appendChild(UI.table(ws.map(function (w) { return { w: w }; }), [
+      { label: "Workers", key: "w" },
+      { label: "MySQL median (s)", num: true, value: function (r) { return UI.fmt(med.mysql[r.w]); } },
+      { label: "MongoDB median (s)", num: true, value: function (r) { return UI.fmt((med.mongo || {})[r.w]); } },
+      { label: "Runs (each)", num: true, value: function (r) { return String((runs.mysql || {})[r.w] || "–"); } }
+    ]));
+  } else {
+    $("#fj-measured").appendChild(el("p", { class: "muted", text: "The report's Linux run: both engines stop gaining after 4 workers. No level-4 run is on disk here (it needs Linux)." }));
+  }
+  $("#fj-code").appendChild(UI.code(C["etl.write_levels"], { title: "BatchWriter._write_in_parallel", highlight: /drain\(\)|max_workers|with lock/ }));
+
+  // --- ingestion times --------------------------------------------------------------------------------
+  function sec(v) { return v == null ? "–" : UI.fmt(v) + " s"; }
+  if (ls.mysql || ls.mongo) {
+    var my = ls.mysql || {}, mo = ls.mongo || {};
+    [[sec(my.median), "MySQL, median load"], [sec(mo.median), "MongoDB, median load"],
+     [my.median && mo.median ? (my.median / mo.median).toFixed(1) + "×" : "–", "MongoDB faster by"], [String(my.n || "–"), "loads measured"]].forEach(function (x) {
+      $("#ingest-stats").appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: x[0] }), el("div", { class: "k", text: x[1] })]));
+    });
+    $("#ingest-bars").appendChild(UI.bars([
+      { label: "First load", values: [{ name: "MySQL", value: my.first, cls: "mysql" }, { name: "MongoDB", value: mo.first, cls: "mongo" }] },
+      { label: "Median", values: [{ name: "MySQL", value: my.median, cls: "mysql" }, { name: "MongoDB", value: mo.median, cls: "mongo" }] }
+    ], { unit: " s" }));
+    $("#ingest-table").appendChild(UI.table([["mysql", "MySQL", my], ["mongo", "MongoDB", mo]], [
+      { label: "Database", value: function (r) { return el("b", { class: r[0] + "-ink", text: r[1] }); } },
+      { label: "First load", num: true, value: function (r) { return sec(r[2].first); } },
+      { label: "Median", num: true, value: function (r) { return sec(r[2].median); } },
+      { label: "Loads", num: true, value: function (r) { return String(r[2].n || "–"); } },
+      { label: "Rows written", num: true, value: function (r) { var w = written[r[0]] || {}; return UI.int(Object.keys(w).reduce(function (a, k) { return a + w[k]; }, 0)); } },
+      { label: "Batch size", num: true, value: function (r) { return batchSizes[r[0]] ? UI.int(batchSizes[r[0]]) : "–"; } }
+    ]));
+  } else {
+    $("#ingest-bars").appendChild(UI.bars([
+      { label: "One load", values: [{ name: "MySQL", value: 21.6, cls: "mysql" }, { name: "MongoDB", value: 4.0, cls: "mongo" }] },
+      { label: "Median of 30", values: [{ name: "MySQL", value: 19.3, cls: "mysql" }, { name: "MongoDB", value: 4.1, cls: "mongo" }] }
+    ], { unit: " s" }));
+    $("#ingest-table").appendChild(el("p", { class: "muted", text: "These are the report's numbers (Linux, level 2). No run is on disk yet: run make level-0, then python3 scripts/docs/explainer_data.py, and this shows the numbers of your run." }));
+  }
+
+  // --- follow the call: one load ---------------------------------------------------------------------
+  var S = C["etl.run_stages"], RO = C["etl.round_order"], L = C["etl.timed_load"], B = C["etl.loader_base"], M = C["etl.mysql_loader"], BW = C["etl.batch_levels"];
+  function at(c, n) { return c ? c.line + n : 0; }
+  UI.trace($("#load-trace"), [
+    { title: "The loop over rounds and loaders", code: S, line: [at(S, 10), at(S, 11), at(S, 12)], say: "<code>clean</code> is the Parquet set read back. <code>self._load_rounds</code> is 1 for <code>make rebuild</code>, 30 for level 2's <code>make load ROUNDS=30</code>. For each round, <code>_round_order</code> gives the loaders in this round's order.",
+      memory: [["clean", "6 DataFrames"], ["self._load_rounds", "1"], ["self._loaders", "[MySQLLoader, MongoLoader] (injected by the builder)"]] },
+    { title: "_round_order: who goes first", code: RO, line: [at(RO, 4), at(RO, 6)], say: "Round 0: offset 0, the list as it is: MySQL then MongoDB. Round 1: offset 1, MongoDB then MySQL. A rotation, so with 30 rounds each database goes first 15 times.",
+      memory: [["load_round", "0"], ["offset", "0"], ["returned", "[MySQLLoader, MongoLoader]"]] },
+    { title: "_load: prepare", code: L, line: at(L, 3), say: "<code>loader</code> is the <code>MySQLLoader</code>. <code>Pipeline</code> only knows it as an <code>ILoader</code>; it calls <code>prepare(tables)</code>. <code>MySQLLoader</code> has no <code>prepare</code> of its own, so Python finds it in the parent class, <code>BatchLoaderBase</code>.",
+      memory: [["loader", "MySQLLoader (seen as ILoader)"], ["loader.target", "Target.MYSQL"]] },
+    { title: "BatchLoaderBase.prepare: schema, then plan", code: B, line: [at(B, 6), at(B, 7), at(B, 8)], say: "The order is fixed here, for both databases: first <code>_create_schema()</code>, then <code>_plan(tables)</code>. Both are abstract (lines 40 to 47 below): <code>self</code> is still the <code>MySQLLoader</code>, so <b>its</b> versions run. This is the template method: the base owns the order, the child owns the steps.",
+      memory: [["self", "MySQLLoader"], ["self._levels", "[] (about to be filled)"]] },
+    { title: "MySQLLoader._create_schema", code: M, line: [at(M, 26), at(M, 27)], say: "<code>drop_all</code> then <code>create_all</code> on the shared SQLAlchemy <code>MetaData</code>, where the three domains registered their 13 tables. Every load starts from empty tables with fresh indexes.",
+      memory: [["MySQLSchema.metadata.tables", "13 Table objects"]] },
+    { title: "MySQLLoader._plan", code: M, line: [at(M, 30), at(M, 31)], say: "<code>MySQLLoadPlan.levels(tables)</code> calls the row builders (<code>CatalogRows</code>, <code>CreditsRows</code>, <code>RatingsRows</code>) and returns three lists of <code>TablePlanDto</code> (name, rows). Back in the base, the result is stored in <code>self._levels</code>. All of this is outside the clock.",
+      memory: [["self._levels", "[[collections, companies, genres, keywords, people, users], [movies], [movie_companies, movie_genres, movie_keywords, cast_credits, crew_credits, ratings]]"], ["rows in total", "826,627"]] },
+    { title: "gc.collect(), then the stopwatch", code: L, line: [at(L, 4), at(L, 6), at(L, 7)], say: "Python's garbage collector runs now, so it does not run inside the timing. Then <code>with Stopwatch() as sw:</code> records the time, and <code>loader.load()</code> is called: again found in <code>BatchLoaderBase</code>.",
+      memory: [["sw._start", "perf_counter_ns() just now"]] },
+    { title: "BatchLoaderBase.load → BatchWriter.write_levels", code: BW, line: [at(BW, 8), at(BW, 9), at(BW, 14), at(BW, 15), at(BW, 18)], say: "<code>load()</code> is one line: <code>self._writer.write_levels(self._levels)</code>. The writer walks the three levels; in each, it cuts every table's rows into batches of <code>batch_size</code> and, with one worker, writes them in sequence. Each write calls back <code>self._write</code>, which the base received in its constructor: the loader's own method.",
+      memory: [["self._batch_size", "10000"], ["self._workers", "1"], ["tasks (level 1)", "[(collections, 890 rows), (companies, 8457), (genres, 20), (keywords, 10000), (keywords, 3727), (people, 10000) × 16 …, (users, 1092)]"]] },
+    { title: "MySQLLoader._write: one batch", code: M, line: [at(M, 34), at(M, 35), at(M, 36)], say: "One transaction (<code>engine.begin()</code>), one <code>INSERT … VALUES (…),(…),…</code> with up to 10,000 rows, commit. Called about 90 times for the whole load. When the last batch of level 3 returns, <code>write_levels</code> returns the rows per table and the <code>with Stopwatch</code> block ends.",
+      memory: [["sw.elapsed_ns", "8,173,200,000 (8.17 s)"], ["written", "{collections: 890, genres: 20, …, ratings: 100000}"]] },
+    { title: "count against expected", code: L, line: [at(L, 9), at(L, 10), at(L, 14), at(L, 18), at(L, 19), at(L, 20)], say: "<code>loader.count()</code> runs <code>SELECT COUNT(*)</code> on each of the 13 tables; <code>expected_counts</code> comes from the plan. A <code>LoadRecordDto</code> with both and the elapsed time goes into the manifest. If they differ, <code>PipelineError</code> and the run fails, <b>before</b> <code>finish</code>.",
+      memory: [["counts == expected", "True"], ["manifest.loads", "[LoadRecordDto(mysql, round 0, 8.17 s)]"]] },
+    { title: "finish: statistics, not timed", code: M, line: [at(M, 11), at(M, 12), at(M, 13), at(M, 14)], say: "<code>loader.finish()</code> in the base calls <code>_refresh_statistics()</code>, which in <code>MySQLLoader</code> runs <code>ANALYZE TABLE</code> on each table, then clears <code>self._levels</code> to free the rows. The loop goes on to the <code>MongoLoader</code>: the same seven steps with <code>drop_collection</code>/<code>create_collection</code>, <code>insert_many</code> and <code>planCacheClear</code>.",
+      memory: [["self._levels", "[]"], ["next loader", "MongoLoader"]] }
+  ]);
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

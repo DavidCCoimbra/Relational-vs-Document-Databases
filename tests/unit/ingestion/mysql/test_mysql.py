@@ -13,13 +13,20 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
 TABLES = {
-    "collections", "genres", "companies", "keywords", "movies",
-    "movie_genres", "movie_companies", "movie_keywords",
-    "people", "cast_credits", "crew_credits", "users", "ratings",
-}  # fmt: skip
-
-
-# --- MySQLSchema ------------------------------------------------------------
+    "collections",
+    "genres",
+    "companies",
+    "keywords",
+    "movies",
+    "movie_genres",
+    "movie_companies",
+    "movie_keywords",
+    "people",
+    "cast_credits",
+    "crew_credits",
+    "users",
+    "ratings",
+}
 
 
 def test_the_schema_has_the_thirteen_tables_of_the_three_domains() -> None:
@@ -41,31 +48,34 @@ def test_the_sql_script_creates_every_table() -> None:
     assert script.count("CREATE TABLE") == len(TABLES)
 
 
-# --- MySQLLoadPlan ----------------------------------------------------------
-
-
 def test_the_plan_has_three_levels_in_foreign_key_order(
     clean_tables: dict[str, pd.DataFrame],
 ) -> None:
     dictionaries, movies, dependents = MySQLLoadPlan.levels(clean_tables)
 
     assert {p.name for p in dictionaries} == {
-        "collections", "genres", "companies", "keywords", "people", "users",
-    }  # fmt: skip
+        "collections",
+        "genres",
+        "companies",
+        "keywords",
+        "people",
+        "users",
+    }
     assert [p.name for p in movies] == ["movies"]
     assert {p.name for p in dependents} == {
-        "movie_genres", "movie_companies", "movie_keywords",
-        "cast_credits", "crew_credits", "ratings",
-    }  # fmt: skip
+        "movie_genres",
+        "movie_companies",
+        "movie_keywords",
+        "cast_credits",
+        "crew_credits",
+        "ratings",
+    }
 
 
 def test_the_plan_covers_every_table(clean_tables: dict[str, pd.DataFrame]) -> None:
     planned = {plan.name for level in MySQLLoadPlan.levels(clean_tables) for plan in level}
 
     assert planned == TABLES
-
-
-# --- MySQLLoader ------------------------------------------------------------
 
 
 def loader() -> tuple[MySQLLoader, MagicMock]:

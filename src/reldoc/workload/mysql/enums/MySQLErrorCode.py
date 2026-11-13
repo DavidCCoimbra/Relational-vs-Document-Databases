@@ -11,5 +11,4 @@ class MySQLErrorCode(IntEnum):
 
     @classmethod
     def retryable(cls) -> frozenset[MySQLErrorCode]:
-        """Conflicts between transactions: the same write succeeds if it runs again."""
         return frozenset({cls.LOCK_WAIT_TIMEOUT, cls.DEADLOCK})

@@ -22,7 +22,6 @@ class CitiesExtractor(IExtractor):
         "Latitudine": "latitude",
         "Longitudine": "longitude",
     }
-    """The file comes with Italian headers; only these are kept, in English."""
 
     def __init__(self, raw_dir: Path) -> None:
         self._path = raw_dir / self.FILE

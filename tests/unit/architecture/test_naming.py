@@ -1,15 +1,3 @@
-"""Naming rules of the project, checked on the source (like NetArchTest/ArchUnit).
-
-Reads every module with `ast`, without importing it, so a layer that does not import yet is still
-checked. Each test lists every violation at once.
-
-1. One class per file, named like the file. A file may instead hold only `type` aliases.
-2. An ABC with only abstract methods is an interface: `ISomething`.
-   An ABC that carries code is a base: `SomethingBase`.
-3. A class that implements a role ends with that role: `TmdbExtractor`, `DoctorCommand`.
-4. `...Dto` is a dataclass with no methods, and such a dataclass ends with `Dto`.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -46,7 +34,6 @@ ROLES: dict[str, str] = {
     "IMeasurement": "Measurement",
     "StateChangeBase": "StateChange",
 }
-"""Base or interface -> the suffix every class that extends it must end with."""
 
 KIND_FOLDERS: dict[str, tuple[str, ...]] = {
     "interface": ("contracts",),
@@ -54,19 +41,13 @@ KIND_FOLDERS: dict[str, tuple[str, ...]] = {
     "dto": ("dtos", "results"),
     "enum": ("enums",),
 }
-"""Each kind of supporting type -> the folders it may live in."""
 
 TRANSFER_SUFFIXES = ("Dto", "Command", "Query")
 
 VALUE_OBJECTS = {"Rating", "GeoPoint", "Settings"}
-"""Dataclasses that only carry data but are a value of the domain or the configuration, read
-everywhere by that name: `Rating(4.0)`, `Settings.load()`."""
-"""A dataclass with no methods only carries data: a DTO, or the command or query of an operation."""
 
 
 class Module:
-    """One source file, parsed."""
-
     INTERFACE: ClassVar[re.Pattern[str]] = re.compile(r"^I[A-Z]")
 
     def __init__(self, path: Path) -> None:
@@ -77,7 +58,6 @@ class Module:
 
     @staticmethod
     def base_names(node_class: ast.ClassDef) -> list[str]:
-        """`ConnectionBase["Engine"]` and `abc.ABC` count as `ConnectionBase` and `ABC`."""
         names = []
         for base in node_class.bases:
             node = base.value if isinstance(base, ast.Subscript) else base
@@ -104,8 +84,6 @@ class Module:
 
     @classmethod
     def only_derived(cls, node_class: ast.ClassDef) -> bool:
-        """Only what describes its own data: properties, a record of itself, the check of its
-        fields (`__post_init__`) and named constructors (class or static methods)."""
         allowed_decorators = {"property", "classmethod", "staticmethod"}
         allowed_names = {"record", "to_dict", "__post_init__"}
         return all(
@@ -114,7 +92,6 @@ class Module:
         )
 
     def only_type_aliases(self) -> bool:
-        """`type X = ...` aliases, or `X = NewType("X", ...)` distinct types."""
         return any(
             isinstance(node, ast.TypeAlias)
             or (
@@ -204,7 +181,7 @@ def test_implementations_end_with_their_role() -> None:
     for m in MODULES:
         for cls in m.classes:
             if Module.INTERFACE.match(cls.name):
-                continue  # an interface that joins others is not an implementation of them
+                continue
             for base in Module.base_names(cls):
                 role = ROLES.get(base)
                 if role and not cls.name.removesuffix("Base").endswith(role):
@@ -214,7 +191,6 @@ def test_implementations_end_with_their_role() -> None:
 
 
 def test_a_dto_is_a_dataclass_that_only_carries_data() -> None:
-    """A DTO may reshape its data (properties, `record()`), never act on anything else."""
     violations = []
     for m in MODULES:
         for cls in m.classes:
@@ -234,7 +210,6 @@ def test_a_dto_is_a_dataclass_that_only_carries_data() -> None:
 
 
 def test_each_kind_lives_in_its_folder() -> None:
-    """A package of one kind only is that kind's folder already (e.g. `ingestion/batch/`)."""
     kinds: dict[Path, set[str]] = {}
     for m in MODULES:
         kinds.setdefault(m.path.parent, set()).add(m.kind())

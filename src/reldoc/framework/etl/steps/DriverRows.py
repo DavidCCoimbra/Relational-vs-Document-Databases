@@ -15,7 +15,6 @@ class DriverRows:
 
     @classmethod
     def _plain(cls, value: Any) -> Any:  # noqa: ANN401 - values of any column
-        """No `pd.NA`, and lists instead of arrays."""
         match value:
             case dict():
                 return {key: cls._plain(item) for key, item in value.items()}

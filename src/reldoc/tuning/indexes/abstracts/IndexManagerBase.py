@@ -39,8 +39,7 @@ class IndexManagerBase[IndexT: MySQLIndexDto | MongoIndexDto, SessionT](IIndexMa
     def _indexes(self, group: IndexGroupDto) -> tuple[IndexT, ...]: ...
 
     @abstractmethod
-    def _existing(self) -> dict[str, str]:
-        """Each index tuning owns -> the table or collection it is on."""
+    def _existing(self) -> dict[str, str]: ...
 
     @abstractmethod
     def _session(self) -> AbstractContextManager[SessionT]: ...

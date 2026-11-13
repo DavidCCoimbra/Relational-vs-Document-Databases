@@ -1,8 +1,3 @@
-"""Runs with the data loaded (`make rebuild`): W1 to W4 commit whole, or roll back leaving no trace.
-
-Every write here is undone, or uses IDs above any in the data.
-"""
-
 from __future__ import annotations
 
 from contextlib import suppress
@@ -99,9 +94,6 @@ def new_movie(genre: GenreDto, cast: tuple[CastCreditDto, ...] = ()) -> AddMovie
     return AddMovieCommand(UNUSED_MOVIE_ID, "New Movie", "en", date(2026, 11, 1), (genre,), cast)
 
 
-# --- Successful transactions ------------------------------------------------
-
-
 def test_rating_a_movie_updates_both_totals_and_can_be_undone(
     store: IProbedStore, new_user: UserId, movie: MovieId
 ) -> None:
@@ -165,9 +157,6 @@ def test_a_new_rating_keeps_the_same_time_in_both(
     assert histories["mysql"][0].rated_at == RATED_AT.replace(microsecond=0)
 
 
-# --- Rollback: a write that fails leaves no trace ---------------------------
-
-
 def test_a_rating_by_a_missing_user_leaves_the_movie_totals_untouched(
     store: IProbedStore, movie: MovieId
 ) -> None:
@@ -212,9 +201,6 @@ def test_a_movie_with_a_missing_person_is_not_created(store: IProbedStore, genre
 
     with pytest.raises(NotFoundError):
         store.movie_page(UNUSED_MOVIE_ID)
-
-
-# --- The same errors, and the totals check ----------------------------------
 
 
 def test_a_duplicate_user_is_the_same_error_in_both(store: IProbedStore, new_user: UserId) -> None:

@@ -28,5 +28,4 @@ class ILoader(ABC):
     def expected_counts(self, tables: TableSet) -> Mapping[str, int]: ...
 
     @abstractmethod
-    def finish(self) -> None:
-        """After the load and its counts, untimed: what the database needs to plan well, freed."""
+    def finish(self) -> None: ...

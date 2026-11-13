@@ -62,6 +62,6 @@ class MeasurementReport:
     def _engines_after(self) -> dict[str, Any] | None:
         try:
             return {str(k): v for k, v in EngineStateReader.state(self._workbench).items()}
-        except Exception:  # The report must be saved even if a database is down.
+        except Exception:
             logger.exception("could not read the databases' state at the end")
             return None

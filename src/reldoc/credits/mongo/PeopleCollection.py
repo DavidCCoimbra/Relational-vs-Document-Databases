@@ -32,7 +32,6 @@ class PeopleCollection:
 
     @staticmethod
     def _document(row: dict[str, Any]) -> dict[str, Any]:
-        """An unknown gender is left out, not stored as null."""
         document: dict[str, Any] = {"_id": row["person_id"], "name": row["name"]}
         if row["gender"] is not None:
             document["gender"] = row["gender"]

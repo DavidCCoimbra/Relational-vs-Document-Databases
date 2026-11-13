@@ -8,5 +8,4 @@ class IStoredAverage(ABC):
     def apply(self) -> None: ...
 
     @abstractmethod
-    def remove(self) -> None:
-        """Leaves the schema as it was; does nothing if the average is already gone."""
+    def remove(self) -> None: ...

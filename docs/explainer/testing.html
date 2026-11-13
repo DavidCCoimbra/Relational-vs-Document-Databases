@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .tool pre, .run pre { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: var(--fs-xs); margin: 10px 0; white-space: pre; }
   .tool .when { color: var(--ink); }
   .kind-list li { margin: 6px 0; }
@@ -28,24 +29,27 @@
   <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
 </header>
 <div class="shell">
-  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Code</p>
+    <p class="kicker">The code · 5 of 5</p>
     <h1>Tests and debugging</h1>
+
     <p class="lead">Three kinds of tests guard the project. <span data-term="unit-test">Unit tests</span> run in
       seconds with no database. Architecture tests read the source and enforce the layout. <span data-term="integration-test">Integration tests</span>
       run against the real MySQL and MongoDB. Four development tools then help you read a failure when one appears.</p>
 
     <div class="oneliner"><b>In one sentence:</b> <code>make check</code> runs the format, types, import rules and
-      445 unit tests in a few seconds; <code>make test-integration</code> runs 37 more against both databases, proving
+      the unit tests in under a minute; <code>make test-integration</code> runs the rest against both databases, proving
       writes commit whole or roll back, and both engines give the same answers.</div>
 
     <div class="stats" id="stats"></div>
 
     <h3>Why it matters</h3>
-    <p>In the defence a bug is injected and you have to find it. The fastest route is almost always: run the
-      tests, read which one failed, and let its name tell you what broke. Test names here are sentences
+    <p>When something is wrong, the fastest route is almost always: run the tests, read which one failed,
+      and let its name tell you what broke. Test names here are sentences
       (<code>test_a_duplicate_rating_rolls_everything_back</code>) for exactly that reason.</p>
 
     <h2 id="tests">The tests</h2>
@@ -55,7 +59,7 @@
 
     <h3>Unit tests by package</h3>
     <p>The folders of <code>tests/unit</code> mirror <code>src/reldoc</code>, so the tests of a class sit at
-      the same path. The bars count test cases (after parametrisation), from <code>pytest --collect-only</code>.</p>
+      the same path. The bars count test functions, read from the files by <code>scripts/docs/explainer_data.py</code>.</p>
     <div id="unit-bars"></div>
 
     <h3>How to run each</h3>
@@ -83,6 +87,7 @@
       </ul>
     </div>
 
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
@@ -92,9 +97,11 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
 
-  var stats = [["445", "unit tests, no database"], ["8", "architecture tests"], ["4", "import rules"], ["37", "integration tests, both engines"]];
+
+  var TS = D.tests || {};
+  var stats = [[String(TS.unit || "–"), "unit test functions, no database"], [String(TS.architecture || "–"), "architecture tests"], ["4", "import rules"], [String(TS.integration || "–"), "integration test functions, both engines"]];
   var sh = document.getElementById("stats");
   stats.forEach(function (s) { sh.appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })])); });
 
@@ -148,12 +155,16 @@ window.page = function (UI) {
     UI.sources(kp);
   });
 
-  // --- unit counts ----------------------------------------------------------------------------------
-  var UNIT = [["framework", 125], ["workload", 76], ["benchmark", 57], ["ingestion", 41], ["catalog", 36], ["tuning", 27],
-    ["ratings", 25], ["credits", 23], ["extras", 12], ["architecture", 8], ["bootstrap", 6], ["scripts", 6], ["console", 3]];
+  // --- unit counts (from data.js: test functions per file) ------------------------------------------
+  var byPkg = {};
+  Object.keys(TS).forEach(function (k) {
+    var m = /^tests\/unit\/([^/]+)/.exec(k); if (!m) return;
+    byPkg[m[1]] = (byPkg[m[1]] || 0) + TS[k];
+  });
+  var UNIT = Object.keys(byPkg).map(function (k) { return [k, byPkg[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
   document.getElementById("unit-bars").appendChild(UI.bars(UNIT.map(function (u) {
-    return { label: u[0], values: [{ name: "tests", value: u[1] }] };
-  }), { unit: " tests" }));
+    return { label: u[0], values: [{ name: u[0], value: u[1], cls: "accent" }] };
+  }), { unit: " tests", digits: 0 }));
   UI.$$("#unit-bars span").forEach(function (n) { n.textContent = n.textContent.replace(/\.0+ tests$/, " tests"); });
 
   // --- how to run ---------------------------------------------------------------------------------------

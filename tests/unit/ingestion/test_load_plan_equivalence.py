@@ -1,9 +1,3 @@
-"""Both databases load the same data, in the same order.
-
-The names differ (13 MySQL tables, 5 MongoDB collections), so the plans are compared by entity:
-each entity must be written at the same level, with the same number of rows, in both.
-"""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -42,13 +36,11 @@ EMBEDDED_IN_MONGO = {
     "movie_companies": 2,
     "movie_keywords": 2,
 }
-"""MySQL-only tables (MongoDB embeds them in the movie), and the level each one must be in."""
 
 
 def by_entity(
     levels: list[list[TablePlanDto]], entities: dict[str, str]
 ) -> dict[str, tuple[int, int]]:
-    """Entity -> (level, rows), adding up the tables that make one entity."""
     found: dict[str, tuple[int, int]] = {}
     for level, plans in enumerate(levels):
         for plan in plans:

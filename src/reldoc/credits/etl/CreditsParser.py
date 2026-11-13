@@ -7,9 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any, ClassVar
 
 type CreditsRow = tuple[int, str, str]
-"""One movie: its id, and its cast and crew as text."""
 type ParsedCredits = tuple[list[dict[str, Any]], list[dict[str, Any]]]
-"""One movie's cast and crew, one dict per person."""
 
 
 class CreditsParser:

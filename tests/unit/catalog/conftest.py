@@ -8,7 +8,6 @@ import pytest
 
 @pytest.fixture
 def movies() -> pd.DataFrame:
-    """The Parquet `movies` table as `BuildMoviesTransformer` leaves it: two nested movies."""
     return pd.DataFrame(
         {
             "movie_id": [862, 8844],

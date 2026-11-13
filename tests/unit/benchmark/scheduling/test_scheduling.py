@@ -8,8 +8,6 @@ from reldoc.benchmark.scheduling.ConcurrencySchedule import ConcurrencySchedule
 from reldoc.benchmark.scheduling.StateSchedule import StateSchedule
 from reldoc.framework.core.config.enums.Target import Target
 
-# --- BalancedOrder ----------------------------------------------------------
-
 
 def test_an_odd_number_of_blocks_is_refused() -> None:
     with pytest.raises(ValueError, match="even"):
@@ -30,9 +28,6 @@ def test_run_seeds_stay_apart() -> None:
     assert BalancedOrder.run_seed(7, 2) == 7 + 1 + 2 * BalancedOrder.SEED_STEP
 
 
-# --- ConcurrencySchedule ----------------------------------------------------
-
-
 def test_concurrency_warms_up_each_target_with_the_most_clients() -> None:
     runs = ConcurrencySchedule.build(Target.all(), [1, 8], list(MovieChoice), blocks=2, seed=5)
     warmup = [run for run in runs if not run.measured]
@@ -48,9 +43,6 @@ def test_concurrency_runs_both_targets_with_the_same_seed_back_to_back() -> None
         assert (first.clients, first.choice) == (second.clients, second.choice)
         assert first.target != second.target
     assert len({run.seed for run in measured}) == len(measured) // 2
-
-
-# --- StateSchedule ----------------------------------------------------------
 
 
 def test_every_state_gets_a_warmup_per_target_before_its_runs() -> None:

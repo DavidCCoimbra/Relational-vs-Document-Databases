@@ -7,8 +7,6 @@ from reldoc.framework.core.config.enums.Target import Target
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.model.Ids import MovieId
 
-# --- LostUpdateMeasurement -----------------------------------------------------
-
 
 def test_the_atomic_increment_loses_nothing_and_the_count_is_restored() -> None:
     counts = {MovieId(1): 42}

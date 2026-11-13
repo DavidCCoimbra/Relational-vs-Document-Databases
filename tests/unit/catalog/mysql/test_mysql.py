@@ -12,9 +12,6 @@ if TYPE_CHECKING:
     import pandas as pd
 
 
-# --- CatalogTables ----------------------------------------------------------
-
-
 def test_every_catalog_table_is_in_the_shared_metadata() -> None:
     names = {
         "collections",
@@ -57,9 +54,6 @@ def test_only_the_title_and_the_totals_are_required() -> None:
     required = {c.name for c in CatalogTables.movies.columns if not c.nullable}
 
     assert required == {"movie_id", "title", "rating_count", "rating_sum"}
-
-
-# --- CatalogRows ------------------------------------------------------------
 
 
 def test_the_plans_come_in_foreign_key_order(movies: pd.DataFrame) -> None:

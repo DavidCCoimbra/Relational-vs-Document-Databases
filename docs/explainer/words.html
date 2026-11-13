@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Words first</title>
+<meta name="description" content="The forty words the rest of the guide uses, each in one plain sentence, with what it means inside reldoc.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .words { display: grid; gap: 8px; }
+  .word { border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); padding: 10px 14px; }
+  .word b { color: var(--ink); }
+  .word p { margin: 4px 0; font-size: var(--fs-sm); }
+  .word .here { color: var(--muted); }
+  .word .here b { color: var(--accent); font-weight: 600; }
+  .word code { font-size: 0.85em; }
+</style>
+</head>
+<body data-page="words">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Begin · 2 of 3</p>
+    <h1>Words first</h1>
+
+    <p class="lead">Forty words, each in one plain sentence, then what it means inside reldoc. The rest of the
+      guide explains each one again where it is used, so you can skip this page and come back when a word
+      is unclear. The <a href="glossary.html">glossary</a> has the long list.</p>
+    <h2 id="db">Databases</h2>
+    <p>What any database is made of. If you know these six, the rest is detail.</p>
+    <div class="words">
+      <div class="word" id="w-database"><b>Database</b><p>A program that keeps data on disk and answers questions about it, even after the computer restarts.</p><p class="here"><b>Here:</b> two of them run inside Docker: MySQL and MongoDB. Both hold the same movies, users and ratings. <a href="models.html">→</a></p></div>
+      <div class="word" id="w-table,-row,-column"><b>Table, row, column</b><p>A table is a grid. Each row is one thing (one movie). Each column is one fact about it (its title).</p><p class="here"><b>Here:</b> MySQL has 13 tables. The <code>movies</code> table has 10,300 rows and 20 columns. <a href="models.html#mysql">→</a></p></div>
+      <div class="word" id="w-primary-key"><b>Primary key</b><p>The column (or columns) whose value picks out exactly one row. No two rows share it.</p><p class="here"><b>Here:</b> a movie's primary key is <code>movie_id</code>; a rating's is the pair <code>(user_id, movie_id)</code>, so a user can rate a movie only once. <a href="models.html#mysql">→</a></p></div>
+      <div class="word" id="w-foreign-key"><b>Foreign key</b><p>A column that holds the primary key of a row in another table, pointing at it. The database refuses a value that points at nothing.</p><p class="here"><b>Here:</b> <code>ratings.movie_id</code> points at <code>movies.movie_id</code>. Insert a rating for a movie that does not exist and MySQL answers error 1452. <a href="models.html#mysql">→</a></p></div>
+      <div class="word" id="w-query"><b>Query</b><p>A question asked to the database, in its own language. The answer is rows or documents.</p><p class="here"><b>Here:</b> we ask 10 questions, R1 to R10, like "the best-rated dramas of 1995". Each is written twice: in SQL and as a MongoDB pipeline. <a href="queries.html">→</a></p></div>
+      <div class="word" id="w-index"><b>Index</b><p>An extra structure the database keeps next to a table, sorted by one column, so it can find rows without reading the whole table. Like the index at the back of a book.</p><p class="here"><b>Here:</b> we test six groups of indexes and keep three. The movie page went from 0.63 ms to 0.16 ms in MySQL thanks to one of them. <a href="indexes.html">→</a></p></div>
+      <div class="word" id="w-transaction"><b>Transaction</b><p>A group of changes that either all happen or none happen. If something fails halfway, the database undoes the part already done (a rollback).</p><p class="here"><b>Here:</b> rating a movie is one transaction: insert the rating and add it to the movie's totals. If the movie does not exist, nothing is left behind. <a href="writes.html">→</a></p></div>
+      <div class="word" id="w-schema"><b>Schema</b><p>The description of the shape of the data: which tables or collections exist, which fields, which types, which rules.</p><p class="here"><b>Here:</b> both schemas are defined once in Python and generated as scripts: <code>schemas/sql/schema.sql</code> and <code>schemas/mongo/collections.js</code>. <a href="loading.html#creation">→</a></p></div>
+    </div>
+    <h2 id="two">The two databases</h2>
+    <p>The same six words, once for each family.</p>
+    <div class="words">
+      <div class="word" id="w-mysql-(relational)"><b>MySQL (relational)</b><p>A database of tables. Related things live in separate tables and are linked by keys. The query language is SQL.</p><p class="here"><b>Here:</b> the relational side of the comparison, version 8.4, with the InnoDB engine. <a href="models.html#mysql">→</a></p></div>
+      <div class="word" id="w-join"><b>Join</b><p>In SQL, putting rows of two tables side by side where their keys match. A question that needs data from three tables does two joins.</p><p class="here"><b>Here:</b> the movie page (R6) needs 4 queries in MySQL: the movie, its genres, its cast and its directors. <a href="queries.html#r6">→</a></p></div>
+      <div class="word" id="w-normalisation"><b>Normalisation</b><p>Keeping each fact in exactly one place. A genre's name is stored once, in the <code>genres</code> table, and movies point at it. Less repetition, more joins.</p><p class="here"><b>Here:</b> MySQL's 13 tables are normalised: 4 dictionary tables, 3 link tables, and the 6 entities. <a href="models.html#mysql">→</a></p></div>
+      <div class="word" id="w-mongodb-(document)"><b>MongoDB (document)</b><p>A database of documents, which look like JSON: fields with values, and values can be lists or other documents. The query language is a pipeline of stages.</p><p class="here"><b>Here:</b> the document side of the comparison, version 8.2, run as a one-node replica set so transactions work. <a href="models.html#mongo">→</a></p></div>
+      <div class="word" id="w-collection,-document,-field"><b>Collection, document, field</b><p>A collection is MongoDB's table; a document is its row; a field is its column. But a document can hold lists and nested documents.</p><p class="here"><b>Here:</b> 5 collections. A movie document holds its genres, its main cast and its directors inside itself. <a href="models.html#mongo">→</a></p></div>
+      <div class="word" id="w-embedding-and-copying"><b>Embedding and copying</b><p>Embedding: putting related data inside the document that uses it, so one read gets everything. Copying: keeping the same fact in two documents, which must then be kept in step.</p><p class="here"><b>Here:</b> each rating carries a copy of its user's location, so the "near me" queries need no join. A check (verify) proves the copies never go stale. <a href="models.html#copies">→</a></p></div>
+      <div class="word" id="w-aggregation-pipeline"><b>Aggregation pipeline</b><p>MongoDB's way of asking a complex question: a list of stages (<code>$match</code>, <code>$group</code>, <code>$sort</code>…) that documents flow through, each stage transforming them.</p><p class="here"><b>Here:</b> R4 (ratings per year) is a pipeline of 4 stages. <code>$lookup</code> is the stage that does a join. <a href="queries.html">→</a></p></div>
+      <div class="word" id="w-$jsonschema-validator"><b>$jsonSchema validator</b><p>A set of rules attached to a collection: which fields are required, their types, their allowed values. MongoDB refuses a document that breaks them.</p><p class="here"><b>Here:</b> every collection has one. A rating must be a number from 0.5 to 5 in steps of 0.5, or MongoDB answers error 121. <a href="loading.html#creation">→</a></p></div>
+      <div class="word" id="w-replica-set"><b>Replica set</b><p>Several MongoDB servers that hold copies of the same data, one of them the primary that takes writes. Transactions need one, even with a single node.</p><p class="here"><b>Here:</b> <code>rs0</code>, one node. The health check creates it the first time the container starts. <a href="config.html#compose">→</a></p></div>
+    </div>
+    <h2 id="moving">Moving data</h2>
+    <p>How the files become two loaded databases.</p>
+    <div class="words">
+      <div class="word" id="w-csv"><b>CSV</b><p>A plain text file with one row per line and commas between the values. The simplest way to hand data around.</p><p class="here"><b>Here:</b> the three sources arrive as CSV from Kaggle. The ratings file alone is 677 MB. <a href="data.html#sources">→</a></p></div>
+      <div class="word" id="w-etl"><b>ETL</b><p>Extract, Transform, Load: the program that reads data from files (extract), cleans and reshapes it (transform), and writes it into a database (load).</p><p class="here"><b>Here:</b> <code>reldoc etl</code>: 4 extractors, 7 transformers, 2 loaders. It runs in <code>make rebuild</code>. <a href="etl.html">→</a></p></div>
+      <div class="word" id="w-dataframe"><b>DataFrame</b><p>pandas' in-memory table: columns of values with a name each. The ETL works on these until it writes them out.</p><p class="here"><b>Here:</b> every transformer receives a set of DataFrames (a <code>TableSet</code>) and returns a new one. <a href="etl.html#transformers">→</a></p></div>
+      <div class="word" id="w-sample-and-seed"><b>Sample and seed</b><p>A sample is the part of the data we keep. A seed is a number given to the random choice, so the same seed picks the same sample every time.</p><p class="here"><b>Here:</b> seed 42 picks the same 100,000 ratings on any machine. Seed 7 picks another sample, used to check the conclusions hold. <a href="data.html#sample">→</a></p></div>
+      <div class="word" id="w-quality-gate"><b>Quality gate</b><p>A list of checks the data must pass before it goes further. If one fails, the run stops and says which.</p><p class="here"><b>Here:</b> two gates: after extract (every file has rows) and after transform (unique keys, no broken references, exactly 100,000 ratings). <a href="etl.html#gates">→</a></p></div>
+      <div class="word" id="w-parquet"><b>Parquet</b><p>A file format for tables, stored by column and compressed. Fast to read back, and it keeps the exact types.</p><p class="here"><b>Here:</b> the six clean tables are written once to <code>data/clean/100k-s42/</code>, and both loaders read from there. <a href="etl.html#parquet">→</a></p></div>
+      <div class="word" id="w-batch"><b>Batch</b><p>A group of rows sent to the database in one go, instead of one by one. One round trip instead of thousands.</p><p class="here"><b>Here:</b> 10,000 rows per batch in MySQL, 25,000 documents per batch in MongoDB. <a href="loading.html#levels">→</a></p></div>
+      <div class="word" id="w-manifest-(report)"><b>Manifest (report)</b><p>A JSON file a run writes to say what it did: when, with which settings, with which result. The evidence.</p><p class="here"><b>Here:</b> every step leaves one in <code>data/manifests/&lt;session&gt;/</code>; this guide's numbers are read from them. <a href="reports.html">→</a></p></div>
+    </div>
+    <h2 id="speed">Speed</h2>
+    <p>The words of measuring.</p>
+    <div class="words">
+      <div class="word" id="w-benchmark"><b>Benchmark</b><p>A measurement of how fast something is, done the same way every time so the numbers can be compared.</p><p class="here"><b>Here:</b> <code>make time</code> runs every read and write 30 times in each database and reports the median. <a href="method.html">→</a></p></div>
+      <div class="word" id="w-latency-(response-time)"><b>Latency (response time)</b><p>How long one call takes, from asking to getting the answer. In milliseconds here.</p><p class="here"><b>Here:</b> R6, the movie page, takes 0.16 ms in MongoDB and 0.63 ms in MySQL before tuning. <a href="results.html#times">→</a></p></div>
+      <div class="word" id="w-throughput"><b>Throughput</b><p>How many operations finish per second when many are sent at once. The opposite view from latency.</p><p class="here"><b>Here:</b> with 16 clients at once, each database manages a certain number of operations per second; that is the concurrency result. <a href="concurrency.html">→</a></p></div>
+      <div class="word" id="w-median-and-p95"><b>Median and p95</b><p>Sort all the times. The median is the one in the middle: half were faster, half slower. The p95 is the one 95% of the way up: only 1 in 20 was slower.</p><p class="here"><b>Here:</b> every time in this guide is a median unless it says p95. The median ignores one unlucky slow call. <a href="method.html#stats">→</a></p></div>
+      <div class="word" id="w-warm-up"><b>Warm-up</b><p>The first runs, not counted, so the measured ones start with the database's caches already full and the connections open.</p><p class="here"><b>Here:</b> 1 to 5 warm-up runs before the 30 to 100 measured ones. <a href="method.html#timing">→</a></p></div>
+      <div class="word" id="w-abba-order"><b>ABBA order</b><p>Alternating which of two things goes first: A then B, then B then A. Neither always gets the advantage of going first.</p><p class="here"><b>Here:</b> run 0 times MySQL then MongoDB, run 1 MongoDB then MySQL. This is why the number of runs must be even. <a href="method.html#fair">→</a></p></div>
+      <div class="word" id="w-query-plan"><b>Query plan</b><p>The database's own description of how it will answer a query: which index it uses, how many rows it reads. The way to see whether an index is used.</p><p class="here"><b>Here:</b> <code>make plans</code> saves the plan of R1 to R10 before and after tuning. <a href="plans.html">→</a></p></div>
+      <div class="word" id="w-concurrency"><b>Concurrency</b><p>Many clients using the database at the same time. The database has to keep the data right even when two of them change the same thing at once.</p><p class="here"><b>Here:</b> 1 to 16 client processes for 20 seconds, 80% reads and 20% writes, counting conflicts and checking that the totals stayed right. <a href="concurrency.html">→</a></p></div>
+      <div class="word" id="w-lock-and-deadlock"><b>Lock and deadlock</b><p>A lock is a database holding a row for one transaction so another has to wait. A deadlock is two transactions each waiting for the other's row; the database kills one.</p><p class="here"><b>Here:</b> MySQL waits on locks (error 1205 when too long, 1213 on a deadlock) and we retry; MongoDB aborts the transaction instead and retries. <a href="writes.html#errors">→</a></p></div>
+    </div>
+    <h2 id="code">Code</h2>
+    <p>The words of the program itself.</p>
+    <div class="words">
+      <div class="word" id="w-package,-module,-class"><b>Package, module, class</b><p>A Python file is a module; a folder of them is a package; a class is a blueprint for objects, with data and the functions (methods) that work on it.</p><p class="here"><b>Here:</b> one class per file, named like the file: <code>MySQLLoader.py</code> holds <code>class MySQLLoader</code>. <a href="code.html#naming">→</a></p></div>
+      <div class="word" id="w-interface-(i…)"><b>Interface (I…)</b><p>A class with no code, only the names of the methods a real class must have. A contract.</p><p class="here"><b>Here:</b> <code>ILoader</code> says a loader must have <code>prepare</code>, <code>load</code>, <code>count</code>, <code>finish</code>. <code>MySQLLoader</code> and <code>MongoLoader</code> keep that contract. <a href="patterns.html#interface">→</a></p></div>
+      <div class="word" id="w-base-class-(…base)"><b>Base class (…Base)</b><p>A class that holds the code shared by its children and leaves holes for them to fill.</p><p class="here"><b>Here:</b> <code>BatchLoaderBase</code> knows the order of a load; each database fills in how to create its schema and write a batch. <a href="patterns.html#base">→</a></p></div>
+      <div class="word" id="w-dto-(…dto)"><b>DTO (…Dto)</b><p>A class that only carries data, no behaviour. A box of named values.</p><p class="here"><b>Here:</b> <code>DatabasesDto</code> holds the two connections; <code>LoadRecordDto</code> holds the result of one load. <a href="patterns.html#dto">→</a></p></div>
+      <div class="word" id="w-dependency-injection"><b>Dependency injection</b><p>A class is given the things it needs through its constructor, instead of creating them itself. Whoever builds it decides what it gets.</p><p class="here"><b>Here:</b> <code>Pipeline</code> is given its loaders. It never says <code>MySQLLoader()</code>; the builder does. <a href="patterns.html#di">→</a></p></div>
+      <div class="word" id="w-docker,-container,-image"><b>Docker, container, image</b><p>Docker runs programs in containers: isolated boxes with their own files and network. An image is the recipe for a container.</p><p class="here"><b>Here:</b> three containers: <code>mysql</code>, <code>mongo</code> and <code>bench</code>, the Python client. <code>compose.yaml</code> describes them. <a href="config.html#compose">→</a></p></div>
+      <div class="word" id="w-make"><b>make</b><p>A tool that runs short named recipes from a file called <code>Makefile</code>. <code>make time</code> runs the recipe called <code>time</code>.</p><p class="here"><b>Here:</b> every command of the project is a make target; <code>make help</code> lists them. <a href="commands.html">→</a></p></div>
+      <div class="word" id="w-uv"><b>uv</b><p>The tool that installs the Python packages the project needs, at the exact versions written in <code>uv.lock</code>.</p><p class="here"><b>Here:</b> <code>make install</code> runs it. The Docker image uses the same lock file, so both have the same packages. <a href="setup.html">→</a></p></div>
+      <div class="word" id="w-tests,-lint,-type-check"><b>Tests, lint, type check</b><p>Tests run the code with known inputs and check the outputs. Lint checks the style. A type check reads the type annotations and finds mismatches without running anything.</p><p class="here"><b>Here:</b> <code>make check</code> runs all three: ruff, mypy and 415 unit tests, in under a minute. <a href="testing.html">→</a></p></div>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

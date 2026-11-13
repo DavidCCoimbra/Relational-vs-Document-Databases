@@ -25,9 +25,7 @@ class MongoIndexManager(IndexManagerBase[MongoIndexDto, Database[MongoDocument]]
         return set(self._existing())
 
     @override
-    def refresh_statistics(self) -> None:
-        """Nothing to do: `dbStats` is always current, and the planner keeps no statistics; only a
-        cache of plans, which the loader clears after each load."""
+    def refresh_statistics(self) -> None: ...
 
     @override
     def size_bytes(self) -> int:

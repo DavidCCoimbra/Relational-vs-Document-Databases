@@ -9,19 +9,16 @@ if TYPE_CHECKING:
 
 class IIndexManager(ABC):
     @abstractmethod
-    def set_groups(self, numbers: Collection[int]) -> float:
-        """Leaves exactly these groups in place. Returns the seconds it took."""
+    def set_groups(self, numbers: Collection[int]) -> float: ...
 
     @abstractmethod
     def current(self) -> set[str]: ...
 
     @abstractmethod
-    def refresh_statistics(self) -> None:
-        """Brings sizes and the optimizer's statistics up to date: it changes what plans choose."""
+    def refresh_statistics(self) -> None: ...
 
     @abstractmethod
-    def size_bytes(self) -> int:
-        """All indexes, those from the schema included, as last refreshed."""
+    def size_bytes(self) -> int: ...
 
     @abstractmethod
     def data_bytes(self) -> int: ...

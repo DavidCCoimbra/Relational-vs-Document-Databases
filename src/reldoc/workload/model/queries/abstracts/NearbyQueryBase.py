@@ -13,8 +13,6 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, slots=True)
 class NearbyQueryBase(ABC):
     EARTH_RADIUS_KM: ClassVar[float] = 6370.986
-    """The sphere of MySQL's `ST_Distance_Sphere`; MongoDB's `$centerSphere` is given the same,
-    so both draw exactly the same circle."""
 
     center: GeoPoint
     radius_km: float

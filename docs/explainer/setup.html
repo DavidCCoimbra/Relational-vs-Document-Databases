@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Install and first run</title>
+<meta name="description" content="What to install, the six commands of a first run, what the screen shows at each step, how to check it worked, and what to do when it does not.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .cmds { counter-reset: s; display: grid; gap: 10px; }
+  .cmd { border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); padding: 12px 14px 12px 50px; position: relative; }
+  .cmd::before { counter-increment: s; content: counter(s); position: absolute; left: 16px; top: 12px; width: 24px; height: 24px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: var(--fs-sm); display: grid; place-items: center; }
+  .cmd h3 { margin: 0 0 4px; font-size: 1rem; font-family: var(--mono); }
+  .cmd p { margin: 4px 0; font-size: var(--fs-sm); }
+  .cmd .time { color: var(--muted); font-size: var(--fs-xs); }
+  .term { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: var(--fs-xs); white-space: pre; overflow-x: auto; margin: 8px 0; }
+  .term .ok { color: var(--good); font-weight: 700; }
+  .term .dim { color: var(--muted); }
+  .fix dt { font-weight: 600; margin-top: 14px; font-family: var(--mono); font-size: var(--fs-sm); }
+  .fix dd { margin: 4px 0 0; }
+</style>
+</head>
+<body data-page="setup">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Begin · 3 of 3</p>
+    <h1>Install and first run</h1>
+
+    <p class="lead">Six commands take a fresh clone to a finished first run, with both databases built and
+      every query timed. This page shows each command, what it does, how long it takes, and what the
+      screen shows, so you know whether it worked.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> <code>make env</code>, <code>make install</code>,
+      <code>make data</code>, <code>make build</code>, <code>make up</code>, then <code>make level-0</code>;
+      about fifteen minutes the first time, six the next.</div>
+
+    <h2 id="need">What you need</h2>
+    <ul>
+      <li><b>Docker.</b> The two databases and the Python client run in containers, so nothing is installed on
+        your machine but Docker itself. On a Mac or Windows that is Docker Desktop; on Linux the engine.
+        <code>docker ps</code> must answer without an error.</li>
+      <li><b>uv.</b> The Python package tool. Install with <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>,
+        open a new terminal, and <code>uv --version</code> must answer.</li>
+      <li><b>A Kaggle account and token.</b> The data is downloaded from kaggle.com. Sign in, then
+        <i>Settings → API → Create New Token</i>; put the file it gives you at <code>~/.kaggle/kaggle.json</code>.</li>
+      <li><b>About 2 GB of disk</b> for the files and the two databases, and 4 GB of memory for Docker.</li>
+    </ul>
+    <span class="def"><b>Docker Compose.</b> A file, <code>compose.yaml</code>, that describes the three containers
+      (<code>mysql</code>, <code>mongo</code>, <code>bench</code>) and how they connect. <code>make</code> calls
+      <code>docker compose</code> for you; you never type it.</span>
+
+    <h2 id="steps">Six commands</h2>
+    <div class="cmds">
+      <div class="cmd"><h3>make env</h3>
+        <p>Creates the <code>.env</code> file from <code>.env.example</code>, with five passwords generated at random.
+          The databases and the client read their passwords from this file. It never overwrites an existing one.</p>
+        <p class="time">1 second · once per machine</p></div>
+      <div class="cmd"><h3>make install</h3>
+        <p>Installs the Python packages the project needs, at the versions pinned in <code>uv.lock</code>, into a
+          virtual environment in <code>.venv/</code>. Only needed to run tests and tools on your machine; the
+          container has its own copy.</p>
+        <p class="time">30 seconds · once, and again when <code>uv.lock</code> changes</p></div>
+      <div class="cmd"><h3>make data</h3>
+        <p>Downloads the two Kaggle datasets into <code>data/raw/</code> (about 900 MB) and checks every file's
+          SHA-256 hash against <code>data/raw.sha256</code>, so everyone works on exactly the same bytes.</p>
+        <p class="time">2 to 10 minutes · once</p></div>
+      <div class="cmd"><h3>make build</h3>
+        <p>Builds the <code>bench</code> image: Python 3.13 plus the project's packages, from <code>docker/bench/Dockerfile</code>.
+          This is the container every <code>reldoc</code> command runs in.</p>
+        <p class="time">1 to 2 minutes · again when dependencies change (<code>make rebuild</code> does it for you)</p></div>
+      <div class="cmd"><h3>make up</h3>
+        <p>Starts MySQL and MongoDB and waits until both answer their health checks. MongoDB's health check also
+          creates the one-node replica set the first time.</p>
+        <p class="time">30 seconds · each time Docker was restarted</p></div>
+      <div class="cmd"><h3>make level-0</h3>
+        <p>The first real run: rebuild both databases from the files, verify them, time every read and write,
+          apply the indexes, time everything again, and print the results. Five steps, each leaving a log.</p>
+        <p class="time">about 6 minutes · any time; every run is kept as a session</p></div>
+    </div>
+    <span class="def"><b>Level.</b> A named list of steps, run in order by one command. Level 0 is the shortest
+      (5 steps, 6 minutes); level 2 is everything the assignment asks (24 steps, about an hour). Each run of a
+      level is a <b>session</b>, a folder under <code>data/manifests/</code> with its logs and reports.
+      <a href="levels.html">Levels, sessions and resume</a> has all six.</span>
+
+    <h2 id="screen">What you will see</h2>
+    <p><code>make level-0</code> prints one line when each step starts and ends, and writes everything else to a
+      log file per step. This is a real run (times are from this machine):</p>
+    <div class="term"><span class="dim">$ make level-0</span>
+2026-11-11 01:09:15  start  01-rebuild  [1/5] 0%
+2026-11-11 01:10:25  done   01-rebuild
+2026-11-11 01:10:25  start  02-time  [2/5] 20% · eta ~4m 40s
+2026-11-11 01:12:23  done   02-time
+2026-11-11 01:12:23  start  03-optimize  [3/5] 40% · eta ~4m 42s
+2026-11-11 01:12:27  done   03-optimize
+2026-11-11 01:12:27  start  04-time-optimized  [4/5] 60% · eta ~2m 08s
+2026-11-11 01:12:44  done   04-time-optimized
+2026-11-11 01:12:44  start  98-summary  [5/5] 80% · eta ~52s
+2026-11-11 01:12:47  done   98-summary
+2026-11-11 01:12:47  finished: the results are in data/results/2026_11_11_010915_level-0_476873234d7d.md</div>
+    <p>Inside <code>01-rebuild.log</code>, the ETL says what it read, what it transformed, and how long each
+      load took; then the 13 verify checks:</p>
+    <div class="term">INFO reldoc.framework.etl.pipeline.Pipeline | extract movielens: {'raw_ratings': 26024289, 'raw_links': 45843}
+INFO reldoc.framework.etl.pipeline.Pipeline | transform sample_ratings
+INFO reldoc.framework.etl.pipeline.Pipeline | transform locate_users
+<span class="dim">…</span>
+INFO reldoc.framework.etl.pipeline.Pipeline | load mysql: 8173.2 ms, {'collections': 890, 'genres': 20, …}
+INFO reldoc.framework.etl.pipeline.Pipeline | load mongo: 2143.3 ms, {'people': 163536, 'users': 1092, …}
+round 0  mysql      8.17 s
+round 0  mongo      2.14 s
+<span class="ok">OK</span>   counts: equal values: 5
+<span class="ok">OK</span>   ratings per movie: equal values: 10300
+<span class="dim">… 11 more checks …</span>
+report at /app/data/manifests/2026_11_11_010915_level-0_476873234d7d/2026_11_11_011024_verify.json</div>
+    <p>And <code>02-time.log</code> ends with the table of times, median and p95 in milliseconds:</p>
+    <div class="term">                       MySQL                 MongoDB
+R1           2.03 / 2.25             5.00 / 5.21
+R6           0.63 / 0.82             0.16 / 0.25
+R9          18.61 / 20.14           90.12 / 95.63
+R10       3245.11 / 3287.12        129.49 / 134.57
+W1           4.52 / 6.18             3.09 / 6.52
+<span class="dim">… (14 rows) …</span>
+median and p95 in ms, n=30; report at /app/data/manifests/…/2026_11_11_011027_time-100k.json</div>
+    <p>R10 at 3,245 ms before tuning and 129 ms in MongoDB is not a mistake: that is the 7-join spatial
+      query without its index. <a href="results.html">Results and why</a> explains it, and the "after" table
+      in <code>04-time-optimized.log</code> shows what the index does.</p>
+
+    <h2 id="check">Check it worked</h2>
+    <ul>
+      <li><b>The last line says <code>finished</code></b> and names a file in <code>data/results/</code>. Open it:
+        it is the summary, with the time of the run, the ingestion times, the verify checks, and every query
+        before and after. <a href="reports.html#summary">The summary, section by section</a> reads it with you.</li>
+      <li><b><code>make status</code></b> shows the progress of the running or latest level: the steps, which are
+        done, the elapsed time.</li>
+      <li><b><code>make verify</code></b> can be run again at any time: 13 lines starting with <code>OK</code>.</li>
+      <li><b>This guide fills up.</b> Run <code>python3 scripts/docs/explainer_data.py</code> and reload: every
+        chart reads the reports of the newest finished session.</li>
+    </ul>
+
+    <h2 id="trouble">When it does not</h2>
+    <p>Every step writes its whole output to <code>data/manifests/&lt;session&gt;/&lt;step&gt;.log</code>. When a
+      step fails, the screen says <code>failed 01-rebuild: see …/01-rebuild.log</code>. Open that file and read
+      the last 30 lines; the error is there. These are the ones a first run meets:</p>
+    <dl class="fix">
+      <dt>Cannot connect to the Docker daemon</dt>
+      <dd>Docker is not running. Start Docker Desktop (or <code>sudo systemctl start docker</code> on Linux) and run the command again.</dd>
+      <dt>1045 (28000): Access denied for user 'reldoc'@'…' (using password: NO)</dt>
+      <dd>The client found no password. <code>.env</code> is missing or empty: run <code>make env</code>. If you changed
+        <code>.env</code> after <code>make up</code>, the databases still have the old passwords: <code>make reset</code> then <code>make up</code>.</dd>
+      <dt>403 Forbidden from Kaggle, or "Could not find kaggle.json"</dt>
+      <dd>The token is missing or not accepted. Put it at <code>~/.kaggle/kaggle.json</code> with <code>chmod 600</code>, and accept the two datasets' terms once on kaggle.com.</dd>
+      <dt>sha256sum: WARNING: 1 computed checksum did NOT match</dt>
+      <dd>A download was cut short. Delete the named file in <code>data/raw/</code> and run <code>make data</code> again.</dd>
+      <dt>Bind for 127.0.0.1:3306 failed: port is already allocated</dt>
+      <dd>Another MySQL (or MongoDB on 27017) is running on your machine. Stop it, or set <code>MYSQL_HOST_PORT</code> / <code>MONGO_HOST_PORT</code> in <code>.env</code> to free ports.</dd>
+      <dt>RUNS must be an even number above 0</dt>
+      <dd>You passed <code>RUNS=5</code>. The two databases alternate who goes first, so the count must be even: <code>RUNS=4</code>.</dd>
+      <dt>PipelineError: no Parquet in data/clean/100k-s42: run the transform stage first</dt>
+      <dd><code>make load</code> needs the clean files. Run <code>make transform</code> (or <code>make rebuild</code>, which does both).</dd>
+      <dt>A level stopped halfway</dt>
+      <dd>Run the same <code>make level-N</code> again. The steps already done are skipped (their <code>.done</code> file exists) and it continues from the one that failed. <code>FRESH=1 make level-N</code> starts a new session instead.</dd>
+    </dl>
+    <p>A Python error prints a full traceback with the value of every variable in every frame (the
+      <code>rich</code> package does that). The last frame is where it broke; the frames above say how it got
+      there. <a href="testing.html#debug">Debugging tools</a> shows how to read one.</p>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="Makefile, make/setup.mk, make/data.mk, make/run.mk"></p> the recipes behind the six commands.</li>
+        <li><p class="src" data-files="compose.yaml, docker/bench/Dockerfile, .env.example"></p> the three containers and the settings they read.</li>
+        <li><p class="src" data-files="scripts/run.sh, scripts/lib/measure.sh"></p> what <code>make level-0</code> runs, step by step.</li>
+      </ol>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -35,16 +35,25 @@ DATA = WorkloadDataDto(
     people=(PersonId(10), PersonId(11)),
 )
 
-# --- ConcurrencyResultDto ------------------------------------------------------
-
 
 def result(clients: int, client_cpu_cores: float, client_cpus: int) -> ConcurrencyResultDto:
     return ConcurrencyResultDto(
-        Target.MYSQL, clients, "uniform", 0, measured=True, duration_s=1.0, operations=1,
-        operations_per_s=1.0, errors=0, contention=ContentionDto(0),
-        client_cpu_cores=client_cpu_cores, client_cpus=client_cpus, database_cpu_cores=None,
-        total_mismatches=0, by_kind=(),
-    )  # fmt: skip
+        Target.MYSQL,
+        clients,
+        "uniform",
+        0,
+        measured=True,
+        duration_s=1.0,
+        operations=1,
+        operations_per_s=1.0,
+        errors=0,
+        contention=ContentionDto(0),
+        client_cpu_cores=client_cpu_cores,
+        client_cpus=client_cpus,
+        database_cpu_cores=None,
+        total_mismatches=0,
+        by_kind=(),
+    )
 
 
 def test_the_client_share_is_of_the_cpus_the_clients_could_fill() -> None:
@@ -59,9 +68,6 @@ def test_the_record_carries_the_derived_fields() -> None:
     assert record["client_bound"] is False
 
 
-# --- WorkloadDataDto -----------------------------------------------------------
-
-
 def test_popular_choice_only_picks_the_hot_movies() -> None:
     pick = MoviePicker.of(DATA, MovieChoice.POPULAR, random.Random(1))
     hot = set(DATA.popular_movies[: MoviePicker.HOT_MOVIES])
@@ -73,14 +79,15 @@ def test_uniform_choice_reaches_the_whole_catalog() -> None:
     assert len({pick() for _ in range(2_000)}) > MoviePicker.HOT_MOVIES
 
 
-# --- SimulatedClient --------------------------------------------------------
-
-
 def run_client(store: MagicMock, operations: int, *, read_share: float) -> SimulatedClient:
     client = SimulatedClient(
-        store, DATA, user_id=UserId(9), choice=MovieChoice.UNIFORM, seed=3,
+        store,
+        DATA,
+        user_id=UserId(9),
+        choice=MovieChoice.UNIFORM,
+        seed=3,
         read_share=read_share,
-    )  # fmt: skip
+    )
     left = [operations]
 
     def finished() -> bool:
@@ -118,9 +125,6 @@ def test_an_unexpected_error_does_not_end_the_client() -> None:
     assert client.errors == 5
 
 
-# --- ClientRunner -----------------------------------------------------------
-
-
 class FakeExecution(ProcessClientExecution):
     def __init__(self) -> None:
         self.jobs: list[ClientJobDto] = []
@@ -148,9 +152,16 @@ def probed_store() -> MagicMock:
 def test_the_runner_gives_each_client_its_own_user_and_seed_and_counts_only_successes() -> None:
     store, execution = probed_store(), FakeExecution()
     outcome = ClientRunner(execution).run(
-        store, DATA, clients=3, choice=MovieChoice.UNIFORM, duration_s=1.0, seed=100, block=0,
-        measured=True, target=Target.MONGO,
-    )  # fmt: skip
+        store,
+        DATA,
+        clients=3,
+        choice=MovieChoice.UNIFORM,
+        duration_s=1.0,
+        seed=100,
+        block=0,
+        measured=True,
+        target=Target.MONGO,
+    )
     users = [UserId(ClientRunner.RESERVED_USER_BASE + i) for i in range(3)]
     assert [job.user_id for job in execution.jobs] == users
     assert [job.seed for job in execution.jobs] == [100, 101, 102]
@@ -169,13 +180,17 @@ def test_the_users_are_deleted_even_when_the_run_fails() -> None:
     execution.run.side_effect = RuntimeError("client died")
     with pytest.raises(RuntimeError):
         ClientRunner(execution).run(
-            store, DATA, clients=2, choice=MovieChoice.UNIFORM, duration_s=1.0, seed=1, block=0,
-            measured=True, target=Target.MYSQL,
-        )  # fmt: skip
+            store,
+            DATA,
+            clients=2,
+            choice=MovieChoice.UNIFORM,
+            duration_s=1.0,
+            seed=1,
+            block=0,
+            measured=True,
+            target=Target.MYSQL,
+        )
     assert store.delete_user.call_count == 4, "leftovers cleared before, the run's users after"
-
-
-# --- ProcessClientExecution -----------------------------------------------
 
 
 def test_clients_still_running_are_stopped_when_one_never_reports(

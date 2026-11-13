@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Reports and the summary</title>
+<meta name="description" content="What the data folder holds after a run, what a JSON report contains field by field, how to read the summary section by section, and how this guide's numbers are produced from the reports.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .runs { display: grid; gap: 4px; margin: 10px 0; font-size: var(--fs-sm); }
+  .runs .r { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; align-items: center; }
+  .runs .r.warm { opacity: 0.55; }
+  .runs .lane { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .blk { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: var(--fs-xs); border: 1px solid transparent; }
+  .blk.mysql { background: var(--mysql-soft); color: var(--mysql); }
+  .blk.mongo { background: var(--mongo-soft); color: var(--mongo); }
+  .blk.ghost { background: var(--panel-2); color: var(--muted); border-color: var(--edge); }
+  .level-steps { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+  .level-steps li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 10px; font-size: var(--fs-sm); border-bottom: 1px solid var(--edge); padding: 3px 0; max-width: none; }
+  .level-steps code { white-space: nowrap; }
+  .level-steps .cmd { color: var(--muted); font-family: var(--mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+  .level-steps .why { grid-column: 1 / -1; color: var(--body); font-size: var(--fs-sm); margin: 2px 0 4px; }
+  .faq dt { font-weight: 600; margin-top: 14px; color: var(--ink); }
+  .faq dd { margin: 4px 0 0; }
+  .term-box { background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; margin: 6px 0; }
+  .folder { list-style: none; padding: 0; margin: 6px 0; font-family: var(--mono); font-size: var(--fs-xs); }
+  .folder li { padding: 1px 0; }
+  .folder .new { color: var(--good); font-weight: 700; }
+  .chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: c; }
+  .chain .card { position: relative; padding-top: 30px; }
+  .chain .card::before { counter-increment: c; content: counter(c); position: absolute; top: 10px; left: 18px; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
+  .chain code { display: inline-block; margin: 2px 0; }
+  .targets { display: grid; gap: 6px; margin-top: 10px; }
+  .target { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .target code { white-space: nowrap; }
+  .target p { margin: 0; font-size: var(--fs-sm); }
+  @media (max-width: 600px) {
+    .target { grid-template-columns: 1fr; gap: 2px; }
+    .level-steps li { grid-template-columns: 1fr; gap: 0; }
+    .runs .r { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .src a, .callout code, p code { overflow-wrap: anywhere; }
+  .tree { font-family: var(--mono); font-size: var(--fs-xs); background: var(--code-bg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; white-space: pre; overflow-x: auto; }
+  .tree b { color: var(--accent); }
+</style>
+</head>
+<body data-page="reports">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Running it · 3 of 4</p>
+    <h1>Reports and the summary</h1>
+
+    <p class="lead">A run leaves files, not just lines on a screen: a JSON report per step, a session folder,
+      a Markdown summary. Every number in the report, in the class, and in this guide was read from one of
+      those files. This page shows where they are and what is inside.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> each step writes one JSON file with its settings, its machine
+      and its results; <code>make summary</code> reads a session's files and writes the tables; this guide reads
+      the same files.</div>
+
+    <h2 id="folder">The data folder</h2>
+    <p>Everything a run reads or writes is under <code>data/</code>, which git ignores except the fingerprints:</p>
+<div class="tree">data/
+├── raw/                       the Kaggle CSVs, never modified; checked against <b>raw.sha256</b>
+├── clean/100k-s42/            the six Parquet files (per data level and sample seed)
+├── manifests/
+│   └── <b>2026_11_11_010915_level-0_476873234d7d/</b>     one session: time _ level _ code version
+│       ├── plan.txt           the steps of the level, in order
+│       ├── progress.log       one dated line per start, skip, done, failure
+│       ├── 01-rebuild.log     the full output of the step
+│       ├── 01-rebuild.done    the step finished (a resumed run skips it)
+│       ├── 2026_11_11_010929_etl_9ed0dac0.json      the reports: time first, then the kind
+│       ├── 2026_11_11_011024_verify.json
+│       ├── 2026_11_11_011027_time-100k.json
+│       └── finished           the level ended
+├── results/
+│   ├── 2026_11_11_010915_level-0_476873234d7d.md   the summary of that session
+│   └── …-answers.md           the answers of R1 to R10, when the level ran them
+└── code/
+    └── 2026_11_11_010915_476873234d7d.tar.gz     the source tree that produced that version, once per version</div>
+    <h2 id="reproduce">Reproduce it</h2>
+    <p>From a fresh clone to every table in the report, in order. The CSVs are checked by hash, the
+      sample uses a fixed <span data-term="seed">seed</span> (42), and each report is a JSON file in
+      <code>data/manifests</code>, so every number traces back to the run that wrote it.</p>
+    <div class="chain" id="chain"></div>
+    <div class="callout"><b>The code version.</b> <code>scripts/code_version.sh</code> hashes every
+      file that can change a result (<code>src</code>, <code>docker</code>, <code>scripts</code>,
+      <code>compose.yaml</code>, the <code>Makefile</code> and <code>make/</code>,
+      <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>) into 12 hex
+      characters, independent of git, and archives the tree once per version in
+      <code>data/code/</code>. Tests, the report and the README stay out: they cannot change a
+      measurement.</div>
+
+
+    <h2 id="json">One report, field by field</h2>
+    <span class="def"><b>Report (manifest).</b> A JSON file one command writes at the end, whether it succeeded or
+      failed. The ETL's is written by <code>Pipeline.run</code>; verify's by <code>VerifyCommand</code>; every
+      measurement's by <code>MeasurementReport</code>, which is a <code>with</code> block: it writes the file on the
+      way out, so a crash still leaves a report with <code>status: failed</code> and the error.</span>
+    <p>A measurement report has the same header whatever its kind, then a body per kind:</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>kind</code></td><td><code>time</code>, <code>concurrency</code>, <code>indexes</code>, <code>improvements</code>, <code>storage-&lt;label&gt;</code>, <code>plans-&lt;label&gt;</code>, <code>answers</code>…</td></tr>
+        <tr><td><code>status</code>, <code>error</code></td><td><code>succeeded</code> or <code>failed</code>, and the exception text when failed</td></tr>
+        <tr><td><code>level</code>, <code>sample_seed</code>, <code>workload_seed</code></td><td>the <i>data</i> level (<code>100k</code>) and the two seeds</td></tr>
+        <tr><td><code>code_version</code>, <code>session</code></td><td>which code, which run; the summary pairs reports by session</td></tr>
+        <tr><td><code>parameters</code></td><td>the flags: runs, warmup, improvements, label, inputs, the indexes present in each database</td></tr>
+        <tr><td><code>environment</code></td><td>the machine: kernel, CPU, governor, turbo, SMT, which cores the client and the databases had</td></tr>
+        <tr><td><code>engines_before</code>, <code>engines_after</code></td><td>each database's own counters before and after: cache sizes, rows read, lock waits, aborted transactions, CPU used</td></tr>
+        <tr><td><code>summary</code> (time)</td><td>per operation and database: <code>runs</code>, <code>p50_ms</code>, <code>p95_ms</code>, <code>cpu_ms</code></td></tr>
+        <tr><td><code>calls</code> (time, <code>--detailed</code>)</td><td>every single call: run, measured or warm-up, elapsed, rows returned, rows the database read</td></tr>
+        <tr><td><code>results</code> (concurrency, states)</td><td>per run: clients, choice, ops/s, errors, conflicts, mismatches, CPU, latencies by kind</td></tr>
+        <tr><td><code>checks</code> (verify)</td><td>13 × <code>{name, passed, detail}</code>, and <code>passed</code> for the whole</td></tr>
+        <tr><td><code>loads</code>, <code>gates</code>, <code>artifacts</code>, <code>inputs</code> (etl)</td><td>each load's rows, counts and nanoseconds; each gate's results; each Parquet file's rows and hash; each input file's hash</td></tr>
+      </tbody>
+    </table></div>
+    <div id="report-code"></div>
+
+    <h2 id="summary">The summary, section by section</h2>
+    <p><code>make summary</code> (the last step of every level) finds the newest session, keeps its
+      <code>succeeded</code> reports, and writes <code>data/results/&lt;session&gt;.md</code>. Open the file of your
+      last run next to this list:</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Section</th><th>From</th><th>What to read in it</th></tr></thead>
+      <tbody>
+        <tr><td>Time of the run</td><td><code>progress.log</code></td><td>the total, and each step's time; the slow steps are the timings with 100 runs and the concurrency</td></tr>
+        <tr><td>Ingestion</td><td>the etl report</td><td>median load seconds per database; with 30 loads in level 2</td></tr>
+        <tr><td>Equivalence</td><td>the verify report</td><td>13 of 13 checks passed, or which did not</td></tr>
+        <tr><td>Same answers</td><td>the answers reports</td><td>every read gives the same answer in both, before and after tuning</td></tr>
+        <tr><td>Time of each query and write</td><td>the time reports</td><td>median ms per operation, MySQL and MongoDB, before / after / change, and who is faster after</td></tr>
+        <tr><td>Every index group</td><td>the <code>every-group</code> time report</td><td>what the discarded groups would have bought</td></tr>
+        <tr><td>Repeated timings</td><td>two time reports of the same state</td><td>how many medians moved more than 10% between the two: the noise</td></tr>
+        <tr><td>Storage</td><td>the storage reports</td><td>MB of data and of indexes, before and after</td></tr>
+        <tr><td>Concurrent clients</td><td>the concurrency reports</td><td>ops/s per client count and movie choice, before and after</td></tr>
+        <tr><td>Index groups, Improvements</td><td>the states reports</td><td>ops/s per cumulative state, reads-and-writes and writes-only</td></tr>
+      </tbody>
+    </table></div>
+    <p>Two rules it applies: a report with a <code>label</code> is kept out of the before/after pairs (it is
+      a side experiment), and "before" means <code>parameters.improvements</code> is empty while "after" means
+      it is set, both from the same session.</p>
+    <div id="shelf-code"></div>
+
+    <h2 id="explainer">This guide's numbers</h2>
+    <p>This guide is static HTML; it reads one generated file, <code>assets/data.js</code>. The script
+      <code>scripts/docs/explainer_data.py</code> (standard library only) walks <code>data/manifests/</code>,
+      keeps the newest <b>finished</b> session of each level, and writes every number, code excerpt and
+      schema the pages show, with the file it came from. That is what each <span class="src" style="display:inline">source:</span>
+      line links to. After a run:</p>
+    <div class="out" style="background:var(--code-bg);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;font-family:var(--mono);font-size:var(--fs-xs)">python3 scripts/docs/explainer_data.py          # rewrites assets/data.js
+python3 scripts/docs/explainer_data.py --check  # only checks that every linked file exists</div>
+    <p>Which level feeds which page: times, plans and storage come from the newest of levels 3, 2, 1, 0; the
+      index and improvement benchmarks and the concurrency from levels 3 or 2; the loads from level 4; the
+      seed and durability checks from level 5. Until those levels have run, the widgets say so.</p>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="src/reldoc/benchmark/reporting/MeasurementReport.py, src/reldoc/benchmark/reporting/EnvironmentSnapshot.py, src/reldoc/benchmark/reporting/EngineStateReader.py"></p> what a report holds and who writes it.</li>
+        <li><p class="src" data-files="src/reldoc/framework/core/files/JsonFile.py, src/reldoc/framework/core/files/RecordName.py"></p> the file and its name.</li>
+        <li><p class="src" data-files="src/reldoc/benchmark/summary/ReportShelf.py, src/reldoc/benchmark/summary/ResultsSummary.py, src/reldoc/benchmark/summary/SessionTimes.py, src/reldoc/benchmark/summary/MarkdownTable.py"></p> the summary: finding the reports, the sections, the time of the run, the tables.</li>
+        <li><p class="src" data-files="scripts/docs/explainer_data.py"></p> this guide's data.</li>
+      </ol>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  // --- reproduce chain ----------------------------------------------------------------------------------
+  var CHAIN = [
+    ["Setup, once", ["make env", "make install", "make data", "make build", "make up"], "Secrets in .env, the local tools, the CSVs from Kaggle checked by hash, the bench image, both databases up."],
+    ["Database creation", ["make rebuild", "make schemas"], "Every table and collection created from the code; the creation scripts written to schemas/."],
+    ["Data ingestion", ["make rebuild"], "Extract, transform, gates, Parquet, both loads, then verify's 13 checks."],
+    ["Query execution", ["make answers", "make test-integration"], "R1–R10 run on both and compared; W1–W4 and their rollback tested."],
+    ["Performance tests", ["make level-2", "make level-3", "make level-4", "make level-5", "make summary"], "Before and after optimizing; the fair method; loading; another sample and durability; the tables."]
+  ];
+  var chain = document.getElementById("chain");
+  CHAIN.forEach(function (c) {
+    var card = el("div", { class: "card" }, [el("h3", { text: c[0] })]);
+    c[1].forEach(function (cmd) { card.appendChild(el("code", { text: cmd })); card.appendChild(document.createElement("br")); });
+    card.appendChild(el("p", { class: "muted", style: "font-size:var(--fs-sm)", text: c[2] }));
+    chain.appendChild(card);
+  });
+
+
+  $("#report-code").appendChild(UI.code(C["bench.report"], { title: "MeasurementReport: the header, and the write on exit", highlight: /__exit__|status|environment|engines_before|engines_after|JsonFile/ }));
+  $("#shelf-code").appendChild(UI.code(C["bench.shelf"], { title: "ReportShelf: one session, succeeded reports, before and after", highlight: /rglob|succeeded|session|baseline|optimized|label/ }));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

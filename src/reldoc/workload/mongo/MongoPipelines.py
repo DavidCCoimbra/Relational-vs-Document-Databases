@@ -41,7 +41,6 @@ class MongoPipelines:
 
     @staticmethod
     def user_ratings(user_id: UserId) -> Filter:
-        """A range over the composite `_id`: the only form that uses its index."""
         return {
             "_id": {
                 "$gte": {"user_id": user_id, "movie_id": MinKey()},
@@ -120,7 +119,6 @@ class MongoPipelines:
 
     @classmethod
     def nearby_pairs(cls, query: NearbyPairsQuery) -> Pipeline:
-        """One join, to the movies: their genres, directors and lead actor are inside each."""
         movie = "$movie"
         return [
             cls._within_radius(query),
@@ -167,7 +165,6 @@ class MongoPipelines:
 
     @classmethod
     def favorite_genres(cls, user_id: UserId, *, top: int) -> Pipeline:
-        """The user's movies in one array, so the join is a single query over all of them."""
         return [
             {"$match": cls.user_ratings(user_id)},
             {"$group": {"_id": None, "movies": {"$push": "$_id.movie_id"}}},
@@ -181,7 +178,6 @@ class MongoPipelines:
 
     @classmethod
     def user_history(cls, user_id: UserId, *, limit: int) -> Pipeline:
-        """`_id.user_id` repeats the range, but only it can use the history index."""
         return [
             {"$match": {**cls.user_ratings(user_id), "_id.user_id": user_id}},
             {"$sort": {"rated_at": DESCENDING, "_id.movie_id": 1}},
@@ -202,7 +198,6 @@ class MongoPipelines:
 
     @staticmethod
     def movie_totals_change(count: int, delta: float, *, stored_average: bool) -> Any:  # noqa: ANN401 - update or pipeline
-        """With a stored average the update needs a pipeline: it depends on the new totals."""
         if not stored_average:
             return {"$inc": {"rating_count": count, "rating_sum": delta}}
         return [

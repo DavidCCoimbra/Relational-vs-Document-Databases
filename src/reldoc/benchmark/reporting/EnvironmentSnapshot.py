@@ -32,7 +32,7 @@ class EnvironmentSnapshot:
 
     @staticmethod
     def client_cpus() -> set[int]:
-        affinity = getattr(os, "sched_getaffinity", None)  # Linux only; the same check on any OS
+        affinity = getattr(os, "sched_getaffinity", None)
         if affinity is not None:
             return set(affinity(0))
         return set(range(os.cpu_count() or 1))

@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 class IndexCatalog:
     PREFIX: ClassVar[str] = "reldoc_"
-    """Marks the indexes tuning owns, so it never touches those from the schema."""
 
     GROUPS: ClassVar[tuple[IndexGroupDto, ...]] = (
         IndexGroupDto(
@@ -98,7 +97,6 @@ class IndexCatalog:
         IndexGroupId.GENRE_AND_YEAR,
         IndexGroupId.NEARBY_RATINGS,
     )
-    """The groups that earned their place in the final design."""
 
     @classmethod
     def selected(cls, numbers: Collection[int]) -> tuple[IndexGroupDto, ...]:

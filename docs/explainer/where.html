@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .finder { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 6px; }
   .finder input {
     height: 40px; border-radius: 8px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink);
@@ -46,11 +47,14 @@
   <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
 </header>
 <div class="shell">
-  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Code · navigation</p>
+    <p class="kicker">The code · 4 of 5</p>
     <h1>Where is…?</h1>
+
     <p class="lead">The questions people ask when they first open the code, each answered with the files
       that do it, the page that explains it, and the classes to search for. Then
       the other direction: something broke, where do you look first?</p>
@@ -96,15 +100,18 @@
       names honest, which is what makes the names worth searching for:</p>
     <p class="src" data-files="tests/unit/architecture/test_naming.py, pyproject.toml:115"></p>
 
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
 </div>
+
 <script src="assets/data.js"></script>
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
   var S = "src/reldoc/";
 
   // [question, answer, [[file, line], ...], explainer page, [classes]]

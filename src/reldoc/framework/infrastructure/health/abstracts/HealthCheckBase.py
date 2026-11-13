@@ -10,7 +10,6 @@ from reldoc.framework.infrastructure.health.dtos.HealthCheckStatusDto import Hea
 class HealthCheckBase(ABC):
     service: ClassVar[str]
     failures: ClassVar[tuple[type[Exception], ...]]
-    """What means "the service is down". Anything else is a bug and is raised, not hidden."""
 
     @abstractmethod
     def probe(self) -> str: ...

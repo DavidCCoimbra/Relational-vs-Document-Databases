@@ -7,14 +7,10 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 type Totals = dict[int, tuple[int, float]]
-"""Per user or movie: the number of ratings and their sum."""
 type MovieFields = dict[str, Any]
 type Locations = dict[int, tuple[float, float]]
-"""Per user: longitude and latitude."""
 type RatingValues = dict[tuple[int, int], tuple[float, str]]
-"""Per user and movie: the rating and when it was given, in UTC to the second."""
 type CreditFields = dict[str, tuple[Any, ...]]
-"""Per credit id: movie, person, type, character, order, department and job."""
 
 
 class IVerifyReader(ABC):
@@ -24,17 +20,13 @@ class IVerifyReader(ABC):
     STORED_USERS: ClassVar[str] = "stored_users"
 
     @abstractmethod
-    def counts(self) -> dict[str, int]:
-        """Movies, users, ratings, people and credits, under the same names in both databases."""
+    def counts(self) -> dict[str, int]: ...
 
     @abstractmethod
-    def totals(self) -> dict[str, Totals]:
-        """`by_movie` and `by_user` grouped from the ratings; `stored_movies` and `stored_users`
-        as kept in the movie and user records."""
+    def totals(self) -> dict[str, Totals]: ...
 
     @abstractmethod
-    def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]:
-        """The same fields, with the same names and types, from either database."""
+    def movies(self, sample: Sequence[int]) -> dict[int, MovieFields]: ...
 
     @abstractmethod
     def locations(self) -> Locations: ...

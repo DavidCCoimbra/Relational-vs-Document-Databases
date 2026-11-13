@@ -11,8 +11,6 @@ from reldoc.tuning.indexes.IndexCatalog import IndexCatalog
 from reldoc.tuning.indexes.MongoIndexManager import MongoIndexManager
 from reldoc.tuning.indexes.MySQLIndexManager import MySQLIndexManager
 
-# --- IndexCatalog -----------------------------------------------------------
-
 
 def test_there_is_one_group_per_id() -> None:
     assert [group.number for group in IndexCatalog.GROUPS] == list(IndexGroupId)
@@ -50,9 +48,6 @@ def test_an_unknown_group_is_rejected() -> None:
 
 def test_the_kept_groups_exist() -> None:
     assert set(IndexCatalog.KEPT) <= {group.number for group in IndexCatalog.GROUPS}
-
-
-# --- the managers -----------------------------------------------------------
 
 
 def test_mysql_drops_what_is_not_wanted_and_adds_what_is_missing(
@@ -115,8 +110,6 @@ def test_the_movie_page_group_is_only_for_mysql() -> None:
 
 
 def test_no_catalog_index_can_take_over_a_foreign_keys_own_index() -> None:
-    """MySQL drops the index it made for a foreign key when another index starts with the same
-    column, and then that other index can never be dropped. So such a column needs its own."""
     for group in IndexCatalog.GROUPS:
         for index in group.mysql:
             table = MySQLSchema.table(index.table)

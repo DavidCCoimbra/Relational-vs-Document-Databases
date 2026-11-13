@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .diagram .forbid { cursor: pointer; outline: none; }
   .diagram .forbid .line { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
   .diagram .forbid .hit { stroke: transparent; stroke-width: 18; fill: none; }
@@ -42,11 +43,14 @@
   <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
 </header>
 <div class="shell">
-  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Code</p>
+    <p class="kicker">The code · 1 of 5</p>
     <h1>How the code is organised</h1>
+
     <p class="lead">One Python package, <code>reldoc</code>, split into <span data-term="layer">layers</span>.
       Each layer may only use the layers below it, and a tool checks that on every
       <code>make check</code>. Names follow a few fixed rules, so a file's name says what it is and
@@ -57,11 +61,34 @@
       <span data-term="import-linter">import rules</span> stop any layer from reaching up or sideways.</div>
 
     <h3>Why it matters</h3>
-    <p>When a bug is injected, you need to know where to look. The layers tell you: a wrong number in a
-      report is in <code>benchmark</code>; a wrong answer from one engine is in
-      <code>workload/mysql</code> or <code>workload/mongo</code>; a row that never arrived is in
-      <code>ingestion</code> or a domain's ETL. And because MySQL and MongoDB code may never import each
-      other, a fix in one cannot quietly change the other.</p>
+    <p>When something is wrong, the layers tell you where to look: a wrong number in a report is in
+      <code>benchmark</code>; a wrong answer from one engine is in <code>workload/mysql</code> or
+      <code>workload/mongo</code>; a row that never arrived is in <code>ingestion</code> or a domain's ETL. And
+      because MySQL and MongoDB code may never import each other, a fix in one cannot quietly change the other.</p>
+
+    <h2 id="folders">The folders</h2>
+    <span class="def"><b>Package.</b> A folder of Python files with an <code>__init__.py</code>. <code>src/reldoc</code>
+      is the package; every folder under it is a sub-package. Importing <code>reldoc.ingestion.mysql.MySQLLoader</code>
+      opens the file <code>src/reldoc/ingestion/mysql/MySQLLoader.py</code>.</span>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Folder</th><th>What lives there</th><th>Page</th></tr></thead>
+      <tbody>
+        <tr><td><code>framework/core</code></td><td>settings, the stopwatch, JSON files, errors, logging: things any project could use</td><td><a href="config.html">Configuration</a></td></tr>
+        <tr><td><code>framework/infrastructure</code></td><td>opening connections to MySQL and MongoDB, health checks, server counters</td><td><a href="config.html#compose">Docker Compose</a></td></tr>
+        <tr><td><code>framework/etl</code></td><td>the generic pipeline: contracts, gates, Parquet, batches, the manifest</td><td><a href="etl.html">ETL</a></td></tr>
+        <tr><td><code>catalog</code>, <code>credits</code>, <code>ratings</code></td><td>the three domains: each has its extractors and transformers (<code>etl/</code>), its tables (<code>mysql/</code>) and its collections (<code>mongo/</code>)</td><td><a href="models.html">The two models</a></td></tr>
+        <tr><td><code>workload</code></td><td>the reads and writes: the store contracts, the MySQL and MongoDB implementations, the queries, the writers, the retry policy</td><td><a href="queries.html">Reads</a>, <a href="writes.html">Writes</a></td></tr>
+        <tr><td><code>ingestion</code></td><td>the loaders, the load plans, the quality rules, verify, the schema scripts</td><td><a href="loading.html">Loading</a>, <a href="verify.html">Verify</a></td></tr>
+        <tr><td><code>tuning</code></td><td>the index catalog and managers, the stored average, the plan capture</td><td><a href="indexes.html">Indexes</a>, <a href="plans.html">Plans</a></td></tr>
+        <tr><td><code>bootstrap</code></td><td>the Workbench and the engine kits: where the concrete objects are built and wired</td><td><a href="patterns.html#di">Dependency injection</a></td></tr>
+        <tr><td><code>benchmark</code></td><td>the measurements: timing, states, concurrency, answers, reports, the summary</td><td><a href="method.html">How we measure</a></td></tr>
+        <tr><td><code>console</code></td><td>the command line: the Kernel and one class per <code>reldoc</code> command</td><td><a href="commands.html">Every command</a></td></tr>
+        <tr><td><code>extras</code></td><td>the side experiments (batches, parallel loads, settling, lost update, preflight), mirroring the core's folders</td><td><a href="#extras">Core and extras</a></td></tr>
+      </tbody>
+    </table></div>
+    <p>Inside a package, four sub-folders say what a file is: <code>contracts/</code> (interfaces, <code>I…</code>),
+      <code>abstracts/</code> (base classes, <code>…Base</code>), <code>dtos/</code> (data holders, <code>…Dto</code>),
+      <code>enums/</code> (fixed sets of values). <a href="patterns.html">Patterns</a> explains each kind with the call followed.</p>
 
     <h2 id="layers">Layers and import rules</h2>
     <p>Top to bottom, the layers of the <code>Layers</code> contract in <code>pyproject.toml</code>.
@@ -73,7 +100,7 @@
       <p class="src" data-files="pyproject.toml:112, make/quality.mk:8"></p>
     </div>
 
-    <h2 id="conventions">Conventions</h2>
+    <h2 id="naming">Naming rules</h2>
     <p>Borrowed from .NET and Java: the name of a file is the name of its only class, and a suffix or
       prefix says its kind. <code>tests/unit/architecture/test_naming.py</code> reads every file with
       <code>ast</code> and fails on the first rule broken.</p>
@@ -90,11 +117,6 @@
     </div>
     <div id="roles"></div>
     <p class="src" data-files="tests/unit/architecture/test_naming.py:22"></p>
-
-    <h2 id="trace">Trace make time to the SQL</h2>
-    <p>Follow one command, <code>make time</code>, from the terminal to the database and back to a
-      report. Each step names the file and line where it happens. Use the arrow keys or the buttons.</p>
-    <div id="trace-steps"></div>
 
     <h2 id="extras">Core and extras</h2>
     <p>The <b>core</b> is what the assignment asks: load, verify, read and write, time, tune. The
@@ -119,6 +141,7 @@
       </ul>
     </div>
 
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
@@ -128,7 +151,8 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
 
   // --- the four contracts ---------------------------------------------------------------------
   var CONTRACTS = {
@@ -285,50 +309,6 @@ window.page = function (UI) {
   }
   document.getElementById("roles-filter").addEventListener("input", function (e) { renderRoles(e.target.value); });
   renderRoles("");
-
-  // --- trace ---------------------------------------------------------------------------------------------
-  var TRACE = [
-    ["make time", "You type make time. make reads the root Makefile, which includes make/measure.mk; its time recipe runs the reldoc time command inside the bench container.",
-      "make/measure.mk:5", "time: ## The time of each query and write in both databases\n\t$(BENCH) reldoc time $(ARGS)"],
-    ["docker compose bench", "BENCH is docker compose run --rm bench: a throwaway container with Python and the project installed, on the same Docker network as both databases.",
-      "Makefile:12, compose.yaml:79", "BENCH := $(COMPOSE) run --rm bench"],
-    ["the reldoc script", "pyproject.toml declares the reldoc command as the run() function of reldoc.console. run() builds the Kernel with every command and exits with its return code.",
-      "pyproject.toml:18, src/reldoc/console/__init__.py:71", "reldoc = \"reldoc.console:run\"\n\ndef run() -> NoReturn:\n    raise SystemExit(Kernel(COMMANDS).run())"],
-    ["Kernel", "The Kernel installs the readable tracebacks, parses the arguments (each command adds its own subparser), loads the settings from .env, configures logging, and hands over to the chosen command.",
-      "src/reldoc/console/Kernel.py:34", "args = self.build_parser().parse_args(argv)\nsettings = Settings.load()\nLoggingSetup.configure(settings.app.log_level)\nreturn handler.run(settings, args)"],
-    ["TimeCommand", "The command only translates: it opens a Workbench, runs a QueryTimingMeasurement with the flags, and prints the table. No timing logic lives here.",
-      "src/reldoc/console/measure/TimeCommand.py:47", "with Workbench(settings) as workbench:\n    outcome = QueryTimingMeasurement(workbench, runs=args.runs, ...).run()\nself._print_table(...)"],
-    ["Workbench", "The Workbench opens one engine kit per database, MySQL and MongoDB, and closes both when the with block ends.",
-      "src/reldoc/bootstrap/Workbench.py:18", "self.mysql = MySQLEngineKit(settings, pool_size=pool_size)\nself.mongo = MongoEngineKit(settings, pool_size=pool_size)\nself.kits = (self.mysql, self.mongo)"],
-    ["QueryTimingMeasurement", "For each run it alternates the engine that goes first, uses a fresh reserved user, and builds the steps: the ten reads in a shuffled order, then W1 to W4. Each call is timed with perf_counter_ns.",
-      "src/reldoc/benchmark/timing/QueryTimingMeasurement.py:59", "stores = {kit.target: kit.store(self._improvements) for kit in workbench.kits}\n...\nsteps = TimedSteps.of(stores[target], inputs, user, seed=run)"],
-    ["engine kit → store", "Each kit builds its store: MySQL gets one engine for transactions and one in autocommit for reads; MongoDB gets its client. Both return an IProbedStore.",
-      "src/reldoc/bootstrap/abstracts/EngineKitBase.py:25, src/reldoc/bootstrap/MySQLEngineKit.py:35, src/reldoc/bootstrap/MongoEngineKit.py:44", "def _new_store(self, improvements):\n    engine, read_engine = self._store_engines(self._pool_size)\n    return MySQLMovieStore(engine, read_engine, improvements)"],
-    ["store → reader", "R1 is store.search_movies(...), defined once in PlannedOperations. The composed store passes it to its reader; writes go to its writer.",
-      "src/reldoc/tuning/plans/PlannedOperations.py:32, src/reldoc/workload/composition/ComposedStoreBase.py:37", "def search_movies(self, search):\n    return self._reader.search_movies(search)"],
-    ["reader → SQL or pipeline", "Here the two engines part. MySQLMovieReader asks MySQLQueries for the SQL text; MongoMovieReader asks MongoPipelines for the filter. Same question, two languages.",
-      "src/reldoc/workload/mysql/MySQLMovieReader.py:38, src/reldoc/workload/mysql/MySQLQueries.py:202, src/reldoc/workload/mongo/MongoMovieReader.py:46, src/reldoc/workload/mongo/MongoPipelines.py:53", null],
-    ["manifest", "When the with block ends, MeasurementReport writes the JSON report to data/manifests: status, session, code version, environment, the engines' state before and after, and the median and p95 of every operation.",
-      "src/reldoc/benchmark/reporting/MeasurementReport.py:46, src/reldoc/benchmark/reporting/ManifestFile.py:17", "self._manifest.save({\"status\": ..., **self._header, \"engines_after\": ..., **self.body})"]
-  ];
-  var steps = TRACE.map(function (t) {
-    return { title: t[0], render: function (stage) {
-      var box = el("div", { class: "trace-step" });
-      box.appendChild(el("p", { class: "what", text: t[1] }));
-      if (t[3]) box.appendChild(el("pre", { text: t[3] }));
-      else {
-        var split = el("div", { class: "split" });
-        split.appendChild(UI.code(UI.D.code && UI.D.code["sql.search_movies"], { title: "MySQL: MySQLQueries.search_movies" }));
-        split.appendChild(el("div", {}, [el("p", { class: "mongo-ink", text: "MongoDB: MongoPipelines.movie_search" }),
-          el("p", { text: "Builds a find() filter on genre, year and language, sorted by release date, with the same limit." })]));
-        box.appendChild(split);
-      }
-      box.appendChild(el("p", { class: "src loc", "data-files": t[2] }));
-      stage.appendChild(box);
-      UI.sources(stage);
-    } };
-  });
-  UI.stepper(document.getElementById("trace-steps"), steps);
 
   // --- extras ------------------------------------------------------------------------------------------
   var EXTRAS = [

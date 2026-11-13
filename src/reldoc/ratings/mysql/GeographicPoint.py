@@ -15,9 +15,6 @@ type LongLat = tuple[float, float]
 
 
 class GeographicPoint(UserDefinedType[LongLat]):
-    """A `POINT` in WGS 84 (SRID 4326), always written and read as (longitude, latitude): MySQL's
-    own order for 4326 is latitude first, so the axis order is said on every conversion."""
-
     SRID: ClassVar[int] = 4326
     AXIS_ORDER: ClassVar[str] = "axis-order=long-lat"
     cache_ok = True

@@ -16,9 +16,6 @@ RATINGS = pd.DataFrame({"user_id": [10, 10, 11], "movie_id": [1, 2, 9]})
 TABLES = {"movies": MOVIES, "ratings": RATINGS}
 
 
-# --- QualityCheckBase (base) ------------------------------------------------
-
-
 def test_a_missing_table_fails_the_check() -> None:
     result = NotEmptyCheck("people").check(TABLES)
 
@@ -31,9 +28,6 @@ def test_a_missing_column_fails_the_check_instead_of_raising() -> None:
 
     assert result.passed is False
     assert "column missing" in result.detail
-
-
-# --- the checks -------------------------------------------------------------
 
 
 def test_not_empty() -> None:
@@ -91,9 +85,6 @@ def test_every_check_has_a_name_that_says_what_it_checks() -> None:
         ReferentialIntegrityCheck("ratings", "movie_id", "movies", "movie_id").name
         == "fk(ratings.movie_id -> movies.movie_id)"
     )
-
-
-# --- QualityGate and GateReportDto ---------------------------------------------
 
 
 def test_a_gate_reports_every_check() -> None:

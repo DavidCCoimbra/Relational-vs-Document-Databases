@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reldoc explainer — Many clients</title>
+<title>reldoc explainer — Many clients at once</title>
 <meta name="description" content="How reldoc runs many clients at once against MySQL and MongoDB, and what happens when two of them touch the same movie.">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .src, .src a { overflow-wrap: anywhere; }
   .lanes { display: grid; gap: 8px; margin-top: 10px; }
   .lane { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; }
@@ -45,11 +46,14 @@
   <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
 </header>
 <div class="shell">
-  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Performance</p>
+    <p class="kicker">Using the data · 3 of 3</p>
     <h1>Many clients at once</h1>
+
     <p class="lead">One client at a time tells you how fast a query is. Many clients at once tell you
       how a database shares its time, and what it does when two writes want the same movie. reldoc
       runs up to 32 simulated users, each in its own process, against both databases under the same
@@ -90,6 +94,43 @@
       <p id="pick-note" class="muted"></p>
       <p class="src" data-files="src/reldoc/benchmark/concurrency/MoviePicker.py"></p>
     </div>
+
+    <h2 id="mix">What a client does</h2>
+    <span class="def"><b>Client.</b> One separate process that opens its own connection and sends one operation
+      after another for a fixed time, as fast as the database answers. 16 clients means 16 processes at once.
+      <b>Read share:</b> the fraction of operations that are reads; 0.8 means 80% reads and 20% writes, like a
+      site where most visitors browse and some rate. <code>--read-share 0</code> is writes only, used to measure what
+      indexes cost the writes.</span>
+    <p>Each operation is drawn at random, with the client's own seed so the run repeats:</p>
+    <ul>
+      <li><b>A read</b> (80%): one of R1, R2, R3, R5, R6, R7, R8, each equally likely. R4 is left out because it
+        scans every rating (it would dominate the time); R9 and R10 because the "near a point" queries are
+        measured on their own; both would hide the rest.</li>
+      <li><b>A write</b> (20%): half the time the client goes back to a movie it already rated and either
+        changes the rating (W2) or deletes it (W3); otherwise it picks a movie and rates it (W1). W4 (delete the
+        user) never runs in the mix: each client is a reserved user created for the run and deleted at the end.</li>
+      <li><b>Which movie:</b> <i>uniform</i> picks any of the 10,300 movies, so two clients rarely collide;
+        <i>popular</i> picks one of the 100 most-rated movies with weight 1/(rank+1), so the top movie is chosen
+        twice as often as the second, and collisions on the same movie's totals are frequent. The popular mix is
+        where locks and conflicts show.</li>
+    </ul>
+    <div class="grid two">
+      <div id="mix-code"></div>
+      <div id="picker-code"></div>
+    </div>
+    <h3>How the processes are run</h3>
+    <ol>
+      <li>The parent creates one reserved user per client (ids from 9,100,000) and starts the client
+        processes with <code>forkserver</code> (a plain fork is unsafe with the database drivers' threads).</li>
+      <li>Each child builds its own store (<code>Bootstrap.create_store</code>) and waits at a <b>barrier</b>: nobody
+        starts until all are ready, so the clock starts for everyone at once.</li>
+      <li>Each child runs until its deadline, then puts its outcome (every call's time, errors, conflicts) on a queue.</li>
+      <li>The parent collects the outcomes (at most the duration plus 120 s, or it kills the children), reads the
+        database's conflict counters before and after, counts the <b>mismatches</b> (movies and users whose stored
+        totals no longer equal their ratings), and deletes the reserved users.</li>
+    </ol>
+    <p>Throughput is successes divided by the wall time from the first start to the last finish. Any client that
+      crashed fails the whole run: a measurement with a dead client is not a measurement.</p>
 
     <h2 id="conflict">Wait or abort</h2>
     <p>Two clients rate the same movie at the same moment. Both writes must add one to the movie's
@@ -168,6 +209,7 @@
       </ul>
     </div>
 
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
@@ -177,7 +219,10 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, D = UI.D, C = D.concurrency || {};
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  $("#mix-code").appendChild(UI.code(C["bench.client_mix"], { title: "SimulatedClient: the mix", highlight: /READ_SHARE|MIXED_READS|revisit|rate_movie|update_rating|delete_rating/ }));
+  $("#picker-code").appendChild(UI.code(C["bench.movie_picker"], { title: "MoviePicker: uniform and popular", highlight: /rank|uniform|popular|weights/ }));
   var COUNTS = ["1", "2", "4", "8", "16", "32"];
 
   // --- block diagram -------------------------------------------------------------------
@@ -311,7 +356,7 @@ window.page = function (UI) {
     slider.setAttribute("aria-valuetext", out.textContent);
     var stats = document.getElementById("num-stats");
     stats.innerHTML = "";
-    if (!my && !mo) { stats.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3, then scripts/explainer_data.py." })); }
+    if (!my && !mo) { stats.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3, then scripts/docs/explainer_data.py." })); }
     [["mysql", "MySQL", my], ["mongo", "MongoDB", mo]].forEach(function (x) {
       if (!x[2]) return;
       var c = x[2], cpu = c.db_cpu || 0;
@@ -388,7 +433,7 @@ window.page = function (UI) {
   var cores = C.cores || {}, coreKeys = Object.keys(cores).sort(function (a, b) { return a - b; });
   var coresHost = document.getElementById("cores");
   if (!coreKeys.length) {
-    coresHost.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 5, then scripts/explainer_data.py." }));
+    coresHost.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 5, then scripts/docs/explainer_data.py." }));
   } else {
     var at = "16";
     coresHost.appendChild(el("p", { class: "muted", text: "Operations per second with " + at + " clients, after tuning, by the cores given to each database:" }));

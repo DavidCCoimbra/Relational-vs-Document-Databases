@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .side { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
   .side > div { min-width: 0; }
   .side h3 { margin: 4px 0 8px; }
@@ -64,11 +65,14 @@
   <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
 </header>
 <div class="shell">
-  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Domain · writes</p>
-    <h1>Writes W1–W4: all or nothing</h1>
+    <p class="kicker">Using the data · 2 of 3</p>
+    <h1>Writes and transactions</h1>
+
     <p class="lead">There are four writes: rate a movie (W1), change a rating (W2), delete a rating (W3) and
       delete a user with all their ratings (W4). Each one changes several rows or documents, so each one runs
       as a single <span data-term="transaction">transaction</span>: either every change is saved, or none is.</p>
@@ -84,6 +88,28 @@
       rating but crashed before updating the totals would leave a wrong average forever. Transactions make that
       impossible, and the same domain errors from both databases let one test suite and one benchmark run
       against either.</p>
+
+    <h2 id="why">Why a transaction</h2>
+    <span class="def"><b>Transaction.</b> A group of changes the database applies all together or not at all.
+      Rating a movie is three changes: insert the rating, add 1 and the value to the movie's totals, the same
+      to the user's. If the program crashed after the first, the totals would be wrong forever. Inside a
+      transaction the database undoes the finished part if anything fails: that undo is the <b>rollback</b>.
+      <b>Commit</b> is the opposite: make all of it permanent at once.</span>
+    <span class="def"><b>Lock.</b> While a transaction changes a row, the database keeps other transactions
+      from changing the same row, so they wait. MySQL locks rows (<code>SELECT … FOR UPDATE</code> asks for
+      the lock explicitly). MongoDB does not wait: a transaction that touches a document another one changed
+      is aborted with a "write conflict", and the driver retries it.</span>
+    <p>Every write in reldoc is one transaction in both databases: <code>engine.begin()</code> in MySQL,
+      <code>session.with_transaction()</code> in MongoDB. The four writes are the ones a movie site does most:</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th></th><th>What</th><th>Changes</th></tr></thead>
+      <tbody>
+        <tr><td>W1</td><td>rate a movie</td><td>insert the rating; movie totals +1, +value; user totals +1, +value; in MongoDB also copy the user's location into the rating</td></tr>
+        <tr><td>W2</td><td>change a rating</td><td>update the rating; both sums += new − old</td></tr>
+        <tr><td>W3</td><td>delete a rating</td><td>delete the rating; both totals −1, −value</td></tr>
+        <tr><td>W4</td><td>delete a user</td><td>subtract all of the user's ratings from every movie's totals; delete the ratings (MySQL: a cascade; MongoDB: explicitly); delete the user</td></tr>
+      </tbody>
+    </table></div>
 
     <h2 id="w">W1–W4 step by step</h2>
     <p>Pick a write. Each column lists the steps that database runs, in the real order of the code. Choose a
@@ -191,15 +217,18 @@
       </ul>
     </div>
 
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
 </div>
+
 <script src="assets/data.js"></script>
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, $ = UI.$;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
   function ex(key) { return (UI.D.code || {})[key]; }
   function codeBox(key, title, hl) { return UI.code(ex(key), { title: title, highlight: hl }); }
 

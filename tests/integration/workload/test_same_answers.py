@@ -1,5 +1,3 @@
-"""Runs with the data loaded (`make rebuild`): both databases give the same answer to R5 and R9."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

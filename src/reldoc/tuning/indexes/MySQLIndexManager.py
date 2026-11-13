@@ -79,7 +79,6 @@ class MySQLIndexManager(IndexManagerBase[MySQLIndexDto, Connection]):
         )
 
     def _schema_total(self, column: str) -> int:
-        """`information_schema_stats_expiry = 0` makes MySQL report the current sizes."""
         with self._engine.connect() as connection:
             connection.execute(text("SET SESSION information_schema_stats_expiry = 0"))
             total = connection.execute(

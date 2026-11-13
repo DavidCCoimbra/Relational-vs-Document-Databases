@@ -62,9 +62,6 @@ def test_a_search_year_out_of_range_is_rejected(year: int) -> None:
         MovieSearchQuery(year=year)
 
 
-# --- GeoPoint and NearbyGenresQuery ------------------------------------------
-
-
 def test_a_location_outside_the_globe_is_rejected() -> None:
     with pytest.raises(InvalidValueError):
         GeoPoint(-181.0, 0.0)

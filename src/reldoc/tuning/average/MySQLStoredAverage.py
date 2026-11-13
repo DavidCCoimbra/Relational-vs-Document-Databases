@@ -12,8 +12,6 @@ if TYPE_CHECKING:
 
 
 class MySQLStoredAverage(IStoredAverage):
-    """A generated column: MySQL keeps it right, with no change to the writes."""
-
     FIELD: ClassVar[str] = StoredAverageSchema.FIELD
     INDEX: ClassVar[str] = StoredAverageSchema.MYSQL_INDEX
 

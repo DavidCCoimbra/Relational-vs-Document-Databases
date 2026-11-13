@@ -19,7 +19,6 @@ class LostUpdateCommand(CommandBase):
     help = "demonstrates the lost update, in both databases"
 
     MOVIE: ClassVar[MovieId] = MovieId(862)
-    """Toy Story: any movie would do, since its counter is restored afterwards."""
     CLIENTS: ClassVar[int] = 8
     INCREMENTS: ClassVar[int] = 200
 

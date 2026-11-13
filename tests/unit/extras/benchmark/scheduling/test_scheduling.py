@@ -5,9 +5,6 @@ from collections import Counter
 from reldoc.extras.benchmark.ingestion.dtos.IngestionTargetDto import IngestionTargetDto
 from reldoc.extras.benchmark.scheduling.IngestionSchedule import IngestionSchedule
 
-# --- IngestionSchedule ---------------------------------------------------------
-
-
 TARGETS = IngestionTargetDto.databases()
 
 

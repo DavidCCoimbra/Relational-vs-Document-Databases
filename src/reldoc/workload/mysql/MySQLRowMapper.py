@@ -87,7 +87,6 @@ class MySQLRowMapper:
 
     @classmethod
     def movie_page_from_json(cls, movie_id: MovieId, row: Row) -> MoviePageDto:
-        """JSON arrays have no guaranteed order, so they are sorted here, as the SQL does."""
         cast_rows = sorted(
             json.loads(row.main_cast or "[]"),
             key=lambda c: (c["order"], c["id"], c["character"] is not None, c["character"] or ""),

@@ -9,7 +9,6 @@ if TYPE_CHECKING:
 class MongoExplainSummary:
     @classmethod
     def of(cls, explain: MongoDocument) -> dict[str, Any]:
-        """The figures that matter, from either of the two shapes `explain` answers in."""
         stages = explain.get("stages", [])
         source = stages[0].get("$cursor", {}) if stages else explain
         stats: MongoDocument = source.get("executionStats") or explain.get("executionStats") or {}

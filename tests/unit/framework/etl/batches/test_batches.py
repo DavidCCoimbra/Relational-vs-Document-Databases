@@ -17,8 +17,6 @@ def rows(n: int) -> list[Row]:
 
 
 class Recorder:
-    """A fake driver: remembers every batch it receives, from any thread."""
-
     def __init__(self) -> None:
         self.batches: list[tuple[str, int]] = []
         self._lock = threading.Lock()

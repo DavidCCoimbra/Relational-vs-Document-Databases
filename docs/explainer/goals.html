@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Files by goal</title>
+<meta name="description" content="For each goal of the assignment: the files to open, the command to run, what it writes, and the page that explains it.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .lead { font-size: 1.05rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 4px; font-size: var(--fs-sm); }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .cards article { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+  .cards h3 { margin: 0 0 6px; font-size: 1rem; }
+  .cards dl { margin: 0; display: grid; gap: 4px; }
+  .cards dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 6px; }
+  .cards dd { margin: 0; overflow-wrap: anywhere; }
+  .cards dd.src a, td.src a { overflow-wrap: anywhere; }
+  .cards code.cmd { display: inline-block; background: var(--code-bg); border: 1px solid var(--edge); border-radius: 6px; padding: 1px 6px; margin: 0 4px 4px 0; overflow-wrap: anywhere; }
+  @media (max-width: 420px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-page="goals">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">0 · Begin</p>
+    <h1>Files by goal</h1>
+    <p class="lead">Each goal of the assignment, and for each thing it asks: the files to open, the
+      command that runs it, what that command writes, and the page of this guide that explains it.
+      The file names are links: they open the real file.</p>
+    <div class="def"><b>How to read a card.</b> <i>Open</i> is the code (or data) that does it.
+      <i>Run</i> is the command, from the project folder. <i>It writes</i> is what appears on disk
+      afterwards; <code>&lt;session&gt;</code> is the folder of that run, named with its date and time.
+      <i>Explained in</i> is where this guide walks through it.</div>
+    <nav class="jump"><a href="#goal1">Goal 1</a> <a href="#goal2">Goal 2</a> <a href="#goal3">Goal 3</a> <a href="#goal4">Goal 4</a> <a href="#shared">Shared</a></nav>
+
+    <h2 id="goal1">Goal 1 — Dataset and database design</h2>
+    <p>Pick the data, cut a sample, and design the same information twice: as tables (MySQL) and as documents (MongoDB).</p>
+    <div class="cards">
+      <article>
+        <h3>Dataset description and source</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="data/raw/movies_metadata.csv, data/raw/credits.csv, data/raw/links.csv, data/raw/ratings.csv, data/raw/world-cities-database.csv, data/raw.sha256, make/setup.mk"></dd>
+          <dt>Run</dt><dd><code class="cmd">make data</code> <code class="cmd">make data-check</code></dd>
+          <dt>It writes</dt><dd><code>data/raw/ (the CSVs, checked against data/raw.sha256)</code></dd>
+          <dt>Explained in</dt><dd><a href="data.html#sources">The three sources</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>The 100,000-rating sample</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/ratings/etl/MovieLensExtractor.py, src/reldoc/ratings/etl/RatingLinker.py, src/reldoc/ratings/etl/UserSampler.py, src/reldoc/ratings/etl/SampleRatingsTransformer.py, src/reldoc/ratings/etl/CitiesExtractor.py, src/reldoc/ratings/etl/LocateUsersTransformer.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make transform</code></dd>
+          <dt>It writes</dt><dd><code>data/clean/100k-s42/ (Parquet)</code></dd>
+          <dt>Explained in</dt><dd><a href="data.html#sample">The sample</a>, <a href="data.html#locations">Where the users live</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>ER diagram and relational schema (MySQL)</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/catalog/mysql/CatalogTables.py, src/reldoc/credits/mysql/CreditsTables.py, src/reldoc/ratings/mysql/RatingsTables.py, src/reldoc/ingestion/mysql/MySQLSchema.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make schemas</code></dd>
+          <dt>It writes</dt><dd><code>schemas/sql/schema.sql</code></dd>
+          <dt>Explained in</dt><dd><a href="models.html#er">Entities and relationships</a>, <a href="models.html#mysql">MySQL: 13 tables</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Document model, with example documents (MongoDB)</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/catalog/mongo/MoviesCollection.py, src/reldoc/credits/mongo/CreditsCollection.py, src/reldoc/credits/mongo/PeopleCollection.py, src/reldoc/ratings/mongo/RatingsCollection.py, src/reldoc/ratings/mongo/UsersCollection.py, src/reldoc/ingestion/mongo/MongoSchema.py, src/reldoc/workload/mongo/MongoDocumentFactory.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make schemas</code></dd>
+          <dt>It writes</dt><dd><code>schemas/mongo/collections.js</code></dd>
+          <dt>Explained in</dt><dd><a href="models.html#mongo">MongoDB: 5 collections</a>, <a href="models.html#one">One movie, one user, one rating</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Justification of the design decisions</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/credits/CreditRules.py, src/reldoc/workload/model/Rating.py, report/final.tex"></dd>
+          <dt>It writes</dt><dd><code>report/final.pdf, section Goal 1</code></dd>
+          <dt>Explained in</dt><dd><a href="models.html#totals">Stored totals</a>, <a href="models.html#copies">Copies</a>, <a href="models.html#rules">Value rules</a></dd>
+        </dl>
+      </article>
+    </div>
+
+    <h2 id="goal2">Goal 2 — Implementation and ingestion</h2>
+    <p>Create both databases from scripts, clean the data once, load the same data into both, prove they hold the same, and time the loads.</p>
+    <div class="cards">
+      <article>
+        <h3>Database creation scripts (MySQL and MongoDB)</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/data/SchemaSqlCommand.py, src/reldoc/console/data/SchemaMongoCommand.py, src/reldoc/ingestion/mysql/MySQLSchema.py, src/reldoc/ingestion/mongo/MongoSchema.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make schemas</code></dd>
+          <dt>It writes</dt><dd><code>schemas/sql/schema.sql</code><br><code>schemas/mongo/collections.js</code></dd>
+          <dt>Explained in</dt><dd><a href="loading.html#creation">Creation and validation scripts</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Validation scripts (CHECK constraints and $jsonSchema)</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/catalog/mongo/MoviesCollection.py, src/reldoc/ratings/mongo/RatingsCollection.py, src/reldoc/ratings/mongo/UsersCollection.py, src/reldoc/catalog/mysql/CatalogTables.py, src/reldoc/ratings/mysql/RatingsTables.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make schemas</code></dd>
+          <dt>It writes</dt><dd><code>schemas/sql/schema.sql (the CHECKs)</code><br><code>schemas/mongo/collections.js (the validators)</code></dd>
+          <dt>Explained in</dt><dd><a href="loading.html#creation">Creation and validation scripts</a>, <a href="models.html#rules">Value rules</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Data preparation (cleaning, quality gates, Parquet)</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/data/ETLCommand.py, src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py, src/reldoc/ingestion/pipeline/QualityRules.py, src/reldoc/framework/etl/pipeline/Pipeline.py, src/reldoc/framework/etl/quality/QualityGate.py, src/reldoc/framework/etl/parquet/ParquetStore.py, src/reldoc/catalog/etl/, src/reldoc/credits/etl/, src/reldoc/ratings/etl/"></dd>
+          <dt>Run</dt><dd><code class="cmd">make transform</code></dd>
+          <dt>It writes</dt><dd><code>data/clean/100k-s42/ (one Parquet file per table)</code></dd>
+          <dt>Explained in</dt><dd><a href="etl.html">ETL: from CSV to Parquet</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Loading scripts</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/ingestion/mysql/MySQLLoader.py, src/reldoc/ingestion/mysql/MySQLLoadPlan.py, src/reldoc/ingestion/mongo/MongoLoader.py, src/reldoc/ingestion/mongo/MongoLoadPlan.py, src/reldoc/ingestion/batch/BatchLoaderBase.py, src/reldoc/ingestion/batch/LoadPlanBase.py, src/reldoc/framework/etl/batches/BatchWriter.py, src/reldoc/catalog/mysql/CatalogRows.py, src/reldoc/credits/mysql/CreditsRows.py, src/reldoc/ratings/mysql/RatingsRows.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make load</code> <code class="cmd">make rebuild</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_etl_….json (rows and seconds per table)</code></dd>
+          <dt>Explained in</dt><dd><a href="loading.html">Loading both databases</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Evidence of data consistency</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/data/VerifyCommand.py, src/reldoc/ingestion/verify/DatabaseVerifier.py, src/reldoc/ingestion/verify/MySQLVerifyReader.py, src/reldoc/ingestion/verify/MongoVerifyReader.py, tests/unit/ingestion/test_load_plan_equivalence.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make verify</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_verify.json (13 checks, each passed or not)</code></dd>
+          <dt>Explained in</dt><dd><a href="verify.html#evidence">Verify: the evidence</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Comparison of ingestion times</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/ingestion/mysql/MySQLLoader.py, src/reldoc/ingestion/mongo/MongoLoader.py, src/reldoc/extras/benchmark/ingestion/IngestionBenchmark.py, src/reldoc/extras/console/measure/BenchIngestCommand.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make rebuild</code> <code class="cmd">make bench-ingest (level 4, extra)</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_etl_….json</code><br><code>data/manifests/&lt;session&gt;/…_ingestion….json</code></dd>
+          <dt>Explained in</dt><dd><a href="loading.html#ingestion">Ingestion times</a></dd>
+        </dl>
+      </article>
+    </div>
+
+    <h2 id="goal3">Goal 3 — Queries, updates and transactions</h2>
+    <p>Ten questions (R1–R10) and four changes (W1–W4), written once for each database, giving the same answers, safe under many clients.</p>
+    <div class="cards">
+      <article>
+        <h3>SQL queries and MongoDB pipelines</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/workload/mysql/MySQLQueries.py, src/reldoc/workload/mysql/MySQLMovieReader.py, src/reldoc/workload/mongo/MongoPipelines.py, src/reldoc/workload/mongo/MongoMovieReader.py, src/reldoc/workload/contracts/IMovieReader.py, src/reldoc/workload/model/queries/"></dd>
+          <dt>Explained in</dt><dd><a href="queries.html#explorer">Query explorer</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Example outputs and correctness checks</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/measure/AnswersCommand.py, src/reldoc/benchmark/answers/QueryAnswers.py, src/reldoc/benchmark/answers/AnswersMarkdown.py, src/reldoc/benchmark/answers/PlainValue.py, tests/integration/workload/test_same_answers.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make answers</code> <code class="cmd">make test-integration</code></dd>
+          <dt>It writes</dt><dd><code>data/results/&lt;session&gt;-answers.md</code></dd>
+          <dt>Explained in</dt><dd><a href="queries.html#answers">Same answers</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Insert, update and delete</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/workload/contracts/IMovieWriter.py, src/reldoc/workload/mysql/MySQLMovieWriter.py, src/reldoc/workload/mongo/MongoMovieWriter.py, src/reldoc/workload/model/commands/RateMovieCommand.py, src/reldoc/workload/model/commands/AddMovieCommand.py"></dd>
+          <dt>Explained in</dt><dd><a href="writes.html#w">W1–W4 step by step</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Transactions, including rollback</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/workload/mysql/MySQLMovieWriter.py, src/reldoc/workload/mongo/MongoMovieWriter.py, src/reldoc/workload/mysql/RetryPolicy.py, src/reldoc/workload/mysql/enums/MySQLErrorCode.py, src/reldoc/workload/errors/, tests/integration/workload/test_writes.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make test-integration</code></dd>
+          <dt>Explained in</dt><dd><a href="writes.html#rollback">Rollback</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Concurrency scripts and what was seen</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/measure/BenchConcurrencyCommand.py, src/reldoc/benchmark/concurrency/ConcurrencyMeasurement.py, src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/concurrency/ProcessClientExecution.py, src/reldoc/benchmark/concurrency/MoviePicker.py, src/reldoc/workload/concurrency/ConflictCounter.py, src/reldoc/extras/console/measure/LostUpdateCommand.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make bench-concurrency</code> <code class="cmd">make lost-update (extra)</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_concurrency….json</code></dd>
+          <dt>Explained in</dt><dd><a href="concurrency.html">Many clients at once</a></dd>
+        </dl>
+      </article>
+    </div>
+
+    <h2 id="goal4">Goal 4 — Indexes, plans and performance</h2>
+    <p>Time every query and write, read the plans, add indexes where they help, and time again: before against after.</p>
+    <div class="cards">
+      <article>
+        <h3>Index definitions and justification</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/tuning/indexes/IndexCatalog.py, src/reldoc/tuning/indexes/MySQLIndexManager.py, src/reldoc/tuning/indexes/MongoIndexManager.py, src/reldoc/tuning/indexes/abstracts/IndexManagerBase.py, src/reldoc/console/tuning/OptimizeCommand.py, src/reldoc/tuning/average/, src/reldoc/workload/improvements/"></dd>
+          <dt>Run</dt><dd><code class="cmd">make optimize</code> <code class="cmd">make bench-indexes</code> <code class="cmd">make bench-improvements</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_indexes….json</code><br><code>data/manifests/&lt;session&gt;/…_improvements….json</code></dd>
+          <dt>Explained in</dt><dd><a href="indexes.html#groups">The six groups</a>, <a href="indexes.html#improvements">Improvements</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Query plans and what they say</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/tuning/PlansCommand.py, src/reldoc/tuning/plans/MySQLPlanCapture.py, src/reldoc/tuning/plans/MongoPlanCapture.py, src/reldoc/tuning/plans/PlannedOperations.py, src/reldoc/tuning/plans/PlanInputsFinder.py, src/reldoc/tuning/plans/MongoExplainSummary.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make plans ARGS=&quot;--label baseline&quot;</code> <code class="cmd">make plans ARGS=&quot;--label optimized --optimized&quot;</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_plans-baseline….json</code><br><code>data/manifests/&lt;session&gt;/…_plans-optimized….json</code></dd>
+          <dt>Explained in</dt><dd><a href="plans.html">Query plans</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Benchmarking scripts and setup</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/measure/TimeCommand.py, src/reldoc/benchmark/timing/QueryTimingMeasurement.py, src/reldoc/benchmark/timing/TimedSteps.py, src/reldoc/benchmark/measurement/LatencyStats.py, src/reldoc/benchmark/reporting/MeasurementReport.py, src/reldoc/benchmark/reporting/EnvironmentSnapshot.py, scripts/run.sh, scripts/lib/measure.sh, make/run.mk, make/measure.mk"></dd>
+          <dt>Run</dt><dd><code class="cmd">make time</code> <code class="cmd">make level-0</code> <code class="cmd">make level-1</code> <code class="cmd">make level-2</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_time-100k.json</code><br><code>data/manifests/&lt;session&gt;/progress.log</code></dd>
+          <dt>Explained in</dt><dd><a href="method.html">How we measure</a>, <a href="levels.html">Levels, sessions and resume</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Storage before and after</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/measure/StorageCommand.py, src/reldoc/benchmark/storage/StorageMeasurement.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make storage ARGS=&quot;--label baseline&quot;</code></dd>
+          <dt>It writes</dt><dd><code>data/manifests/&lt;session&gt;/…_storage-….json</code></dd>
+          <dt>Explained in</dt><dd><a href="indexes.html">Indexes</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Tables before and after</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="src/reldoc/console/measure/SummaryCommand.py, src/reldoc/benchmark/summary/ResultsSummary.py, src/reldoc/benchmark/summary/ReportShelf.py"></dd>
+          <dt>Run</dt><dd><code class="cmd">make summary</code></dd>
+          <dt>It writes</dt><dd><code>data/results/&lt;session&gt;.md</code></dd>
+          <dt>Explained in</dt><dd><a href="results.html#times">Times before and after</a></dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Discussion of results and limits</h3>
+        <dl>
+          <dt>Open</dt><dd class="src" data-files="report/final.tex"></dd>
+          <dt>It writes</dt><dd><code>report/final.pdf, section Goal 4</code></dd>
+          <dt>Explained in</dt><dd><a href="results.html#verdict">Which database for what</a></dd>
+        </dl>
+      </article>
+    </div>
+
+    <h2 id="shared">Shared by every goal</h2>
+    <p>These are not one goal's: every command above goes through them.</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>What</th><th>Files</th></tr></thead>
+      <tbody>
+        <tr><td>The two databases and the client</td><td class="src" data-files="compose.yaml, docker/bench/Dockerfile, docker/mongo/entrypoint.sh, .env.example"></td></tr>
+        <tr><td>Every command (make)</td><td class="src" data-files="Makefile, make/setup.mk, make/data.mk, make/measure.mk, make/run.mk"></td></tr>
+        <tr><td>Settings and connections</td><td class="src" data-files="src/reldoc/framework/core/config/AppSettings.py, src/reldoc/framework/infrastructure/connections/MySQLConnection.py, src/reldoc/framework/infrastructure/connections/MongoConnection.py"></td></tr>
+        <tr><td>Where every reldoc command starts</td><td class="src" data-files="src/reldoc/console/Kernel.py, src/reldoc/bootstrap/Workbench.py, src/reldoc/bootstrap/Bootstrap.py"></td></tr>
+        <tr><td>The report</td><td class="src" data-files="report/final.tex, report/final.pdf"></td></tr>
+      </tbody>
+    </table></div>
+    <p>Anything under <code>src/reldoc/extras/</code> and <code>scripts/extras/</code> goes beyond the
+      assignment (levels 3 to 5): no goal needs it. See <a href="code.html#extras">Core and extras</a>.</p>
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reldoc explainer — The ETL pipeline</title>
-<meta name="description" content="How the CSVs become two loaded databases: extract, quality gates, seven transformers, Parquet, batched loads and the finish step.">
+<title>reldoc explainer — ETL: from CSV to Parquet</title>
+<meta name="description" content="How the raw files become six clean tables: extract, a first gate, seven transformers, a second gate, and one Parquet set written atomically; the call followed through Pipeline.run.">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .diagram text { pointer-events: none; }
   .stage-box.sel { stroke: var(--accent); stroke-width: 2.5; fill: var(--accent-soft); }
   .gate-box { fill: var(--copy-soft); stroke: var(--copy); stroke-width: 1.5; }
@@ -22,16 +23,9 @@
   .file.new { background: var(--mongo-soft); }
   .file.old { background: var(--panel-2); color: var(--muted); }
   .file.bad { background: var(--bad-soft); }
-  .levels { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 10px; }
-  .level { border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
-  .level h4 { margin: 0 0 6px; }
-  .level li { font-size: var(--fs-sm); }
-  .gantt rect.task { stroke: var(--panel); stroke-width: 1; transition: opacity 0.25s; }
-  .gantt .l1 { fill: var(--accent); }
-  .gantt .l2 { fill: var(--copy); }
-  .gantt .l3 { fill: var(--mongo); }
-  .gantt .barrier { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
-  .gantt text { font-size: 11px; fill: var(--muted); font-family: var(--sans); }
+  .io { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .io .card { padding: 10px 12px; font-size: var(--fs-sm); }
+  .io .card b { display: block; font-family: var(--mono); }
 </style>
 </head>
 <body data-page="etl">
@@ -48,63 +42,107 @@
 </header>
 <div class="shell">
   <nav class="sidebar" id="nav" aria-label="Pages">
-    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="data.html">Data and models</a></li><li><a href="verify.html">Same data: verify</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
   </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Domain · 2 of 5</p>
-    <h1>The ETL pipeline</h1>
-    <p class="lead">How the downloaded CSV files become two loaded databases holding the same data:
-      extract, check, transform, check again, save to Parquet, load each database in batches, and
-      prepare it for querying.</p>
+    <p class="kicker">Getting the data in · 1 of 3</p>
+    <h1>ETL: from CSV to Parquet</h1>
 
-    <div class="oneliner"><b>In one sentence:</b> <span data-term="etl">ETL</span> (extract, transform,
-      load) reads the raw files, cleans and samples them in seven steps guarded by two
-      <span data-term="quality-gate">quality gates</span>, writes one clean
-      <span data-term="parquet">Parquet</span> set, and loads that same set into MySQL and MongoDB.</div>
+    <p class="lead">The ETL is the program that turns the downloaded files into six clean tables that both
+      databases will load. It reads the files, checks them, transforms them in seven steps, checks the result,
+      and writes it to disk once. Nothing here touches a database.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> <b>extract</b> the raw files into tables, pass a first
+      <b>gate</b>, run seven <b>transformers</b> in a fixed order, pass a second gate, write six
+      <b>Parquet</b> files atomically; <b>load</b> is the next page.</div>
+
+    <span class="def"><b>ETL.</b> Extract, Transform, Load. Extract: read the data from where it is (CSV
+      files). Transform: clean it and reshape it into what the databases need. Load: write it into the
+      databases. Ours is split in two commands: <code>make transform</code> does extract and transform and stops
+      at the Parquet files; <code>make load</code> loads them. <code>make rebuild</code> does both.</span>
 
     <h3>Why it matters</h3>
     <p>Both databases are loaded from the same files, by the same code, in the same order of tables.
-      If the data differed, every comparison later would be measuring the data, not the engines. The
-      gates stop a bad run before either database is touched, and every run leaves a
-      <span data-term="manifest">manifest</span> that records what went in and what came out.
-      The ingestion times the assignment asks for also come from here.</p>
+      If the data differed, every comparison later would be measuring the data, not the databases. The
+      gates stop a bad run before either database is touched, and every run leaves a <b>manifest</b>, a
+      JSON file that records what went in and what came out.</p>
 
-    <h2 id="pipeline">From CSV to both databases</h2>
-    <p><code>make rebuild</code> runs everything (<code>make transform</code> and <code>make load</code>
-      run the two halves). The run is split at the Parquet files: the load can be repeated from the same
-      files without extracting again. Step through a run; the counts are from the last level-2 run.</p>
+    <h2 id="pipeline">The whole pipeline</h2>
+    <p>Step through a run. The counts are from the last run on this machine. Click a stage in the picture or use
+      the arrow keys.</p>
     <div class="card">
       <div id="pipe-svg" class="diagram"></div>
       <div id="pipe-stepper"></div>
     </div>
     <p class="src" data-src="etl.source"></p>
+    <h3>What goes in, what comes out</h3>
+    <div class="io">
+      <div class="card"><b>in: 6 raw tables</b>26 million ratings, 45,466 movies, 45,476 credit lists, 46,419 keyword lists, 45,843 links, 34,135 cities</div>
+      <div class="card"><b>out: 6 clean tables</b>100,000 ratings, 1,092 users, 10,300 movies, 163,536 people, 197,594 cast credits, 211,135 crew credits</div>
+      <div class="card"><b>also: 1 manifest</b>the inputs with their fingerprints, every transformer's name, every gate's result, every Parquet file's row count and fingerprint</div>
+    </div>
+
+    <h2 id="extract">Extract</h2>
+    <span class="def"><b>Extractor.</b> One class per source that knows which file to open and which columns to
+      read, and returns one or more "raw" tables named <code>raw_*</code>. Four of them:
+      <code>TmdbExtractor</code> (movies, keywords), <code>CreditsExtractor</code>, <code>MovieLensExtractor</code>
+      (ratings, links), <code>CitiesExtractor</code>.</span>
+    <p>Three rules, all in <code>Pipeline._extract</code>:</p>
+    <ul>
+      <li>Every input file is recorded in the manifest with its SHA-256, so a run can prove which bytes it read.</li>
+      <li>Two extractors producing a table with the same name is an error: the run stops.</li>
+      <li>Every column is read as text first. Typing (numbers, dates, booleans) is the transformers' job, because
+        TMDB's files have bad values that must be dropped, not crashed on.</li>
+    </ul>
+    <div id="extract-code"></div>
 
     <h2 id="transformers">The seven transformers</h2>
-    <p>A <span data-term="transformer">transformer</span> takes the whole set of tables (a
-      <span data-term="tableset">TableSet</span>, a name-to-dataframe map) and returns a new one. They
-      run in a fixed chain, each adding or replacing tables, so each one can be tested on its own.</p>
+    <span class="def"><b>Transformer.</b> One step of the transform stage. It receives the whole set of tables
+      so far (a <code>TableSet</code>: a dictionary from table name to pandas DataFrame) and returns a new set,
+      usually the same tables plus one or more new ones. They run in a fixed chain, so each one can count on
+      what the ones before it produced, and each can be tested alone.</span>
     <div class="grid two" id="tcards"></div>
     <p class="src" data-src="etl.source"></p>
+    <p>The last one, <code>keep_tables</code>, is what makes the output exactly six tables: everything else
+      (the <code>raw_*</code> tables, <code>clean_movies</code>, <code>movie_totals</code>, <code>movie_links</code>…)
+      was only needed along the way. Nothing is copied: the new set points at the same DataFrames, and the
+      dropped ones are freed by Python.</p>
 
     <h2 id="gates">Quality gates</h2>
-    <p>A gate runs a list of checks over a TableSet and stops the run, listing every failure, if any
-      check fails. The <b>raw gate</b> only asks that each raw table has rows. The <b>clean gate</b>
-      checks unique keys, required columns, <span data-term="referential-integrity">referential integrity</span>
-      between every related pair, and the exact number of ratings. Nothing is written to Parquet or to
-      a database before it passes.</p>
+    <span class="def"><b>Quality gate.</b> A list of checks run over the tables. <code>evaluate</code> runs them
+      all and reports each; <code>enforce</code> stops the run with every failure listed if any check failed.
+      Two gates: the <b>raw gate</b> after extract (each of the six raw tables has rows), the <b>clean gate</b>
+      after the transformers (17 checks). Nothing is written to Parquet before the clean gate passes.</span>
     <div class="card">
       <div id="gate-toggle"></div>
       <div id="gate-table"></div>
     </div>
     <p class="src" data-src="etl.source"></p>
+    <p>The clean gate's 17 checks, by kind:</p>
+    <ul>
+      <li><b>6 unique keys</b>: no two movies share an id, no user rates a movie twice, no two credits share a credit id.</li>
+      <li><b>4 not-null groups</b>: a movie has a title; a rating has its four fields; a person has a name; a user has a location.</li>
+      <li><b>6 referential checks</b>: every rating's user and movie exist; every credit's movie and person exist.
+        These are the foreign keys, checked <i>before</i> the databases, so that MongoDB, which has no foreign keys,
+        gets the same guarantee as MySQL.</li>
+      <li><b>1 row count</b>: exactly 100,000 ratings.</li>
+    </ul>
+    <p>Where the rules are written: <code>QualityRules.clean_checks</code>. Where the checking happens:
+      the generic <code>QualityCheckBase</code> looks up the table and turns a missing table or column into a
+      failure instead of a crash; each check class fills in the comparison.</p>
+    <div class="grid two">
+      <div id="rules-code"></div>
+      <div id="ri-code"></div>
+    </div>
 
     <h2 id="parquet">Parquet, written once</h2>
-    <p>The clean tables go to <code>data/clean/&lt;level&gt;-s&lt;seed&gt;/</code>, one compressed
-      Parquet file per table. <code>ParquetStore</code> writes the whole set into a hidden staging folder
-      first and only then swaps it in, so a crash halfway never leaves a mix of old and new files. The
-      loaders always read back from Parquet, even in a full run, so they get exactly the same types as a
-      run that only loads.</p>
+    <span class="def"><b>Parquet.</b> A file format for tables, stored by column and compressed (zstd here).
+      It keeps the exact types, so a date is still a date when read back. The six clean tables go to
+      <code>data/clean/100k-s42/</code>, one file each; both loaders read from there, and so does
+      <code>make load</code> when it runs on its own.</span>
+    <p><code>ParquetStore</code> writes the whole set into a hidden staging folder first and only then swaps it
+      in, so a crash halfway never leaves a mix of old and new files. Try it:</p>
     <div class="card">
       <div class="controls">
         <button class="btn primary" type="button" id="pq-ok">Write a new set</button>
@@ -114,88 +152,35 @@
       <div class="dirs" id="pq-dirs"></div>
       <p class="muted" id="pq-note" aria-live="polite"></p>
     </div>
+    <div id="parquet-code"></div>
+    <p>One detail that matters for fairness: even in a full run, the loaders never receive the DataFrames in
+      memory. The pipeline writes the Parquet set and <b>reads it back</b>, so <code>make rebuild</code> and
+      <code>make load</code> give the loaders exactly the same data with the same types.</p>
 
-    <h2 id="loads">Loading: levels and batches</h2>
-    <p>Each loader first creates its schema (MySQL tables; MongoDB collections with their
-      <span data-term="jsonschema">$jsonSchema</span> validators), then writes in three
-      <span data-term="load-levels">load levels</span>: what points to nothing, then the movies, then
-      what points to the movies. A level starts only when the previous one has finished, so a
-      <span data-term="foreign-key">foreign key</span> never points at a row that is not there yet.
-      Inside a level, rows go in <span data-term="batch">batches</span> (one <code>INSERT</code> or
-      <code>insert_many</code> each).</p>
-    <div class="card">
-      <div id="load-toggle"></div>
-      <div class="levels" id="load-levels"></div>
-      <div class="stats" id="load-stats"></div>
-    </div>
-    <p class="src" data-src="etl.source"></p>
-    <p>With several rounds (<code>make load ROUNDS=n</code>), the order of the two databases rotates each
-      round, so neither always goes first. After each load the loader counts the rows and compares them
-      with the plan; a difference fails the run.</p>
-
-    <h2 id="forkjoin">Parallel loads: fork-join</h2>
-    <p>With <code>RELDOC_WORKERS</code> above 1, the batches of one level are written by several threads:
-      <span data-term="fork-join">fork-join</span>. The calling thread forks <i>w − 1</i> helpers and then
-      works too, instead of waiting; all of them take the next batch from <b>one shared queue</b>, so
-      whoever finishes early takes what is left (no work stealing, just one queue). At the end of the level
-      they join: a barrier. The batches are independent, so this is <span data-term="embarrassingly-parallel">embarrassingly parallel</span>.
-      Threads are enough because the work is waiting on the database.</p>
-    <div class="card">
-      <div class="controls">
-        <label for="fj-w">Workers <i>w</i></label>
-        <input id="fj-w" type="range" min="1" max="8" value="4">
-        <span class="chip" id="fj-wv"></span>
-        <span id="fj-target"></span>
-        <button class="btn" type="button" id="fj-play">Replay</button>
-      </div>
-      <div id="fj-svg" class="gantt"></div>
-      <p class="muted" id="fj-note" aria-live="polite"></p>
-      <p class="muted" style="font-size:var(--fs-sm)">A model, not a measurement: one bar per batch, its length
-        proportional to its rows. Colours are the three levels; dashed red lines are the barriers.</p>
-    </div>
-    <h3>Measured</h3>
-    <p>Median load time by number of workers (the full load of every table, seconds). The extra threads
-      help MySQL more in absolute terms; both flatten out because one database server does the work.</p>
-    <div id="fj-measured"></div>
-    <p class="src" data-src="parallel.source"></p>
-    <div id="fj-code"></div>
-
-    <h2 id="finish">The finish step</h2>
-    <p>After the counts, and outside the timed part, each loader prepares its database for querying:</p>
-    <div class="grid two">
-      <div class="card"><h3><span class="mysql-ink">MySQL</span>: <code>ANALYZE TABLE</code></h3>
-        <p>Refreshes the statistics on every table, so the optimizer knows how many rows each one has.
-          See <span data-term="analyze-table">ANALYZE TABLE</span>.</p></div>
-      <div class="card"><h3><span class="mongo-ink">MongoDB</span>: <code>planCacheClear</code></h3>
-        <p>Drops the cached query plans of every collection, so no plan chosen on an empty collection survives.
-          See <span data-term="plan-cache">plan cache</span>.</p></div>
-    </div>
-    <div class="callout"><b>Why it exists.</b> Without it, the first queries ran with the statistics of
-      empty tables, and the "before" timings looked far worse than they were: R9 measured 992 ms instead of
-      19 ms. The step is not part of the load time, so it does not change the ingestion numbers.</div>
-    <p class="src" data-files="src/reldoc/framework/etl/pipeline/Pipeline.py, src/reldoc/ingestion/mysql/MySQLLoader.py, src/reldoc/ingestion/mongo/MongoLoader.py"></p>
+    <h2 id="trace">Follow the call: <code>Pipeline.run</code></h2>
+    <p>What happens, line by line, when <code>reldoc etl</code> runs the transform stage. (<a href="trace.html#rebuild">A command, start to end</a>
+      follows it from <code>make rebuild</code> all the way down; this starts at the pipeline.)</p>
+    <div class="card" id="run-trace"></div>
 
     <h3>Where in the code</h3>
     <div class="where">
       <ol>
-        <li><p class="src" data-files="src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py"></p> assembles every piece below.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py"></p> builds the pipeline: the 4 extractors, the 7 transformers, the 2 gates, the store, the loaders.</li>
         <li><p class="src" data-files="src/reldoc/framework/etl/pipeline/Pipeline.py, src/reldoc/framework/etl/pipeline/enums/PipelineStage.py"></p> runs the stages and writes the manifest, also on failure.</li>
+        <li><p class="src" data-files="src/reldoc/framework/etl/contracts/IExtractor.py, src/reldoc/framework/etl/contracts/ITransformer.py, src/reldoc/framework/etl/contracts/TableSet.py"></p> the contracts every extractor and transformer keeps.</li>
         <li><p class="src" data-files="src/reldoc/catalog/etl/TmdbExtractor.py, src/reldoc/credits/etl/CreditsExtractor.py, src/reldoc/ratings/etl/MovieLensExtractor.py, src/reldoc/ratings/etl/CitiesExtractor.py"></p> the extractors.</li>
-        <li><p class="src" data-files="src/reldoc/framework/etl/quality/QualityGate.py, src/reldoc/framework/etl/quality/ReferentialIntegrityCheck.py"></p> the gates.</li>
-        <li><p class="src" data-files="src/reldoc/framework/etl/parquet/ParquetStore.py"></p> the staging and swap.</li>
-        <li><p class="src" data-files="src/reldoc/ingestion/batch/LoadPlanBase.py, src/reldoc/ingestion/mysql/MySQLLoadPlan.py, src/reldoc/ingestion/mongo/MongoLoadPlan.py"></p> the three levels per engine.</li>
-        <li><p class="src" data-files="src/reldoc/ingestion/batch/BatchLoaderBase.py, src/reldoc/framework/etl/batches/BatchWriter.py"></p> batches and fork-join.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/pipeline/QualityRules.py, src/reldoc/framework/etl/quality/QualityGate.py, src/reldoc/framework/etl/quality/abstracts/QualityCheckBase.py, src/reldoc/framework/etl/quality/ReferentialIntegrityCheck.py"></p> the rules and the gates.</li>
+        <li><p class="src" data-files="src/reldoc/framework/etl/parquet/ParquetStore.py, src/reldoc/framework/etl/steps/KeepTablesTransformer.py"></p> the staging and swap; the last transformer.</li>
+        <li><p class="src" data-files="src/reldoc/framework/etl/manifest/dtos/RunManifestDto.py"></p> what the manifest holds.</li>
       </ol>
     </div>
 
     <div class="callout breaks"><b>If this breaks.</b>
       <ul>
         <li>A transformer is dropped from the chain: without <code>locate_users</code> the clean gate's <code>not_null(users[longitude, latitude])</code> fails (a missing column fails the check); without <code>sample_ratings</code>, <code>build_movies</code> finds no <code>movie_totals</code> and the run stops. Either way the manifest records the failure. <code>test_ratings_are_sampled_before_the_catalog_and_credits_are_built</code> pins the order of the real chain.</li>
-        <li>The level order is changed so ratings load before users: MySQL rejects the insert (error 1452, foreign key); MongoDB has no foreign keys and would accept it, so the order only protects MySQL. <code>test_a_level_only_starts_after_the_previous_one</code> fails.</li>
-        <li>The shared queue is not locked: two threads can take the same batch, giving a duplicate-key error or wrong counts.
-          <code>test_in_parallel_every_batch_is_written_once</code> fails.</li>
-        <li><code>ParquetStore.write</code> writes in place: a failed run leaves a mixed set. <code>test_write_replaces_the_whole_set</code> and <code>test_no_staging_directory_is_left_behind</code> catch it.</li>
-        <li>The finish step is skipped: nothing fails, but the "before" timings get much slower. Only the numbers show it.</li>
+        <li>A gate check is removed or always passes: bad rows reach the Parquet. <code>test_a_failing_gate_stops_the_run_but_the_manifest_is_written</code> and the tests in <code>test_quality.py</code> fail.</li>
+        <li><code>ParquetStore.write</code> writes in place: a failed run leaves a mixed set. <code>test_write_replaces_the_whole_set</code> catches it.</li>
+        <li>Two extractors name a table the same: <code>test_two_sources_with_the_same_table_are_rejected</code>.</li>
       </ul>
     </div>
 
@@ -208,8 +193,9 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$;
-  var etl = D.etl || {}, raw = etl.raw || {}, clean = etl.clean || {}, written = etl.rows_written || {}, gates = etl.gates || [];
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  var etl = D.etl || {}, raw = etl.raw || {}, clean = etl.clean || {}, gates = etl.gates || [];
   function para(s, html) { s.appendChild(el("p", { html: html })); }
   function stats(s, list) {
     var box = el("div", { class: "stats" });
@@ -222,8 +208,8 @@ window.page = function (UI) {
   }
   function passed(g) { return gates.filter(function (c) { return c.gate === g && c.passed; }).length + " / " + gates.filter(function (c) { return c.gate === g; }).length; }
 
-  // --- pipeline diagram + stepper ---------------------------------------------------------------------
-  var STAGES = ["Extract", "Raw gate", "Transform", "Clean gate", "Parquet", "Load", "Finish"];
+  // --- pipeline diagram + stepper -------------------------------------------------------------------
+  var STAGES = ["Extract", "Raw gate", "Transform", "Clean gate", "Parquet", "Read back", "Manifest"];
   var W = 760, bw = 96, gap = (W - 20 - bw * STAGES.length) / (STAGES.length - 1);
   var svg = '<svg viewBox="0 0 ' + W + ' 70" role="img" aria-label="The pipeline stages, left to right">';
   STAGES.forEach(function (s, i) {
@@ -232,11 +218,10 @@ window.page = function (UI) {
     svg += '<rect class="' + (gate ? "gate-box" : "box") + ' stage-box" data-stage="' + i + '" x="' + x + '" y="12" width="' + bw + '" height="46" rx="' + (gate ? 22 : 8) + '"/>' +
       '<text x="' + (x + bw / 2) + '" y="40" text-anchor="middle" font-size="13" font-weight="600">' + s + '</text>';
   });
-  svg += "</svg>";
-  $("#pipe-svg").innerHTML = svg;
+  $("#pipe-svg").innerHTML = svg + "</svg>";
   var STEPS = [
     function (s) {
-      para(s, "Four <span data-term=\"extractor\">extractors</span>, one per source, read the CSVs as they are into <code>raw_*</code> tables. Each input file is recorded in the manifest with its SHA-256, so a run can prove which bytes it read. Two sources producing the same table name is an error.");
+      para(s, "Four extractors, one per source, read the CSVs as they are into <code>raw_*</code> tables. Each input file is recorded in the manifest with its SHA-256.");
       s.appendChild(rowsTable(Object.keys(raw).reduce(function (o, k) { o["raw_" + k] = raw[k]; return o; }, {}), "Raw table"));
     },
     function (s) {
@@ -252,16 +237,16 @@ window.page = function (UI) {
       stats(s, [[passed("clean"), "clean checks passed"]]);
     },
     function (s) {
-      para(s, "Six Parquet files, one per clean table, compressed with zstd. The whole folder is replaced at once or not at all.");
+      para(s, "Six Parquet files, one per clean table, compressed with zstd, written to a staging folder and swapped in at once.");
       s.appendChild(rowsTable(clean, "Clean table"));
     },
     function (s) {
-      para(s, "Each loader creates its schema and writes the same clean set: 13 tables in MySQL, 5 collections in MongoDB. The time of each load is recorded, then the counts are checked against the plan.");
-      var ls = etl.load_seconds || {};
-      stats(s, [[UI.fmt(ls.mysql && ls.mysql.median) + " s", "MySQL load, median of " + (ls.mysql ? ls.mysql.n : "–")], [UI.fmt(ls.mongo && ls.mongo.median) + " s", "MongoDB load, median of " + (ls.mongo ? ls.mongo.n : "–")]]);
+      para(s, "The set just written is read back from disk. The loaders (next page) get this, never the in-memory tables, so a full run and a load-only run see the same data.");
     },
     function (s) {
-      para(s, "Outside the timed part: MySQL runs <code>ANALYZE TABLE</code> on every table, MongoDB clears its cached query plans. <a href=\"#finish\">Why.</a>");
+      para(s, "The manifest JSON is written to the session folder, with the status <code>succeeded</code> or <code>failed</code>, in a <code>finally</code> block: it is written even when the run stops at a gate.");
+      var src = etl.source && etl.source[0];
+      if (src) s.appendChild(el("p", { class: "src" }, ["source: ", UI.repoLink(src.file)]));
     }
   ];
   function mark(i) { $$("[data-stage]", $("#pipe-svg")).forEach(function (r) { r.classList.toggle("sel", +r.getAttribute("data-stage") === i); }); }
@@ -269,11 +254,12 @@ window.page = function (UI) {
     return { title: t, render: function (stage) { STEPS[i](stage); UI.sources(stage); } };
   }), { onStep: mark });
   $$("[data-stage]", $("#pipe-svg")).forEach(function (r) { r.style.cursor = "pointer"; r.addEventListener("click", function () { stp.go(+r.getAttribute("data-stage")); }); });
+  $("#extract-code").appendChild(UI.code(C["etl.extract"], { title: "Pipeline._extract", highlight: /clash|raise PipelineError|_record_inputs/ }));
 
   // --- transformers ---------------------------------------------------------------------------------
   var TR = {
     clean_movies: ["Drops TMDB movies whose id is not a number, and repeated ids.", "src/reldoc/catalog/etl/CleanMoviesTransformer.py", "clean_movies"],
-    sample_ratings: ["Links MovieLens movies 1:1 to TMDB, samples whole users up to the exact target, and computes the totals per movie and per user.", "src/reldoc/ratings/etl/SampleRatingsTransformer.py", "ratings, users, movie_totals, movie_links"],
+    sample_ratings: ["Links MovieLens movies 1:1 to TMDB, samples whole users up to the exact target, and computes the totals per movie and per user. The data page follows this one line by line.", "src/reldoc/ratings/etl/SampleRatingsTransformer.py", "ratings, users, movie_totals, movie_links"],
     locate_users: ["Gives each user a point near one of the 100 biggest cities, weighted by population, scattered by |N(0, 15 km)|.", "src/reldoc/ratings/etl/LocateUsersTransformer.py", "users (with longitude, latitude)"],
     build_movies: ["Joins the clean movies with their links, totals and keywords; types every column; TMDB's 0 for unknown runtime, budget or revenue becomes empty; parses the genre, company and keyword lists.", "src/reldoc/catalog/etl/BuildMoviesTransformer.py", "movies"],
     build_credits: ["Parses TMDB's cast and crew lists for the movies in scope (in parallel with the workers), and builds people, keeping each person's most frequent name.", "src/reldoc/credits/etl/BuildCreditsTransformer.py", "people, cast_credits, crew_credits"],
@@ -281,7 +267,7 @@ window.page = function (UI) {
     keep_tables: ["Keeps only the six clean tables, so no intermediate table reaches Parquet.", "src/reldoc/framework/etl/steps/KeepTablesTransformer.py", "movies, users, ratings, people, cast_credits, crew_credits"]
   };
   var tc = $("#tcards");
-  (etl.transformers || Object.keys(TR)).forEach(function (n, i) {
+  (etl.transformers && etl.transformers.length ? etl.transformers : Object.keys(TR)).forEach(function (n, i) {
     var t = TR[n] || ["", "", ""];
     tc.appendChild(el("div", { class: "card tcard" }, [el("span", { class: "n", text: String(i + 1) }),
       el("h3", {}, [el("code", { text: n })]), el("p", { text: t[0] }),
@@ -289,16 +275,20 @@ window.page = function (UI) {
       t[1] ? el("p", { class: "src", "data-files": t[1] }) : null]));
   });
 
-  // --- gates ----------------------------------------------------------------------------------------
+  // --- gates ------------------------------------------------------------------------------------------
   var gt = $("#gate-table");
   UI.segmented($("#gate-toggle"), [{ label: "Raw gate", value: "raw" }, { label: "Clean gate", value: "clean" }], function (g) {
     gt.innerHTML = "";
-    gt.appendChild(UI.table(gates.filter(function (c) { return c.gate === g; }), [
+    var rows = gates.filter(function (c) { return c.gate === g; });
+    if (!rows.length) { gt.appendChild(el("p", { class: "muted", text: "No run on disk yet: run make level-0, then python3 scripts/docs/explainer_data.py." })); return; }
+    gt.appendChild(UI.table(rows, [
       { label: "Check", value: function (c) { return el("code", { text: c.check }); } },
       { label: "Result", value: function (c) { return el("span", { class: "chip " + (c.passed ? "mongo" : "copy"), text: c.passed ? "passed" : "failed" }); } },
       { label: "Detail", key: "detail" }
     ]));
   }, "clean");
+  $("#rules-code").appendChild(UI.code(C["etl.quality_rules"], { title: "QualityRules: the rules", highlight: /UniqueKeyCheck|NotNullCheck|ReferentialIntegrityCheck|RowCountCheck/ }));
+  $("#ri-code").appendChild(UI.code(C["etl.ri_check"], { title: "ReferentialIntegrityCheck.evaluate: counting orphans", highlight: /isin|orphans/ }));
 
   // --- parquet staging ----------------------------------------------------------------------------------
   var FILES = ["cast_credits", "crew_credits", "movies", "people", "ratings", "users"], timers = [];
@@ -338,100 +328,29 @@ window.page = function (UI) {
   $("#pq-fail").addEventListener("click", function () { run(3); });
   $("#pq-reset").addEventListener("click", reset);
   reset();
+  $("#parquet-code").appendChild(UI.code(C["etl.parquet_write"], { title: "ParquetStore.write: staging, then one rename", highlight: /tmp|rename|replace|staging/i }));
 
-  // --- load levels ------------------------------------------------------------------------------------
-  var PLAN = {
-    mysql: [["collections", "companies", "genres", "keywords", "people", "users"], ["movies"], ["movie_companies", "movie_genres", "movie_keywords", "cast_credits", "crew_credits", "ratings"]],
-    mongo: [["people", "users"], ["movies"], ["credits", "ratings"]]
-  };
-  var NAMES = ["1. Independent: points to nothing", "2. Movies", "3. Dependent: points to the movies"];
-  var batchSizes = etl.batch_sizes || {};
-  function tasksOf(target) {
-    var size = batchSizes[target] || 10000, rows = written[target] || {};
-    return PLAN[target].map(function (lvl, li) {
-      var out = [];
-      lvl.forEach(function (t) {
-        var n = rows[t] || 0;
-        for (var r = 0; r < n; r += size) out.push({ table: t, rows: Math.min(size, n - r), level: li });
-      });
-      return out;
-    });
-  }
-  var ls = etl.load_seconds || {};
-  UI.segmented($("#load-toggle"), [{ label: "MySQL", value: "mysql" }, { label: "MongoDB", value: "mongo" }], function (target) {
-    var host = $("#load-levels"); host.innerHTML = "";
-    var tasks = tasksOf(target), rows = written[target] || {};
-    PLAN[target].forEach(function (lvl, li) {
-      var ul = el("ul");
-      lvl.forEach(function (t) { ul.appendChild(el("li", {}, [el("code", { text: t }), " " + UI.int(rows[t]) + " rows"])); });
-      host.appendChild(el("div", { class: "level" }, [el("h4", { text: NAMES[li] }), ul, el("div", { class: "muted", text: tasks[li].length + " batches of up to " + UI.int(batchSizes[target]) + " rows" })]));
-    });
-    var st = $("#load-stats"); st.innerHTML = "";
-    var x = ls[target] || {};
-    [[UI.fmt(x.first) + " s", "first load"], [UI.fmt(x.median) + " s", "median of " + (x.n || "–") + " loads"], [UI.int(batchSizes[target]), "rows per batch in this run"]].forEach(function (s) {
-      st.appendChild(el("div", { class: "stat" }, [el("div", { class: "v", text: s[0] }), el("div", { class: "k", text: s[1] })]));
-    });
-    fjTarget = target; simulate();
-  });
-
-  // --- fork-join simulator ----------------------------------------------------------------------------
-  var fjTarget = "mysql";
-  function schedule(levels, w) {
-    var bars = [], t0 = 0, barriers = [];
-    levels.forEach(function (tasks) {
-      if (!tasks.length) return;
-      var lanes = tasks.length === 1 ? 1 : w, free = [];
-      for (var k = 0; k < lanes; k++) free.push(t0);
-      tasks.forEach(function (task) {
-        var best = 0;
-        for (var k = 1; k < lanes; k++) if (free[k] < free[best]) best = k;
-        var dur = task.rows + 400;
-        bars.push({ lane: best, start: free[best], end: free[best] + dur, task: task });
-        free[best] += dur;
-      });
-      t0 = Math.max.apply(null, free);
-      barriers.push(t0);
-    });
-    return { bars: bars, end: t0, barriers: barriers };
-  }
-  function simulate() {
-    var w = +$("#fj-w").value, levels = tasksOf(fjTarget);
-    $("#fj-wv").textContent = w === 1 ? "1: the caller alone" : w + ": caller + " + (w - 1) + " forked";
-    $("#fj-target").textContent = fjTarget === "mysql" ? "MySQL plan" : "MongoDB plan";
-    var s = schedule(levels, w), serial = schedule(levels, 1).end;
-    var X0 = 76, WW = 700, rowH = 22, H = w * rowH + 30, sc = (WW - X0 - 10) / serial;
-    var out = '<svg viewBox="0 0 ' + WW + ' ' + H + '" role="img" aria-label="Batches per thread over time, with ' + w + ' workers">';
-    for (var k = 0; k < w; k++) out += '<text x="4" y="' + (k * rowH + 15) + '">' + (k === 0 ? "caller" : "thread " + k) + "</text>";
-    s.bars.forEach(function (b, i) {
-      out += '<rect class="task l' + (b.task.level + 1) + '" data-i="' + i + '" x="' + (X0 + b.start * sc) + '" y="' + (b.lane * rowH + 3) + '" width="' + Math.max(1.5, (b.end - b.start) * sc) + '" height="' + (rowH - 6) + '" rx="2"' + (UI.REDUCED ? "" : ' style="opacity:0"') + '><title>' + b.task.table + ": " + b.task.rows + " rows</title></rect>";
-    });
-    s.barriers.forEach(function (x) { out += '<line class="barrier" x1="' + (X0 + x * sc) + '" x2="' + (X0 + x * sc) + '" y1="0" y2="' + (w * rowH) + '"/>'; });
-    out += '<text x="' + X0 + '" y="' + (H - 6) + '">time →  total ' + Math.round(100 * s.end / serial) + "% of one worker</text></svg>";
-    $("#fj-svg").innerHTML = out;
-    var lvl2 = levels[1] ? levels[1].length : 0;
-    $("#fj-note").textContent = "Speed-up in this model: " + (serial / s.end).toFixed(2) + "×. " + (lvl2 === 1 ? "Level 2 has a single batch (the movies), so the caller writes it alone: with one task, nothing is forked. " : "") + "The barriers are where idle threads wait for the slowest one.";
-    if (!UI.REDUCED) {
-      var rects = $$("rect.task", $("#fj-svg")).sort(function (a, b) { return s.bars[+a.getAttribute("data-i")].start - s.bars[+b.getAttribute("data-i")].start; });
-      rects.forEach(function (r, i) { timers.push(setTimeout(function () { r.style.opacity = "1"; }, 30 * i)); });
-    }
-  }
-  $("#fj-w").addEventListener("input", simulate);
-  $("#fj-play").addEventListener("click", simulate);
-  simulate();
-
-  var par = D.parallel || {}, med = par.medians_s || {}, runs = par.runs || {};
-  var ws = Object.keys(med.mysql || {}).sort(function (a, b) { return a - b; });
-  $("#fj-measured").appendChild(UI.bars(ws.map(function (w) {
-    return { label: w + (w === "1" ? " worker" : " workers"), values: [
-      { name: "MySQL", value: med.mysql[w], cls: "mysql" }, { name: "MongoDB", value: (med.mongo || {})[w], cls: "mongo" }] };
-  }), { unit: " s" }));
-  $("#fj-measured").appendChild(UI.table(ws.map(function (w) { return { w: w }; }), [
-    { label: "Workers", key: "w" },
-    { label: "MySQL median (s)", num: true, value: function (r) { return UI.fmt(med.mysql[r.w]); } },
-    { label: "MongoDB median (s)", num: true, value: function (r) { return UI.fmt((med.mongo || {})[r.w]); } },
-    { label: "Runs (each)", num: true, value: function (r) { return String((runs.mysql || {})[r.w] || "–"); } }
-  ]));
-  $("#fj-code").appendChild(UI.code((D.code || {})["etl.write_levels"], { title: "BatchWriter._write_in_parallel", highlight: /drain\(\)|max_workers|with lock/ }));
+  // --- follow the call: Pipeline.run -------------------------------------------------------------------
+  var R = C["etl.pipeline_run"], S = C["etl.run_stages"], X = C["etl.extract_and_transform"], TT = C["etl.transform"];
+  function at(c, n) { return c ? c.line + n : 0; }
+  UI.trace($("#run-trace"), [
+    { title: "run() starts a manifest", code: R, line: [at(R, 2), at(R, 3), at(R, 4)], say: "<code>ETLCommand</code> called <code>pipeline.run(stages)</code> with both stages. The first thing is a <code>RunManifestDto</code>: the run id is the time plus 8 random hex characters, and the seed, level, code version and session come from the <code>RunContextDto</code> the builder injected.",
+      memory: [["stages", "[TRANSFORM, LOAD]"], ["manifest.run_id", "20261111T010929Z-9ed0dac0"], ["manifest.status", "RUNNING"]] },
+    { title: "try: run the stages", code: R, line: at(R, 17), say: "Everything is inside <code>try / except / else / finally</code>. On an exception the status becomes <code>FAILED</code> and the error text is kept, then the exception is raised again (the command exits 1). On success the status is <code>SUCCEEDED</code>. The <code>finally</code> always writes the manifest.",
+      memory: [["self._manifests_dir", "data/manifests/<session>/"]] },
+    { title: "_run_stages: transform or read back", code: S, line: [at(S, 1), at(S, 2)], say: "With TRANSFORM in the stages, the whole extract-transform-write happens in <code>_extract_and_transform</code>. Without it (<code>make load</code>), the Parquet set already on disk is read instead, and its files are described into the manifest.",
+      memory: [["PipelineStage.TRANSFORM in stages", "True"]] },
+    { title: "_extract_and_transform: extract, then the raw gate", code: X, line: [at(X, 1), at(X, 3)], say: "<code>_extract</code> calls the four extractors and records each input file's hash. Then <code>raw_gate.enforce(raw)</code>: six NotEmpty checks. The gate's report is appended to the manifest either way; if a check fails, <code>enforce</code> raises <code>QualityGateError</code> and we jump to the <code>except</code> above.",
+      memory: [["raw", "{raw_movies, raw_keywords, raw_credits, raw_ratings, raw_links, raw_cities}"], ["manifest.gates", "[raw: 6 of 6 passed]"]] },
+    { title: "_transform: the chain of seven", code: TT, line: [at(TT, 1), at(TT, 2), at(TT, 3)], say: "A plain loop. <code>current</code> starts as the raw tables; each transformer receives <code>current</code> and the context and returns the next <code>current</code>. The transformer's name goes into the manifest. The data page follows one transformer inside this loop.",
+      memory: [["self._transformers", "[clean_movies, sample_ratings, locate_users, build_movies, build_credits, embed_credits_subset, keep_tables]"], ["current (after keep_tables)", "{movies, users, ratings, people, cast_credits, crew_credits}"]] },
+    { title: "The clean gate, then write", code: X, line: [at(X, 5), at(X, 7), at(X, 8)], say: "<code>clean_gate.enforce(clean)</code>: 17 checks. Then <code>store.write(clean)</code> writes the six Parquet files through the staging folder; it returns one <code>StoredTableDto</code> per file (name, path, rows, sha256), appended to the manifest as artifacts.",
+      memory: [["manifest.gates", "[raw: 6/6, clean: 17/17]"], ["manifest.artifacts", "6 files with rows and sha256"]] },
+    { title: "Read back, return", code: X, line: at(X, 10), say: "<code>return self._store.read()</code>: the set just written is read from disk and becomes <code>clean</code> back in <code>_run_stages</code>. If LOAD is in the stages, the loaders get this. <a href=\"loading.html#trace\">Loading</a> continues from here.",
+      memory: [["clean", "6 DataFrames read from data/clean/100k-s42/"]] },
+    { title: "finally: the manifest is written", code: R, line: [at(R, 25), at(R, 26), at(R, 27)], say: "<code>finished_at</code> is set and <code>JsonFile.save</code> writes <code>&lt;time&gt;_etl_&lt;id&gt;.json</code> into the session folder. This runs after success and after failure alike, which is why a failed run still leaves a report saying where it failed.",
+      memory: [["manifest.status", "SUCCEEDED"], ["path", "data/manifests/<session>/2026_11_11_010929_etl_9ed0dac0.json"]] }
+  ]);
 };
 </script>
 <script src="assets/app.js"></script>

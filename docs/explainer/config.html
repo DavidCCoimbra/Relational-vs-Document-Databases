@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Configuration</title>
+<meta name="description" content="The .env file and every variable in it, how settings reach the code (prefixes, precedence), the three containers in Docker Compose, and the seeds and code version that make a run reproducible.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .envtab td:first-child { font-family: var(--mono); font-size: var(--fs-xs); white-space: nowrap; }
+  .prec { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .prec .card { text-align: center; padding: 10px; }
+  .prec .card b { display: block; font-size: var(--fs-sm); }
+  .prec .card span { font-size: var(--fs-xs); color: var(--muted); }
+</style>
+</head>
+<body data-page="config">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">Running it · 4 of 4</p>
+    <h1>Configuration</h1>
+
+    <p class="lead">Passwords, ports, batch sizes, seeds, the session name: none of it is in the code. It comes
+      from the environment, mostly from one file, <code>.env</code>, and reaches the Python classes through
+      typed settings objects. This page shows every variable, how a value wins over another, and the three containers.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> <code>.env</code> holds the values, Docker Compose hands them to
+      the containers, and <code>Settings.load()</code> reads them into three objects (<code>app</code>,
+      <code>mysql</code>, <code>mongo</code>) that the rest of the code receives.</div>
+
+    <h2 id="env">The .env file</h2>
+    <span class="def"><b>Environment variable.</b> A named value the operating system hands to a program when it
+      starts, like <code>MYSQL_PASSWORD=…</code>. Programs read them instead of having the values written inside.
+      <b><code>.env</code>:</b> a file of such lines that Docker Compose and the settings code both read.
+      <code>make env</code> creates it from <code>.env.example</code> with random passwords; it is ignored by git
+      and must never be committed or pasted anywhere.</span>
+    <p>Every variable of <code>.env.example</code>, read from the file (values are never shown here):</p>
+    <div id="env-table"></div>
+    <p>Variables the scripts set themselves, not in <code>.env</code>: <code>RELDOC_SESSION</code> and
+      <code>RELDOC_CODE_VERSION</code> (by <code>run.sh</code> and <code>make</code>), <code>RELDOC_SAMPLE_SEED</code>
+      and <code>RELDOC_WORKLOAD_SEED</code> (level 5), <code>MYSQL_BINLOG</code>, <code>MYSQL_FLUSH_AT_COMMIT</code>,
+      <code>MONGO_DURABLE_WRITES</code> (the durability layers), and the four <code>RELDOC_*_BATCH_SIZE</code>.</p>
+
+    <h2 id="settings">Settings in the code</h2>
+    <span class="def"><b>pydantic-settings.</b> A library that turns a class with typed fields into a settings
+      object: each field is read from an environment variable with a prefix (<code>RELDOC_WORKERS</code> for
+      <code>AppSettings.workers</code>), converted to its type, and checked (<code>Field(ge=1)</code> refuses 0).
+      A wrong value fails at start, with the field named, not later in the middle of a run.</span>
+    <p>Three classes, three prefixes: <code>AppSettings</code> (<code>RELDOC_</code>), <code>MySQLSettings</code>
+      (<code>MYSQL_</code>), <code>MongoSettings</code> (<code>MONGO_</code>). <code>Settings.load()</code> builds all
+      three once, in <code>Kernel.run</code>, and every command receives the result. Nothing else in the code reads
+      the environment.</p>
+    <h3>Which value wins</h3>
+    <div class="prec">
+      <div class="card"><b>1. the code</b><span>a value passed in Python, e.g. <code>--parallel 4</code> rebuilding <code>workers</code></span></div>
+      <div class="card"><b>2. the environment</b><span>a variable set in the shell or by Compose</span></div>
+      <div class="card"><b>3. .env</b><span>the file</span></div>
+      <div class="card"><b>4. the default</b><span>in the class: <code>workers = 1</code></span></div>
+    </div>
+    <p>Two details that matter: an <b>empty</b> variable (<code>RELDOC_SAMPLE_SEED=</code>) counts as absent and
+      falls back to the default, which is how Compose can always pass it through; and the settings objects are
+      <b>frozen</b>, so a command cannot change them for the next one by mistake.</p>
+    <div class="grid two">
+      <div id="settings-config-code"></div>
+      <div id="settings-code"></div>
+    </div>
+    <div id="app-settings-code"></div>
+
+    <h2 id="compose">Docker Compose</h2>
+    <span class="def"><b>Service, volume, healthcheck.</b> A <b>service</b> is one container described in
+      <code>compose.yaml</code>. A <b>volume</b> is disk space that outlives the container: the databases keep their
+      files there, so <code>make down</code> and <code>make up</code> keep the data, while <code>make reset</code>
+      deletes the volumes. A <b>healthcheck</b> is a command Compose runs inside the container until it answers
+      "healthy"; <code>make up</code> waits for it, and <code>bench</code> only starts after both are healthy.</span>
+    <div class="grid two">
+      <div class="card"><h3>mysql</h3><p>MySQL 8.4. The buffer pool (its cache) is <code>DB_CACHE_GB</code>; the
+        binary log and flush-at-commit are on (full durability) unless level 5 relaxes them; utf8mb4. The port is
+        published on <code>127.0.0.1</code> only.</p></div>
+      <div class="card"><h3>mongo</h3><p>MongoDB 8.2 as a one-node replica set <code>rs0</code> (transactions need
+        one). The healthcheck initiates the set the first time; an init script creates the app user. Its cache is
+        the same <code>DB_CACHE_GB</code>, so both databases get the same memory.</p></div>
+      <div class="card"><h3>bench</h3><p>Python 3.13 with the project's packages, built from
+        <code>docker/bench/Dockerfile</code>. Started only by <code>make</code> (<code>docker compose run --rm</code>):
+        one container per command, removed when it ends. It mounts <code>./src</code>, <code>./tests</code> and
+        <code>./data</code>, so a code change needs no rebuild, and runs as your user id so the files it writes are yours.</p></div>
+      <div class="card"><h3>Resources</h3><p>Each database gets <code>DB_CPUS</code> CPUs and <code>DB_MEMORY</code>; on
+        Linux the levels pin the databases and the client to separate cores (<code>DB_CPUSET</code>,
+        <code>BENCH_CPUSET</code>), so the client's own work never steals time from the database being measured.</p></div>
+    </div>
+    <p>Inside the container, <code>MYSQL_HOST</code> is <code>mysql</code> and <code>MONGO_HOST</code> is
+      <code>mongo</code>: Compose's own network resolves service names. On your machine they are
+      <code>localhost</code> with the published ports, which is why <code>uv run reldoc doctor</code> works from outside too.</p>
+    <div id="compose-code"></div>
+    <div class="grid two">
+      <div id="mysql-compose-code"></div>
+      <div id="dockerfile-code"></div>
+    </div>
+
+    <h2 id="seeds">Seeds and versions</h2>
+    <p>Three numbers make a run repeatable:</p>
+    <ul>
+      <li><b><code>RELDOC_SAMPLE_SEED</code></b> (42): which 100,000 ratings, and where each user lives. A different
+        seed is a different dataset, in its own <code>data/clean/100k-s&lt;seed&gt;/</code> and its own sessions
+        (<code>level-5-s7</code>).</li>
+      <li><b><code>RELDOC_WORKLOAD_SEED</code></b> (42): the order of the reads in each timing run, the movies the
+        clients pick, the 200 movies verify samples. Same seed, same sequence of operations.</li>
+      <li><b>The code version</b>: a 12-character hash of every file that can change a result, computed by
+        <code>scripts/code_version.sh</code> without git. It names the session folder and the archive in
+        <code>data/code/</code>, so any number can be traced to the exact source that produced it.</li>
+    </ul>
+    <div id="version-code"></div>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files=".env.example, make/setup.mk"></p> the variables, and <code>make env</code>.</li>
+        <li><p class="src" data-files="src/reldoc/framework/core/config/SettingsConfig.py, src/reldoc/framework/core/config/AppSettings.py, src/reldoc/framework/core/config/MySQLSettings.py, src/reldoc/framework/core/config/MongoSettings.py, src/reldoc/framework/core/config/Settings.py"></p> the settings classes and the loader.</li>
+        <li><p class="src" data-files="compose.yaml, docker/bench/Dockerfile, docker/mongo/entrypoint.sh, docker/mongo/create-app-user.js"></p> the containers.</li>
+        <li><p class="src" data-files="scripts/code_version.sh"></p> the version.</li>
+      </ol>
+    </div>
+
+    <div class="callout breaks"><b>If this breaks.</b>
+      <ul>
+        <li><code>.env</code> renamed or empty: every command fails with <code>1045 Access denied … (using password: NO)</code>. <code>make env</code> restores it.</li>
+        <li>A setting read with the wrong prefix (<code>MYSQL_WORKERS</code>): it silently keeps its default. <code>test_config_uses_the_given_prefix_and_the_env_file</code> and the tests of each settings class pin the prefixes.</li>
+        <li><code>DB_CACHE_GB</code> set for one database only: one gets more cache than the other and every read comparison tilts. Both read the same variable on purpose.</li>
+      </ul>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  var ENV = D.env || [];
+  if (ENV.length) $("#env-table").appendChild(UI.table(ENV, [
+    { label: "Variable", value: function (r) { return el("code", { text: r.name }); } },
+    { label: "Secret", value: function (r) { return r.secret ? el("span", { class: "chip copy", text: "secret, never printed" }) : ""; } },
+    { label: "Note from .env.example", key: "note" }
+  ])); else $("#env-table").appendChild(el("p", { class: "muted", text: "Run python3 scripts/docs/explainer_data.py to list the variables." }));
+  $("#settings-config-code").appendChild(UI.code(C["core.settings_config"], { title: "SettingsConfig.create: prefix, .env, empty means absent, frozen", highlight: /env_prefix|env_file|env_ignore_empty|frozen/ }));
+  $("#settings-code").appendChild(UI.code(C["core.settings"], { title: "Settings.load: the three objects", highlight: /load|AppSettings|MySQLSettings|MongoSettings/ }));
+  $("#app-settings-code").appendChild(UI.code(C["core.app_settings"], { title: "AppSettings: every RELDOC_ field and its default", highlight: /Field|batch_size|workers|session|seed/ }));
+  $("#compose-code").appendChild(UI.code(C["compose.bench"], { title: "compose.yaml: the bench service", highlight: /env_file|MYSQL_HOST|MONGO_HOST|RELDOC_SESSION|volumes|depends_on|service_healthy/ }));
+  $("#mysql-compose-code").appendChild(UI.code(C["compose.mysql"], { title: "compose.yaml: the mysql service", highlight: /healthcheck|buffer-pool|log-bin|flush-log|volumes/ }));
+  $("#dockerfile-code").appendChild(UI.code(C["dockerfile"], { title: "docker/bench/Dockerfile", highlight: /FROM/ }));
+  $("#version-code").appendChild(UI.code(C["sh.code_version"], { title: "code_version.sh: what the hash covers", highlight: /PATHS|sha256|cut/ }));
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

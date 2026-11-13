@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
   .opbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
   .opbar .btn { min-width: 52px; font-weight: 600; }
   .opbar .btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -49,11 +50,14 @@
   <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
 </header>
 <div class="shell">
-  <nav class="sidebar" id="nav" aria-label="Pages"></nav>
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Domain · reads</p>
-    <h1>Reads R1–R10: one question, two answers</h1>
+    <p class="kicker">Using the data · 1 of 3</p>
+    <h1>Reads R1–R10</h1>
+
     <p class="lead">The <span data-term="workload">workload</span> has ten reads. Each one is a question a movie
       site would ask, written once as SQL for MySQL and once as a query or
       <span data-term="pipeline">pipeline</span> for MongoDB. Both sit behind the same interface,
@@ -70,6 +74,26 @@
       <span data-term="lookup">$lookup</span> per row in MongoDB (R9). Knowing which read touches which tables,
       collections and <span data-term="index">indexes</span> is what explains every time on the
       <a href="results.html">results page</a>.</p>
+
+    <h2 id="kinds">Four kinds of question</h2>
+    <span class="def"><b>SQL.</b> The language of relational databases. A read is a <code>SELECT</code>:
+      which columns, from which tables (joined on their keys), under which conditions (<code>WHERE</code>),
+      grouped how (<code>GROUP BY</code>), in what order, how many. <b>Aggregation pipeline:</b> MongoDB's
+      equivalent for anything beyond a simple find: a list of stages the documents flow through,
+      <code>$match</code> (filter), <code>$group</code>, <code>$sort</code>, <code>$limit</code>,
+      <code>$lookup</code> (a join to another collection), <code>$unwind</code> (one document per element of a list).</span>
+    <p>The assignment asks for four kinds, and the ten reads cover them:</p>
+    <div class="scroll-x"><table class="t">
+      <thead><tr><th>Kind</th><th>Reads</th><th>In MySQL</th><th>In MongoDB</th></tr></thead>
+      <tbody>
+        <tr><td>Filter, projection, sort</td><td>R1, R7</td><td><code>WHERE … ORDER BY … LIMIT</code></td><td><code>find().sort().limit()</code></td></tr>
+        <tr><td>Aggregation and grouping</td><td>R2, R3, R4</td><td><code>GROUP BY</code>, <code>SUM</code>, a computed average</td><td><code>$group</code>, <code>$project</code> with <code>$divide</code></td></tr>
+        <tr><td>Related entities (several tables)</td><td>R5, R6, R8</td><td>2 to 4 <code>JOIN</code>s, or 4 separate queries (R6)</td><td>one document (R6) or one <code>$lookup</code></td></tr>
+        <tr><td>Spatial</td><td>R9, R10</td><td><code>ST_Within</code> on a <code>POINT</code>, 3 or 7 joins</td><td><code>$geoWithin</code>, then <code>$lookup</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Every read must return <b>exactly the same rows in the same order</b> in both databases; ties are broken
+      by id so that the order is never left to chance. <a href="#answers">Same answers</a> is the check.</p>
 
     <h2 id="explorer">Query explorer</h2>
     <p>Pick a read. You see the question, the call into the store, the real query text from the source files,
@@ -186,15 +210,18 @@
       </ul>
     </div>
 
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
 </div>
+
 <script src="assets/data.js"></script>
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, D = UI.D, $ = UI.$;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
   function ex(key) { return (UI.D.code || {})[key]; }
   function codeBox(key, title, hl) { return UI.code(ex(key), { title: title, highlight: hl }); }
   function ms(v) { return v == null ? "–" : UI.fmt(v) + " ms"; }

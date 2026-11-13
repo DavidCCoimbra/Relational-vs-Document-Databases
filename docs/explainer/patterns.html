@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reldoc explainer — Patterns, with the call followed</title>
+<meta name="description" content="The ten patterns the code uses, each explained once in plain words and then shown in the real code, step by step: interface, base class, DTO and enum, dependency injection, dependency inversion, builder, context manager, command, chain, settings.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+
+  .pat { margin: 18px 0 8px; }
+  .reads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 10px 0; }
+  .reads .card { padding: 10px 12px; font-size: var(--fs-sm); }
+  .reads .card b { display: block; font-family: var(--mono); font-size: var(--fs-xs); color: var(--accent); margin-bottom: 4px; }
+  .spot { border: 1px solid color-mix(in srgb, var(--copy) 35%, var(--edge)); background: var(--copy-soft); padding: 8px 12px; border-radius: 8px; font-size: var(--fs-sm); margin: 8px 0; }
+</style>
+</head>
+<body data-page="patterns">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="brand" href="index.html">reldoc <span>· explainer</span></a>
+  <div class="spacer"></div>
+  <div class="search" id="search" role="search">
+    <input type="search" placeholder="Search terms and pages  ( / )" aria-label="Search">
+    <div class="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Theme: auto, light, dark">Auto</button>
+</header>
+<div class="shell">
+  <nav class="sidebar" id="nav" aria-label="Pages">
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+  </nav>
+  <main id="main">
+  <article class="page">
+    <p class="kicker">The code · 2 of 5</p>
+    <h1>Patterns, with the call followed</h1>
+
+    <p class="lead">The code repeats a few shapes. Once you know each shape, a file you have never opened
+      reads itself: an <code>I…</code> file is a contract, a <code>…Base</code> file holds shared steps, a
+      <code>…Dto</code> file is a box of values. This page explains each shape once, in plain words, then follows
+      a real call through it so you see what runs when you read it.</p>
+
+    <div class="oneliner"><b>In one sentence:</b> every pattern here answers one question: <i>when I read this
+      line, what code actually runs, and who decided that?</i></div>
+
+    <h3>How to use this page</h3>
+    <p>Each pattern has three parts: the idea (one box), where it is in reldoc, and "Follow the call", a
+      stepper over the real code. The yellow <b>Spot it</b> notes say how to recognise the pattern from the name
+      or the shape of the file. The <a href="trace.html">next page</a> follows two whole commands end to end
+      through all of these at once.</p>
+
+    <h2 id="interface">Interface (I…)</h2>
+    <span class="def"><b>Interface.</b> A class with no code inside its methods, only their names, arguments
+      and return types, each marked <code>@abstractmethod</code>. It is a <b>contract</b>: "anything that calls
+      itself a loader can do these five things". A real class that keeps the contract <i>implements</i> it. Code
+      that only knows the interface works with any implementation, now or later.</span>
+    <div class="spot"><b>Spot it:</b> the name starts with <code>I</code> and the file is in a <code>contracts/</code>
+      folder. Every method body is <code>...</code>. If you read <code>loader.load()</code> where <code>loader: ILoader</code>,
+      the code that runs is the <code>load</code> of whichever real class was put there: here, <code>BatchLoaderBase.load</code>
+      via <code>MySQLLoader</code> or <code>MongoLoader</code>.</div>
+    <div class="reads">
+      <div class="card"><b>ILoader</b> prepare, load, count, expected_counts, finish. Kept by MySQLLoader and MongoLoader.</div>
+      <div class="card"><b>ITransformer, IExtractor</b> one method each. Kept by 7 transformers and 4 extractors.</div>
+      <div class="card"><b>IMovieReader, IMovieWriter, IMovieStore</b> R1–R10 and W1–W4. Kept by the MySQL and MongoDB stores.</div>
+      <div class="card"><b>IIndexManager, IStoredAverage, IMeasurement</b> the tuning and benchmark contracts.</div>
+    </div>
+    <div class="card" id="t-interface"></div>
+
+    <h2 id="base">Base class and template method</h2>
+    <span class="def"><b>Base class (…Base).</b> An abstract class that holds the code shared by its children and
+      leaves <i>holes</i> for them to fill: abstract methods, usually with a leading underscore. <b>Template
+      method:</b> a method in the base that fixes the <i>order</i> of steps and calls the holes. The child never
+      rewrites the order; it only fills the holes. <code>self</code> inside the base is always the child object,
+      so a call to a hole lands in the child.</span>
+    <div class="spot"><b>Spot it:</b> the name ends in <code>Base</code>, the file is in <code>abstracts/</code>, and it
+      mixes real methods with <code>@abstractmethod</code> ones. If you read <code>self._create_schema()</code> inside
+      <code>BatchLoaderBase</code>, look for <code>_create_schema</code> in the child that is running.</div>
+    <div class="reads">
+      <div class="card"><b>BatchLoaderBase</b> owns prepare → load → count → finish; holes: _create_schema, _plan, _write, _refresh_statistics.</div>
+      <div class="card"><b>ConnectionBase[T]</b> owns open-once and close; holes: _open, _close.</div>
+      <div class="card"><b>QualityCheckBase</b> owns "find the table, turn a missing column into a failure"; hole: evaluate.</div>
+      <div class="card"><b>EngineKitBase, StateChangeBase, CommandBase, LoadPlanBase</b> the same shape elsewhere.</div>
+    </div>
+    <div class="card" id="t-base"></div>
+
+    <h2 id="dto">DTOs and enums</h2>
+    <span class="def"><b>DTO (…Dto).</b> Data Transfer Object: a class that only carries values, with no
+      behaviour, declared as a <code>@dataclass(frozen=True, slots=True)</code>. Frozen means it cannot be changed
+      after creation, so it can be passed around safely. It replaces "a tuple of two things" or "a dict with
+      magic keys" with named, typed fields. <b>Enum:</b> a fixed set of named values, like <code>Target.MYSQL</code>
+      and <code>Target.MONGO</code>; a function that takes a <code>Target</code> cannot receive <code>"oracle"</code>.</span>
+    <div class="spot"><b>Spot it:</b> <code>…Dto</code> in a <code>dtos/</code> folder; a <code>StrEnum</code> in
+      <code>enums/</code>. If you read <code>databases.mysql</code>, it is a field, nothing runs: the value was put
+      there when the DTO was created.</div>
+    <div class="reads">
+      <div class="card"><b>DatabasesDto</b> the two connections, handed from Workbench to the builder.</div>
+      <div class="card"><b>LoadRecordDto, RunManifestDto</b> what a load and a run leave in the manifest.</div>
+      <div class="card"><b>RunContextDto</b> seed, level, workers, session: what every transformer may need.</div>
+      <div class="card"><b>Target, PipelineStage, DataLevel, IndexGroupId</b> the enums.</div>
+    </div>
+    <div class="card" id="t-dto"></div>
+
+    <h2 id="di">Dependency injection</h2>
+    <span class="def"><b>Dependency injection.</b> A class receives the objects it needs through its constructor
+      (or a method argument) instead of creating them itself. Two roles, never mixed in one class: <b>who
+      creates</b> (does <code>MySQLLoader(...)</code>, knows the concrete classes) and <b>who uses</b> (receives an
+      <code>ILoader</code>, never imports <code>MySQLLoader</code>). No framework, no container: plain arguments.</span>
+    <div class="spot"><b>Spot it:</b> a constructor with many keyword-only parameters typed as interfaces
+      (<code>loaders: Sequence[ILoader]</code>), and <code>self._loaders = list(loaders)</code>. To know what
+      <code>self._loaders</code> holds, go to whoever called the constructor: <code>PipelineIngestionBuilder</code>,
+      <code>Workbench</code>, a <code>…Command</code>.</div>
+    <div class="reads">
+      <div class="card"><b>who creates</b> PipelineIngestionBuilder, Workbench and the engine kits, the Commands.</div>
+      <div class="card"><b>who uses</b> Pipeline, BatchWriter, QueryTimingMeasurement, DatabaseVerifier.</div>
+      <div class="card"><b>why</b> the same Pipeline runs with two loaders, one, or none (make transform); the tests pass MagicMock() instead of databases and run without Docker.</div>
+    </div>
+    <div class="card" id="t-di"></div>
+
+    <h2 id="dip">Dependency inversion</h2>
+    <span class="def"><b>Dependency inversion.</b> Not <i>how</i> an object arrives (that is injection) but <i>who
+      depends on whom</i>. The normal direction is: high-level code imports the low-level classes it uses. Inverted:
+      the high-level code <b>owns the interface</b>, and the low-level classes import it to implement it. The import
+      arrow points up. <code>framework/etl</code> defines <code>ILoader</code>; <code>ingestion/mysql</code> imports it.
+      <code>Pipeline</code> never imports anything from <code>ingestion</code>.</span>
+    <div class="spot"><b>Spot it:</b> the interface lives in a <i>lower</i> package than its implementations. The
+      import-linter contract <code>Layers</code> in <code>pyproject.toml</code> enforces it: <code>make check</code>
+      fails if <code>framework</code> imports <code>ingestion</code>.</div>
+    <div class="grid two">
+      <div id="dip-code-a"></div>
+      <div id="dip-code-b"></div>
+    </div>
+    <p>Injection and inversion go together but are not the same: if <code>Pipeline</code> took
+      <code>loader: MySQLLoader</code> in its constructor, that would still be injection, but <code>Pipeline</code>
+      would be bound to MySQL and the framework would import the ingestion layer.</p>
+
+    <h2 id="builder">Builder</h2>
+    <span class="def"><b>Builder.</b> A class whose one job is to assemble a complex object from its parts, in the
+      right order, with the right settings, so that nobody else has to know how. <code>PipelineIngestionBuilder.build</code>
+      makes a <code>Pipeline</code> out of 4 extractors, 7 transformers, 2 gates, a store, 0 to 2 loaders and a context.
+      It is the "who creates" of the ETL.</span>
+    <div class="spot"><b>Spot it:</b> a method called <code>build</code> that returns one big object and whose
+      body is mostly constructor calls. If you want to know what the <code>Pipeline</code> contains, this is the only
+      place to look.</div>
+    <div class="card" id="t-builder"></div>
+
+    <h2 id="with">Context manager (with)</h2>
+    <span class="def"><b>Context manager.</b> An object used in a <code>with</code> block. Python calls its
+      <code>__enter__</code> at the start and its <code>__exit__</code> at the end, <b>always</b>, even if the block
+      raises. It is how reldoc guarantees that connections close, that a stopwatch stops, and that a report is
+      written even when a measurement crashes. In C# it is <code>using</code>; in Java, try-with-resources.</span>
+    <div class="spot"><b>Spot it:</b> <code>def __enter__</code> and <code>def __exit__</code> in the class;
+      <code>with X() as x:</code> at the call site. Anything inside the block runs between the two; anything
+      after the block runs with <code>__exit__</code> already done. That is why <code>pipeline.run</code> must stay
+      <i>inside</i> <code>with Workbench(...)</code>.</div>
+    <div class="reads">
+      <div class="card"><b>Workbench</b> __exit__ closes every kit, which closes every store and connection.</div>
+      <div class="card"><b>Stopwatch</b> __enter__ reads the clock, __exit__ reads it again and stores the difference.</div>
+      <div class="card"><b>MeasurementReport</b> __exit__ writes the JSON, with status failed and the error if the block raised.</div>
+      <div class="card"><b>ConnectionBase</b> __enter__ opens once, __exit__ closes.</div>
+    </div>
+    <div class="card" id="t-with"></div>
+
+    <h2 id="command">Command</h2>
+    <span class="def"><b>Command (the pattern).</b> One class per action the program can do, all with the same
+      shape (<code>name</code>, <code>help</code>, <code>configure(parser)</code>, <code>run(settings, args)</code>), so
+      a single dispatcher can hold them in a list and run whichever the user named. The dispatcher
+      (<code>Kernel</code>) knows nothing about what any command does.</span>
+    <div class="spot"><b>Spot it:</b> <code>…Command</code> extending <code>CommandBase</code>, registered in the
+      <code>COMMANDS</code> tuple of <code>console/__init__.py</code>. <code>args.handler</code> in the Kernel <i>is</i>
+      the command object; <code>args.handler.run(...)</code> runs it.</div>
+    <div class="card" id="t-command"></div>
+
+    <h2 id="chain">Chain of transformers</h2>
+    <span class="def"><b>Chain.</b> A list of objects with the same contract, applied one after another, each
+      receiving the output of the previous one. Adding a step is adding an element to the list; the loop does not
+      change. The ETL's seven transformers are a chain over a <code>TableSet</code>.</span>
+    <div class="spot"><b>Spot it:</b> a <code>for</code> loop that reassigns one variable:
+      <code>current = transformer.transform(current, context)</code>. The order of the list is the order of
+      execution, and it is set in the builder.</div>
+    <div class="card" id="t-chain"></div>
+
+    <h2 id="settings">Settings</h2>
+    <span class="def"><b>Typed settings.</b> Configuration read once, at start, into frozen objects with typed,
+      validated fields, then passed down like any other argument. No class reads the environment on its own;
+      no global variable holds the configuration. A wrong value fails at start with the field named.</span>
+    <div class="spot"><b>Spot it:</b> a class extending <code>BaseSettings</code> with <code>model_config =
+      SettingsConfig.create("RELDOC_")</code>; <code>Settings.load()</code> called exactly once, in <code>Kernel.run</code>;
+      every command's <code>run(settings, args)</code>. <a href="config.html#settings">Configuration</a> has the precedence.</div>
+    <div class="card" id="t-settings"></div>
+
+    <h3>Where in the code</h3>
+    <div class="where">
+      <ol>
+        <li><p class="src" data-files="src/reldoc/framework/etl/contracts/ILoader.py, src/reldoc/ingestion/batch/BatchLoaderBase.py, src/reldoc/ingestion/mysql/MySQLLoader.py"></p> interface, base, implementation: the clearest trio.</li>
+        <li><p class="src" data-files="src/reldoc/framework/infrastructure/connections/dtos/DatabasesDto.py, src/reldoc/framework/core/config/enums/Target.py"></p> a DTO and an enum.</li>
+        <li><p class="src" data-files="src/reldoc/ingestion/pipeline/PipelineIngestionBuilder.py, src/reldoc/framework/etl/pipeline/Pipeline.py"></p> the builder (who creates) and the pipeline (who uses).</li>
+        <li><p class="src" data-files="src/reldoc/bootstrap/Workbench.py, src/reldoc/framework/core/bench/Stopwatch.py, src/reldoc/framework/infrastructure/connections/abstracts/ConnectionBase.py"></p> three context managers.</li>
+        <li><p class="src" data-files="src/reldoc/console/Kernel.py, src/reldoc/console/abstracts/CommandBase.py, src/reldoc/console/__init__.py"></p> the commands and their dispatcher.</li>
+        <li><p class="src" data-files="src/reldoc/framework/core/config/SettingsConfig.py, src/reldoc/framework/core/config/Settings.py"></p> the settings.</li>
+        <li><p class="src" data-files="tests/unit/architecture/test_naming.py, pyproject.toml"></p> the tests that enforce the names and the import direction.</li>
+      </ol>
+    </div>
+
+    <footer class="pager" id="pager"></footer>
+  </article>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/glossary.js"></script>
+<script>
+window.page = function (UI) {
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+  var IL = C["etl.iloader"], BL = C["etl.loader_base"], ML = C["etl.mysql_loader"], DD = C["core.databases_dto"], TG = C["core.target"],
+      BU = C["etl.builder"], BLd = C["etl.builder_loaders"], PI = C["etl.pipeline_init"], SW = C["core.stopwatch"], WB = C["boot.workbench"],
+      CB = C["command.base"], KP = C["kernel.parser"], KR = C["kernel.run"], TR = C["etl.transform"], SC = C["core.settings_config"], ST = C["core.settings"], TC = C["bench.time_command"], EC = C["etl.command"];
+  function at(c, n) { return c ? c.line + n : 0; }
+
+  // --- interface ------------------------------------------------------------------------------------
+  UI.trace($("#t-interface"), [
+    { title: "The contract", code: IL, highlight: /abstractmethod|def prepare|def load|def count|def finish|def expected_counts/, say: "Five methods, no bodies. <code>ILoader</code> cannot be instantiated: <code>ILoader()</code> raises <code>TypeError</code>. It exists only to be pointed at and to be implemented.", memory: [["ILoader.__abstractmethods__", "{target, prepare, load, count, expected_counts, finish}"]] },
+    { title: "Who keeps it", code: ML, highlight: /class MySQLLoader\(BatchLoaderBase\)|@override/, say: "<code>MySQLLoader</code> extends <code>BatchLoaderBase</code>, which extends <code>ILoader</code>. Every <code>@override</code> marks a method that fulfils the contract (or a hole of the base). The architecture test checks that a class extending <code>ILoader</code> ends in <code>Loader</code>.", memory: [["MySQLLoader.__mro__", "[MySQLLoader, BatchLoaderBase, ILoader, ABC, object]"]] },
+    { title: "Who calls through it", code: C["etl.timed_load"], highlight: /loader: ILoader|loader\.prepare|loader\.load\(\)|loader\.count|loader\.finish/, say: "<code>Pipeline._load</code> is typed <code>loader: ILoader</code>. mypy would reject <code>loader.something_else()</code>. At run time, <code>loader</code> is a <code>MySQLLoader</code> or a <code>MongoLoader</code>; the <code>Pipeline</code> never finds out which, and never needs to.", memory: [["type(loader)", "MySQLLoader (this round) · MongoLoader (next)"]] }
+  ]);
+
+  // --- base -----------------------------------------------------------------------------------------
+  UI.trace($("#t-base"), [
+    { title: "The template: prepare", code: BL, line: [at(BL, 6), at(BL, 7), at(BL, 8)], say: "<code>prepare</code> fixes the order: schema first, plan second. Neither <code>_create_schema</code> nor <code>_plan</code> has a body here (lines 40 to 47). The base does not know which database it is.", memory: [["self", "the child object: a MySQLLoader"]] },
+    { title: "The hole, filled by the child", code: ML, line: [at(ML, 25), at(ML, 26), at(ML, 27)], say: "Python looks up <code>self._create_schema</code> on the object's class first. <code>MySQLLoader</code> defines it, so this runs: <code>drop_all</code>, <code>create_all</code>. In the MongoDB loader the same hole holds <code>drop_collection</code> and <code>create_collection</code>.", memory: [["self._create_schema", "MySQLLoader._create_schema"]] },
+    { title: "Back in the base", code: BL, line: at(BL, 8), say: "Control returns to <code>prepare</code>, which calls the second hole, <code>_plan</code>, and stores its result in <code>self._levels</code>, a field the base owns and the child never touches. Later <code>load</code> and <code>finish</code> read it. The order was decided once, for both databases.", memory: [["self._levels", "3 lists of TablePlanDto"]] },
+    { title: "The callback hole: _write", code: BL, line: [at(BL, 1), at(BL, 2)], say: "In the constructor, the base hands <code>self._write</code> to the <code>BatchWriter</code>. <code>_write</code> is abstract too; the bound method of the child is what the writer calls, batch by batch. A base can pass its holes around as functions.", memory: [["self._writer._write_batch", "MySQLLoader._write (bound)"]] }
+  ]);
+
+  // --- dto + enum -----------------------------------------------------------------------------------
+  UI.trace($("#t-dto"), [
+    { title: "A DTO", code: DD, highlight: /dataclass|frozen|slots|mysql|mongo/, say: "Two fields, typed. <code>frozen=True</code>: <code>databases.mysql = …</code> after creation raises <code>FrozenInstanceError</code>. <code>slots=True</code>: no other attribute can be added by mistake. Nothing else: no methods that do work.", memory: [["DatabasesDto(engine, database)", "the only way to make one"]] },
+    { title: "Made by the Workbench", code: WB, highlight: /def databases|DatabasesDto\(/, say: "<code>Workbench.databases()</code> builds it from the two kits' connections. The DTO replaced two separate parameters (<code>engine</code>, <code>database</code>) that looked unrelated at the call site.", memory: [["databases.mysql", "sqlalchemy Engine"], ["databases.mongo", "pymongo Database"]] },
+    { title: "Read by the builder", code: BLd, highlight: /databases\.mysql|databases\.mongo|databases is None/, say: "Reading <code>databases.mysql</code> is a field access: nothing runs. <code>None</code> means \"no databases\" (<code>make transform</code>), and the builder returns no loaders.", memory: [["databases", "DatabasesDto or None"]] },
+    { title: "An enum", code: TG, highlight: /StrEnum|MYSQL|MONGO|def all|def label/, say: "<code>Target</code> has exactly two values. <code>Target(\"mysql\")</code> gives <code>Target.MYSQL</code>; <code>Target(\"oracle\")</code> raises <code>ValueError</code>. A <code>StrEnum</code> prints as its string, so it goes straight into JSON and table headers. <code>Target.all()</code> is the two of them in a fixed order: the order the benchmarks alternate.", memory: [["Target.all()", "(Target.MYSQL, Target.MONGO)"]] }
+  ]);
+
+  // --- di -------------------------------------------------------------------------------------------
+  UI.trace($("#t-di"), [
+    { title: "Who uses: Pipeline's constructor", code: PI, highlight: /extractors|transformers|raw_gate|clean_gate|store|loaders|context/, say: "Everything the pipeline needs arrives as a keyword argument typed as a contract (<code>Sequence[ILoader]</code>…). The body only stores them. No <code>MySQLLoader()</code> anywhere in this file; it does not even import it.", memory: [["Pipeline imports from ingestion", "nothing"]] },
+    { title: "Who creates: the builder", code: BU, line: at(BU, 26), say: "<code>loaders=self._loaders(databases)</code>: the builder decides what the list holds. It is the only file that imports both loaders, the four extractors, the seven transformers and the store.", memory: [["self._loaders(databases)", "[MySQLLoader(…), MongoLoader(…)]"]] },
+    { title: "Injection two levels down", code: BLd, line: [at(BLd, 9), at(BLd, 10)], say: "The builder also injects into the loaders: the connection (<code>databases.mysql</code>), the batch size it read from the settings, the workers. <code>MySQLLoader</code> does not read settings or open connections; it receives.", memory: [["mysql_batch", "10000"], ["workers", "1"]] },
+    { title: "The payoff: the same Pipeline, no databases", code: EC, highlight: /databases=None|databases=workbench\.databases\(\)/, say: "<code>ETLCommand</code> builds the pipeline with <code>databases=None</code> for <code>--stage transform</code> and with the real ones otherwise. Same <code>Pipeline</code> class, different injected lists. The unit tests inject <code>MagicMock()</code> and never start Docker.", memory: [["make transform", "Pipeline(loaders=[])"], ["make rebuild", "Pipeline(loaders=[MySQLLoader, MongoLoader])"]] }
+  ]);
+  $("#dip-code-a").appendChild(UI.code(C["etl.pipeline_init"], { title: "framework/etl: Pipeline imports only contracts", highlight: /ILoader|IExtractor|ITransformer/ }));
+  $("#dip-code-b").appendChild(UI.code(C["etl.mysql_loader"], { title: "ingestion/mysql: MySQLLoader imports the base from above", highlight: /BatchLoaderBase/ }));
+
+  // --- builder --------------------------------------------------------------------------------------
+  UI.trace($("#t-builder"), [
+    { title: "build()", code: BU, line: [at(BU, 0), at(BU, 6), at(BU, 7)], say: "One method, keyword-only arguments, returns a <code>Pipeline</code>. Called from <code>ETLCommand.run</code>. <code>app</code> is the settings: the builder is the one place that turns settings into objects.", memory: [["app.raw_dir", "data/raw"], ["app.clean_dir", "data/clean/100k-s42"], ["app.level", "DataLevel.BASE (100k)"]] },
+    { title: "The parts, in order", code: BU, line: [at(BU, 8), at(BU, 14), at(BU, 23), at(BU, 24), at(BU, 25), at(BU, 26)], say: "Extractors (4), transformers (7, in the order they will run), the two gates with their rules from <code>QualityRules</code>, the Parquet store at the clean dir, the loaders. Reading this method top to bottom is reading the whole ETL.", memory: [["transformers[0]", "CleanMoviesTransformer()"], ["transformers[6]", "KeepTablesTransformer(CLEAN_TABLES)"]] },
+    { title: "The context", code: BU, line: [at(BU, 28), at(BU, 29), at(BU, 34)], say: "A <code>RunContextDto</code> with the seed, level, code version, workers, session and batch sizes: what the transformers and the manifest need to know about this run. Built here from the settings so nothing downstream reads settings.", memory: [["context.seed", "42"], ["context.session", "2026_11_11_…"]] }
+  ]);
+
+  // --- with -----------------------------------------------------------------------------------------
+  UI.trace($("#t-with"), [
+    { title: "with Workbench(settings) as workbench:", code: EC, highlight: /with Workbench|workbench\.databases|pipeline\.run|_print_loads/, say: "<code>Workbench(settings, …)</code> runs the constructor (both kits, connections not yet open: they open lazily). Then Python calls <code>__enter__</code>, which returns <code>self</code>, bound to <code>workbench</code>. The block runs. <code>_print_loads</code> is after the block: by then the connections are closed, and that is fine, it only reads the manifest.", memory: [["workbench.kits", "(MySQLEngineKit, MongoEngineKit)"]] },
+    { title: "__enter__ and __exit__", code: WB, highlight: /def __enter__|def __exit__|self\.close\(\)|def close|kit\.close/, say: "<code>__exit__</code> receives the exception, if any, and calls <code>close()</code>, which closes every kit. It does not swallow the exception: after closing, the error continues up to the Kernel. Whatever happened inside the block, the connections are closed.", memory: [["on exception", "close() runs, then the exception propagates"]] },
+    { title: "The same shape for timing", code: SW, highlight: /def __enter__|def __exit__|perf_counter_ns|elapsed_ns/, say: "<code>Stopwatch.__enter__</code> reads the clock; <code>__exit__</code> reads it again and keeps the difference in <code>elapsed_ns</code>. <code>with Stopwatch() as sw: loader.load()</code> is \"time exactly this\". If <code>load()</code> raises, the stopwatch still stops.", memory: [["sw.elapsed_ns", "set in __exit__"]] }
+  ]);
+
+  // --- command --------------------------------------------------------------------------------------
+  UI.trace($("#t-command"), [
+    { title: "The shape every command has", code: CB, highlight: /name|help|def configure|def run|abstractmethod/, say: "<code>CommandBase</code>: a <code>name</code> (the subcommand word), a <code>help</code> line, an optional <code>configure</code> to add flags, and the abstract <code>run(settings, args) -> int</code>, whose return value becomes the exit code.", memory: [["TimeCommand.name", "\"time\""]] },
+    { title: "Registration: the parser", code: KP, highlight: /add_parser|configure|set_defaults/, say: "For each command object: a subparser named after it, its flags, and <code>set_defaults(handler=command)</code>. After parsing, the chosen subparser's defaults are copied onto <code>args</code>, so <code>args.handler</code> is the command object itself.", memory: [["COMMANDS", "19 objects, from console/__init__.py"]] },
+    { title: "Dispatch", code: KR, highlight: /parse_args|Settings\.load|handler\.run/, say: "<code>parse_args</code> picks the subparser from <code>sys.argv[1]</code>; <code>Settings.load()</code> builds the settings; <code>args.handler.run(settings, args)</code> runs whichever command it is. The Kernel has no <code>if name == \"time\"</code>: adding a command is adding a class to the tuple.", memory: [["args.handler", "the TimeCommand object"], ["returned", "0"]] },
+    { title: "One command", code: TC, highlight: /def run|Workbench|QueryTimingMeasurement|return 0/, say: "<code>TimeCommand.run</code>: open the workbench, build the measurement from <code>args</code>, run it, print, return 0. Every other command has the same three movements with a different middle.", memory: [] }
+  ]);
+
+  // --- chain ----------------------------------------------------------------------------------------
+  UI.trace($("#t-chain"), [
+    { title: "The loop", code: TR, line: [at(TR, 1), at(TR, 2), at(TR, 3)], say: "<code>current</code> starts as the raw tables. Each transformer gets <code>current</code> and returns the next <code>current</code>. Nothing here knows how many transformers there are or what they do.", memory: [["self._transformers", "7, in the builder's order"]] },
+    { title: "One link of the chain", code: C["etl.keep_tables"], highlight: /def transform|return \{/, say: "A transformer keeps the <code>ITransformer</code> contract: <code>name</code> and <code>transform(tables, context)</code>. The last one returns only the six clean tables. Replace it, reorder the list, add an eighth: the loop is unchanged.", memory: [["returned", "{movies, users, ratings, people, cast_credits, crew_credits}"]] },
+    { title: "Where the order is decided", code: BU, line: [at(BU, 14), at(BU, 15), at(BU, 16), at(BU, 17), at(BU, 18), at(BU, 19), at(BU, 20), at(BU, 21)], say: "In the builder. The order matters: <code>build_movies</code> needs <code>movie_totals</code> from <code>sample_ratings</code>; <code>embed_credits_subset</code> needs <code>named_cast</code> from <code>build_credits</code>. <code>test_ratings_are_sampled_before_the_catalog_and_credits_are_built</code> pins it.", memory: [] }
+  ]);
+
+  // --- settings -------------------------------------------------------------------------------------
+  UI.trace($("#t-settings"), [
+    { title: "The config of a settings class", code: SC, highlight: /env_prefix|env_file|env_ignore_empty|frozen|extra/, say: "<code>SettingsConfig.create(\"RELDOC_\")</code>: fields are read from variables with that prefix, from the environment first and <code>.env</code> second; empty values count as absent; unknown variables are ignored; the object is frozen.", memory: [] },
+    { title: "Loaded once", code: ST, highlight: /def load|AppSettings\(\)|MySQLSettings\(\)|MongoSettings\(\)|frozen/, say: "<code>Settings.load()</code> creates the three objects. Called in <code>Kernel.run</code> and nowhere else. The result is a frozen dataclass of three frozen objects.", memory: [["settings.app.workers", "1"], ["settings.mysql.password", "SecretStr('**********')"]] },
+    { title: "Passed down, never read again", code: KR, highlight: /Settings\.load|handler\.run\(settings/, say: "The Kernel passes <code>settings</code> to the command; the command passes <code>settings.app</code> to the builder; the builder passes single values (<code>app.raw_dir</code>, a batch size) to the objects. By the time a value reaches a loader it is a plain <code>int</code> or <code>Path</code>.", memory: [["MySQLLoader knows about settings", "no: it got batch_size=10000"]] }
+  ]);
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

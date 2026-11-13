@@ -1,5 +1,3 @@
-"""Runs with the stack up (`docker compose up`): talks to the real MySQL and MongoDB."""
-
 from __future__ import annotations
 
 import uuid
@@ -49,9 +47,6 @@ def test_every_check_measures_a_real_latency(settings: Settings) -> None:
         assert 0 < status.latency_ms < 5_000, status
 
 
-# --- a store that is down ---------------------------------------------------
-
-
 def test_mysql_is_unhealthy_when_nothing_answers(settings: Settings) -> None:
     down = MySQLSettings(host=settings.mysql.host, port=_UNUSED_PORT)
 
@@ -60,9 +55,6 @@ def test_mysql_is_unhealthy_when_nothing_answers(settings: Settings) -> None:
 
     assert status.healthy is False
     assert status.detail.startswith(("OperationalError", "DatabaseError"))
-
-
-# --- the connections do real work -------------------------------------------
 
 
 def test_mysql_runs_a_query(settings: Settings) -> None:

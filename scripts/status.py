@@ -1,14 +1,4 @@
 # ruff: noqa: T201 - a command-line report: it prints
-"""Progress of a level, running or finished, from its session folder; read-only.
-
-It reads `data/manifests/<session>/`: `plan.txt` (every step of the level, written when the level
-starts), `progress.log` (when each step started and ended) and the `.done` marks. The time left
-comes from how long each step took in the last finished session of the same level, or from the
-mean of the steps done so far. Safe to run in a second terminal while a level measures.
-
-Run: python3 -I scripts/status.py [--session NAME]   (or: make status)
-     python3 -I scripts/status.py --line --session NAME   (the short line each step prints)
-"""
 
 from __future__ import annotations
 
@@ -23,7 +13,6 @@ MANIFESTS = Path("data/manifests")
 SESSION_NAME = re.compile(
     r"^(?P<started>\d{4}_\d{2}_\d{2}_\d{6})_(?P<prefix>.+)_(?P<version>[0-9a-f]+)$"
 )
-# Each line starts with its UTC date and time; older logs have only the time.
 LOG_LINE = re.compile(
     r"^(?:(?P<day>\d{4}-\d{2}-\d{2}) )?(?P<clock>\d{2}:\d{2}:\d{2})"
     r"\s+(?P<event>\w+)\s+(?P<name>\S+)"
@@ -37,8 +26,6 @@ DONE_SUFFIX = ".done"
 
 @dataclass
 class SessionLog:
-    """What `progress.log` says: when each step started and ended, and which one failed."""
-
     started: dict[str, datetime] = field(default_factory=dict)
     ended: dict[str, datetime] = field(default_factory=dict)
     failed: set[str] = field(default_factory=set)
@@ -153,7 +140,6 @@ class Progress:
         return running[-1] if running else None
 
     def expected(self) -> dict[str, float]:
-        """Seconds each step should take: the reference session, else the mean so far."""
         known = self.reference.log.durations() if self.reference else {}
         so_far = self.log.durations()
         fallback = statistics.mean(so_far.values()) if so_far else None

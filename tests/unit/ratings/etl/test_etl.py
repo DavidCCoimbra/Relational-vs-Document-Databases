@@ -19,8 +19,6 @@ if TYPE_CHECKING:
 
 
 def raw_tables() -> dict[str, pd.DataFrame]:
-    """Users 1-3 rate MovieLens movies 10, 20, 30, 40. Movie 30 has no TMDB id, and 40 shares
-    the TMDB id of 20, so only 10 is a clean 1:1 link... plus 20 is ambiguous with 40."""
     return {
         "raw_ratings": pd.DataFrame(
             {
@@ -44,9 +42,6 @@ def context(level: DataLevel = DataLevel.BASE, seed: int = 42) -> RunContextDto:
     return RunContextDto(seed=seed, level=level, code_version="test")
 
 
-# --- MovieLensExtractor -----------------------------------------------------
-
-
 def test_the_extractor_reads_ratings_and_links(tmp_path: Path) -> None:
     (tmp_path / "ratings.csv").write_text("userId,movieId,rating,timestamp\n1,10,4.0,0\n", "utf-8")
     (tmp_path / "links.csv").write_text("movieId,imdbId,tmdbId\n10,114709,862\n30,1,\n", "utf-8")
@@ -60,9 +55,6 @@ def test_the_extractor_reads_ratings_and_links(tmp_path: Path) -> None:
     assert tables["raw_links"]["tmdbId"].isna().tolist() == [False, True]
 
 
-# --- RatingLinker -----------------------------------------------------------
-
-
 def test_only_1_to_1_links_to_known_movies_are_kept() -> None:
     linked = RatingLinker.link(raw_tables())
 
@@ -74,9 +66,6 @@ def test_ratings_of_unlinked_or_ambiguous_movies_are_left_out() -> None:
 
     assert sorted(set(linked.ratings["movieId"])) == [10]
     assert len(linked.ratings) == 3
-
-
-# --- UserSampler ------------------------------------------------------------
 
 
 def ratings_per_user(counts: dict[int, int]) -> pd.DataFrame:
@@ -118,9 +107,6 @@ def test_a_bigger_level_contains_the_smaller_one() -> None:
     assert small <= big
 
 
-# --- SampleRatingsTransformer -----------------------------------------------
-
-
 @pytest.fixture
 def sampled() -> dict[str, pd.DataFrame]:
     return dict(SampleRatingsTransformer().transform(raw_tables(), context()))
@@ -149,8 +135,6 @@ def test_the_links_are_handed_to_the_catalog(sampled: dict[str, pd.DataFrame]) -
     assert list(links.columns) == ["movie_id", "movielens_id"]
     assert sorted(links["movie_id"]) == [862, 999]
 
-
-# --- CitiesExtractor and LocateUsersTransformer -----------------------------
 
 CITIES = pd.DataFrame(
     {

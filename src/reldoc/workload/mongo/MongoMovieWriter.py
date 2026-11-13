@@ -103,7 +103,6 @@ class MongoMovieWriter(IMovieWriter):
 
     @override
     def delete_user(self, user_id: UserId) -> None:
-        """MongoDB has no cascade, so the steps are explicit; totals change in `movie_id` order."""
 
         def operation(session: ClientSession) -> None:
             own_ratings = MongoPipelines.user_ratings(user_id)
@@ -163,7 +162,6 @@ class MongoMovieWriter(IMovieWriter):
         return people
 
     def _transaction(self, operation: Callable[[ClientSession], None]) -> None:
-        """`with_transaction` retries on a write conflict; every attempt after the first counts."""
         attempts = 0
 
         def counted(session: ClientSession) -> None:

@@ -202,9 +202,6 @@ def test_a_timing_measured_twice_says_whether_it_repeated(tmp_path: Path) -> Non
     assert "+50.0%" in markdown
 
 
-# --- SessionTimes -----------------------------------------------------------
-
-
 def level_folder(directory: Path, name: str, lines: list[str]) -> Path:
     folder = directory / name
     folder.mkdir()

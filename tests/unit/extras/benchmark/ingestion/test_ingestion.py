@@ -18,8 +18,6 @@ if TYPE_CHECKING:
 
     from reldoc.framework.etl.contracts.TableSet import TableSet
 
-# --- IngestionTargetDto --------------------------------------------------------
-
 
 def test_a_database_is_named_after_its_target() -> None:
     assert [target.name for target in IngestionTargetDto.databases()] == [
@@ -46,9 +44,6 @@ def test_the_speedup_is_against_the_sequential_median() -> None:
     assert summary[4].median_s == 6.0
     assert summary[4].speedup == pytest.approx(11 / 6)
     assert summary[4].runs == 2
-
-
-# --- IngestionBenchmark -----------------------------------------------------
 
 
 class FakeLoader(ILoader):

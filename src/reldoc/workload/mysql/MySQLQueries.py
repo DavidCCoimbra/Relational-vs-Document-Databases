@@ -33,9 +33,6 @@ class MySQLQueries:
     )
     _COMPUTED_AVERAGE: ClassVar[str] = "CAST(m.rating_sum AS DOUBLE) / m.rating_count"
     _STORED_AVERAGE: ClassVar[str] = f"m.{StoredAverageSchema.FIELD}"
-    # Left alone, the optimizer starts from the genre and sorts, never using the index. Starting
-    # from `movies` reads the best movies first and stops at the limit: right for common genres,
-    # many more rows read for a rare one. With a year or a language too, the optimizer chooses.
     _FROM_AVERAGE_INDEX: ClassVar[str] = (
         f"FROM movies m FORCE INDEX ({StoredAverageSchema.MYSQL_INDEX})"
     )
@@ -94,8 +91,6 @@ class MySQLQueries:
         " JOIN movies m ON m.movie_id = r.movie_id WHERE r.user_id = :user_id"
         " ORDER BY r.rated_at DESC, r.movie_id LIMIT :limit"
     )
-    # The buffer is a polygon inside the circle, so it is drawn 2% wider: it only lets the spatial
-    # index skip the far users, and the exact distance on the sphere decides.
     NEARBY_GENRES: ClassVar[TextClause] = text(
         "SELECT g.name AS genre, COUNT(*) AS total, SUM(r.rating) AS rating_sum,"  # noqa: S608 - fixed constants, no input
         " COUNT(DISTINCT r.user_id) AS users"

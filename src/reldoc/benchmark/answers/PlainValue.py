@@ -7,7 +7,6 @@ from typing import Any, ClassVar
 
 class PlainValue:
     DIGITS: ClassVar[int] = 6
-    """Enough to tell two averages apart, few enough to forgive how each database divides."""
 
     @classmethod
     def of(cls, value: Any) -> Any:  # noqa: ANN401 - any query result

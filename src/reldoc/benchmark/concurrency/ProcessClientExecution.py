@@ -140,8 +140,6 @@ class ProcessClientExecution:
     @staticmethod
     @cache
     def _context() -> ForkServerContext:
-        """Forked from a clean server with this module already imported; not plain fork: the
-        parent has driver threads, and forking them is unsafe."""
         context = multiprocessing.get_context("forkserver")
         context.set_forkserver_preload([__name__])
         return context

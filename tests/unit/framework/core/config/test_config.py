@@ -15,8 +15,6 @@ from reldoc.framework.core.config.MySQLSettings import MySQLSettings
 from reldoc.framework.core.config.Settings import Settings
 from reldoc.framework.core.config.SettingsConfig import SettingsConfig
 
-# --- SettingsConfig ---------------------------------------------------------
-
 
 def test_config_uses_the_given_prefix_and_the_env_file() -> None:
     cfg = SettingsConfig.create("FOO_")
@@ -67,9 +65,6 @@ def test_environment_wins_over_the_env_file(
     assert MySQLSettings().host == "from-env"
 
 
-# --- MySQLSettings ----------------------------------------------------------
-
-
 def test_mysql_defaults_point_to_the_local_database() -> None:
     mysql = MySQLSettings()
 
@@ -111,9 +106,6 @@ def test_a_port_that_is_not_a_number_is_rejected(monkeypatch: pytest.MonkeyPatch
         MySQLSettings()
 
 
-# --- MongoSettings ----------------------------------------------------------
-
-
 def test_mongo_defaults_use_a_replica_set_with_durable_writes() -> None:
     mongo = MongoSettings()
 
@@ -135,9 +127,6 @@ def test_passwords_never_show_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "s3cret" not in repr(MongoSettings())
 
 
-# --- DataLevel --------------------------------------------------------------
-
-
 def test_the_only_level_is_100k_ratings() -> None:
     assert DataLevel("100k") is DataLevel.BASE
     assert DataLevel.BASE.rating_target == 100_000
@@ -146,9 +135,6 @@ def test_the_only_level_is_100k_ratings() -> None:
 def test_an_unknown_level_is_rejected() -> None:
     with pytest.raises(ValueError, match="1m"):
         DataLevel("1m")
-
-
-# --- AppSettings ------------------------------------------------------------
 
 
 def test_app_defaults() -> None:
@@ -216,9 +202,6 @@ def test_batch_size_rejects_an_unknown_database() -> None:
         AppSettings().batch_size("oracle", 1)  # type: ignore[arg-type]  # a value from outside the enum
 
 
-# --- Settings ---------------------------------------------------------------
-
-
 def test_load_reads_every_section_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MYSQL_HOST", "mysql")
     monkeypatch.setenv("MONGO_HOST", "mongo")
@@ -236,9 +219,6 @@ def test_settings_cannot_be_replaced_after_loading() -> None:
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         settings.app = AppSettings()  # type: ignore[misc]
-
-
-# --- Target -----------------------------------------------------------------
 
 
 def test_the_two_targets_are_mysql_and_mongo() -> None:

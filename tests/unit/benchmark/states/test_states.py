@@ -17,9 +17,22 @@ def test_states_are_cumulative_from_none() -> None:
 
 def run(state: tuple[int, ...], ops: float, p50: float, *, measured: bool = True) -> StateRunDto:
     result = ConcurrencyResultDto(
-        Target.MYSQL, 4, "uniform", 0, measured, 1.0, 1, ops, 1, ContentionDto(0), 0.1, 4, None, 0,
+        Target.MYSQL,
+        4,
+        "uniform",
+        0,
+        measured,
+        1.0,
+        1,
+        ops,
+        1,
+        ContentionDto(0),
+        0.1,
+        4,
+        None,
+        0,
         (OperationSummaryDto("R1", 1, p50, p50, p50),),
-    )  # fmt: skip
+    )
     return StateRunDto(state, result)
 
 

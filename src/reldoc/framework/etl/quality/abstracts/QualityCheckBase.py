@@ -20,8 +20,7 @@ class QualityCheckBase(ABC):
     def name(self) -> str: ...
 
     @abstractmethod
-    def evaluate(self, df: pd.DataFrame, tables: TableSet) -> tuple[bool, str]:
-        """Returns (passed, detail). `tables` is for the checks that cross tables."""
+    def evaluate(self, df: pd.DataFrame, tables: TableSet) -> tuple[bool, str]: ...
 
     def check(self, tables: TableSet) -> CheckResultDto:
         df = tables.get(self.table)

@@ -5,9 +5,6 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class ContentionDto:
-    """MySQL mostly waits for locks; MongoDB aborts and retries. Each reports what applies to it,
-    and `None` means the concept does not exist there."""
-
     retried_transactions: int
     lock_waits: int | None = None
     lock_wait_ms: int | None = None

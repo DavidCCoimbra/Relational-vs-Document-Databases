@@ -22,31 +22,25 @@ cd "$(dirname "$0")/.."
 LEVEL_NUMBER="${1:?usage: scripts/run.sh 0|1|2|3|4|5}"
 SESSION_PREFIX="level-$LEVEL_NUMBER"
 source scripts/lib/measure.sh
-# On Linux every level pins the databases and the client to their own cores, the
-# class levels included: unpinned, the databases can land on slower cores (E-cores on a hybrid
-# CPU) and the numbers change from run to run. Not on Linux, nothing is pinned.
 if [[ "$(uname -s)" == Linux ]]; then
   source scripts/extras/lib/linux.sh
 fi
-# Every report a step writes says which session it belongs to, so the summary never mixes runs.
 export RELDOC_SESSION="$SESSION_NAME"
+
+require_even_runs() {
+  [[ "$RUNS" =~ ^[0-9]+$ ]] && ((RUNS > 0 && RUNS % 2 == 0)) && return
+  echo "RUNS must be an even number above 0, got '$RUNS'"
+  exit 1
+}
+
+[[ -z "${RUNS:-}" ]] || require_even_runs
+export RUNS
 
 ASSIGNMENT_CONCURRENCY="--clients 1 4 16 --duration 20"
 RESULTS="data/results/$SESSION_NAME"
-QUICK_RUNS="--runs 30 --warmup 1"
-LONG_RUNS="--runs 100 --warmup 5"
-
-LEVEL1_RUNS=""
-if [[ -n "${RUNS:-}" ]]; then
-  [[ "$RUNS" =~ ^[0-9]+$ ]] && ((RUNS > 0 && RUNS % 2 == 0)) || {
-    echo "RUNS must be an even number above 0, got '$RUNS'"
-    exit 1
-  }
-  QUICK_RUNS="--runs $RUNS --warmup 1"
-  LONG_RUNS="--runs $RUNS --warmup 5"
-  LEVEL1_RUNS="--runs $RUNS"
-fi
-export RUNS
+QUICK_RUNS="--runs ${RUNS:-30} --warmup 1"
+LONG_RUNS="--runs ${RUNS:-100} --warmup 5"
+LEVEL1_RUNS="${RUNS:+--runs $RUNS}"
 
 level_0() {
   step 01-rebuild make rebuild

@@ -63,7 +63,6 @@ class Pipeline:
         self._clock = clock or self._utc_now
 
     def run(self, stages: Collection[PipelineStage] = PipelineStage.all()) -> RunManifestDto:
-        """Runs the stages. The manifest is always written, also when the run fails."""
         started = self._clock()
         short_id = uuid.uuid4().hex[:8]
         manifest = RunManifestDto(
@@ -113,6 +112,7 @@ class Pipeline:
 
         if PipelineStage.LOAD not in stages:
             return
+
         for load_round in range(self._load_rounds):
             for loader in self._round_order(load_round):
                 self._load(manifest, loader, clean, load_round)

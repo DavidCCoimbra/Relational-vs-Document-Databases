@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reldoc explainer — Same data: verify</title>
+<title>reldoc explainer — Verify: the same data</title>
 <meta name="description" content="The 13 checks that prove MySQL and MongoDB hold the same data, and which check catches which kind of bug.">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem("reldoc.theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
+
+
   .checks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .check { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 14px; transition: border-color 0.2s, background-color 0.2s; }
   .check h3 { margin: 0 0 4px; font-size: 1rem; }
@@ -37,12 +39,14 @@
 </header>
 <div class="shell">
   <nav class="sidebar" id="nav" aria-label="Pages">
-    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="etl.html">The ETL pipeline</a></li><li><a href="queries.html">Reads R1–R10</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
+    <noscript><ol><li><a href="index.html">Start here</a></li><li><a href="words.html">Words first</a></li><li><a href="setup.html">Install and first run</a></li><li><a href="glossary.html">Glossary</a></li></ol></noscript>
   </nav>
   <main id="main">
   <article class="page">
-    <p class="kicker">Domain · 3 of 5</p>
-    <h1>Same data: verify</h1>
+    <p class="kicker">Getting the data in · 3 of 3</p>
+    <h1>Verify: the same data</h1>
+
+
     <p class="lead">After loading, <code>make verify</code> reads both databases and compares them in 13
       checks. If any differs, it fails. This is the proof that the timings later compare the engines and
       not two different datasets.</p>
@@ -50,6 +54,16 @@
     <div class="oneliner"><b>In one sentence:</b> <span data-term="verify">verify</span> counts, sums and
       compares the two databases, field by field on a seeded sample of 200 movies, and checks that every
       <span data-term="copy">copy</span> MongoDB keeps still agrees with its original.</div>
+
+    <span class="def"><b>Consistency (between the two databases).</b> Both hold the same facts: the same
+      number of movies, the same ratings with the same values, the same totals, the same locations. Not the
+      same bytes (one is rows, one is documents), but the same answers to the same questions. Verify is the
+      program that proves it; <b>evidence</b> is what it leaves behind: the lines it prints and the JSON report.</span>
+
+    <span class="def"><b>Consistency (between the two databases).</b> Both hold the same facts: the same
+      number of movies, the same ratings with the same values, the same totals, the same locations. Not the
+      same bytes (one is rows, one is documents), but the same answers to the same questions. Verify is the
+      program that proves it; <b>evidence</b> is what it leaves behind: the lines it prints and the JSON report.</span>
 
     <h3>Why it matters</h3>
     <p>The two models are different on purpose, so the same mistake looks different in each. A lost
@@ -59,6 +73,20 @@
 
     <div class="stats" id="summary"></div>
     <p class="src" data-src="verify.source"></p>
+
+    <h2 id="evidence">The evidence: what make verify leaves</h2>
+    <p>This is the Goal 2 deliverable "evidence of data consistency between the two implementations".
+      <code>make verify</code> runs at the end of every <code>make rebuild</code> and leaves two pieces of
+      evidence: the lines it prints, one per check, and a JSON report saved in the session folder. If any check
+      fails, the command exits with 1, so the level stops there and nothing is measured on different data.</p>
+    <div class="card"><div class="diagram"><svg viewBox="0 0 760 170" role="img" aria-label="Both databases are read on two threads, compared in 13 checks, and the result is printed and saved as a JSON report"><defs><marker id="ah-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><rect class="box" x="10" y="10" width="150" height="54" rx="8"/><text x="85.0" y="33.0" text-anchor="middle" font-size="13" font-weight="600">MySQL</text><text x="85.0" y="50.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">MySQLVerifyReader</text><rect class="box" x="10" y="106" width="150" height="54" rx="8"/><text x="85.0" y="129.0" text-anchor="middle" font-size="13" font-weight="600">MongoDB</text><text x="85.0" y="146.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">MongoVerifyReader</text><rect class="box" x="230" y="50" width="190" height="70" rx="8"/><text x="325.0" y="81.0" text-anchor="middle" font-size="13" font-weight="600">DatabaseVerifier</text><text x="325.0" y="98.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">2 threads · 13 comparisons</text><rect class="box" x="500" y="10" width="250" height="54" rx="8"/><text x="625.0" y="33.0" text-anchor="middle" font-size="13" font-weight="600">Console: OK / FAIL per check</text><text x="625.0" y="50.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">and the exit code (1 if any fails)</text><rect class="box" x="500" y="106" width="250" height="54" rx="8"/><text x="625.0" y="129.0" text-anchor="middle" font-size="13" font-weight="600">JSON report</text><text x="625.0" y="146.0" text-anchor="middle" font-size="11" style="fill:var(--muted)">data/manifests/&lt;session&gt;/…_verify.json</text><path class="arrow" d="M160 37 C 195 37, 195 75, 228 75" marker-end="url(#ah-v)"/><path class="arrow" d="M160 133 C 195 133, 195 95, 228 95" marker-end="url(#ah-v)"/><path class="arrow" d="M420 75 C 460 75, 460 37, 498 37" marker-end="url(#ah-v)"/><path class="arrow" d="M420 95 C 460 95, 460 133, 498 133" marker-end="url(#ah-v)"/></svg></div></div>
+    <h3>What it printed in the last run</h3>
+    <div id="verify-console"></div>
+    <h3>The report it saved</h3>
+    <p>The same results as JSON, in the session folder. The file also keeps the time and the seed of the sample, so the check can be repeated on the same 200 movies.</p>
+    <div id="verify-json"></div>
+    <p class="src" data-src="verify.source"></p>
+    <div id="verify-code"></div>
 
     <h2 id="checks">The 13 checks</h2>
     <p>Both databases are read at the same time, on two threads, so the run waits for the slower one, not
@@ -111,6 +139,8 @@
       </ul>
     </div>
 
+
+
     <footer class="pager" id="pager"></footer>
   </article>
   </main>
@@ -120,7 +150,9 @@
 <script src="assets/glossary.js"></script>
 <script>
 window.page = function (UI) {
-  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$;
+  var el = UI.el, D = UI.D, $ = UI.$, $$ = UI.$$, C = D.code || {};
+
+
   var V = D.verify || {}, checks = V.checks || [];
 
   // what each check compares, keyed by a stable id; order matches DatabaseVerifier._checks
@@ -210,6 +242,19 @@ window.page = function (UI) {
     render($("#fault-cards"), states);
   }
   pick(0);
+
+  // --- the evidence ------------------------------------------------------------------------------------
+  function pre(text) { return el("figure", { class: "code" }, [el("pre", { text: text, style: "padding:12px 14px" })]); }
+  if (checks.length) {
+    var file = (V.source || {}).file || "";
+    $("#verify-console").appendChild(pre("$ make verify\n" + checks.map(function (c) {
+      return (c.passed ? "OK" : "FAIL").padEnd(5) + c.name + ": " + c.detail;
+    }).join("\n") + "\nreport at /app/" + file));
+    $("#verify-json").appendChild(pre(JSON.stringify({ checks: checks.slice(0, 3), "…": (checks.length - 3) + " more checks", passed: V.passed }, null, 2)));
+  } else {
+    $("#verify-console").appendChild(el("p", { class: "muted", text: "No verify report on disk yet: run make rebuild (or any level), then python3 scripts/docs/explainer_data.py." }));
+  }
+  $("#verify-code").appendChild(UI.code((D.code || {})["verify.checks"], { title: "DatabaseVerifier.verify", highlight: /ThreadPoolExecutor|submit|_checks/ }));
 };
 </script>
 <script src="assets/app.js"></script>

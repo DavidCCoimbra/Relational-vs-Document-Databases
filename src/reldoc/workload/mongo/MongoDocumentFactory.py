@@ -41,7 +41,6 @@ class MongoDocumentFactory:
     def movie(
         command: AddMovieCommand, person_names: Mapping[PersonId, str], *, stored_average: bool
     ) -> MongoDocument:
-        """The main cast is embedded with the names, so reading a movie takes one document."""
         released = command.release_date
         main_cast = sorted(command.cast, key=lambda c: (c.order, c.person_id, c.character))
         return {

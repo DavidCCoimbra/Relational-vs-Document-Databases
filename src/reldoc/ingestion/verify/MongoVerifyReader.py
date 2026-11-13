@@ -107,8 +107,6 @@ class MongoVerifyReader(IVerifyReader):
         return int(rows[0]["stale"]) if rows else 0
 
     def broken_embeddings(self, sample: Sequence[int]) -> list[int]:
-        """Movies whose embedded cast is not the first of their credits, in the order the movie
-        page shows them, or whose directors are not all of them."""
         return [movie for movie in sample if not self._embedding_matches(movie)]
 
     def _movie(self, movie: int) -> MovieFields:

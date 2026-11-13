@@ -4,8 +4,6 @@ from enum import IntEnum
 
 
 class Improvement(IntEnum):
-    """Integers, so states read as numbers in the manifests, like the index groups."""
-
     SINGLE_QUERY_MOVIE_PAGE = 1
     STORED_AVERAGE = 2
 
