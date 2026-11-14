@@ -25,14 +25,46 @@ cores() {
   echo "${all[*]:0:$1}"
 }
 
+cpu_list() {
+  local part
+  local -a out=()
+  for part in ${1//,/ }; do
+    if [[ "$part" == *-* ]]; then
+      out+=($(seq "${part%-*}" "${part#*-}"))
+    else
+      out+=("$part")
+    fi
+  done
+  local IFS=,
+  echo "${out[*]}"
+}
+
+DOCKER_CPUS_FILE="${DOCKER_CPUS_FILE:-/sys/fs/cgroup/system.slice/cpuset.cpus.effective}"
+
+assert_cores_available() {
+  is_dry_run && return
+  [[ -r "$DOCKER_CPUS_FILE" ]] || return 0
+  local available core
+  available=",$(cpu_list "$(<"$DOCKER_CPUS_FILE")"),"
+  for core in $DB_CORES ${BENCH_CPUSET//,/ }; do
+    [[ "$available" == *",$core,"* ]] || {
+      echo "core $core is not available to Docker: $DOCKER_CPUS_FILE has $(<"$DOCKER_CPUS_FILE")"
+      exit 1
+    }
+  done
+}
+
 DB_CPUS="${DB_CPUS:-2}"
 DB_CPUSET="${DB_CPUSET:-$(cores "$DB_CPUS")}"
 export DB_CPUS DB_CPUSET
+assert_cores_available
 
 check_cores() {
-  local expected="$1" actual service
+  local expected actual service pid
+  expected="$(cpu_list "$1")"
   for service in mysql mongo; do
-    actual="$(docker inspect "reldoc-movies-$service-1" --format '{{.HostConfig.CpusetCpus}}')"
+    pid="$(docker inspect "reldoc-movies-$service-1" --format '{{.State.Pid}}')"
+    actual="$(cpu_list "$(<"/sys/fs/cgroup$(cut -d: -f3 "/proc/$pid/cgroup")/cpuset.cpus.effective")")"
     echo "$service on CPUs $actual"
     [[ "$actual" == "$expected" ]] || { echo "$service is on $actual, not $expected"; exit 1; }
   done

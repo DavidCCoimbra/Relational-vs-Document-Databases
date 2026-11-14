@@ -95,13 +95,16 @@
 
     <h2 id="before">Plans before and after</h2>
     <p>A plan is the route the database chooses to answer a query. Pick a query to see the first step
-      of MySQL's plan and the stages of MongoDB's, before tuning and after <code>make optimize</code>,
-      with how many rows or documents each had to read.</p>
+      of MySQL's plan and the stages of MongoDB's, before tuning, after <code>make optimize</code> and with
+      all six index groups, with how many rows or documents each had to read. The third column shows that
+      the groups left out are used when present: R4 and R7 change their first step; in R6 and R10 the
+      change is deeper in MySQL's join, in the full <code>EXPLAIN ANALYZE</code>.</p>
     <div class="card">
       <div class="controls"><label for="plan-op">Query</label><select id="plan-op"></select></div>
       <div id="plan-view"></div>
       <p class="src" data-src="plans.before.source"></p>
       <p class="src" data-src="plans.after.source"></p>
+      <p class="src" data-src="plans.every_group.source"></p>
     </div>
     <p>Words to look for: <span data-term="collscan">COLLSCAN</span> and "Table scan" read
       everything; <span data-term="ixscan">IXSCAN</span>, "Index range scan" and "Index lookup" use an
@@ -127,7 +130,8 @@
       <div id="mongo-explain-code"></div>
     </div>
     <p>The plans are saved as a <code>plans-&lt;label&gt;</code> report in the session folder, once before
-      (<code>--label baseline</code>) and once after (<code>--label optimized --optimized</code>); the summary and
+      (<code>--label baseline</code>), once after (<code>--label optimized --optimized</code>) and, in level 2,
+      once with every group (<code>--label every-group --optimized</code>); the summary and
       this page read them from there.</p>
 
     <h3>Where in the code</h3>
@@ -165,7 +169,7 @@ window.page = function (UI) {
   var opsList = Object.keys((P.before && P.before.mysql) || (P.after && P.after.mysql) || {}).sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
   opsList.forEach(function (o) { sel.appendChild(el("option", { value: o, text: o })); });
   function planCol(state, op) {
-    var p = P[state], box = el("div", { class: "card" }, [el("h4", { text: state === "before" ? "Before tuning" : "After make optimize" })]);
+    var p = P[state], box = el("div", { class: "card" }, [el("h4", { text: { before: "Before tuning", after: "After make optimize", every_group: "With every index group" }[state] })]);
     if (!p) { box.appendChild(el("p", { class: "muted", text: "Not measured yet." })); return box; }
     var my = p.mysql && p.mysql[op];
     if (my) {
@@ -186,7 +190,7 @@ window.page = function (UI) {
     var v = document.getElementById("plan-view"), op = sel.value;
     v.innerHTML = "";
     if (!op) { v.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." })); return; }
-    v.appendChild(el("div", { class: "side" }, [planCol("before", op), planCol("after", op)]));
+    v.appendChild(el("div", { class: "side" }, [planCol("before", op), planCol("after", op), planCol("every_group", op)]));
   }
   sel.addEventListener("change", showPlan);
   if (opsList.indexOf("R8") >= 0) sel.value = "R8";

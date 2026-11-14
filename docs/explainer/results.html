@@ -120,9 +120,9 @@
           space; MongoDB stores the field in every movie document.</p></div>
     </div>
 
-    <h2 id="robust">Seeds, durability, cores</h2>
+    <h2 id="robust">Seeds and durability</h2>
     <p>Whether the conclusions survive other conditions: another sample of the same size, each
-      layer of <span data-term="durability">durability</span>, more or fewer cores, and how the load
+      layer of <span data-term="durability">durability</span>, and how the load
       itself behaves.</p>
     <div class="card">
       <div id="r-pick" class="controls"></div>
@@ -404,29 +404,6 @@ window.page = function (UI) {
         el("p", { text: "Every write is a transaction, and a durable commit waits for the disk. MySQL by default writes two logs per commit, the redo log and the binary log; dropping the binary log alone is the biggest single gain on its writes. MongoDB's journal wait is cheaper, so its single-client writes start faster. Relaxing durability trades crash safety for speed: the delivered setup keeps full durability on both." })]));
       modes.forEach(function (m) { if (M[m[0]]) h.appendChild(el("p", { class: "src", "data-src": "concurrency.durability." + m[0] + ".source" })); });
     },
-    cores: function (h) {
-      var K = D.concurrency && D.concurrency.cores;
-      if (!K) { h.appendChild(el("p", { class: "muted", text: "no data yet" })); return; }
-      var cores = Object.keys(K).sort(function (a, b) { return a - b; });
-      h.appendChild(el("p", { html: "The same mixed workload, after tuning, with the databases limited to " + cores.join(", ") + " cores. <b>The delivery fixes the databases at 2 cores</b>; this sweep comes from the level-5 run of the campaign and is no longer part of level 5." }));
-      var pick = el("div", { class: "controls" }), chart = el("div", { class: "chart" });
-      h.append(pick, el("div", { class: "legend" }, cores.map(function (c, i) { return el("span", {}, [el("i", { style: "background:var(--" + (i === 0 ? "faint" : i === 1 ? "accent" : "copy") + ")" }), c + (c === "1" ? " core" : " cores")]); })), chart);
-      UI.segmented(pick, [{ label: "MySQL", value: "mysql" }, { label: "MongoDB", value: "mongo" }], function (e) {
-        var xs = clientsOf(K[cores[0]].cells);
-        lineChart(chart, cores.map(function (c, i) {
-          return { name: ENG[e] + ", " + c + " cores", cls: i === 0 ? "faint" : i === 1 ? "accent" : "copy", points: xs.map(function (x) { return [x, K[c].cells[e][x].ops_per_s]; }) };
-        }), xs, { label: ENG[e] + " operations per second by clients, for each core count", xlabel: "concurrent clients" });
-      }, "mysql");
-      var top = String(Math.max.apply(null, clientsOf(K[cores[0]].cells).filter(function (c) { return c <= 16; })));
-      h.appendChild(UI.table(cores, [
-        { label: "Cores", value: function (c) { return c; }, num: true },
-        { label: "MySQL ops/s at " + top + " clients", num: true, value: function (c) { return UI.int(Math.round(K[c].cells.mysql[top].ops_per_s)); } },
-        { label: "MongoDB ops/s at " + top + " clients", num: true, value: function (c) { return UI.int(Math.round(K[c].cells.mongo[top].ops_per_s)); } }
-      ]));
-      h.appendChild(el("div", { class: "why" }, [el("h4", { text: "Why" }),
-        el("p", { text: "With more cores MongoDB keeps scaling further than MySQL. Most reads in this mix are one document or one index range in MongoDB, while MySQL joins tables for the same answers and serialises every commit through its logs, so extra cores help it less. Four cores is the most the measuring machine gives cleanly while keeping the client on cores of its own." })]));
-      cores.forEach(function (c) { h.appendChild(el("p", { class: "src", "data-src": "concurrency.cores." + c + ".source" })); });
-    },
     loading: function (h) {
       var Bt = D.batches, P = D.parallel;
       if (!Bt && !P) { h.appendChild(el("p", { class: "muted", text: "no data yet" })); return; }
@@ -460,7 +437,7 @@ window.page = function (UI) {
     }
   };
   UI.segmented(document.getElementById("r-pick"), [
-    { label: "Another seed", value: "seeds" }, { label: "Durability", value: "durability" }, { label: "Cores", value: "cores" }, { label: "Loading", value: "loading" }
+    { label: "Another seed", value: "seeds" }, { label: "Durability", value: "durability" }, { label: "Loading", value: "loading" }
   ], function (v) { rBody.innerHTML = ""; ROBUST[v](rBody); UI.sources(rBody); }, "seeds");
 };
 </script>

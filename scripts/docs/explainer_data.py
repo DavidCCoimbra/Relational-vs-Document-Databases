@@ -28,7 +28,6 @@ ACCESS = re.compile(
 
 Report = dict[str, Any]
 Accept = Callable[[Report], bool]
-SWEEP_CLIENT_COUNTS = 2
 
 
 def rel(path: Path) -> str:
@@ -220,7 +219,11 @@ def mysql_first_step(plan: list[str]) -> Report:
 
 def plans(shelf: Shelf) -> Report:
     out: Report = {}
-    for state, kind in (("before", "plans-baseline"), ("after", "plans-optimized")):
+    for state, kind in (
+        ("before", "plans-baseline"),
+        ("after", "plans-optimized"),
+        ("every_group", "plans-every-group"),
+    ):
         found = shelf.latest(3, kind) or shelf.latest(2, kind) or shelf.latest(1, kind)
         if not found:
             continue
@@ -304,15 +307,6 @@ def concurrency(shelf: Shelf) -> Report:
         name: {"cells": concurrency_rows(report), "source": source(path, report)}
         for name, (path, report) in zip(names, writes_only, strict=False)
     }
-    cores: Report = {}
-    for path, report in shelf.all(
-        5,
-        "concurrency",
-        lambda r: improved(r) and len(params(r).get("clients", [])) > SWEEP_CLIENT_COUNTS,
-    ):
-        cpus = str(report.get("environment", {}).get("db_cpus"))
-        cores[cpus] = {"cells": concurrency_rows(report), "source": source(path, report)}
-    out["cores"] = cores
     return out
 
 

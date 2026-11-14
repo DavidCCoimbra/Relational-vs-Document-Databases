@@ -188,9 +188,7 @@
     <p>Each database container is pinned to <b>2 CPU cores</b> (<span data-term="pinned-cores">pinned
       cores</span>); the clients run on other cores, so they never steal the databases' time. Once the
       database uses both of its cores, more clients only make a longer queue: throughput levels off
-      and response times grow. The "database CPU" figure above shows it: near 2.0, the engine is full.
-      An earlier run with 1, 2 and 4 cores shows the same thing from the other side:</p>
-    <div class="card"><div id="cores"></div><p class="src" id="cores-src"></p></div>
+      and response times grow. The "database CPU" figure above shows it: near 2.0, the engine is full.</p>
 
     <h3>Where in the code</h3>
     <p class="src" data-files="src/reldoc/console/measure/BenchConcurrencyCommand.py, src/reldoc/benchmark/concurrency/ConcurrencyMeasurement.py, src/reldoc/benchmark/scheduling/ConcurrencySchedule.py, src/reldoc/benchmark/concurrency/ClientRunner.py, src/reldoc/benchmark/concurrency/ProcessClientExecution.py, src/reldoc/benchmark/concurrency/SimulatedClient.py, src/reldoc/benchmark/concurrency/MoviePicker.py, src/reldoc/workload/mysql/RetryPolicy.py, src/reldoc/workload/mysql/MySQLStoreProbe.py"></p>
@@ -427,25 +425,6 @@ window.page = function (UI) {
     var src = document.getElementById("curve-src");
     src.innerHTML = ""; src._src = false; src.setAttribute("data-src", "concurrency." + state + ".source");
     UI.sources(src.parentNode);
-  }
-
-  // --- cores -----------------------------------------------------------------------------
-  var cores = C.cores || {}, coreKeys = Object.keys(cores).sort(function (a, b) { return a - b; });
-  var coresHost = document.getElementById("cores");
-  if (!coreKeys.length) {
-    coresHost.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 5, then scripts/docs/explainer_data.py." }));
-  } else {
-    var at = "16";
-    coresHost.appendChild(el("p", { class: "muted", text: "Operations per second with " + at + " clients, after tuning, by the cores given to each database:" }));
-    coresHost.appendChild(UI.bars(coreKeys.map(function (k) {
-      var c = cores[k].cells || {};
-      return { label: k + (k === "1" ? " core" : " cores"), values: [
-        { name: "MySQL", value: c.mysql && c.mysql[at] && c.mysql[at].ops_per_s, cls: "mysql" },
-        { name: "MongoDB", value: c.mongo && c.mongo[at] && c.mongo[at].ops_per_s, cls: "mongo" }] };
-    }), { unit: " ops/s" }));
-    var cs = document.getElementById("cores-src");
-    cs.setAttribute("data-src", "concurrency.cores." + coreKeys[coreKeys.length - 1] + ".source");
-    coresHost.appendChild(el("p", { class: "muted", text: "This came from an earlier session (level 5). The delivered measurements keep the databases at 2 cores." }));
   }
 
   renderNumbers();

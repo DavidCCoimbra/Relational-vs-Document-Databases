@@ -41,7 +41,7 @@
     { id: "method", file: "method.html", title: "How we measure", group: "4 · Making it fast",
       sections: [["timing", "The timing loop"], ["stats", "Median, p95 and the 10% rule"], ["states", "State benchmarks"], ["fair", "What keeps it fair"]] },
     { id: "results", file: "results.html", title: "Results and why", group: "4 · Making it fast",
-      sections: [["times", "Times before and after"], ["throughput", "Throughput"], ["storage", "Storage"], ["robust", "Seeds, durability, cores"], ["verdict", "Which database for what"]] },
+      sections: [["times", "Times before and after"], ["throughput", "Throughput"], ["storage", "Storage"], ["robust", "Seeds and durability"], ["verdict", "Which database for what"]] },
     { id: "commands", file: "commands.html", title: "Every command", group: "5 · Running it",
       sections: [["make", "make targets"], ["reldoc", "reldoc commands"], ["output", "What each one prints"]] },
     { id: "levels", file: "levels.html", title: "Levels, sessions and resume", group: "5 · Running it",

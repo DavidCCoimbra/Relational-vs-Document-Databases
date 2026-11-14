@@ -95,7 +95,10 @@ class IndexCatalog:
     KEPT: ClassVar[tuple[IndexGroupId, ...]] = (
         IndexGroupId.FOREIGN_KEY_PARITY,
         IndexGroupId.GENRE_AND_YEAR,
+        IndexGroupId.USER_HISTORY,
+        IndexGroupId.RATINGS_PER_YEAR,
         IndexGroupId.NEARBY_RATINGS,
+        IndexGroupId.MOVIE_PAGE,
     )
 
     @classmethod
