@@ -1,0 +1,63 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc bench-improvements --read-share 0
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-62b186141a63 Creating 
+ Container reldoc-movies-bench-run-62b186141a63 Created 
+2026-11-13T17:16:16Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-13T17:16:16Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-13T17:16:16Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-13T17:16:18Z INFO    reldoc.benchmark.states.StateMeasurement | run 1 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MYSQL: 'mysql'>, clients=8, measured=False, seed=42)
+2026-11-13T17:16:35Z INFO    reldoc.benchmark.states.StateMeasurement | run 2 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MONGO: 'mongo'>, clients=8, measured=False, seed=42)
+2026-11-13T17:16:49Z INFO    reldoc.benchmark.states.StateMeasurement | run 3 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MYSQL: 'mysql'>, clients=8, measured=True, seed=1043)
+2026-11-13T17:17:12Z INFO    reldoc.benchmark.states.StateMeasurement | run 4 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MONGO: 'mongo'>, clients=8, measured=True, seed=1043)
+2026-11-13T17:17:36Z INFO    reldoc.benchmark.states.StateMeasurement | run 5 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MYSQL: 'mysql'>, clients=1, measured=True, seed=43)
+2026-11-13T17:17:58Z INFO    reldoc.benchmark.states.StateMeasurement | run 6 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MONGO: 'mongo'>, clients=1, measured=True, seed=43)
+2026-11-13T17:18:25Z INFO    reldoc.benchmark.states.StateMeasurement | run 7 of 36: PlannedStateRunDto(block=0, state=(), target=<Target.MYSQL: 'mysql'>, clients=8, measured=False, seed=42)
+2026-11-13T17:18:40Z INFO    reldoc.benchmark.states.StateMeasurement | run 8 of 36: PlannedStateRunDto(block=0, state=(), target=<Target.MONGO: 'mongo'>, clients=8, measured=False, seed=42)
+2026-11-13T17:18:54Z INFO    reldoc.benchmark.states.StateMeasurement | run 9 of 36: PlannedStateRunDto(block=0, state=(), target=<Target.MYSQL: 'mysql'>, clients=1, measured=True, seed=43)
+2026-11-13T17:19:16Z INFO    reldoc.benchmark.states.StateMeasurement | run 10 of 36: PlannedStateRunDto(block=0, state=(), target=<Target.MONGO: 'mongo'>, clients=1, measured=True, seed=43)
+2026-11-13T17:19:39Z INFO    reldoc.benchmark.states.StateMeasurement | run 11 of 36: PlannedStateRunDto(block=0, state=(), target=<Target.MYSQL: 'mysql'>, clients=8, measured=True, seed=1043)
+2026-11-13T17:20:02Z INFO    reldoc.benchmark.states.StateMeasurement | run 12 of 36: PlannedStateRunDto(block=0, state=(), target=<Target.MONGO: 'mongo'>, clients=8, measured=True, seed=1043)
+2026-11-13T17:20:29Z INFO    reldoc.benchmark.states.StateMeasurement | run 13 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MYSQL: 'mysql'>, clients=8, measured=False, seed=42)
+2026-11-13T17:20:45Z INFO    reldoc.benchmark.states.StateMeasurement | run 14 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MONGO: 'mongo'>, clients=8, measured=False, seed=42)
+2026-11-13T17:20:59Z INFO    reldoc.benchmark.states.StateMeasurement | run 15 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MYSQL: 'mysql'>, clients=1, measured=True, seed=43)
+2026-11-13T17:21:21Z INFO    reldoc.benchmark.states.StateMeasurement | run 16 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MONGO: 'mongo'>, clients=1, measured=True, seed=43)
+2026-11-13T17:21:44Z INFO    reldoc.benchmark.states.StateMeasurement | run 17 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MYSQL: 'mysql'>, clients=8, measured=True, seed=1043)
+2026-11-13T17:22:07Z INFO    reldoc.benchmark.states.StateMeasurement | run 18 of 36: PlannedStateRunDto(block=0, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MONGO: 'mongo'>, clients=8, measured=True, seed=1043)
+2026-11-13T17:22:34Z INFO    reldoc.benchmark.states.StateMeasurement | run 19 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MONGO: 'mongo'>, clients=8, measured=False, seed=42)
+2026-11-13T17:22:48Z INFO    reldoc.benchmark.states.StateMeasurement | run 20 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MYSQL: 'mysql'>, clients=8, measured=False, seed=42)
+2026-11-13T17:23:02Z INFO    reldoc.benchmark.states.StateMeasurement | run 21 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MONGO: 'mongo'>, clients=1, measured=True, seed=2043)
+2026-11-13T17:23:24Z INFO    reldoc.benchmark.states.StateMeasurement | run 22 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MYSQL: 'mysql'>, clients=1, measured=True, seed=2043)
+2026-11-13T17:23:47Z INFO    reldoc.benchmark.states.StateMeasurement | run 23 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MONGO: 'mongo'>, clients=8, measured=True, seed=3043)
+2026-11-13T17:24:10Z INFO    reldoc.benchmark.states.StateMeasurement | run 24 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>), target=<Target.MYSQL: 'mysql'>, clients=8, measured=True, seed=3043)
+2026-11-13T17:24:37Z INFO    reldoc.benchmark.states.StateMeasurement | run 25 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MONGO: 'mongo'>, clients=8, measured=False, seed=42)
+2026-11-13T17:24:51Z INFO    reldoc.benchmark.states.StateMeasurement | run 26 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MYSQL: 'mysql'>, clients=8, measured=False, seed=42)
+2026-11-13T17:25:05Z INFO    reldoc.benchmark.states.StateMeasurement | run 27 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MONGO: 'mongo'>, clients=1, measured=True, seed=2043)
+2026-11-13T17:25:27Z INFO    reldoc.benchmark.states.StateMeasurement | run 28 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MYSQL: 'mysql'>, clients=1, measured=True, seed=2043)
+2026-11-13T17:25:50Z INFO    reldoc.benchmark.states.StateMeasurement | run 29 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MONGO: 'mongo'>, clients=8, measured=True, seed=3043)
+2026-11-13T17:26:13Z INFO    reldoc.benchmark.states.StateMeasurement | run 30 of 36: PlannedStateRunDto(block=1, state=(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,), target=<Target.MYSQL: 'mysql'>, clients=8, measured=True, seed=3043)
+2026-11-13T17:26:40Z INFO    reldoc.benchmark.states.StateMeasurement | run 31 of 36: PlannedStateRunDto(block=1, state=(), target=<Target.MONGO: 'mongo'>, clients=8, measured=False, seed=42)
+2026-11-13T17:26:54Z INFO    reldoc.benchmark.states.StateMeasurement | run 32 of 36: PlannedStateRunDto(block=1, state=(), target=<Target.MYSQL: 'mysql'>, clients=8, measured=False, seed=42)
+2026-11-13T17:27:07Z INFO    reldoc.benchmark.states.StateMeasurement | run 33 of 36: PlannedStateRunDto(block=1, state=(), target=<Target.MONGO: 'mongo'>, clients=1, measured=True, seed=2043)
+2026-11-13T17:27:30Z INFO    reldoc.benchmark.states.StateMeasurement | run 34 of 36: PlannedStateRunDto(block=1, state=(), target=<Target.MYSQL: 'mysql'>, clients=1, measured=True, seed=2043)
+2026-11-13T17:27:52Z INFO    reldoc.benchmark.states.StateMeasurement | run 35 of 36: PlannedStateRunDto(block=1, state=(), target=<Target.MONGO: 'mongo'>, clients=8, measured=True, seed=3043)
+2026-11-13T17:28:16Z INFO    reldoc.benchmark.states.StateMeasurement | run 36 of 36: PlannedStateRunDto(block=1, state=(), target=<Target.MYSQL: 'mysql'>, clients=8, measured=True, seed=3043)
+()            mongo   1 clients    348.5 ops/s  errors 0  mismatches 0  W1 2.0  W2 2.0  W3 2.0
+()            mongo   8 clients   1075.6 ops/s  errors 0  mismatches 0  W1 8.5  W2 6.4  W3 6.4
+()            mysql   1 clients    181.5 ops/s  errors 0  mismatches 0  W1 5.7  W2 5.7  W3 5.8
+()            mysql   8 clients   1187.2 ops/s  errors 0  mismatches 0  W1 6.3  W2 6.6  W3 6.8
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,)mongo   1 clients    347.3 ops/s  errors 0  mismatches 0  W1 2.0  W2 2.0  W3 2.0
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,)mongo   8 clients   1078.4 ops/s  errors 0  mismatches 0  W1 8.5  W2 6.3  W3 6.4
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,)mysql   1 clients    184.0 ops/s  errors 0  mismatches 0  W1 5.7  W2 5.7  W3 5.8
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>,)mysql   8 clients   1185.6 ops/s  errors 0  mismatches 0  W1 6.3  W2 6.6  W3 6.7
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>)mongo   1 clients    346.0 ops/s  errors 0  mismatches 0  W1 2.0  W2 2.0  W3 2.0
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>)mongo   8 clients   1042.7 ops/s  errors 0  mismatches 0  W1 8.7  W2 6.5  W3 6.5
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>)mysql   1 clients    188.7 ops/s  errors 0  mismatches 0  W1 5.7  W2 5.6  W3 5.7
+(<Improvement.SINGLE_QUERY_MOVIE_PAGE: 1>, <Improvement.STORED_AVERAGE: 2>)mysql   8 clients   1178.2 ops/s  errors 0  mismatches 0  W1 6.4  W2 6.7  W3 6.9
+report at /app/data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_171616_improvements-100k.json
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

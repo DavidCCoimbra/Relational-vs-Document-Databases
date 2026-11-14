@@ -1,0 +1,28 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc verify
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-2ca4b72bdd2e Creating 
+ Container reldoc-movies-bench-run-2ca4b72bdd2e Created 
+2026-11-13T23:50:07Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-13T23:50:07Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-13T23:50:07Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+OK   counts: equal values: 5
+OK   ratings per movie: equal values: 10300
+OK   ratings per user: equal values: 1092
+OK   movie totals in MySQL vs ratings: equal values: 10300
+OK   user totals in MySQL vs ratings: equal values: 1092
+OK   movie totals in MongoDB vs ratings: equal values: 10300
+OK   user totals in MongoDB vs ratings: equal values: 1092
+OK   200 movies compared field by field: equal values: 200
+OK   ratings of the 200 movies, value and time: equal values: 1798
+OK   credits of the 200 movies, every field: equal values: 8260
+OK   user locations: equal values: 1092
+OK   rating locations match their users: 0 ratings with a stale copy
+OK   embedded subset matches credits: 200 of 200 movies
+report at /app/data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_235010_verify.json
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

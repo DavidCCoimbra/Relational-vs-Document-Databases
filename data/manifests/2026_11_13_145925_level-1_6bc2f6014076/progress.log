@@ -1,0 +1,19 @@
+2026-11-13 14:59:25  start  01-rebuild  [1/9] 0% · eta ~10m 54s
+2026-11-13 15:01:38  done   01-rebuild
+2026-11-13 15:01:38  start  02-answers  [2/9] 11% · eta ~8m 00s
+2026-11-13 15:01:48  done   02-answers
+2026-11-13 15:01:48  start  03-time  [3/9] 22% · eta ~7m 50s
+2026-11-13 15:04:59  done   03-time
+2026-11-13 15:04:59  start  03-time-again  [4/9] 33% · eta ~4m 39s
+2026-11-13 15:08:10  done   03-time-again
+2026-11-13 15:08:10  start  04-optimize  [5/9] 44% · eta ~1m 28s
+2026-11-13 15:08:16  done   04-optimize
+2026-11-13 15:08:16  start  05-answers-optimized  [6/9] 56% · eta ~1m 21s
+2026-11-13 15:08:21  done   05-answers-optimized
+2026-11-13 15:08:21  start  06-time-optimized  [7/9] 67% · eta ~1m 16s
+2026-11-13 15:08:56  done   06-time-optimized
+2026-11-13 15:08:57  start  06-time-optimized-again  [8/9] 78% · eta ~39s
+2026-11-13 15:09:32  done   06-time-optimized-again
+2026-11-13 15:09:32  start  98-summary  [9/9] 89% · eta ~4s
+2026-11-13 15:09:36  done   98-summary
+2026-11-13 15:09:36  finished: the results are in data/results/2026_11_13_145925_level-1_6bc2f6014076.md

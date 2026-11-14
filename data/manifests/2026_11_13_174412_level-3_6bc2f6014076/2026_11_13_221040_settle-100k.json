@@ -1,0 +1,573 @@
+{
+  "status": "succeeded",
+  "error": null,
+  "kind": "settle",
+  "level": "100k",
+  "sample_seed": 42,
+  "workload_seed": 42,
+  "code_version": "6bc2f6014076",
+  "session": "2026_11_13_174412_level-3_6bc2f6014076",
+  "parameters": {
+    "minutes": 40.0,
+    "clients": 8,
+    "round_s": 30.0,
+    "improvements": true
+  },
+  "environment": {
+    "kernel": "7.0.0-42-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-42.42-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "performance",
+    "turbo_off": "1",
+    "smt": "off",
+    "client_cpus": [
+      8,
+      10
+    ],
+    "online_cpus": "0,2,4,6,8,10,12,14,16-31",
+    "db_cpus": "2",
+    "db_cpuset": "0,2"
+  },
+  "engines_before": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 108,
+        "Innodb_buffer_pool_pages_data": 7738,
+        "Innodb_buffer_pool_pages_dirty": 0,
+        "Innodb_buffer_pool_pages_free": 57792,
+        "Innodb_buffer_pool_read_requests": 10686752,
+        "Innodb_buffer_pool_reads": 1067,
+        "Innodb_data_fsyncs": 4861,
+        "Innodb_os_log_fsyncs": 3812,
+        "Uptime": 140
+      },
+      "cpu_usec": 13136237
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 147,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 279018030,
+        "tracked dirty bytes in the cache": 30912582,
+        "pages read into cache": 734,
+        "pages written from cache": 5406
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 7
+      },
+      "cpu_usec": 83477859
+    }
+  },
+  "engines_after": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 525063,
+        "Innodb_buffer_pool_pages_data": 8113,
+        "Innodb_buffer_pool_pages_dirty": 0,
+        "Innodb_buffer_pool_pages_free": 57417,
+        "Innodb_buffer_pool_read_requests": 2006894399,
+        "Innodb_buffer_pool_reads": 1067,
+        "Innodb_data_fsyncs": 879462,
+        "Innodb_os_log_fsyncs": 870800,
+        "Uptime": 2544
+      },
+      "cpu_usec": 1774401990
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 2551,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 849740701,
+        "tracked dirty bytes in the cache": 35177130,
+        "pages read into cache": 227282,
+        "pages written from cache": 397604
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 47
+      },
+      "cpu_usec": 2013132949
+    }
+  },
+  "rounds": [
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2426.318845659362,
+      "database_cpu_cores": 1.510813798293567
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3274.2490543900517,
+      "database_cpu_cores": 1.6503960060706302
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2336.9048762405305,
+      "database_cpu_cores": 1.557104036391258
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3217.676885279738,
+      "database_cpu_cores": 1.6494297487784926
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2458.0654119045385,
+      "database_cpu_cores": 1.5357168406181605
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3198.81280373908,
+      "database_cpu_cores": 1.675211206760982
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2336.0066600969385,
+      "database_cpu_cores": 1.5516331834587982
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3194.4593541242916,
+      "database_cpu_cores": 1.64765103735737
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2339.7918917966763,
+      "database_cpu_cores": 1.4864544462875648
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3121.984356995733,
+      "database_cpu_cores": 1.6609784011250057
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2313.95371094091,
+      "database_cpu_cores": 1.5436438370925243
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3193.3437450802235,
+      "database_cpu_cores": 1.6592311319686732
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2407.625630940518,
+      "database_cpu_cores": 1.541693585964533
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3165.784982203683,
+      "database_cpu_cores": 1.681837150387007
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2338.0044944347705,
+      "database_cpu_cores": 1.5482536493190022
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3198.7699829319026,
+      "database_cpu_cores": 1.654637354477731
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2433.0669147284384,
+      "database_cpu_cores": 1.541376360165358
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3169.386683121836,
+      "database_cpu_cores": 1.6636060014312444
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2330.4289305471098,
+      "database_cpu_cores": 1.5510443836019976
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3186.9220546590273,
+      "database_cpu_cores": 1.6521862925441828
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2443.0978687122274,
+      "database_cpu_cores": 1.5339039912845567
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3173.081330314835,
+      "database_cpu_cores": 1.666061548401094
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2324.223571749135,
+      "database_cpu_cores": 1.5388957473366218
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3160.916798410313,
+      "database_cpu_cores": 1.6436017918177892
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2448.666026476197,
+      "database_cpu_cores": 1.5403595537336678
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3117.805953888412,
+      "database_cpu_cores": 1.659959116085604
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2352.615636295424,
+      "database_cpu_cores": 1.5482366679367217
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3160.4676157263575,
+      "database_cpu_cores": 1.6411756812871863
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2439.3262090446897,
+      "database_cpu_cores": 1.5440855281428005
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3134.3838790139043,
+      "database_cpu_cores": 1.658380395398211
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2354.2838673226115,
+      "database_cpu_cores": 1.5559885917533636
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3164.9878544755566,
+      "database_cpu_cores": 1.6596109860285109
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2212.2020628254704,
+      "database_cpu_cores": 1.386750013819025
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3165.6397559680686,
+      "database_cpu_cores": 1.6628370004671
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2325.5714155656774,
+      "database_cpu_cores": 1.5452691587207588
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3150.030252675322,
+      "database_cpu_cores": 1.6614700976717534
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2463.2702609643648,
+      "database_cpu_cores": 1.5392719337428884
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3112.9664327811547,
+      "database_cpu_cores": 1.6563665893176043
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2341.6484945604934,
+      "database_cpu_cores": 1.5509480222655478
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3156.640616477344,
+      "database_cpu_cores": 1.650168097226034
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2453.9492122876786,
+      "database_cpu_cores": 1.5376899411959475
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3139.1992284006574,
+      "database_cpu_cores": 1.6551523312937777
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2365.6715022517546,
+      "database_cpu_cores": 1.5535217192280302
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3173.152437740118,
+      "database_cpu_cores": 1.6548956176940786
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2452.7707301141922,
+      "database_cpu_cores": 1.534736888744915
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3164.1607404448264,
+      "database_cpu_cores": 1.6494878001031363
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2330.8997433332756,
+      "database_cpu_cores": 1.5409010571979143
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3157.866356803846,
+      "database_cpu_cores": 1.6480333248877477
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2454.9662967766876,
+      "database_cpu_cores": 1.520938410908906
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3120.4875679410447,
+      "database_cpu_cores": 1.65445975166997
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2331.729501801394,
+      "database_cpu_cores": 1.551202796671934
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3147.681210229324,
+      "database_cpu_cores": 1.6572108291582375
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2446.8732634217517,
+      "database_cpu_cores": 1.524776786166077
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3096.560989731218,
+      "database_cpu_cores": 1.657554425704564
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2348.1657127809626,
+      "database_cpu_cores": 1.5567744427002295
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3216.710439588088,
+      "database_cpu_cores": 1.6587151395534787
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2241.5393230178493,
+      "database_cpu_cores": 1.3963339798007721
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3180.024905224953,
+      "database_cpu_cores": 1.6692911603869784
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2332.578791470027,
+      "database_cpu_cores": 1.5406565797247387
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3209.5456974430354,
+      "database_cpu_cores": 1.6697311967978201
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2460.8264971342473,
+      "database_cpu_cores": 1.5316413388747891
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3190.8339436581496,
+      "database_cpu_cores": 1.6773495712690862
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2336.832499359923,
+      "database_cpu_cores": 1.5533129298245423
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3168.584469385431,
+      "database_cpu_cores": 1.6534421682204246
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2454.4195472209294,
+      "database_cpu_cores": 1.5363384298134857
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3128.5172863802536,
+      "database_cpu_cores": 1.659870727509622
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2352.612622016826,
+      "database_cpu_cores": 1.5637544930318579
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3175.9022640463468,
+      "database_cpu_cores": 1.6519300728749557
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2460.0266240446786,
+      "database_cpu_cores": 1.539129771694247
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3110.012807105972,
+      "database_cpu_cores": 1.6562978188093465
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2334.3503586509546,
+      "database_cpu_cores": 1.5417800189772164
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3101.5784192320625,
+      "database_cpu_cores": 1.651204573066587
+    },
+    {
+      "target": "mysql",
+      "choice": "uniform",
+      "operations_per_s": 2464.2001565951978,
+      "database_cpu_cores": 1.534255793877032
+    },
+    {
+      "target": "mongo",
+      "choice": "uniform",
+      "operations_per_s": 3163.2817274953327,
+      "database_cpu_cores": 1.6728565796547588
+    },
+    {
+      "target": "mysql",
+      "choice": "popular",
+      "operations_per_s": 2350.2605113815157,
+      "database_cpu_cores": 1.5505241628829356
+    },
+    {
+      "target": "mongo",
+      "choice": "popular",
+      "operations_per_s": 3161.9412505381283,
+      "database_cpu_cores": 1.6677158070148457
+    }
+  ]
+}

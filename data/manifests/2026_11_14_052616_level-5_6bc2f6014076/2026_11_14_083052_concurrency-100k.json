@@ -1,0 +1,4577 @@
+{
+  "status": "succeeded",
+  "error": null,
+  "kind": "concurrency",
+  "level": "100k",
+  "sample_seed": 42,
+  "workload_seed": 42,
+  "code_version": "6bc2f6014076",
+  "session": "2026_11_14_052616_level-5_6bc2f6014076",
+  "parameters": {
+    "clients": [
+      1,
+      8
+    ],
+    "blocks": 4,
+    "duration_s": 30.0,
+    "read_share": 0.0,
+    "improvements": null
+  },
+  "environment": {
+    "kernel": "7.0.0-42-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-42.42-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "performance",
+    "turbo_off": "1",
+    "smt": "off",
+    "client_cpus": [
+      8,
+      10
+    ],
+    "online_cpus": "0,2,4,6,8,10,12,14,16-31",
+    "db_cpus": "2",
+    "db_cpuset": "0,2"
+  },
+  "engines_before": {
+    "mysql": {
+      "durability": {
+        "log_bin": false,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 2
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 0,
+        "Innodb_buffer_pool_pages_data": 1426,
+        "Innodb_buffer_pool_pages_dirty": 1,
+        "Innodb_buffer_pool_pages_free": 64104,
+        "Innodb_buffer_pool_read_requests": 16300,
+        "Innodb_buffer_pool_reads": 1284,
+        "Innodb_data_fsyncs": 59,
+        "Innodb_os_log_fsyncs": 13,
+        "Uptime": 4
+      },
+      "cpu_usec": 971072
+    },
+    "mongo": {
+      "durability": {
+        "j": false,
+        "w": 1
+      },
+      "uptime_s": 4812,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 823074471,
+        "tracked dirty bytes in the cache": 23779936,
+        "pages read into cache": 98050,
+        "pages written from cache": 177719
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 84
+      },
+      "cpu_usec": 2769893158
+    }
+  },
+  "engines_after": {
+    "mysql": {
+      "durability": {
+        "log_bin": false,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 2
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 0,
+        "Innodb_buffer_pool_pages_data": 2570,
+        "Innodb_buffer_pool_pages_dirty": 825,
+        "Innodb_buffer_pool_pages_free": 62960,
+        "Innodb_buffer_pool_read_requests": 45115070,
+        "Innodb_buffer_pool_reads": 1928,
+        "Innodb_data_fsyncs": 10150,
+        "Innodb_os_log_fsyncs": 4315,
+        "Uptime": 1136
+      },
+      "cpu_usec": 608847930
+    },
+    "mongo": {
+      "durability": {
+        "j": false,
+        "w": 1
+      },
+      "uptime_s": 5944,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 761124647,
+        "tracked dirty bytes in the cache": 29120085,
+        "pages read into cache": 412751,
+        "pages written from cache": 605339
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 103
+      },
+      "cpu_usec": 3322815391
+    }
+  },
+  "results": [
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "uniform",
+      "block": -1,
+      "measured": false,
+      "duration_s": 30.00710772,
+      "operations": 108393,
+      "operations_per_s": 3612.244172661636,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 41,
+        "lock_wait_ms": 28,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8529223040693639,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.863610365977651,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 47146,
+          "p50_ms": 1.7276790000000002,
+          "p95_ms": 2.615445,
+          "p99_ms": 4.911918
+        },
+        {
+          "kind": "W2",
+          "count": 34104,
+          "p50_ms": 2.2498139999999998,
+          "p95_ms": 3.279715,
+          "p99_ms": 4.624705
+        },
+        {
+          "kind": "W3",
+          "count": 27143,
+          "p50_ms": 2.235171,
+          "p95_ms": 3.25303,
+          "p99_ms": 4.768643
+        }
+      ],
+      "client_cpu_share": 0.9264611520346819,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "uniform",
+      "block": -1,
+      "measured": false,
+      "duration_s": 30.008086914,
+      "operations": 121471,
+      "operations_per_s": 4047.942154663942,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 179,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 179
+      },
+      "client_cpu_cores": 1.8638889825364227,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5128672524212083,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 52014,
+          "p50_ms": 2.0392655,
+          "p95_ms": 2.853515,
+          "p99_ms": 5.131075
+        },
+        {
+          "kind": "W2",
+          "count": 39009,
+          "p50_ms": 1.556674,
+          "p95_ms": 2.216246,
+          "p99_ms": 3.303836
+        },
+        {
+          "kind": "W3",
+          "count": 30448,
+          "p50_ms": 1.5404265000000001,
+          "p95_ms": 2.193464,
+          "p99_ms": 3.42196
+        }
+      ],
+      "client_cpu_share": 0.9319444912682113,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.000287504,
+      "operations": 47698,
+      "operations_per_s": 1589.9180964062537,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.7273365344279001,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.41463132639450456,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 16572,
+          "p50_ms": 0.4644955,
+          "p95_ms": 0.671327,
+          "p99_ms": 0.951827
+        },
+        {
+          "kind": "W2",
+          "count": 19201,
+          "p50_ms": 0.623864,
+          "p95_ms": 0.902803,
+          "p99_ms": 1.152036
+        },
+        {
+          "kind": "W3",
+          "count": 11925,
+          "p50_ms": 0.617739,
+          "p95_ms": 0.911367,
+          "p99_ms": 1.14182
+        }
+      ],
+      "client_cpu_share": 0.7273365344279001,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.000047069,
+      "operations": 44015,
+      "operations_per_s": 1467.1643647346839,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5762558542404398,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.5368471243714235,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 15497,
+          "p50_ms": 0.753149,
+          "p95_ms": 0.818985,
+          "p99_ms": 0.975754
+        },
+        {
+          "kind": "W2",
+          "count": 17497,
+          "p50_ms": 0.581046,
+          "p95_ms": 0.635303,
+          "p99_ms": 0.741882
+        },
+        {
+          "kind": "W3",
+          "count": 11021,
+          "p50_ms": 0.574671,
+          "p95_ms": 0.628925,
+          "p99_ms": 0.751343
+        }
+      ],
+      "client_cpu_share": 0.5762558542404398,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "popular",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.01050737,
+      "operations": 103534,
+      "operations_per_s": 3449.925012047539,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 8536,
+        "lock_wait_ms": 5578,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8289689279585144,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.8875353989058534,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 26136,
+          "p50_ms": 1.7136814999999999,
+          "p95_ms": 2.715708,
+          "p99_ms": 4.884277
+        },
+        {
+          "kind": "W2",
+          "count": 51424,
+          "p50_ms": 2.2787835000000003,
+          "p95_ms": 3.551556,
+          "p99_ms": 6.117415
+        },
+        {
+          "kind": "W3",
+          "count": 25974,
+          "p50_ms": 2.231553,
+          "p95_ms": 3.390184,
+          "p99_ms": 5.659979
+        }
+      ],
+      "client_cpu_share": 0.9144844639792572,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "popular",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.025575649,
+      "operations": 113874,
+      "operations_per_s": 3792.566754795676,
+      "errors": 7,
+      "contention": {
+        "retried_transactions": 13258,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 13265
+      },
+      "client_cpu_cores": 1.7761813219982738,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5460408334101678,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 28727,
+          "p50_ms": 1.437415,
+          "p95_ms": 7.695531,
+          "p99_ms": 19.606828
+        },
+        {
+          "kind": "W2",
+          "count": 56591,
+          "p50_ms": 1.106454,
+          "p95_ms": 8.470341,
+          "p99_ms": 20.081536
+        },
+        {
+          "kind": "W3",
+          "count": 28563,
+          "p50_ms": 1.083762,
+          "p95_ms": 4.842865,
+          "p99_ms": 12.588916
+        }
+      ],
+      "client_cpu_share": 0.8880906609991369,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "popular",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.000097555,
+      "operations": 47337,
+      "operations_per_s": 1577.8948689488686,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.720887532293893,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4167823446932788,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 11651,
+          "p50_ms": 0.466209,
+          "p95_ms": 0.712345,
+          "p99_ms": 0.962519
+        },
+        {
+          "kind": "W2",
+          "count": 24057,
+          "p50_ms": 0.620868,
+          "p95_ms": 0.905796,
+          "p99_ms": 1.135943
+        },
+        {
+          "kind": "W3",
+          "count": 11629,
+          "p50_ms": 0.614941,
+          "p95_ms": 0.909349,
+          "p99_ms": 1.145291
+        }
+      ],
+      "client_cpu_share": 0.720887532293893,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "popular",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.000456718,
+      "operations": 47577,
+      "operations_per_s": 1585.8758567316822,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5822648657051689,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4834582398639869,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 11716,
+          "p50_ms": 0.755395,
+          "p95_ms": 0.809936,
+          "p99_ms": 0.862309
+        },
+        {
+          "kind": "W2",
+          "count": 24166,
+          "p50_ms": 0.5681065000000001,
+          "p95_ms": 0.610819,
+          "p99_ms": 0.679019
+        },
+        {
+          "kind": "W3",
+          "count": 11695,
+          "p50_ms": 0.565759,
+          "p95_ms": 0.605296,
+          "p99_ms": 0.676508
+        }
+      ],
+      "client_cpu_share": 0.5822648657051689,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.011816812,
+      "operations": 110329,
+      "operations_per_s": 3676.1853069783424,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 34,
+        "lock_wait_ms": 17,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8774631981116998,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.8718337963977574,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 47717,
+          "p50_ms": 1.72304,
+          "p95_ms": 2.601597,
+          "p99_ms": 4.161041
+        },
+        {
+          "kind": "W2",
+          "count": 35120,
+          "p50_ms": 2.25319,
+          "p95_ms": 3.270626,
+          "p99_ms": 4.459157
+        },
+        {
+          "kind": "W3",
+          "count": 27492,
+          "p50_ms": 2.233113,
+          "p95_ms": 3.296668,
+          "p99_ms": 4.821296
+        }
+      ],
+      "client_cpu_share": 0.9387315990558499,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 0,
+      "measured": true,
+      "duration_s": 30.005394935,
+      "operations": 120242,
+      "operations_per_s": 4007.346020956481,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 207,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 207
+      },
+      "client_cpu_cores": 1.8408848395982627,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5190424954824877,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 51439,
+          "p50_ms": 2.026734,
+          "p95_ms": 2.891399,
+          "p99_ms": 6.325636
+        },
+        {
+          "kind": "W2",
+          "count": 38856,
+          "p50_ms": 1.548194,
+          "p95_ms": 2.24283,
+          "p99_ms": 5.023651
+        },
+        {
+          "kind": "W3",
+          "count": 29947,
+          "p50_ms": 1.529817,
+          "p95_ms": 2.223243,
+          "p99_ms": 5.263191
+        }
+      ],
+      "client_cpu_share": 0.9204424197991313,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "popular",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.000251288,
+      "operations": 47108,
+      "operations_per_s": 1570.2535138045007,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5781152016862399,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.49581681357281837,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 11702,
+          "p50_ms": 0.7557755,
+          "p95_ms": 0.813497,
+          "p99_ms": 0.882836
+        },
+        {
+          "kind": "W2",
+          "count": 23711,
+          "p50_ms": 0.570947,
+          "p95_ms": 0.619603,
+          "p99_ms": 0.693321
+        },
+        {
+          "kind": "W3",
+          "count": 11695,
+          "p50_ms": 0.567641,
+          "p95_ms": 0.612294,
+          "p99_ms": 0.681882
+        }
+      ],
+      "client_cpu_share": 0.5781152016862399,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "popular",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.000425532,
+      "operations": 47805,
+      "operations_per_s": 1593.477397479203,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.7254263005631822,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4193906511952472,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 11888,
+          "p50_ms": 0.4652685,
+          "p95_ms": 0.702324,
+          "p99_ms": 0.950948
+        },
+        {
+          "kind": "W2",
+          "count": 24043,
+          "p50_ms": 0.620573,
+          "p95_ms": 0.903596,
+          "p99_ms": 1.14087
+        },
+        {
+          "kind": "W3",
+          "count": 11874,
+          "p50_ms": 0.614554,
+          "p95_ms": 0.888274,
+          "p99_ms": 1.126355
+        }
+      ],
+      "client_cpu_share": 0.7254263005631822,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.000369868,
+      "operations": 43957,
+      "operations_per_s": 1465.2152687919654,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5757645545038584,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.5231784497677714,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 15569,
+          "p50_ms": 0.751339,
+          "p95_ms": 0.812828,
+          "p99_ms": 0.932363
+        },
+        {
+          "kind": "W2",
+          "count": 17340,
+          "p50_ms": 0.576067,
+          "p95_ms": 0.628149,
+          "p99_ms": 0.736434
+        },
+        {
+          "kind": "W3",
+          "count": 11048,
+          "p50_ms": 0.5713515,
+          "p95_ms": 0.62005,
+          "p99_ms": 0.702009
+        }
+      ],
+      "client_cpu_share": 0.5757645545038584,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.00028219,
+      "operations": 48028,
+      "operations_per_s": 1600.9182745624034,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.7255002095698622,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4264713218019233,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 16709,
+          "p50_ms": 0.462246,
+          "p95_ms": 0.687829,
+          "p99_ms": 0.947616
+        },
+        {
+          "kind": "W2",
+          "count": 19238,
+          "p50_ms": 0.61993,
+          "p95_ms": 0.920745,
+          "p99_ms": 1.153723
+        },
+        {
+          "kind": "W3",
+          "count": 12081,
+          "p50_ms": 0.613992,
+          "p95_ms": 0.917716,
+          "p99_ms": 1.156448
+        }
+      ],
+      "client_cpu_share": 0.7255002095698622,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.007290528,
+      "operations": 120558,
+      "operations_per_s": 4017.623646743665,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 153,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 153
+      },
+      "client_cpu_cores": 1.8417799982450984,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.545015367406783,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 51390,
+          "p50_ms": 2.0275749999999997,
+          "p95_ms": 2.873525,
+          "p99_ms": 5.140411
+        },
+        {
+          "kind": "W2",
+          "count": 39022,
+          "p50_ms": 1.5530665,
+          "p95_ms": 2.248522,
+          "p99_ms": 4.038646
+        },
+        {
+          "kind": "W3",
+          "count": 30146,
+          "p50_ms": 1.532845,
+          "p95_ms": 2.217556,
+          "p99_ms": 3.376795
+        }
+      ],
+      "client_cpu_share": 0.9208899991225492,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.010030931,
+      "operations": 109727,
+      "operations_per_s": 3656.344115482178,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 29,
+        "lock_wait_ms": 18,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8781713928117512,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.886580927896212,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 47290,
+          "p50_ms": 1.72868,
+          "p95_ms": 2.579102,
+          "p99_ms": 3.695738
+        },
+        {
+          "kind": "W2",
+          "count": 34951,
+          "p50_ms": 2.252412,
+          "p95_ms": 3.250601,
+          "p99_ms": 4.323847
+        },
+        {
+          "kind": "W3",
+          "count": 27486,
+          "p50_ms": 2.239304,
+          "p95_ms": 3.254383,
+          "p99_ms": 4.824169
+        }
+      ],
+      "client_cpu_share": 0.9390856964058756,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "popular",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.074838472,
+      "operations": 114970,
+      "operations_per_s": 3822.796923981431,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 13386,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 13386
+      },
+      "client_cpu_cores": 1.789586292977381,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5338932923263748,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 28679,
+          "p50_ms": 1.425204,
+          "p95_ms": 7.682705,
+          "p99_ms": 20.09683
+        },
+        {
+          "kind": "W2",
+          "count": 57775,
+          "p50_ms": 1.0959,
+          "p95_ms": 8.179553,
+          "p99_ms": 20.240223
+        },
+        {
+          "kind": "W3",
+          "count": 28516,
+          "p50_ms": 1.074687,
+          "p95_ms": 4.405974,
+          "p99_ms": 11.790516
+        }
+      ],
+      "client_cpu_share": 0.8947931464886905,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "popular",
+      "block": 1,
+      "measured": true,
+      "duration_s": 30.003640938,
+      "operations": 102442,
+      "operations_per_s": 3414.3189558789804,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 8510,
+        "lock_wait_ms": 5691,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8244159333566812,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.8801733468471624,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 25630,
+          "p50_ms": 1.7278440000000002,
+          "p95_ms": 2.740402,
+          "p99_ms": 4.24389
+        },
+        {
+          "kind": "W2",
+          "count": 51352,
+          "p50_ms": 2.3001275000000003,
+          "p95_ms": 3.559315,
+          "p99_ms": 5.574397
+        },
+        {
+          "kind": "W3",
+          "count": 25460,
+          "p50_ms": 2.2437329999999998,
+          "p95_ms": 3.396309,
+          "p99_ms": 5.184912
+        }
+      ],
+      "client_cpu_share": 0.9122079666783406,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "popular",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.016304351,
+      "operations": 103101,
+      "operations_per_s": 3434.8332424396267,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 8472,
+        "lock_wait_ms": 5714,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8282612622553496,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.8729827743809848,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 25979,
+          "p50_ms": 1.726088,
+          "p95_ms": 2.720838,
+          "p99_ms": 4.887419
+        },
+        {
+          "kind": "W2",
+          "count": 51297,
+          "p50_ms": 2.287776,
+          "p95_ms": 3.553702,
+          "p99_ms": 5.831635
+        },
+        {
+          "kind": "W3",
+          "count": 25825,
+          "p50_ms": 2.244833,
+          "p95_ms": 3.41244,
+          "p99_ms": 5.304063
+        }
+      ],
+      "client_cpu_share": 0.9141306311276748,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "popular",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.020753753,
+      "operations": 115921,
+      "operations_per_s": 3861.362074841839,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 13592,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 13592
+      },
+      "client_cpu_cores": 1.8080792059585034,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5362444054353985,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 29165,
+          "p50_ms": 1.445227,
+          "p95_ms": 7.85354,
+          "p99_ms": 19.362945
+        },
+        {
+          "kind": "W2",
+          "count": 57714,
+          "p50_ms": 1.1087955,
+          "p95_ms": 8.324516,
+          "p99_ms": 19.923064
+        },
+        {
+          "kind": "W3",
+          "count": 29042,
+          "p50_ms": 1.0870449999999998,
+          "p95_ms": 4.519276,
+          "p99_ms": 12.107849
+        }
+      ],
+      "client_cpu_share": 0.9040396029792517,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.000299733,
+      "operations": 47792,
+      "operations_per_s": 1593.050750337315,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.7270085562181474,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4178621917637225,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 16569,
+          "p50_ms": 0.463477,
+          "p95_ms": 0.685041,
+          "p99_ms": 0.952553
+        },
+        {
+          "kind": "W2",
+          "count": 19383,
+          "p50_ms": 0.622221,
+          "p95_ms": 0.889402,
+          "p99_ms": 1.145308
+        },
+        {
+          "kind": "W3",
+          "count": 11840,
+          "p50_ms": 0.616295,
+          "p95_ms": 0.921309,
+          "p99_ms": 1.136099
+        }
+      ],
+      "client_cpu_share": 0.7270085562181474,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.000157203,
+      "operations": 44328,
+      "operations_per_s": 1477.5922572688125,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5868346141279385,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.5058792824753052,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 15589,
+          "p50_ms": 0.751818,
+          "p95_ms": 0.815651,
+          "p99_ms": 0.909068
+        },
+        {
+          "kind": "W2",
+          "count": 17758,
+          "p50_ms": 0.5786359999999999,
+          "p95_ms": 0.630224,
+          "p99_ms": 0.72018
+        },
+        {
+          "kind": "W3",
+          "count": 10981,
+          "p50_ms": 0.572542,
+          "p95_ms": 0.620753,
+          "p99_ms": 0.732825
+        }
+      ],
+      "client_cpu_share": 0.5868346141279385,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.007460431,
+      "operations": 110971,
+      "operations_per_s": 3698.11368260136,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 32,
+        "lock_wait_ms": 22,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8932155149094299,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.9023606189954958,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 47864,
+          "p50_ms": 1.7197580000000001,
+          "p95_ms": 2.592828,
+          "p99_ms": 4.094753
+        },
+        {
+          "kind": "W2",
+          "count": 35169,
+          "p50_ms": 2.248628,
+          "p95_ms": 3.264881,
+          "p99_ms": 4.526799
+        },
+        {
+          "kind": "W3",
+          "count": 27938,
+          "p50_ms": 2.2323425,
+          "p95_ms": 3.263421,
+          "p99_ms": 4.573466
+        }
+      ],
+      "client_cpu_share": 0.9466077574547149,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.041530692,
+      "operations": 120621,
+      "operations_per_s": 4015.141613011122,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 190,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 190
+      },
+      "client_cpu_cores": 1.841663759354756,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.533675180281989,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 51509,
+          "p50_ms": 2.025385,
+          "p95_ms": 2.965815,
+          "p99_ms": 6.096148
+        },
+        {
+          "kind": "W2",
+          "count": 38765,
+          "p50_ms": 1.554456,
+          "p95_ms": 2.306064,
+          "p99_ms": 3.605765
+        },
+        {
+          "kind": "W3",
+          "count": 30347,
+          "p50_ms": 1.537062,
+          "p95_ms": 2.267482,
+          "p99_ms": 3.848072
+        }
+      ],
+      "client_cpu_share": 0.920831879677378,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "popular",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.000369266,
+      "operations": 48178,
+      "operations_per_s": 1605.9135663573668,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.727948809075169,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.41797895515277156,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 12081,
+          "p50_ms": 0.463958,
+          "p95_ms": 0.662868,
+          "p99_ms": 0.961864
+        },
+        {
+          "kind": "W2",
+          "count": 24038,
+          "p50_ms": 0.619023,
+          "p95_ms": 0.883727,
+          "p99_ms": 1.120248
+        },
+        {
+          "kind": "W3",
+          "count": 12059,
+          "p50_ms": 0.612989,
+          "p95_ms": 0.876458,
+          "p99_ms": 1.110598
+        }
+      ],
+      "client_cpu_share": 0.727948809075169,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "popular",
+      "block": 2,
+      "measured": true,
+      "duration_s": 30.000251292,
+      "operations": 47286,
+      "operations_per_s": 1576.1867972289117,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5803917371399863,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4920213119660158,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 11864,
+          "p50_ms": 0.7544795,
+          "p95_ms": 0.806804,
+          "p99_ms": 0.880746
+        },
+        {
+          "kind": "W2",
+          "count": 23583,
+          "p50_ms": 0.570203,
+          "p95_ms": 0.61301,
+          "p99_ms": 0.685191
+        },
+        {
+          "kind": "W3",
+          "count": 11839,
+          "p50_ms": 0.567205,
+          "p95_ms": 0.606809,
+          "p99_ms": 0.675631
+        }
+      ],
+      "client_cpu_share": 0.5803917371399863,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "popular",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.000224499,
+      "operations": 47379,
+      "operations_per_s": 1579.2881817127497,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5809933329525914,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4847330392639139,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 11923,
+          "p50_ms": 0.753529,
+          "p95_ms": 0.807033,
+          "p99_ms": 0.877005
+        },
+        {
+          "kind": "W2",
+          "count": 23557,
+          "p50_ms": 0.568892,
+          "p95_ms": 0.610514,
+          "p99_ms": 0.677684
+        },
+        {
+          "kind": "W3",
+          "count": 11899,
+          "p50_ms": 0.565921,
+          "p95_ms": 0.6042,
+          "p99_ms": 0.6743
+        }
+      ],
+      "client_cpu_share": 0.5809933329525914,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "popular",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.000532109,
+      "operations": 48388,
+      "operations_per_s": 1612.9047252959842,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.7241434049592311,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.42947628239349506,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 12180,
+          "p50_ms": 0.4609035,
+          "p95_ms": 0.709715,
+          "p99_ms": 0.951872
+        },
+        {
+          "kind": "W2",
+          "count": 24048,
+          "p50_ms": 0.6133885,
+          "p95_ms": 0.904038,
+          "p99_ms": 1.134134
+        },
+        {
+          "kind": "W3",
+          "count": 12160,
+          "p50_ms": 0.6077515,
+          "p95_ms": 0.908505,
+          "p99_ms": 1.160764
+        }
+      ],
+      "client_cpu_share": 0.7241434049592311,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.000130655,
+      "operations": 44067,
+      "operations_per_s": 1468.8936027235445,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 0
+      },
+      "client_cpu_cores": 0.5855506872291654,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.5168184825027056,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 15575,
+          "p50_ms": 0.753323,
+          "p95_ms": 0.817252,
+          "p99_ms": 0.947064
+        },
+        {
+          "kind": "W2",
+          "count": 17478,
+          "p50_ms": 0.578617,
+          "p95_ms": 0.628407,
+          "p99_ms": 0.71322
+        },
+        {
+          "kind": "W3",
+          "count": 11014,
+          "p50_ms": 0.57429,
+          "p95_ms": 0.624012,
+          "p99_ms": 0.742013
+        }
+      ],
+      "client_cpu_share": 0.5855506872291654,
+      "client_bound": false
+    },
+    {
+      "target": "mysql",
+      "clients": 1,
+      "choice": "uniform",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.000274019,
+      "operations": 47905,
+      "operations_per_s": 1596.818748044116,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 0,
+        "lock_wait_ms": 0,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 0.729197647566327,
+      "client_cpus": 2,
+      "database_cpu_cores": 0.4103366853317274,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 16620,
+          "p50_ms": 0.463377,
+          "p95_ms": 0.668609,
+          "p99_ms": 0.956946
+        },
+        {
+          "kind": "W2",
+          "count": 19283,
+          "p50_ms": 0.621976,
+          "p95_ms": 0.892207,
+          "p99_ms": 1.13961
+        },
+        {
+          "kind": "W3",
+          "count": 12002,
+          "p50_ms": 0.616686,
+          "p95_ms": 0.888913,
+          "p99_ms": 1.145369
+        }
+      ],
+      "client_cpu_share": 0.729197647566327,
+      "client_bound": false
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.018153619,
+      "operations": 120524,
+      "operations_per_s": 4015.0370848830057,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 177,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 177
+      },
+      "client_cpu_cores": 1.840493253789954,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5409927468264115,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 51398,
+          "p50_ms": 2.02277,
+          "p95_ms": 2.895861,
+          "p99_ms": 6.039298
+        },
+        {
+          "kind": "W2",
+          "count": 38981,
+          "p50_ms": 1.547952,
+          "p95_ms": 2.226216,
+          "p99_ms": 4.511081
+        },
+        {
+          "kind": "W3",
+          "count": 30145,
+          "p50_ms": 1.531743,
+          "p95_ms": 2.209999,
+          "p99_ms": 4.637694
+        }
+      ],
+      "client_cpu_share": 0.920246626894977,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "uniform",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.010514376,
+      "operations": 102266,
+      "operations_per_s": 3407.6723483881415,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 32,
+        "lock_wait_ms": 17,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.7417097830486048,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.7077442045107318,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 44615,
+          "p50_ms": 1.716013,
+          "p95_ms": 2.610391,
+          "p99_ms": 5.009408
+        },
+        {
+          "kind": "W2",
+          "count": 32133,
+          "p50_ms": 2.244341,
+          "p95_ms": 3.268132,
+          "p99_ms": 5.037318
+        },
+        {
+          "kind": "W3",
+          "count": 25518,
+          "p50_ms": 2.2245685,
+          "p95_ms": 3.258047,
+          "p99_ms": 5.556127
+        }
+      ],
+      "client_cpu_share": 0.8708548915243024,
+      "client_bound": true
+    },
+    {
+      "target": "mongo",
+      "clients": 8,
+      "choice": "popular",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.020192279,
+      "operations": 116656,
+      "operations_per_s": 3885.9178154433166,
+      "errors": 2,
+      "contention": {
+        "retried_transactions": 13363,
+        "lock_waits": null,
+        "lock_wait_ms": null,
+        "aborted_transactions": 13365
+      },
+      "client_cpu_cores": 1.812459334048358,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.5439303509199218,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 29237,
+          "p50_ms": 1.435354,
+          "p95_ms": 7.635169,
+          "p99_ms": 19.269282
+        },
+        {
+          "kind": "W2",
+          "count": 58312,
+          "p50_ms": 1.1041865,
+          "p95_ms": 8.127176,
+          "p99_ms": 18.869904
+        },
+        {
+          "kind": "W3",
+          "count": 29109,
+          "p50_ms": 1.083592,
+          "p95_ms": 4.539203,
+          "p99_ms": 11.390279
+        }
+      ],
+      "client_cpu_share": 0.906229667024179,
+      "client_bound": true
+    },
+    {
+      "target": "mysql",
+      "clients": 8,
+      "choice": "popular",
+      "block": 3,
+      "measured": true,
+      "duration_s": 30.01059023,
+      "operations": 102770,
+      "operations_per_s": 3424.4578068066876,
+      "errors": 0,
+      "contention": {
+        "retried_transactions": 0,
+        "lock_waits": 8536,
+        "lock_wait_ms": 5394,
+        "aborted_transactions": null
+      },
+      "client_cpu_cores": 1.8236229536495858,
+      "client_cpus": 2,
+      "database_cpu_cores": 1.8328566875373982,
+      "total_mismatches": 0,
+      "by_kind": [
+        {
+          "kind": "W1",
+          "count": 25797,
+          "p50_ms": 1.718702,
+          "p95_ms": 2.720678,
+          "p99_ms": 4.953469
+        },
+        {
+          "kind": "W2",
+          "count": 51330,
+          "p50_ms": 2.2874625,
+          "p95_ms": 3.555194,
+          "p99_ms": 5.778672
+        },
+        {
+          "kind": "W3",
+          "count": 25643,
+          "p50_ms": 2.240057,
+          "p95_ms": 3.366255,
+          "p99_ms": 5.549985
+        }
+      ],
+      "client_cpu_share": 0.9118114768247929,
+      "client_bound": true
+    }
+  ],
+  "engines": [
+    {
+      "run": 0,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 1426,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 64104,
+            "Innodb_buffer_pool_read_requests": 16300,
+            "Innodb_buffer_pool_reads": 1284,
+            "Innodb_data_fsyncs": 62,
+            "Innodb_os_log_fsyncs": 15,
+            "Uptime": 6
+          },
+          "cpu_usec": 985840
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4814,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 823074679,
+            "tracked dirty bytes in the cache": 23780145,
+            "pages read into cache": 98050,
+            "pages written from cache": 177719
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 84
+          },
+          "cpu_usec": 2769910758
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2317,
+            "Innodb_buffer_pool_pages_dirty": 1213,
+            "Innodb_buffer_pool_pages_free": 63213,
+            "Innodb_buffer_pool_read_requests": 3832949,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 954,
+            "Innodb_os_log_fsyncs": 475,
+            "Uptime": 39
+          },
+          "cpu_usec": 57363190
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4847,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 830324535,
+            "tracked dirty bytes in the cache": 97732,
+            "pages read into cache": 98079,
+            "pages written from cache": 178064
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 85
+          },
+          "cpu_usec": 2770197288
+        }
+      }
+    },
+    {
+      "run": 1,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2317,
+            "Innodb_buffer_pool_pages_dirty": 627,
+            "Innodb_buffer_pool_pages_free": 63213,
+            "Innodb_buffer_pool_read_requests": 3832949,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 979,
+            "Innodb_os_log_fsyncs": 478,
+            "Uptime": 41
+          },
+          "cpu_usec": 57387179
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4849,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 830324535,
+            "tracked dirty bytes in the cache": 97732,
+            "pages read into cache": 98079,
+            "pages written from cache": 178064
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 85
+          },
+          "cpu_usec": 2770212474
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2317,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63213,
+            "Innodb_buffer_pool_read_requests": 3834013,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 1015,
+            "Innodb_os_log_fsyncs": 489,
+            "Uptime": 73
+          },
+          "cpu_usec": 57481156
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4881,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 861202814,
+            "tracked dirty bytes in the cache": 86221758,
+            "pages read into cache": 125465,
+            "pages written from cache": 219099
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 86
+          },
+          "cpu_usec": 2816719315
+        }
+      }
+    },
+    {
+      "run": 2,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2317,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63213,
+            "Innodb_buffer_pool_read_requests": 3834013,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 1015,
+            "Innodb_os_log_fsyncs": 489,
+            "Uptime": 75
+          },
+          "cpu_usec": 57495568
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4883,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 820517196,
+            "tracked dirty bytes in the cache": 42976743,
+            "pages read into cache": 125606,
+            "pages written from cache": 219754
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 86
+          },
+          "cpu_usec": 2816804632
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2370,
+            "Innodb_buffer_pool_pages_dirty": 1322,
+            "Innodb_buffer_pool_pages_free": 63160,
+            "Innodb_buffer_pool_read_requests": 5556145,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 1419,
+            "Innodb_os_log_fsyncs": 653,
+            "Uptime": 106
+          },
+          "cpu_usec": 70118216
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4914,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 820517821,
+            "tracked dirty bytes in the cache": 42977368,
+            "pages read into cache": 125606,
+            "pages written from cache": 219754
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 86
+          },
+          "cpu_usec": 2816994374
+        }
+      }
+    },
+    {
+      "run": 3,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2370,
+            "Innodb_buffer_pool_pages_dirty": 1237,
+            "Innodb_buffer_pool_pages_free": 63160,
+            "Innodb_buffer_pool_read_requests": 5556145,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 1426,
+            "Innodb_os_log_fsyncs": 656,
+            "Uptime": 108
+          },
+          "cpu_usec": 70137820
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4916,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 820517821,
+            "tracked dirty bytes in the cache": 42977368,
+            "pages read into cache": 125606,
+            "pages written from cache": 219754
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 86
+          },
+          "cpu_usec": 2817009985
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2370,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63160,
+            "Innodb_buffer_pool_read_requests": 5559030,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 1501,
+            "Innodb_os_log_fsyncs": 673,
+            "Uptime": 139
+          },
+          "cpu_usec": 70221275
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4947,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 789033601,
+            "tracked dirty bytes in the cache": 59694170,
+            "pages read into cache": 139160,
+            "pages written from cache": 238341
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 87
+          },
+          "cpu_usec": 2833560764
+        }
+      }
+    },
+    {
+      "run": 4,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2370,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63160,
+            "Innodb_buffer_pool_read_requests": 5559030,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 1501,
+            "Innodb_os_log_fsyncs": 673,
+            "Uptime": 141
+          },
+          "cpu_usec": 70229210
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4949,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 804519517,
+            "tracked dirty bytes in the cache": 69090049,
+            "pages read into cache": 140019,
+            "pages written from cache": 239265
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 87
+          },
+          "cpu_usec": 2833698893
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 961,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 8753650,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2068,
+            "Innodb_os_log_fsyncs": 927,
+            "Uptime": 172
+          },
+          "cpu_usec": 127027452
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4980,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 783759871,
+            "tracked dirty bytes in the cache": 45847464,
+            "pages read into cache": 140409,
+            "pages written from cache": 239992
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 87
+          },
+          "cpu_usec": 2833976985
+        }
+      }
+    },
+    {
+      "run": 5,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 853,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 8753650,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2077,
+            "Innodb_os_log_fsyncs": 930,
+            "Uptime": 174
+          },
+          "cpu_usec": 127044900
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 4982,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 783760770,
+            "tracked dirty bytes in the cache": 45850725,
+            "pages read into cache": 140409,
+            "pages written from cache": 239992
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 87
+          },
+          "cpu_usec": 2834000042
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 8754322,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2120,
+            "Innodb_os_log_fsyncs": 939,
+            "Uptime": 206
+          },
+          "cpu_usec": 127136809
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5014,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 858114031,
+            "tracked dirty bytes in the cache": 23922424,
+            "pages read into cache": 148194,
+            "pages written from cache": 255999
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 88
+          },
+          "cpu_usec": 2880763333
+        }
+      }
+    },
+    {
+      "run": 6,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 8755052,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2127,
+            "Innodb_os_log_fsyncs": 942,
+            "Uptime": 208
+          },
+          "cpu_usec": 127155468
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5016,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 858114031,
+            "tracked dirty bytes in the cache": 23922424,
+            "pages read into cache": 148194,
+            "pages written from cache": 255999
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 88
+          },
+          "cpu_usec": 2880777847
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 967,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 10345107,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2412,
+            "Innodb_os_log_fsyncs": 1064,
+            "Uptime": 238
+          },
+          "cpu_usec": 139775387
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5046,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 858114456,
+            "tracked dirty bytes in the cache": 23922849,
+            "pages read into cache": 148194,
+            "pages written from cache": 255999
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 88
+          },
+          "cpu_usec": 2880946734
+        }
+      }
+    },
+    {
+      "run": 7,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 871,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 10345107,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2422,
+            "Innodb_os_log_fsyncs": 1067,
+            "Uptime": 240
+          },
+          "cpu_usec": 139790314
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5048,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 858114456,
+            "tracked dirty bytes in the cache": 23922849,
+            "pages read into cache": 148194,
+            "pages written from cache": 255999
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 88
+          },
+          "cpu_usec": 2880961256
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 10347663,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2483,
+            "Innodb_os_log_fsyncs": 1084,
+            "Uptime": 271
+          },
+          "cpu_usec": 139866478
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5079,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 832121360,
+            "tracked dirty bytes in the cache": 31022490,
+            "pages read into cache": 148667,
+            "pages written from cache": 257607
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 89
+          },
+          "cpu_usec": 2895779033
+        }
+      }
+    },
+    {
+      "run": 8,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 10347663,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 2483,
+            "Innodb_os_log_fsyncs": 1084,
+            "Uptime": 273
+          },
+          "cpu_usec": 139883302
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5081,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 832121360,
+            "tracked dirty bytes in the cache": 31022490,
+            "pages read into cache": 148667,
+            "pages written from cache": 257607
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 89
+          },
+          "cpu_usec": 2895804824
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 1443,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 14212148,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3279,
+            "Innodb_os_log_fsyncs": 1452,
+            "Uptime": 304
+          },
+          "cpu_usec": 196472950
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5112,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 833694081,
+            "tracked dirty bytes in the cache": 33191280,
+            "pages read into cache": 148689,
+            "pages written from cache": 257619
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 89
+          },
+          "cpu_usec": 2896021892
+        }
+      }
+    },
+    {
+      "run": 9,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 573,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 14212148,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3312,
+            "Innodb_os_log_fsyncs": 1455,
+            "Uptime": 306
+          },
+          "cpu_usec": 196499408
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5114,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 833694151,
+            "tracked dirty bytes in the cache": 33191350,
+            "pages read into cache": 148689,
+            "pages written from cache": 257619
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 89
+          },
+          "cpu_usec": 2896038494
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 14213277,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3355,
+            "Innodb_os_log_fsyncs": 1468,
+            "Uptime": 339
+          },
+          "cpu_usec": 196603833
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5147,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 869253118,
+            "tracked dirty bytes in the cache": 75638390,
+            "pages read into cache": 183369,
+            "pages written from cache": 307017
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 90
+          },
+          "cpu_usec": 2942780101
+        }
+      }
+    },
+    {
+      "run": 10,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 14213277,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3355,
+            "Innodb_os_log_fsyncs": 1468,
+            "Uptime": 341
+          },
+          "cpu_usec": 196618156
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5149,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 843788511,
+            "tracked dirty bytes in the cache": 49851347,
+            "pages read into cache": 184109,
+            "pages written from cache": 308172
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 90
+          },
+          "cpu_usec": 2942925958
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 14213277,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3355,
+            "Innodb_os_log_fsyncs": 1468,
+            "Uptime": 371
+          },
+          "cpu_usec": 196665545
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5179,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 829119114,
+            "tracked dirty bytes in the cache": 38238427,
+            "pages read into cache": 187470,
+            "pages written from cache": 313070
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 90
+          },
+          "cpu_usec": 2958114318
+        }
+      }
+    },
+    {
+      "run": 11,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 14213277,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3355,
+            "Innodb_os_log_fsyncs": 1468,
+            "Uptime": 373
+          },
+          "cpu_usec": 196679584
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5181,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 829119114,
+            "tracked dirty bytes in the cache": 38238427,
+            "pages read into cache": 187470,
+            "pages written from cache": 313070
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 90
+          },
+          "cpu_usec": 2958144427
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 972,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 15819535,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3635,
+            "Innodb_os_log_fsyncs": 1583,
+            "Uptime": 404
+          },
+          "cpu_usec": 209378136
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5212,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 858819191,
+            "tracked dirty bytes in the cache": 3584856,
+            "pages read into cache": 188350,
+            "pages written from cache": 314487
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 91
+          },
+          "cpu_usec": 2958598427
+        }
+      }
+    },
+    {
+      "run": 12,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 911,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 15819535,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3642,
+            "Innodb_os_log_fsyncs": 1586,
+            "Uptime": 406
+          },
+          "cpu_usec": 209392566
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5214,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 858819408,
+            "tracked dirty bytes in the cache": 3585074,
+            "pages read into cache": 188350,
+            "pages written from cache": 314487
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 91
+          },
+          "cpu_usec": 2958614399
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 15820671,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3695,
+            "Innodb_os_log_fsyncs": 1598,
+            "Uptime": 437
+          },
+          "cpu_usec": 209468221
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5245,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 849946953,
+            "tracked dirty bytes in the cache": 50094846,
+            "pages read into cache": 205479,
+            "pages written from cache": 334937
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 92
+          },
+          "cpu_usec": 2974760503
+        }
+      }
+    },
+    {
+      "run": 13,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 15820671,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 3695,
+            "Innodb_os_log_fsyncs": 1598,
+            "Uptime": 439
+          },
+          "cpu_usec": 209484484
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5247,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 849946953,
+            "tracked dirty bytes in the cache": 50094846,
+            "pages read into cache": 205479,
+            "pages written from cache": 334937
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 92
+          },
+          "cpu_usec": 2974777508
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 1390,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 17552593,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 4069,
+            "Innodb_os_log_fsyncs": 1732,
+            "Uptime": 469
+          },
+          "cpu_usec": 222459503
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5277,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 849948269,
+            "tracked dirty bytes in the cache": 50098523,
+            "pages read into cache": 205479,
+            "pages written from cache": 334937
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 92
+          },
+          "cpu_usec": 2974960855
+        }
+      }
+    },
+    {
+      "run": 14,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 906,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 17552593,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 4092,
+            "Innodb_os_log_fsyncs": 1735,
+            "Uptime": 471
+          },
+          "cpu_usec": 222481756
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5279,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 849948269,
+            "tracked dirty bytes in the cache": 50098523,
+            "pages read into cache": 205479,
+            "pages written from cache": 334937
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 92
+          },
+          "cpu_usec": 2974976021
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 17555091,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 4154,
+            "Innodb_os_log_fsyncs": 1751,
+            "Uptime": 504
+          },
+          "cpu_usec": 222590671
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5312,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 830786295,
+            "tracked dirty bytes in the cache": 55153161,
+            "pages read into cache": 252923,
+            "pages written from cache": 398495
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 93
+          },
+          "cpu_usec": 3022761721
+        }
+      }
+    },
+    {
+      "run": 15,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 17555091,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 4154,
+            "Innodb_os_log_fsyncs": 1751,
+            "Uptime": 506
+          },
+          "cpu_usec": 222599228
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5314,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 838017685,
+            "tracked dirty bytes in the cache": 51873814,
+            "pages read into cache": 254382,
+            "pages written from cache": 400238
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 93
+          },
+          "cpu_usec": 3022972380
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 1442,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 21398436,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 4995,
+            "Innodb_os_log_fsyncs": 2166,
+            "Uptime": 537
+          },
+          "cpu_usec": 279627710
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5345,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 828552672,
+            "tracked dirty bytes in the cache": 42408801,
+            "pages read into cache": 254382,
+            "pages written from cache": 400339
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 93
+          },
+          "cpu_usec": 3023175990
+        }
+      }
+    },
+    {
+      "run": 16,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 600,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 21398436,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 5027,
+            "Innodb_os_log_fsyncs": 2169,
+            "Uptime": 539
+          },
+          "cpu_usec": 279653859
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5347,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 828552672,
+            "tracked dirty bytes in the cache": 42408801,
+            "pages read into cache": 254382,
+            "pages written from cache": 400339
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 93
+          },
+          "cpu_usec": 3023193016
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 21399566,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 5070,
+            "Innodb_os_log_fsyncs": 2181,
+            "Uptime": 571
+          },
+          "cpu_usec": 279754374
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5379,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 837594949,
+            "tracked dirty bytes in the cache": 31717558,
+            "pages read into cache": 258806,
+            "pages written from cache": 408522
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 94
+          },
+          "cpu_usec": 3069668471
+        }
+      }
+    },
+    {
+      "run": 17,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2371,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63159,
+            "Innodb_buffer_pool_read_requests": 21399566,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 5070,
+            "Innodb_os_log_fsyncs": 2181,
+            "Uptime": 573
+          },
+          "cpu_usec": 279768154
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5381,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 837594949,
+            "tracked dirty bytes in the cache": 31717558,
+            "pages read into cache": 258806,
+            "pages written from cache": 408522
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 94
+          },
+          "cpu_usec": 3069695290
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2502,
+            "Innodb_buffer_pool_pages_dirty": 908,
+            "Innodb_buffer_pool_pages_free": 63028,
+            "Innodb_buffer_pool_read_requests": 24561472,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 5617,
+            "Innodb_os_log_fsyncs": 2422,
+            "Uptime": 604
+          },
+          "cpu_usec": 336332257
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5412,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 823669314,
+            "tracked dirty bytes in the cache": 31589980,
+            "pages read into cache": 258830,
+            "pages written from cache": 408560
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 94
+          },
+          "cpu_usec": 3069917576
+        }
+      }
+    },
+    {
+      "run": 18,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2502,
+            "Innodb_buffer_pool_pages_dirty": 623,
+            "Innodb_buffer_pool_pages_free": 63028,
+            "Innodb_buffer_pool_read_requests": 24561472,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 5635,
+            "Innodb_os_log_fsyncs": 2425,
+            "Uptime": 606
+          },
+          "cpu_usec": 336352133
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5414,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 823669523,
+            "tracked dirty bytes in the cache": 31590189,
+            "pages read into cache": 258830,
+            "pages written from cache": 408560
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 94
+          },
+          "cpu_usec": 3069934203
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2508,
+            "Innodb_buffer_pool_pages_dirty": 839,
+            "Innodb_buffer_pool_pages_free": 63022,
+            "Innodb_buffer_pool_read_requests": 27739980,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6247,
+            "Innodb_os_log_fsyncs": 2693,
+            "Uptime": 638
+          },
+          "cpu_usec": 392730284
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5446,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 841299039,
+            "tracked dirty bytes in the cache": 146848,
+            "pages read into cache": 258983,
+            "pages written from cache": 409102
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 95
+          },
+          "cpu_usec": 3070242457
+        }
+      }
+    },
+    {
+      "run": 19,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2508,
+            "Innodb_buffer_pool_pages_dirty": 590,
+            "Innodb_buffer_pool_pages_free": 63022,
+            "Innodb_buffer_pool_read_requests": 27739980,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6260,
+            "Innodb_os_log_fsyncs": 2696,
+            "Uptime": 640
+          },
+          "cpu_usec": 392748824
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5448,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 841299039,
+            "tracked dirty bytes in the cache": 146848,
+            "pages read into cache": 258983,
+            "pages written from cache": 409102
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 95
+          },
+          "cpu_usec": 3070258629
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2508,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63022,
+            "Innodb_buffer_pool_read_requests": 27741110,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6301,
+            "Innodb_os_log_fsyncs": 2707,
+            "Uptime": 671
+          },
+          "cpu_usec": 392848929
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5479,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 865843286,
+            "tracked dirty bytes in the cache": 37269410,
+            "pages read into cache": 262439,
+            "pages written from cache": 415520
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 95
+          },
+          "cpu_usec": 3116732353
+        }
+      }
+    },
+    {
+      "run": 20,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2508,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63022,
+            "Innodb_buffer_pool_read_requests": 27741110,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6301,
+            "Innodb_os_log_fsyncs": 2707,
+            "Uptime": 673
+          },
+          "cpu_usec": 392863563
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5481,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 847445736,
+            "tracked dirty bytes in the cache": 25225670,
+            "pages read into cache": 262534,
+            "pages written from cache": 415757
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 95
+          },
+          "cpu_usec": 3116824832
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2517,
+            "Innodb_buffer_pool_pages_dirty": 1344,
+            "Innodb_buffer_pool_pages_free": 63013,
+            "Innodb_buffer_pool_read_requests": 29470373,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6652,
+            "Innodb_os_log_fsyncs": 2846,
+            "Uptime": 704
+          },
+          "cpu_usec": 405577499
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5512,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 857159291,
+            "tracked dirty bytes in the cache": 129813,
+            "pages read into cache": 262672,
+            "pages written from cache": 416225
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 96
+          },
+          "cpu_usec": 3117153678
+        }
+      }
+    },
+    {
+      "run": 21,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2517,
+            "Innodb_buffer_pool_pages_dirty": 1136,
+            "Innodb_buffer_pool_pages_free": 63013,
+            "Innodb_buffer_pool_read_requests": 29470373,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6663,
+            "Innodb_os_log_fsyncs": 2849,
+            "Uptime": 706
+          },
+          "cpu_usec": 405593997
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5514,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 857159508,
+            "tracked dirty bytes in the cache": 130030,
+            "pages read into cache": 262672,
+            "pages written from cache": 416225
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 96
+          },
+          "cpu_usec": 3117171096
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2517,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63013,
+            "Innodb_buffer_pool_read_requests": 29471503,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6726,
+            "Innodb_os_log_fsyncs": 2865,
+            "Uptime": 737
+          },
+          "cpu_usec": 405671060
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5545,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 855574465,
+            "tracked dirty bytes in the cache": 39355818,
+            "pages read into cache": 276817,
+            "pages written from cache": 431739
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 97
+          },
+          "cpu_usec": 3132799088
+        }
+      }
+    },
+    {
+      "run": 22,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2517,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 63013,
+            "Innodb_buffer_pool_read_requests": 29471503,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 6726,
+            "Innodb_os_log_fsyncs": 2865,
+            "Uptime": 739
+          },
+          "cpu_usec": 405684098
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5547,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 855574465,
+            "tracked dirty bytes in the cache": 39355818,
+            "pages read into cache": 276817,
+            "pages written from cache": 431739
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 97
+          },
+          "cpu_usec": 3132813776
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 1409,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 33360741,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 7553,
+            "Innodb_os_log_fsyncs": 3272,
+            "Uptime": 770
+          },
+          "cpu_usec": 463181677
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5578,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 855574890,
+            "tracked dirty bytes in the cache": 39356244,
+            "pages read into cache": 276817,
+            "pages written from cache": 431739
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 97
+          },
+          "cpu_usec": 3133015106
+        }
+      }
+    },
+    {
+      "run": 23,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 480,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 33360741,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 7589,
+            "Innodb_os_log_fsyncs": 3275,
+            "Uptime": 772
+          },
+          "cpu_usec": 463208088
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5580,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 855574890,
+            "tracked dirty bytes in the cache": 39356244,
+            "pages read into cache": 276817,
+            "pages written from cache": 431739
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 97
+          },
+          "cpu_usec": 3133030266
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 33361870,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 7634,
+            "Innodb_os_log_fsyncs": 3294,
+            "Uptime": 805
+          },
+          "cpu_usec": 463314295
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5613,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 840639880,
+            "tracked dirty bytes in the cache": 45278944,
+            "pages read into cache": 332855,
+            "pages written from cache": 503819
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 98
+          },
+          "cpu_usec": 3180443983
+        }
+      }
+    },
+    {
+      "run": 24,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 33361870,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 7634,
+            "Innodb_os_log_fsyncs": 3294,
+            "Uptime": 807
+          },
+          "cpu_usec": 463327672
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5615,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 840639880,
+            "tracked dirty bytes in the cache": 45278944,
+            "pages read into cache": 332855,
+            "pages written from cache": 503819
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 98
+          },
+          "cpu_usec": 3180460000
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 881,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 34979104,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 7947,
+            "Innodb_os_log_fsyncs": 3409,
+            "Uptime": 837
+          },
+          "cpu_usec": 475983795
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5645,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 840641478,
+            "tracked dirty bytes in the cache": 45280489,
+            "pages read into cache": 332856,
+            "pages written from cache": 503819
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 98
+          },
+          "cpu_usec": 3180629576
+        }
+      }
+    },
+    {
+      "run": 25,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 710,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 34979104,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 7960,
+            "Innodb_os_log_fsyncs": 3412,
+            "Uptime": 839
+          },
+          "cpu_usec": 476002240
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5647,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 840641478,
+            "tracked dirty bytes in the cache": 45280489,
+            "pages read into cache": 332856,
+            "pages written from cache": 503819
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 98
+          },
+          "cpu_usec": 3180645867
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 34980234,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8009,
+            "Innodb_os_log_fsyncs": 3428,
+            "Uptime": 870
+          },
+          "cpu_usec": 476074754
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5678,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 867491029,
+            "tracked dirty bytes in the cache": 24701755,
+            "pages read into cache": 335644,
+            "pages written from cache": 508270
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 99
+          },
+          "cpu_usec": 3195727797
+        }
+      }
+    },
+    {
+      "run": 26,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 34980234,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8009,
+            "Innodb_os_log_fsyncs": 3428,
+            "Uptime": 872
+          },
+          "cpu_usec": 476090238
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5680,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 857574957,
+            "tracked dirty bytes in the cache": 24701755,
+            "pages read into cache": 335644,
+            "pages written from cache": 508270
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 99
+          },
+          "cpu_usec": 3195745592
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 34980234,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8009,
+            "Innodb_os_log_fsyncs": 3428,
+            "Uptime": 903
+          },
+          "cpu_usec": 476134179
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5711,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 859240580,
+            "tracked dirty bytes in the cache": 21579651,
+            "pages read into cache": 337144,
+            "pages written from cache": 510223
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 99
+          },
+          "cpu_usec": 3210637066
+        }
+      }
+    },
+    {
+      "run": 27,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 34980234,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8009,
+            "Innodb_os_log_fsyncs": 3428,
+            "Uptime": 905
+          },
+          "cpu_usec": 476149664
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5713,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 852446596,
+            "tracked dirty bytes in the cache": 19012266,
+            "pages read into cache": 337199,
+            "pages written from cache": 510324
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 99
+          },
+          "cpu_usec": 3210674568
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 987,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 36604613,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8299,
+            "Innodb_os_log_fsyncs": 3544,
+            "Uptime": 935
+          },
+          "cpu_usec": 489150839
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5743,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 849822292,
+            "tracked dirty bytes in the cache": 620653,
+            "pages read into cache": 337310,
+            "pages written from cache": 510650
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 100
+          },
+          "cpu_usec": 3210936882
+        }
+      }
+    },
+    {
+      "run": 28,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 874,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 36604613,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8310,
+            "Innodb_os_log_fsyncs": 3547,
+            "Uptime": 937
+          },
+          "cpu_usec": 489168248
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5745,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 849822292,
+            "tracked dirty bytes in the cache": 620653,
+            "pages read into cache": 337310,
+            "pages written from cache": 510650
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 100
+          },
+          "cpu_usec": 3210953241
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 36605749,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8362,
+            "Innodb_os_log_fsyncs": 3560,
+            "Uptime": 968
+          },
+          "cpu_usec": 489240341
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5776,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 820730476,
+            "tracked dirty bytes in the cache": 50537673,
+            "pages read into cache": 354718,
+            "pages written from cache": 530626
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 100
+          },
+          "cpu_usec": 3226902620
+        }
+      }
+    },
+    {
+      "run": 29,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2556,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62974,
+            "Innodb_buffer_pool_read_requests": 36605749,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8362,
+            "Innodb_os_log_fsyncs": 3560,
+            "Uptime": 970
+          },
+          "cpu_usec": 489256587
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5778,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 820730476,
+            "tracked dirty bytes in the cache": 50537673,
+            "pages read into cache": 354718,
+            "pages written from cache": 530626
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 100
+          },
+          "cpu_usec": 3226917744
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2557,
+            "Innodb_buffer_pool_pages_dirty": 1258,
+            "Innodb_buffer_pool_pages_free": 62973,
+            "Innodb_buffer_pool_read_requests": 38333978,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8744,
+            "Innodb_os_log_fsyncs": 3701,
+            "Uptime": 1001
+          },
+          "cpu_usec": 501744272
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5809,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 787874090,
+            "tracked dirty bytes in the cache": 1751333,
+            "pages read into cache": 358684,
+            "pages written from cache": 535551
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 101
+          },
+          "cpu_usec": 3227580767
+        }
+      }
+    },
+    {
+      "run": 30,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2557,
+            "Innodb_buffer_pool_pages_dirty": 616,
+            "Innodb_buffer_pool_pages_free": 62973,
+            "Innodb_buffer_pool_read_requests": 38333978,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8772,
+            "Innodb_os_log_fsyncs": 3705,
+            "Uptime": 1003
+          },
+          "cpu_usec": 501767412
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5811,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 787874090,
+            "tracked dirty bytes in the cache": 1751333,
+            "pages read into cache": 358684,
+            "pages written from cache": 535551
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 101
+          },
+          "cpu_usec": 3227610679
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2557,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62973,
+            "Innodb_buffer_pool_read_requests": 38336478,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8824,
+            "Innodb_os_log_fsyncs": 3718,
+            "Uptime": 1035
+          },
+          "cpu_usec": 501882118
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5843,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 777029640,
+            "tracked dirty bytes in the cache": 47186113,
+            "pages read into cache": 407124,
+            "pages written from cache": 596515
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 101
+          },
+          "cpu_usec": 3275191782
+        }
+      }
+    },
+    {
+      "run": 31,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2557,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62973,
+            "Innodb_buffer_pool_read_requests": 38336478,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 8824,
+            "Innodb_os_log_fsyncs": 3718,
+            "Uptime": 1037
+          },
+          "cpu_usec": 501896789
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5845,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 850485450,
+            "tracked dirty bytes in the cache": 107843849,
+            "pages read into cache": 407842,
+            "pages written from cache": 596791
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 101
+          },
+          "cpu_usec": 3275272926
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2567,
+            "Innodb_buffer_pool_pages_dirty": 1464,
+            "Innodb_buffer_pool_pages_free": 62963,
+            "Innodb_buffer_pool_read_requests": 41952500,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 9547,
+            "Innodb_os_log_fsyncs": 4065,
+            "Uptime": 1069
+          },
+          "cpu_usec": 553545242
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5877,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 810450557,
+            "tracked dirty bytes in the cache": 797030,
+            "pages read into cache": 410132,
+            "pages written from cache": 600666
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 102
+          },
+          "cpu_usec": 3275857104
+        }
+      }
+    },
+    {
+      "run": 32,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2567,
+            "Innodb_buffer_pool_pages_dirty": 523,
+            "Innodb_buffer_pool_pages_free": 62963,
+            "Innodb_buffer_pool_read_requests": 41952500,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 9580,
+            "Innodb_os_log_fsyncs": 4068,
+            "Uptime": 1071
+          },
+          "cpu_usec": 553573542
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5879,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 810450557,
+            "tracked dirty bytes in the cache": 797030,
+            "pages read into cache": 410132,
+            "pages written from cache": 600666
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 102
+          },
+          "cpu_usec": 3275873299
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2567,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62963,
+            "Innodb_buffer_pool_read_requests": 41953628,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 9621,
+            "Innodb_os_log_fsyncs": 4079,
+            "Uptime": 1102
+          },
+          "cpu_usec": 553670246
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5910,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 761124013,
+            "tracked dirty bytes in the cache": 29119451,
+            "pages read into cache": 412751,
+            "pages written from cache": 605339
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 103
+          },
+          "cpu_usec": 3322597125
+        }
+      }
+    },
+    {
+      "run": 33,
+      "before": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2567,
+            "Innodb_buffer_pool_pages_dirty": 0,
+            "Innodb_buffer_pool_pages_free": 62963,
+            "Innodb_buffer_pool_read_requests": 41953628,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 9621,
+            "Innodb_os_log_fsyncs": 4079,
+            "Uptime": 1104
+          },
+          "cpu_usec": 553686646
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5912,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 761124013,
+            "tracked dirty bytes in the cache": 29119451,
+            "pages read into cache": 412751,
+            "pages written from cache": 605339
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 103
+          },
+          "cpu_usec": 3322621698
+        }
+      },
+      "after": {
+        "mysql": {
+          "durability": {
+            "log_bin": false,
+            "sync_binlog": 1,
+            "innodb_flush_log_at_trx_commit": 2
+          },
+          "buffer_pool_bytes": 1073741824,
+          "status": {
+            "Binlog_cache_use": 0,
+            "Innodb_buffer_pool_pages_data": 2570,
+            "Innodb_buffer_pool_pages_dirty": 825,
+            "Innodb_buffer_pool_pages_free": 62960,
+            "Innodb_buffer_pool_read_requests": 45115070,
+            "Innodb_buffer_pool_reads": 1928,
+            "Innodb_data_fsyncs": 10150,
+            "Innodb_os_log_fsyncs": 4315,
+            "Uptime": 1136
+          },
+          "cpu_usec": 608847494
+        },
+        "mongo": {
+          "durability": {
+            "j": false,
+            "w": 1
+          },
+          "uptime_s": 5944,
+          "cache": {
+            "maximum bytes configured": 1073741824,
+            "bytes currently in the cache": 761124647,
+            "tracked dirty bytes in the cache": 29120085,
+            "pages read into cache": 412751,
+            "pages written from cache": 605339
+          },
+          "checkpoints": {
+            "checkpoints skipped because database was clean": 0,
+            "total succeed number of checkpoints": 103
+          },
+          "cpu_usec": 3322813727
+        }
+      }
+    }
+  ]
+}

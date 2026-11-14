@@ -1,0 +1,57 @@
+{
+  "code_version": "6bc2f6014076",
+  "environment": {
+    "kernel": "7.0.0-42-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-42.42-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "performance",
+    "turbo_off": "1",
+    "smt": "off",
+    "client_cpus": [
+      8,
+      10
+    ],
+    "online_cpus": "0,2,4,6,8,10,12,14,16-31",
+    "db_cpus": "2",
+    "db_cpuset": "0,2"
+  },
+  "checks": [
+    [
+      "turbo off",
+      true,
+      "1"
+    ],
+    [
+      "SMT off",
+      true,
+      "off"
+    ],
+    [
+      "governor is performance",
+      true,
+      "performance"
+    ],
+    [
+      "client apart from the databases",
+      true,
+      "client [8, 10], databases [0, 2]"
+    ],
+    [
+      "code version is known",
+      true,
+      "6bc2f6014076"
+    ],
+    [
+      "indexes as expected",
+      true,
+      "{<Target.MYSQL: 'mysql'>: set(), <Target.MONGO: 'mongo'>: set()}"
+    ],
+    [
+      "full durability",
+      true,
+      "{<Target.MYSQL: 'mysql'>: {'log_bin': True, 'sync_binlog': 1, 'innodb_flush_log_at_trx_commit': 1}, <Target.MONGO: 'mongo'>: {'j': True, 'w': 'majority'}}"
+    ]
+  ]
+}

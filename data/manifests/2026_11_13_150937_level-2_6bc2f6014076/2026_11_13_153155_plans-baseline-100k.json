@@ -1,0 +1,337 @@
+{
+  "status": "succeeded",
+  "error": null,
+  "kind": "plans-baseline",
+  "level": "100k",
+  "sample_seed": 42,
+  "workload_seed": 42,
+  "code_version": "6bc2f6014076",
+  "session": "2026_11_13_150937_level-2_6bc2f6014076",
+  "parameters": {
+    "label": "baseline",
+    "optimized": false
+  },
+  "environment": {
+    "kernel": "7.0.0-42-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-42.42-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "performance",
+    "turbo_off": "1",
+    "smt": "off",
+    "client_cpus": [
+      8,
+      10
+    ],
+    "online_cpus": "0,2,4,6,8,10,12,14,16-31",
+    "db_cpus": "2",
+    "db_cpuset": "0,2"
+  },
+  "engines_before": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 3645,
+        "Innodb_buffer_pool_pages_data": 64506,
+        "Innodb_buffer_pool_pages_dirty": 0,
+        "Innodb_buffer_pool_pages_free": 1024,
+        "Innodb_buffer_pool_read_requests": 245744936,
+        "Innodb_buffer_pool_reads": 1130,
+        "Innodb_data_fsyncs": 254609,
+        "Innodb_os_log_fsyncs": 224872,
+        "Uptime": 1324
+      },
+      "cpu_usec": 236970366
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 1331,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 853781292,
+        "tracked dirty bytes in the cache": 0,
+        "pages read into cache": 32345,
+        "pages written from cache": 158408
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 27
+      },
+      "cpu_usec": 271709433
+    }
+  },
+  "engines_after": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 3645,
+        "Innodb_buffer_pool_pages_data": 64506,
+        "Innodb_buffer_pool_pages_dirty": 0,
+        "Innodb_buffer_pool_pages_free": 1024,
+        "Innodb_buffer_pool_read_requests": 250815351,
+        "Innodb_buffer_pool_reads": 1130,
+        "Innodb_data_fsyncs": 254614,
+        "Innodb_os_log_fsyncs": 224876,
+        "Uptime": 1336
+      },
+      "cpu_usec": 246913217
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 1343,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 854566380,
+        "tracked dirty bytes in the cache": 5975844,
+        "pages read into cache": 32357,
+        "pages written from cache": 158408
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 27
+      },
+      "cpu_usec": 273192946
+    }
+  },
+  "inputs": {
+    "user_id": 39742,
+    "movie_id": 13,
+    "person_id": 2231,
+    "center": {
+      "longitude": -73.932496,
+      "latitude": 40.879057
+    }
+  },
+  "mysql": {
+    "R1": [
+      "-> Limit: 20 row(s)  (cost=2450 rows=20) (actual time=3.46..3.52 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2450 rows=10300) (actual time=3.46..3.52 rows=20 loops=1)\n        -> Sort: m.release_date DESC, m.movie_id  (cost=1134 rows=10300) (actual time=3.45..3.46 rows=42 loops=1)\n            -> Filter: ((m.release_date >= DATE'1995-01-01') and (m.release_date <= DATE'1995-12-31'))  (cost=1134 rows=10300) (actual time=0.0153..3.39 rows=281 loops=1)\n                -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0133..2.74 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00128..0.00129 rows=0.476 loops=42)\n"
+    ],
+    "R2": [
+      "-> Limit: 20 row(s)  (cost=4739 rows=20) (actual time=5.95..5.99 rows=20 loops=1)\n    -> Nested loop inner join  (cost=4739 rows=10300) (actual time=5.95..5.99 rows=20 loops=1)\n        -> Sort: (cast(m.rating_sum as double) / m.rating_count) DESC, m.movie_id  (cost=1134 rows=10300) (actual time=5.95..5.95 rows=30 loops=1)\n            -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0101..2.73 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.0011..0.00112 rows=0.667 loops=30)\n"
+    ],
+    "R3": [
+      "-> Limit: 20 row(s)  (cost=3022 rows=20) (actual time=3.34..3.37 rows=20 loops=1)\n    -> Nested loop inner join  (cost=3022 rows=10300) (actual time=3.34..3.37 rows=20 loops=1)\n        -> Sort: (cast(m.rating_sum as double) / m.rating_count) DESC, m.movie_id  (cost=1134 rows=10300) (actual time=3.33..3.33 rows=25 loops=1)\n            -> Filter: (m.rating_count >= 20)  (cost=1134 rows=10300) (actual time=0.012..3.02 rows=1216 loops=1)\n                -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0103..2.64 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.0011..0.00112 rows=0.8 loops=25)\n"
+    ],
+    "R4": [
+      "-> Sort: `year`  (actual time=32.8..32.8 rows=22 loops=1)\n    -> Table scan on <temporary>  (actual time=32.5..32.5 rows=22 loops=1)\n        -> Aggregate using temporary table  (actual time=32.5..32.5 rows=22 loops=1)\n            -> Table scan on ratings  (cost=10056 rows=100000) (actual time=0.577..11.2 rows=100000 loops=1)\n"
+    ],
+    "R5": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=141e-6..178e-6 rows=1 loops=1)\n",
+      "-> Limit: 5 row(s)  (actual time=14.8..14.8 rows=5 loops=1)\n    -> Sort: `count(0)` DESC, g.`name`, limit input to 5 row(s) per chunk  (actual time=14.8..14.8 rows=5 loops=1)\n        -> Table scan on <temporary>  (actual time=14.8..14.8 rows=19 loops=1)\n            -> Aggregate using temporary table  (actual time=14.8..14.8 rows=19 loops=1)\n                -> Nested loop inner join  (cost=5254 rows=8866) (actual time=0.0375..11.8 rows=9640 loops=1)\n                    -> Nested loop inner join  (cost=2151 rows=8866) (actual time=0.035..5.81 rows=9640 loops=1)\n                        -> Covering index lookup on r using PRIMARY (user_id=39742)  (cost=362 rows=3599) (actual time=0.0318..0.449 rows=3599 loops=1)\n                        -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=894e-6..0.00132 rows=2.68 loops=3599)\n                    -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=491e-6..512e-6 rows=1 loops=9640)\n"
+    ],
+    "R6": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=138e-6..179e-6 rows=1 loops=1)\n",
+      "-> Sort: g.genre_id  (actual time=0.0153..0.0154 rows=3 loops=1)\n    -> Stream results  (cost=1.6 rows=3) (actual time=0.00821..0.012 rows=3 loops=1)\n        -> Nested loop inner join  (cost=1.6 rows=3) (actual time=0.00698..0.0104 rows=3 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=13)  (cost=0.551 rows=3) (actual time=0.00392..0.00521 rows=3 loops=1)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.283 rows=1) (actual time=0.00137..0.0014 rows=1 loops=3)\n",
+      "-> Limit: 10 row(s)  (cost=46.2 rows=10) (actual time=0.135..0.147 rows=10 loops=1)\n    -> Nested loop inner join  (cost=46.2 rows=66) (actual time=0.134..0.146 rows=10 loops=1)\n        -> Sort: c.cast_order, c.person_id, c.character_name  (cost=23.1 rows=66) (actual time=0.13..0.13 rows=10 loops=1)\n            -> Index lookup on c using ix_cast_credits_movie_id (movie_id=13)  (cost=23.1 rows=66) (actual time=0.0191..0.114 rows=66 loops=1)\n        -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.252 rows=1) (actual time=0.00138..0.00141 rows=1 loops=10)\n",
+      "-> Sort: p.person_id  (actual time=0.396..0.396 rows=1 loops=1)\n    -> Stream results  (cost=38.6 rows=13.1) (actual time=0.0315..0.394 rows=1 loops=1)\n        -> Nested loop inner join  (cost=38.6 rows=13.1) (actual time=0.0303..0.392 rows=1 loops=1)\n            -> Filter: (c.job = 'Director')  (cost=34.1 rows=13.1) (actual time=0.0274..0.389 rows=1 loops=1)\n                -> Index lookup on c using ix_crew_credits_movie_id (movie_id=13)  (cost=34.1 rows=131) (actual time=0.0269..0.204 rows=131 loops=1)\n            -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.258 rows=1) (actual time=0.00239..0.00244 rows=1 loops=1)\n"
+    ],
+    "R7": [
+      "-> Limit: 20 row(s)  (cost=1621 rows=20) (actual time=1.17..1.2 rows=20 loops=1)\n    -> Nested loop inner join  (cost=1621 rows=3599) (actual time=1.17..1.2 rows=20 loops=1)\n        -> Sort: r.rated_at DESC, r.movie_id  (cost=361 rows=3599) (actual time=1.17..1.17 rows=20 loops=1)\n            -> Index lookup on r using PRIMARY (user_id=39742)  (cost=361 rows=3599) (actual time=0.0354..0.455 rows=3599 loops=1)\n        -> Single-row index lookup on m using PRIMARY (movie_id=r.movie_id)  (cost=0.25 rows=1) (actual time=0.00161..0.00164 rows=1 loops=20)\n"
+    ],
+    "R8": [
+      "-> Sort: m.movie_id, credit.label  (actual time=0.411..0.417 rows=96 loops=1)\n    -> Stream results  (cost=80.8 rows=96) (actual time=0.21..0.387 rows=96 loops=1)\n        -> Nested loop inner join  (cost=80.8 rows=96) (actual time=0.209..0.366 rows=96 loops=1)\n            -> Table scan on credit  (cost=43.2..46.9 rows=96) (actual time=0.199..0.211 rows=96 loops=1)\n                -> Union all materialize  (cost=43.2..43.2 rows=96) (actual time=0.198..0.198 rows=96 loops=1)\n                    -> Index lookup on cast_credits using person_id (person_id=2231)  (cost=33.2 rows=95) (actual time=0.0255..0.178 rows=95 loops=1)\n                    -> Index lookup on crew_credits using person_id (person_id=2231)  (cost=0.35 rows=1) (actual time=0.00445..0.00475 rows=1 loops=1)\n            -> Single-row index lookup on m using PRIMARY (movie_id=credit.movie_id)  (cost=0.251 rows=1) (actual time=0.00143..0.00145 rows=1 loops=96)\n"
+    ],
+    "R9": [
+      "-> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, g.`name`  (actual time=37.1..37.1 rows=19 loops=1)\n    -> Filter: (`count(0)` >= 5)  (actual time=35.1..37 rows=19 loops=1)\n        -> Stream results  (actual time=35.1..37 rows=19 loops=1)\n            -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=35.1..37 rows=19 loops=1)\n                -> Sort: g.genre_id, g.`name`  (actual time=34.9..35.4 rows=11923 loops=1)\n                    -> Stream results  (cost=146340 rows=246354) (actual time=0.355..31.5 rows=11923 loops=1)\n                        -> Nested loop inner join  (cost=146340 rows=246354) (actual time=0.354..29.7 rows=11923 loops=1)\n                            -> Nested loop inner join  (cost=60116 rows=246354) (actual time=0.351..22.4 rows=11923 loops=1)\n                                -> Nested loop inner join  (cost=10409 rows=100000) (actual time=0.349..15.8 rows=4442 loops=1)\n                                    -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=111 rows=1092) (actual time=0.34..15 rows=13 loops=1)\n                                        -> Table scan on u  (cost=111 rows=1092) (actual time=0.00607..0.358 rows=1092 loops=1)\n                                    -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=0.282 rows=91.6) (actual time=0.00476..0.0487 rows=342 loops=13)\n                                -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=887e-6..0.00131 rows=2.68 loops=4442)\n                            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=489e-6..509e-6 rows=1 loops=11923)\n"
+    ],
+    "R10": [
+      "-> Limit: 20 row(s)  (actual time=4902..4902 rows=20 loops=1)\n    -> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, total DESC, d.person_id, a.person_id, g.`name`  (actual time=4902..4902 rows=20 loops=1)\n        -> Filter: (`count(0)` >= 3)  (actual time=4892..4901 rows=464 loops=1)\n            -> Stream results  (actual time=4892..4901 rows=10187 loops=1)\n                -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=4892..4898 rows=10187 loops=1)\n                    -> Sort: d.person_id, d.`name`, a.person_id, a.`name`, g.genre_id, g.`name`  (actual time=4892..4893 rows=12912 loops=1)\n                        -> Stream results  (cost=707882 rows=966973) (actual time=0.286..4885 rows=12912 loops=1)\n                            -> Nested loop inner join  (cost=707882 rows=966973) (actual time=0.284..4881 rows=12912 loops=1)\n                                -> Nested loop inner join  (cost=563225 rows=966973) (actual time=0.067..733 rows=290301 loops=1)\n                                    -> Nested loop inner join  (cost=224785 rows=99598) (actual time=0.0614..434 rows=26476 loops=1)\n                                        -> Nested loop inner join  (cost=202655 rows=99598) (actual time=0.0592..414 rows=26476 loops=1)\n                                            -> Nested loop inner join  (cost=182559 rows=40429) (actual time=0.056..397 rows=10608 loops=1)\n                                                -> Nested loop inner join  (cost=168409 rows=40429) (actual time=0.0532..383 rows=10608 loops=1)\n                                                    -> Nested loop inner join  (cost=26908 rows=19759) (actual time=0.0292..50.3 rows=9712 loops=1)\n                                                        -> Filter: (ca.cast_order = 0)  (cost=19992 rows=19759) (actual time=0.0213..37.9 rows=9712 loops=1)\n                                                            -> Table scan on ca  (cost=19992 rows=197594) (actual time=0.0207..30.8 rows=197594 loops=1)\n                                                        -> Single-row index lookup on a using PRIMARY (person_id=ca.person_id)  (cost=0.25 rows=1) (actual time=0.00113..0.00115 rows=1 loops=9712)\n                                                    -> Filter: (cc.job = 'Director')  (cost=5.12 rows=2.05) (actual time=0.00935..0.0341 rows=1.09 loops=9712)\n                                                        -> Index lookup on cc using ix_crew_credits_movie_id (movie_id=ca.movie_id)  (cost=5.12 rows=20.5) (actual time=0.00869..0.033 rows=21.2 loops=9712)\n                                                -> Single-row index lookup on d using PRIMARY (person_id=cc.person_id)  (cost=0.25 rows=1) (actual time=0.0011..0.00112 rows=1 loops=10608)\n                                            -> Covering index lookup on mg using PRIMARY (movie_id=ca.movie_id)  (cost=0.251 rows=2.46) (actual time=988e-6..0.00144 rows=2.5 loops=10608)\n                                        -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.122 rows=1) (actual time=602e-6..628e-6 rows=1 loops=26476)\n                                    -> Index lookup on r using movie_id (movie_id=ca.movie_id)  (cost=2.43 rows=9.71) (actual time=0.00456..0.0108 rows=11 loops=26476)\n                                -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.0496 rows=1) (actual time=0.0142..0.0142 rows=0.0445 loops=290301)\n                                    -> Single-row index lookup on u using PRIMARY (user_id=r.user_id)  (cost=0.0496 rows=1) (actual time=757e-6..783e-6 rows=1 loops=290301)\n"
+    ]
+  },
+  "mongo": {
+    "R1": [
+      {
+        "returned": 20,
+        "docs_examined": 10300,
+        "keys_examined": 0,
+        "milliseconds": 10,
+        "plan": [
+          "PROJECTION_SIMPLE",
+          "SORT",
+          "COLLSCAN"
+        ],
+        "pipeline": []
+      }
+    ],
+    "R2": [
+      {
+        "returned": 4921,
+        "docs_examined": 10300,
+        "keys_examined": 0,
+        "milliseconds": 16,
+        "plan": [
+          "PROJECTION_DEFAULT",
+          "COLLSCAN"
+        ],
+        "pipeline": [
+          "$sort"
+        ]
+      }
+    ],
+    "R3": [
+      {
+        "returned": 562,
+        "docs_examined": 10300,
+        "keys_examined": 0,
+        "milliseconds": 10,
+        "plan": [
+          "PROJECTION_DEFAULT",
+          "COLLSCAN"
+        ],
+        "pipeline": [
+          "$sort"
+        ]
+      }
+    ],
+    "R4": [
+      {
+        "returned": 22,
+        "docs_examined": 100000,
+        "keys_examined": 0,
+        "milliseconds": 66,
+        "plan": [
+          "GROUP",
+          "SORT",
+          "PROJECTION_SIMPLE",
+          "COLLSCAN"
+        ],
+        "pipeline": [
+          "$sort"
+        ]
+      }
+    ],
+    "R5": [
+      {
+        "returned": 1,
+        "docs_examined": 1,
+        "keys_examined": 1,
+        "milliseconds": 0,
+        "plan": [
+          "EXPRESS_IXSCAN[_id_]"
+        ],
+        "pipeline": []
+      },
+      {
+        "returned": 1,
+        "docs_examined": 3599,
+        "keys_examined": 3599,
+        "milliseconds": 15,
+        "plan": [
+          "GROUP",
+          "FETCH",
+          "IXSCAN[_id_]"
+        ],
+        "pipeline": [
+          "$lookup",
+          "$unwind",
+          "$group",
+          "$sort"
+        ]
+      }
+    ],
+    "R6": [
+      {
+        "returned": 1,
+        "docs_examined": 1,
+        "keys_examined": 1,
+        "milliseconds": 0,
+        "plan": [
+          "EXPRESS_IXSCAN[_id_]"
+        ],
+        "pipeline": []
+      }
+    ],
+    "R7": [
+      {
+        "returned": 20,
+        "docs_examined": 3599,
+        "keys_examined": 3599,
+        "milliseconds": 4,
+        "plan": [
+          "SORT",
+          "FETCH",
+          "IXSCAN[_id_]"
+        ],
+        "pipeline": [
+          "$lookup"
+        ]
+      }
+    ],
+    "R8": [
+      {
+        "returned": 96,
+        "docs_examined": 408729,
+        "keys_examined": 0,
+        "milliseconds": 124,
+        "plan": [
+          "COLLSCAN"
+        ],
+        "pipeline": [
+          "$set",
+          "$lookup",
+          "$sort"
+        ]
+      }
+    ],
+    "R9": [
+      {
+        "returned": 4442,
+        "docs_examined": 100000,
+        "keys_examined": 0,
+        "milliseconds": 198,
+        "plan": [
+          "PROJECTION_DEFAULT",
+          "COLLSCAN"
+        ],
+        "pipeline": [
+          "$lookup",
+          "$unwind",
+          "$group",
+          "$match",
+          "$project",
+          "$sort"
+        ]
+      }
+    ],
+    "R10": [
+      {
+        "returned": 4442,
+        "docs_examined": 100000,
+        "keys_examined": 0,
+        "milliseconds": 275,
+        "plan": [
+          "PROJECTION_DEFAULT",
+          "COLLSCAN"
+        ],
+        "pipeline": [
+          "$lookup",
+          "$unwind",
+          "$match",
+          "$unwind",
+          "$unwind",
+          "$group",
+          "$match",
+          "$project",
+          "$sort"
+        ]
+      }
+    ]
+  }
+}

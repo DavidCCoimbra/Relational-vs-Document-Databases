@@ -1,0 +1,21 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc preflight 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-975e7ae49d40 Creating 
+ Container reldoc-movies-bench-run-975e7ae49d40 Created 
+2026-11-13T23:52:34Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-13T23:52:34Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-13T23:52:34Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+OK   turbo off: 1
+OK   SMT off: off
+OK   governor is performance: performance
+OK   client apart from the databases: client [8, 10], databases [0, 2]
+OK   code version is known: 6bc2f6014076
+OK   indexes as expected: {<Target.MYSQL: 'mysql'>: set(), <Target.MONGO: 'mongo'>: set()}
+OK   full durability: {<Target.MYSQL: 'mysql'>: {'log_bin': True, 'sync_binlog': 1, 'innodb_flush_log_at_trx_commit': 1}, <Target.MONGO: 'mongo'>: {'j': True, 'w': 'majority'}}
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

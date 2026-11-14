@@ -1,0 +1,73 @@
+{
+  "checked_at": "2026-11-13 17:46:26.723131+00:00",
+  "seed": 42,
+  "checks": [
+    {
+      "name": "counts",
+      "passed": true,
+      "detail": "equal values: 5"
+    },
+    {
+      "name": "ratings per movie",
+      "passed": true,
+      "detail": "equal values: 10300"
+    },
+    {
+      "name": "ratings per user",
+      "passed": true,
+      "detail": "equal values: 1092"
+    },
+    {
+      "name": "movie totals in MySQL vs ratings",
+      "passed": true,
+      "detail": "equal values: 10300"
+    },
+    {
+      "name": "user totals in MySQL vs ratings",
+      "passed": true,
+      "detail": "equal values: 1092"
+    },
+    {
+      "name": "movie totals in MongoDB vs ratings",
+      "passed": true,
+      "detail": "equal values: 10300"
+    },
+    {
+      "name": "user totals in MongoDB vs ratings",
+      "passed": true,
+      "detail": "equal values: 1092"
+    },
+    {
+      "name": "200 movies compared field by field",
+      "passed": true,
+      "detail": "equal values: 200"
+    },
+    {
+      "name": "ratings of the 200 movies, value and time",
+      "passed": true,
+      "detail": "equal values: 1798"
+    },
+    {
+      "name": "credits of the 200 movies, every field",
+      "passed": true,
+      "detail": "equal values: 8260"
+    },
+    {
+      "name": "user locations",
+      "passed": true,
+      "detail": "equal values: 1092"
+    },
+    {
+      "name": "rating locations match their users",
+      "passed": true,
+      "detail": "0 ratings with a stale copy"
+    },
+    {
+      "name": "embedded subset matches credits",
+      "passed": true,
+      "detail": "200 of 200 movies"
+    }
+  ],
+  "passed": true,
+  "session": "2026_11_13_174412_level-3_6bc2f6014076"
+}

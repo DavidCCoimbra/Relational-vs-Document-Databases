@@ -1,0 +1,58 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc summary --out data/results/2026_11_13_235015_level-4_6bc2f6014076.md
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-b5df263e9ced Creating 
+ Container reldoc-movies-bench-run-b5df263e9ced Created 
+# Results
+
+Summarised at 2026-11-14 05:26 UTC. Session 2026_11_13_235015_level-4_6bc2f6014076.
+
+## Time of the run
+
+Total: **5h 35m**, from the first step to the summary.
+
+| Step           | Time   |
+|----------------|--------|
+| 00-build       | 3s     |
+| 10-rebuild     | 2m 13s |
+| 11-preflight   | 4s     |
+| 12-batch-sizes | 3h 19m |
+| 13-ingestion   | 2h 13m |
+| 19-verify      | 54s    |
+
+## Ingestion
+
+Level 100k, run 20261113T235037Z-61394505.
+
+| Database | Loads | Median (s) |
+|----------|-------|------------|
+| MySQL    | 1     | 21.68      |
+| MongoDB  | 1     | 4.14       |
+
+## Equivalence
+
+13 of 13 checks passed.
+
+| Check                                     | Result | Detail                      |
+|-------------------------------------------|--------|-----------------------------|
+| counts                                    | OK     | equal values: 5             |
+| ratings per movie                         | OK     | equal values: 10300         |
+| ratings per user                          | OK     | equal values: 1092          |
+| movie totals in MySQL vs ratings          | OK     | equal values: 10300         |
+| user totals in MySQL vs ratings           | OK     | equal values: 1092          |
+| movie totals in MongoDB vs ratings        | OK     | equal values: 10300         |
+| user totals in MongoDB vs ratings         | OK     | equal values: 1092          |
+| 200 movies compared field by field        | OK     | equal values: 200           |
+| ratings of the 200 movies, value and time | OK     | equal values: 1798          |
+| credits of the 200 movies, every field    | OK     | equal values: 8260          |
+| user locations                            | OK     | equal values: 1092          |
+| rating locations match their users        | OK     | 0 ratings with a stale copy |
+| embedded subset matches credits           | OK     | 200 of 200 movies           |
+
+saved at data/results/2026_11_13_235015_level-4_6bc2f6014076.md
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

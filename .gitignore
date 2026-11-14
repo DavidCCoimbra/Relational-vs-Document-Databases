@@ -23,8 +23,6 @@ build/
 # Data (reproducible by the pipeline)
 data/raw/*
 data/clean/*
-data/manifests/*
-data/results/*
 data/code/*
 !data/**/.gitkeep
 # Runs copied from another machine, their archives, and one-off diagnosis files

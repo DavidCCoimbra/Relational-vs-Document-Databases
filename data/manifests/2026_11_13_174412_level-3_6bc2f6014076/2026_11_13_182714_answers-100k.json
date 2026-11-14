@@ -1,0 +1,3584 @@
+{
+  "status": "succeeded",
+  "error": null,
+  "kind": "answers",
+  "level": "100k",
+  "sample_seed": 42,
+  "workload_seed": 42,
+  "code_version": "6bc2f6014076",
+  "session": "2026_11_13_174412_level-3_6bc2f6014076",
+  "parameters": {
+    "inputs": {
+      "user_id": 39742,
+      "movie_id": 13,
+      "person_id": 2231,
+      "center": {
+        "longitude": -73.932496,
+        "latitude": 40.879057
+      }
+    },
+    "improvements": null
+  },
+  "environment": {
+    "kernel": "7.0.0-42-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-42.42-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "performance",
+    "turbo_off": "1",
+    "smt": "off",
+    "client_cpus": [
+      8,
+      10
+    ],
+    "online_cpus": "0,2,4,6,8,10,12,14,16-31",
+    "db_cpus": "2",
+    "db_cpuset": "0,2"
+  },
+  "engines_before": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 290019,
+        "Innodb_buffer_pool_pages_data": 8047,
+        "Innodb_buffer_pool_pages_dirty": 0,
+        "Innodb_buffer_pool_pages_free": 57483,
+        "Innodb_buffer_pool_read_requests": 1733280685,
+        "Innodb_buffer_pool_reads": 1042,
+        "Innodb_data_fsyncs": 616677,
+        "Innodb_os_log_fsyncs": 609022,
+        "Uptime": 2565
+      },
+      "cpu_usec": 2236968784
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 2571,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 319282529,
+        "tracked dirty bytes in the cache": 8650495,
+        "pages read into cache": 1999,
+        "pages written from cache": 19697
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 47
+      },
+      "cpu_usec": 2391384618
+    }
+  },
+  "engines_after": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 290019,
+        "Innodb_buffer_pool_pages_data": 8047,
+        "Innodb_buffer_pool_pages_dirty": 5,
+        "Innodb_buffer_pool_pages_free": 57483,
+        "Innodb_buffer_pool_read_requests": 1735816449,
+        "Innodb_buffer_pool_reads": 1042,
+        "Innodb_data_fsyncs": 616679,
+        "Innodb_os_log_fsyncs": 609024,
+        "Uptime": 2571
+      },
+      "cpu_usec": 2242009189
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 2577,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 319282738,
+        "tracked dirty bytes in the cache": 8650703,
+        "pages read into cache": 1999,
+        "pages written from cache": 19697
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 47
+      },
+      "cpu_usec": 2392100118
+    }
+  },
+  "answers": [
+    {
+      "operation": "R1",
+      "mysql": [
+        {
+          "movie_id": 687,
+          "title": "Dead Man Walking",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 95,
+          "average_rating": 3.931579
+        },
+        {
+          "movie_id": 2054,
+          "title": "Mr. Holland's Opus",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 104,
+          "average_rating": 3.774038
+        },
+        {
+          "movie_id": 31174,
+          "title": "Richard III",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 20,
+          "average_rating": 4.075
+        },
+        {
+          "movie_id": 35196,
+          "title": "Restoration",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 9,
+          "average_rating": 3.777778
+        },
+        {
+          "movie_id": 124642,
+          "title": "To Have (Or Not)",
+          "release_date": "1995-12-27",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 922,
+          "title": "Dead Man",
+          "release_date": "1995-12-23",
+          "original_language": "en",
+          "rating_count": 20,
+          "average_rating": 4.15
+        },
+        {
+          "movie_id": 10858,
+          "title": "Nixon",
+          "release_date": "1995-12-22",
+          "original_language": "en",
+          "rating_count": 25,
+          "average_rating": 3.2
+        },
+        {
+          "movie_id": 31357,
+          "title": "Waiting to Exhale",
+          "release_date": "1995-12-22",
+          "original_language": "en",
+          "rating_count": 8,
+          "average_rating": 3.125
+        },
+        {
+          "movie_id": 45325,
+          "title": "Tom and Huck",
+          "release_date": "1995-12-22",
+          "original_language": "en",
+          "rating_count": 7,
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 57857,
+          "title": "The Christmas Box",
+          "release_date": "1995-12-17",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 949,
+          "title": "Heat",
+          "release_date": "1995-12-15",
+          "original_language": "en",
+          "rating_count": 97,
+          "average_rating": 3.680412
+        },
+        {
+          "movie_id": 16420,
+          "title": "Othello",
+          "release_date": "1995-12-15",
+          "original_language": "en",
+          "rating_count": 6,
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 34615,
+          "title": "Cry, the Beloved Country",
+          "release_date": "1995-12-15",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 4584,
+          "title": "Sense and Sensibility",
+          "release_date": "1995-12-13",
+          "original_language": "en",
+          "rating_count": 95,
+          "average_rating": 3.921053
+        },
+        {
+          "movie_id": 400,
+          "title": "Things to Do in Denver When You're Dead",
+          "release_date": "1995-12-01",
+          "original_language": "en",
+          "rating_count": 7,
+          "average_rating": 2.857143
+        },
+        {
+          "movie_id": 31611,
+          "title": "White Man's Burden",
+          "release_date": "1995-12-01",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 524,
+          "title": "Casino",
+          "release_date": "1995-11-22",
+          "original_language": "en",
+          "rating_count": 70,
+          "average_rating": 3.857143
+        },
+        {
+          "movie_id": 2086,
+          "title": "Nick of Time",
+          "release_date": "1995-11-22",
+          "original_language": "en",
+          "rating_count": 13,
+          "average_rating": 3.115385
+        },
+        {
+          "movie_id": 73067,
+          "title": "Frankie Starlight",
+          "release_date": "1995-11-22",
+          "original_language": "it",
+          "rating_count": 2,
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 9087,
+          "title": "The American President",
+          "release_date": "1995-11-17",
+          "original_language": "en",
+          "rating_count": 77,
+          "average_rating": 3.655844
+        }
+      ],
+      "mongo": [
+        {
+          "movie_id": 687,
+          "title": "Dead Man Walking",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 95,
+          "average_rating": 3.931579
+        },
+        {
+          "movie_id": 2054,
+          "title": "Mr. Holland's Opus",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 104,
+          "average_rating": 3.774038
+        },
+        {
+          "movie_id": 31174,
+          "title": "Richard III",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 20,
+          "average_rating": 4.075
+        },
+        {
+          "movie_id": 35196,
+          "title": "Restoration",
+          "release_date": "1995-12-29",
+          "original_language": "en",
+          "rating_count": 9,
+          "average_rating": 3.777778
+        },
+        {
+          "movie_id": 124642,
+          "title": "To Have (Or Not)",
+          "release_date": "1995-12-27",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 922,
+          "title": "Dead Man",
+          "release_date": "1995-12-23",
+          "original_language": "en",
+          "rating_count": 20,
+          "average_rating": 4.15
+        },
+        {
+          "movie_id": 10858,
+          "title": "Nixon",
+          "release_date": "1995-12-22",
+          "original_language": "en",
+          "rating_count": 25,
+          "average_rating": 3.2
+        },
+        {
+          "movie_id": 31357,
+          "title": "Waiting to Exhale",
+          "release_date": "1995-12-22",
+          "original_language": "en",
+          "rating_count": 8,
+          "average_rating": 3.125
+        },
+        {
+          "movie_id": 45325,
+          "title": "Tom and Huck",
+          "release_date": "1995-12-22",
+          "original_language": "en",
+          "rating_count": 7,
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 57857,
+          "title": "The Christmas Box",
+          "release_date": "1995-12-17",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 949,
+          "title": "Heat",
+          "release_date": "1995-12-15",
+          "original_language": "en",
+          "rating_count": 97,
+          "average_rating": 3.680412
+        },
+        {
+          "movie_id": 16420,
+          "title": "Othello",
+          "release_date": "1995-12-15",
+          "original_language": "en",
+          "rating_count": 6,
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 34615,
+          "title": "Cry, the Beloved Country",
+          "release_date": "1995-12-15",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 4584,
+          "title": "Sense and Sensibility",
+          "release_date": "1995-12-13",
+          "original_language": "en",
+          "rating_count": 95,
+          "average_rating": 3.921053
+        },
+        {
+          "movie_id": 400,
+          "title": "Things to Do in Denver When You're Dead",
+          "release_date": "1995-12-01",
+          "original_language": "en",
+          "rating_count": 7,
+          "average_rating": 2.857143
+        },
+        {
+          "movie_id": 31611,
+          "title": "White Man's Burden",
+          "release_date": "1995-12-01",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 524,
+          "title": "Casino",
+          "release_date": "1995-11-22",
+          "original_language": "en",
+          "rating_count": 70,
+          "average_rating": 3.857143
+        },
+        {
+          "movie_id": 2086,
+          "title": "Nick of Time",
+          "release_date": "1995-11-22",
+          "original_language": "en",
+          "rating_count": 13,
+          "average_rating": 3.115385
+        },
+        {
+          "movie_id": 73067,
+          "title": "Frankie Starlight",
+          "release_date": "1995-11-22",
+          "original_language": "it",
+          "rating_count": 2,
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 9087,
+          "title": "The American President",
+          "release_date": "1995-11-17",
+          "original_language": "en",
+          "rating_count": 77,
+          "average_rating": 3.655844
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R2",
+      "mysql": [
+        {
+          "movie_id": 127,
+          "title": "Blind Chance",
+          "release_date": "1987-01-10",
+          "original_language": "pl",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1093,
+          "title": "Elevator to the Gallows",
+          "release_date": "1958-01-29",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1280,
+          "title": "3-Iron",
+          "release_date": "2004-10-15",
+          "original_language": "ko",
+          "rating_count": 2,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1394,
+          "title": "Nostalgia",
+          "release_date": "1983-05-01",
+          "original_language": "ru",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1626,
+          "title": "Vivre Sa Vie",
+          "release_date": "1962-09-20",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1956,
+          "title": "Gerry",
+          "release_date": "2002-01-12",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 3059,
+          "title": "Intolerance: Love's Struggle Throughout the Ages",
+          "release_date": "1916-09-04",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 4281,
+          "title": "Appointment with Death",
+          "release_date": "1988-04-15",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 7988,
+          "title": "The Island",
+          "release_date": "1980-06-13",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8075,
+          "title": "Weekend",
+          "release_date": "1967-12-29",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8214,
+          "title": "Drifting Clouds",
+          "release_date": "1996-01-26",
+          "original_language": "fi",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8221,
+          "title": "What Have I Done to Deserve This?",
+          "release_date": "1984-10-24",
+          "original_language": "es",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8279,
+          "title": "Paris",
+          "release_date": "2008-01-19",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8391,
+          "title": "When Night Is Falling",
+          "release_date": "1995-05-05",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8832,
+          "title": "Il Divo",
+          "release_date": "2008-05-23",
+          "original_language": "it",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 9045,
+          "title": "Amen.",
+          "release_date": "2002-02-13",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 11594,
+          "title": "The Hunchback of Notre Dame",
+          "release_date": "1956-12-19",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 11647,
+          "title": "Infernal Affairs II",
+          "release_date": "2003-10-01",
+          "original_language": "zh",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 12112,
+          "title": "He Loves Me... He Loves Me Not",
+          "release_date": "2002-03-27",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 12716,
+          "title": "My Father's Glory",
+          "release_date": "1990-08-29",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        }
+      ],
+      "mongo": [
+        {
+          "movie_id": 127,
+          "title": "Blind Chance",
+          "release_date": "1987-01-10",
+          "original_language": "pl",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1093,
+          "title": "Elevator to the Gallows",
+          "release_date": "1958-01-29",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1280,
+          "title": "3-Iron",
+          "release_date": "2004-10-15",
+          "original_language": "ko",
+          "rating_count": 2,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1394,
+          "title": "Nostalgia",
+          "release_date": "1983-05-01",
+          "original_language": "ru",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1626,
+          "title": "Vivre Sa Vie",
+          "release_date": "1962-09-20",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 1956,
+          "title": "Gerry",
+          "release_date": "2002-01-12",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 3059,
+          "title": "Intolerance: Love's Struggle Throughout the Ages",
+          "release_date": "1916-09-04",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 4281,
+          "title": "Appointment with Death",
+          "release_date": "1988-04-15",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 7988,
+          "title": "The Island",
+          "release_date": "1980-06-13",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8075,
+          "title": "Weekend",
+          "release_date": "1967-12-29",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8214,
+          "title": "Drifting Clouds",
+          "release_date": "1996-01-26",
+          "original_language": "fi",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8221,
+          "title": "What Have I Done to Deserve This?",
+          "release_date": "1984-10-24",
+          "original_language": "es",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8279,
+          "title": "Paris",
+          "release_date": "2008-01-19",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8391,
+          "title": "When Night Is Falling",
+          "release_date": "1995-05-05",
+          "original_language": "en",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 8832,
+          "title": "Il Divo",
+          "release_date": "2008-05-23",
+          "original_language": "it",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 9045,
+          "title": "Amen.",
+          "release_date": "2002-02-13",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 11594,
+          "title": "The Hunchback of Notre Dame",
+          "release_date": "1956-12-19",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 11647,
+          "title": "Infernal Affairs II",
+          "release_date": "2003-10-01",
+          "original_language": "zh",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 12112,
+          "title": "He Loves Me... He Loves Me Not",
+          "release_date": "2002-03-27",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 12716,
+          "title": "My Father's Glory",
+          "release_date": "1990-08-29",
+          "original_language": "fr",
+          "rating_count": 1,
+          "average_rating": 5.0
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R3",
+      "mysql": [
+        {
+          "movie_id": 346,
+          "title": "Seven Samurai",
+          "release_date": "1954-04-26",
+          "original_language": "ja",
+          "rating_count": 56,
+          "average_rating": 4.4375
+        },
+        {
+          "movie_id": 278,
+          "title": "The Shawshank Redemption",
+          "release_date": "1994-09-23",
+          "original_language": "en",
+          "rating_count": 356,
+          "average_rating": 4.432584
+        },
+        {
+          "movie_id": 20283,
+          "title": "Breaking Away",
+          "release_date": "1979-05-24",
+          "original_language": "en",
+          "rating_count": 21,
+          "average_rating": 4.404762
+        },
+        {
+          "movie_id": 238,
+          "title": "The Godfather",
+          "release_date": "1972-03-14",
+          "original_language": "en",
+          "rating_count": 226,
+          "average_rating": 4.400442
+        },
+        {
+          "movie_id": 389,
+          "title": "12 Angry Men",
+          "release_date": "1957-03-25",
+          "original_language": "en",
+          "rating_count": 70,
+          "average_rating": 4.364286
+        },
+        {
+          "movie_id": 582,
+          "title": "The Lives of Others",
+          "release_date": "2006-03-15",
+          "original_language": "de",
+          "rating_count": 34,
+          "average_rating": 4.338235
+        },
+        {
+          "movie_id": 983,
+          "title": "The Man Who Would Be King",
+          "release_date": "1975-12-03",
+          "original_language": "en",
+          "rating_count": 20,
+          "average_rating": 4.325
+        },
+        {
+          "movie_id": 510,
+          "title": "One Flew Over the Cuckoo's Nest",
+          "release_date": "1975-11-18",
+          "original_language": "en",
+          "rating_count": 149,
+          "average_rating": 4.312081
+        },
+        {
+          "movie_id": 567,
+          "title": "Rear Window",
+          "release_date": "1954-08-01",
+          "original_language": "en",
+          "rating_count": 86,
+          "average_rating": 4.290698
+        },
+        {
+          "movie_id": 424,
+          "title": "Schindler's List",
+          "release_date": "1993-11-29",
+          "original_language": "en",
+          "rating_count": 264,
+          "average_rating": 4.285985
+        },
+        {
+          "movie_id": 891,
+          "title": "All the President's Men",
+          "release_date": "1976-04-04",
+          "original_language": "en",
+          "rating_count": 22,
+          "average_rating": 4.272727
+        },
+        {
+          "movie_id": 947,
+          "title": "Lawrence of Arabia",
+          "release_date": "1962-12-10",
+          "original_language": "en",
+          "rating_count": 68,
+          "average_rating": 4.272059
+        },
+        {
+          "movie_id": 289,
+          "title": "Casablanca",
+          "release_date": "1942-11-26",
+          "original_language": "en",
+          "rating_count": 121,
+          "average_rating": 4.256198
+        },
+        {
+          "movie_id": 629,
+          "title": "The Usual Suspects",
+          "release_date": "1995-07-19",
+          "original_language": "en",
+          "rating_count": 208,
+          "average_rating": 4.247596
+        },
+        {
+          "movie_id": 598,
+          "title": "City of God",
+          "release_date": "2002-02-05",
+          "original_language": "pt",
+          "rating_count": 65,
+          "average_rating": 4.246154
+        },
+        {
+          "movie_id": 9277,
+          "title": "The Sting",
+          "release_date": "1973-12-25",
+          "original_language": "en",
+          "rating_count": 65,
+          "average_rating": 4.246154
+        },
+        {
+          "movie_id": 379,
+          "title": "Miller's Crossing",
+          "release_date": "1990-09-21",
+          "original_language": "en",
+          "rating_count": 23,
+          "average_rating": 4.23913
+        },
+        {
+          "movie_id": 109,
+          "title": "Three Colors: White",
+          "release_date": "1994-01-26",
+          "original_language": "fr",
+          "rating_count": 21,
+          "average_rating": 4.238095
+        },
+        {
+          "movie_id": 240,
+          "title": "The Godfather: Part II",
+          "release_date": "1974-12-20",
+          "original_language": "en",
+          "rating_count": 152,
+          "average_rating": 4.236842
+        },
+        {
+          "movie_id": 595,
+          "title": "To Kill a Mockingbird",
+          "release_date": "1962-12-25",
+          "original_language": "en",
+          "rating_count": 71,
+          "average_rating": 4.232394
+        }
+      ],
+      "mongo": [
+        {
+          "movie_id": 346,
+          "title": "Seven Samurai",
+          "release_date": "1954-04-26",
+          "original_language": "ja",
+          "rating_count": 56,
+          "average_rating": 4.4375
+        },
+        {
+          "movie_id": 278,
+          "title": "The Shawshank Redemption",
+          "release_date": "1994-09-23",
+          "original_language": "en",
+          "rating_count": 356,
+          "average_rating": 4.432584
+        },
+        {
+          "movie_id": 20283,
+          "title": "Breaking Away",
+          "release_date": "1979-05-24",
+          "original_language": "en",
+          "rating_count": 21,
+          "average_rating": 4.404762
+        },
+        {
+          "movie_id": 238,
+          "title": "The Godfather",
+          "release_date": "1972-03-14",
+          "original_language": "en",
+          "rating_count": 226,
+          "average_rating": 4.400442
+        },
+        {
+          "movie_id": 389,
+          "title": "12 Angry Men",
+          "release_date": "1957-03-25",
+          "original_language": "en",
+          "rating_count": 70,
+          "average_rating": 4.364286
+        },
+        {
+          "movie_id": 582,
+          "title": "The Lives of Others",
+          "release_date": "2006-03-15",
+          "original_language": "de",
+          "rating_count": 34,
+          "average_rating": 4.338235
+        },
+        {
+          "movie_id": 983,
+          "title": "The Man Who Would Be King",
+          "release_date": "1975-12-03",
+          "original_language": "en",
+          "rating_count": 20,
+          "average_rating": 4.325
+        },
+        {
+          "movie_id": 510,
+          "title": "One Flew Over the Cuckoo's Nest",
+          "release_date": "1975-11-18",
+          "original_language": "en",
+          "rating_count": 149,
+          "average_rating": 4.312081
+        },
+        {
+          "movie_id": 567,
+          "title": "Rear Window",
+          "release_date": "1954-08-01",
+          "original_language": "en",
+          "rating_count": 86,
+          "average_rating": 4.290698
+        },
+        {
+          "movie_id": 424,
+          "title": "Schindler's List",
+          "release_date": "1993-11-29",
+          "original_language": "en",
+          "rating_count": 264,
+          "average_rating": 4.285985
+        },
+        {
+          "movie_id": 891,
+          "title": "All the President's Men",
+          "release_date": "1976-04-04",
+          "original_language": "en",
+          "rating_count": 22,
+          "average_rating": 4.272727
+        },
+        {
+          "movie_id": 947,
+          "title": "Lawrence of Arabia",
+          "release_date": "1962-12-10",
+          "original_language": "en",
+          "rating_count": 68,
+          "average_rating": 4.272059
+        },
+        {
+          "movie_id": 289,
+          "title": "Casablanca",
+          "release_date": "1942-11-26",
+          "original_language": "en",
+          "rating_count": 121,
+          "average_rating": 4.256198
+        },
+        {
+          "movie_id": 629,
+          "title": "The Usual Suspects",
+          "release_date": "1995-07-19",
+          "original_language": "en",
+          "rating_count": 208,
+          "average_rating": 4.247596
+        },
+        {
+          "movie_id": 598,
+          "title": "City of God",
+          "release_date": "2002-02-05",
+          "original_language": "pt",
+          "rating_count": 65,
+          "average_rating": 4.246154
+        },
+        {
+          "movie_id": 9277,
+          "title": "The Sting",
+          "release_date": "1973-12-25",
+          "original_language": "en",
+          "rating_count": 65,
+          "average_rating": 4.246154
+        },
+        {
+          "movie_id": 379,
+          "title": "Miller's Crossing",
+          "release_date": "1990-09-21",
+          "original_language": "en",
+          "rating_count": 23,
+          "average_rating": 4.23913
+        },
+        {
+          "movie_id": 109,
+          "title": "Three Colors: White",
+          "release_date": "1994-01-26",
+          "original_language": "fr",
+          "rating_count": 21,
+          "average_rating": 4.238095
+        },
+        {
+          "movie_id": 240,
+          "title": "The Godfather: Part II",
+          "release_date": "1974-12-20",
+          "original_language": "en",
+          "rating_count": 152,
+          "average_rating": 4.236842
+        },
+        {
+          "movie_id": 595,
+          "title": "To Kill a Mockingbird",
+          "release_date": "1962-12-25",
+          "original_language": "en",
+          "rating_count": 71,
+          "average_rating": 4.232394
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R4",
+      "mysql": [
+        {
+          "year": 1996,
+          "rating_count": 6126,
+          "average_rating": 3.559909
+        },
+        {
+          "year": 1997,
+          "rating_count": 3305,
+          "average_rating": 3.710439
+        },
+        {
+          "year": 1998,
+          "rating_count": 720,
+          "average_rating": 3.766667
+        },
+        {
+          "year": 1999,
+          "rating_count": 3070,
+          "average_rating": 3.625407
+        },
+        {
+          "year": 2000,
+          "rating_count": 8165,
+          "average_rating": 3.594734
+        },
+        {
+          "year": 2001,
+          "rating_count": 8273,
+          "average_rating": 3.618155
+        },
+        {
+          "year": 2002,
+          "rating_count": 2530,
+          "average_rating": 3.574308
+        },
+        {
+          "year": 2003,
+          "rating_count": 3087,
+          "average_rating": 3.656625
+        },
+        {
+          "year": 2004,
+          "rating_count": 5544,
+          "average_rating": 3.570256
+        },
+        {
+          "year": 2005,
+          "rating_count": 7006,
+          "average_rating": 3.477876
+        },
+        {
+          "year": 2006,
+          "rating_count": 3535,
+          "average_rating": 3.486704
+        },
+        {
+          "year": 2007,
+          "rating_count": 5781,
+          "average_rating": 3.445425
+        },
+        {
+          "year": 2008,
+          "rating_count": 3206,
+          "average_rating": 3.629289
+        },
+        {
+          "year": 2009,
+          "rating_count": 1776,
+          "average_rating": 3.490991
+        },
+        {
+          "year": 2010,
+          "rating_count": 4481,
+          "average_rating": 3.468645
+        },
+        {
+          "year": 2011,
+          "rating_count": 1935,
+          "average_rating": 3.500775
+        },
+        {
+          "year": 2012,
+          "rating_count": 1504,
+          "average_rating": 3.662234
+        },
+        {
+          "year": 2013,
+          "rating_count": 3491,
+          "average_rating": 3.485105
+        },
+        {
+          "year": 2014,
+          "rating_count": 2067,
+          "average_rating": 3.714078
+        },
+        {
+          "year": 2015,
+          "rating_count": 8727,
+          "average_rating": 3.676922
+        },
+        {
+          "year": 2016,
+          "rating_count": 9652,
+          "average_rating": 3.613655
+        },
+        {
+          "year": 2017,
+          "rating_count": 6019,
+          "average_rating": 3.414853
+        }
+      ],
+      "mongo": [
+        {
+          "year": 1996,
+          "rating_count": 6126,
+          "average_rating": 3.559909
+        },
+        {
+          "year": 1997,
+          "rating_count": 3305,
+          "average_rating": 3.710439
+        },
+        {
+          "year": 1998,
+          "rating_count": 720,
+          "average_rating": 3.766667
+        },
+        {
+          "year": 1999,
+          "rating_count": 3070,
+          "average_rating": 3.625407
+        },
+        {
+          "year": 2000,
+          "rating_count": 8165,
+          "average_rating": 3.594734
+        },
+        {
+          "year": 2001,
+          "rating_count": 8273,
+          "average_rating": 3.618155
+        },
+        {
+          "year": 2002,
+          "rating_count": 2530,
+          "average_rating": 3.574308
+        },
+        {
+          "year": 2003,
+          "rating_count": 3087,
+          "average_rating": 3.656625
+        },
+        {
+          "year": 2004,
+          "rating_count": 5544,
+          "average_rating": 3.570256
+        },
+        {
+          "year": 2005,
+          "rating_count": 7006,
+          "average_rating": 3.477876
+        },
+        {
+          "year": 2006,
+          "rating_count": 3535,
+          "average_rating": 3.486704
+        },
+        {
+          "year": 2007,
+          "rating_count": 5781,
+          "average_rating": 3.445425
+        },
+        {
+          "year": 2008,
+          "rating_count": 3206,
+          "average_rating": 3.629289
+        },
+        {
+          "year": 2009,
+          "rating_count": 1776,
+          "average_rating": 3.490991
+        },
+        {
+          "year": 2010,
+          "rating_count": 4481,
+          "average_rating": 3.468645
+        },
+        {
+          "year": 2011,
+          "rating_count": 1935,
+          "average_rating": 3.500775
+        },
+        {
+          "year": 2012,
+          "rating_count": 1504,
+          "average_rating": 3.662234
+        },
+        {
+          "year": 2013,
+          "rating_count": 3491,
+          "average_rating": 3.485105
+        },
+        {
+          "year": 2014,
+          "rating_count": 2067,
+          "average_rating": 3.714078
+        },
+        {
+          "year": 2015,
+          "rating_count": 8727,
+          "average_rating": 3.676922
+        },
+        {
+          "year": 2016,
+          "rating_count": 9652,
+          "average_rating": 3.613655
+        },
+        {
+          "year": 2017,
+          "rating_count": 6019,
+          "average_rating": 3.414853
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R5",
+      "mysql": {
+        "user_id": 39742,
+        "rating_count": 3599,
+        "average_rating": 3.22798,
+        "favorite_genres": [
+          "Comedy",
+          "Drama",
+          "Action",
+          "Thriller",
+          "Adventure"
+        ]
+      },
+      "mongo": {
+        "user_id": 39742,
+        "rating_count": 3599,
+        "average_rating": 3.22798,
+        "favorite_genres": [
+          "Comedy",
+          "Drama",
+          "Action",
+          "Thriller",
+          "Adventure"
+        ]
+      },
+      "same": true
+    },
+    {
+      "operation": "R6",
+      "mysql": {
+        "movie_id": 13,
+        "title": "Forrest Gump",
+        "overview": "A man with a low IQ has accomplished great things in his life and been present during significant historic events - in each case, far exceeding what anyone imagined he could do. Yet, despite all the things he has attained, his one true love eludes him. 'Forrest Gump' is the story of a man who rose above his challenges, and who proved that determination, courage, and love are more important than ability.",
+        "release_date": "1994-07-06",
+        "poster_path": "/yE5d3BUhE8hCnkMUJOo1QDoOGNz.jpg",
+        "genres": [
+          "Drama",
+          "Comedy",
+          "Romance"
+        ],
+        "main_cast": [
+          {
+            "person_id": 31,
+            "name": "Tom Hanks",
+            "character": "Forrest Gump",
+            "order": 0
+          },
+          {
+            "person_id": 32,
+            "name": "Robin Wright",
+            "character": "Jenny Curran",
+            "order": 1
+          },
+          {
+            "person_id": 33,
+            "name": "Gary Sinise",
+            "character": "Lt. Dan Taylor",
+            "order": 2
+          },
+          {
+            "person_id": 34,
+            "name": "Mykelti Williamson",
+            "character": "Pvt. Benjamin Buford 'Bubba' Blue",
+            "order": 3
+          },
+          {
+            "person_id": 35,
+            "name": "Sally Field",
+            "character": "Mrs. Gump",
+            "order": 4
+          },
+          {
+            "person_id": 37821,
+            "name": "Michael Conner Humphreys",
+            "character": "Young Forrest Gump",
+            "order": 5
+          },
+          {
+            "person_id": 204997,
+            "name": "Hanna Hall",
+            "character": "Young Jenny Curran",
+            "order": 6
+          },
+          {
+            "person_id": 9640,
+            "name": "Haley Joel Osment",
+            "character": "Forrest Gump Jr.",
+            "order": 7
+          },
+          {
+            "person_id": 6751,
+            "name": "Siobhan Fallon",
+            "character": "School Bus Driver",
+            "order": 8
+          },
+          {
+            "person_id": 37825,
+            "name": "Afemo Omilami",
+            "character": "Drill Sergeant",
+            "order": 9
+          }
+        ],
+        "directors": [
+          {
+            "person_id": 24,
+            "name": "Robert Zemeckis"
+          }
+        ],
+        "rating_count": 361,
+        "average_rating": 4.048476
+      },
+      "mongo": {
+        "movie_id": 13,
+        "title": "Forrest Gump",
+        "overview": "A man with a low IQ has accomplished great things in his life and been present during significant historic events - in each case, far exceeding what anyone imagined he could do. Yet, despite all the things he has attained, his one true love eludes him. 'Forrest Gump' is the story of a man who rose above his challenges, and who proved that determination, courage, and love are more important than ability.",
+        "release_date": "1994-07-06",
+        "poster_path": "/yE5d3BUhE8hCnkMUJOo1QDoOGNz.jpg",
+        "genres": [
+          "Drama",
+          "Comedy",
+          "Romance"
+        ],
+        "main_cast": [
+          {
+            "person_id": 31,
+            "name": "Tom Hanks",
+            "character": "Forrest Gump",
+            "order": 0
+          },
+          {
+            "person_id": 32,
+            "name": "Robin Wright",
+            "character": "Jenny Curran",
+            "order": 1
+          },
+          {
+            "person_id": 33,
+            "name": "Gary Sinise",
+            "character": "Lt. Dan Taylor",
+            "order": 2
+          },
+          {
+            "person_id": 34,
+            "name": "Mykelti Williamson",
+            "character": "Pvt. Benjamin Buford 'Bubba' Blue",
+            "order": 3
+          },
+          {
+            "person_id": 35,
+            "name": "Sally Field",
+            "character": "Mrs. Gump",
+            "order": 4
+          },
+          {
+            "person_id": 37821,
+            "name": "Michael Conner Humphreys",
+            "character": "Young Forrest Gump",
+            "order": 5
+          },
+          {
+            "person_id": 204997,
+            "name": "Hanna Hall",
+            "character": "Young Jenny Curran",
+            "order": 6
+          },
+          {
+            "person_id": 9640,
+            "name": "Haley Joel Osment",
+            "character": "Forrest Gump Jr.",
+            "order": 7
+          },
+          {
+            "person_id": 6751,
+            "name": "Siobhan Fallon",
+            "character": "School Bus Driver",
+            "order": 8
+          },
+          {
+            "person_id": 37825,
+            "name": "Afemo Omilami",
+            "character": "Drill Sergeant",
+            "order": 9
+          }
+        ],
+        "directors": [
+          {
+            "person_id": 24,
+            "name": "Robert Zemeckis"
+          }
+        ],
+        "rating_count": 361,
+        "average_rating": 4.048476
+      },
+      "same": true
+    },
+    {
+      "operation": "R7",
+      "mysql": [
+        {
+          "movie_id": 300672,
+          "title": "Vincent N Roxxy",
+          "rating": 3.0,
+          "rated_at": "2017-08-04T01:52:08+00:00"
+        },
+        {
+          "movie_id": 19419,
+          "title": "Screwed",
+          "rating": 3.0,
+          "rated_at": "2017-08-03T01:17:32+00:00"
+        },
+        {
+          "movie_id": 283350,
+          "title": "Before We Go",
+          "rating": 3.5,
+          "rated_at": "2017-08-02T18:18:58+00:00"
+        },
+        {
+          "movie_id": 118957,
+          "title": "Bait",
+          "rating": 3.0,
+          "rated_at": "2017-08-02T01:33:21+00:00"
+        },
+        {
+          "movie_id": 419430,
+          "title": "Get Out",
+          "rating": 4.0,
+          "rated_at": "2017-07-30T23:38:09+00:00"
+        },
+        {
+          "movie_id": 338766,
+          "title": "Hell or High Water",
+          "rating": 3.5,
+          "rated_at": "2017-07-30T16:19:43+00:00"
+        },
+        {
+          "movie_id": 333371,
+          "title": "10 Cloverfield Lane",
+          "rating": 3.5,
+          "rated_at": "2017-07-29T20:29:22+00:00"
+        },
+        {
+          "movie_id": 296100,
+          "title": "The Night Before",
+          "rating": 2.5,
+          "rated_at": "2017-07-29T15:35:10+00:00"
+        },
+        {
+          "movie_id": 345922,
+          "title": "Fist Fight",
+          "rating": 2.5,
+          "rated_at": "2017-07-29T02:35:18+00:00"
+        },
+        {
+          "movie_id": 34480,
+          "title": "The Descent: Part 2",
+          "rating": 3.5,
+          "rated_at": "2017-07-28T23:01:02+00:00"
+        },
+        {
+          "movie_id": 108930,
+          "title": "Jim Gaffigan: Beyond the Pale",
+          "rating": 4.0,
+          "rated_at": "2017-07-28T13:00:06+00:00"
+        },
+        {
+          "movie_id": 71677,
+          "title": "Assassination Games",
+          "rating": 3.0,
+          "rated_at": "2017-07-28T12:58:16+00:00"
+        },
+        {
+          "movie_id": 17133,
+          "title": "Homegrown",
+          "rating": 3.5,
+          "rated_at": "2017-07-28T02:23:44+00:00"
+        },
+        {
+          "movie_id": 19489,
+          "title": "Held Up",
+          "rating": 2.0,
+          "rated_at": "2017-07-27T16:11:54+00:00"
+        },
+        {
+          "movie_id": 9969,
+          "title": "Deck the Halls",
+          "rating": 2.0,
+          "rated_at": "2017-07-27T16:08:51+00:00"
+        },
+        {
+          "movie_id": 397837,
+          "title": "Before I Fall",
+          "rating": 3.0,
+          "rated_at": "2017-07-27T02:54:54+00:00"
+        },
+        {
+          "movie_id": 395992,
+          "title": "Life",
+          "rating": 4.0,
+          "rated_at": "2017-07-26T02:08:19+00:00"
+        },
+        {
+          "movie_id": 87440,
+          "title": "Struck by Lightning",
+          "rating": 4.0,
+          "rated_at": "2017-07-25T03:08:16+00:00"
+        },
+        {
+          "movie_id": 10706,
+          "title": "Mimic 2",
+          "rating": 2.0,
+          "rated_at": "2017-07-25T03:04:04+00:00"
+        },
+        {
+          "movie_id": 35176,
+          "title": "Kill Me Later",
+          "rating": 3.0,
+          "rated_at": "2017-07-25T03:02:50+00:00"
+        }
+      ],
+      "mongo": [
+        {
+          "movie_id": 300672,
+          "title": "Vincent N Roxxy",
+          "rating": 3.0,
+          "rated_at": "2017-08-04T01:52:08+00:00"
+        },
+        {
+          "movie_id": 19419,
+          "title": "Screwed",
+          "rating": 3.0,
+          "rated_at": "2017-08-03T01:17:32+00:00"
+        },
+        {
+          "movie_id": 283350,
+          "title": "Before We Go",
+          "rating": 3.5,
+          "rated_at": "2017-08-02T18:18:58+00:00"
+        },
+        {
+          "movie_id": 118957,
+          "title": "Bait",
+          "rating": 3.0,
+          "rated_at": "2017-08-02T01:33:21+00:00"
+        },
+        {
+          "movie_id": 419430,
+          "title": "Get Out",
+          "rating": 4.0,
+          "rated_at": "2017-07-30T23:38:09+00:00"
+        },
+        {
+          "movie_id": 338766,
+          "title": "Hell or High Water",
+          "rating": 3.5,
+          "rated_at": "2017-07-30T16:19:43+00:00"
+        },
+        {
+          "movie_id": 333371,
+          "title": "10 Cloverfield Lane",
+          "rating": 3.5,
+          "rated_at": "2017-07-29T20:29:22+00:00"
+        },
+        {
+          "movie_id": 296100,
+          "title": "The Night Before",
+          "rating": 2.5,
+          "rated_at": "2017-07-29T15:35:10+00:00"
+        },
+        {
+          "movie_id": 345922,
+          "title": "Fist Fight",
+          "rating": 2.5,
+          "rated_at": "2017-07-29T02:35:18+00:00"
+        },
+        {
+          "movie_id": 34480,
+          "title": "The Descent: Part 2",
+          "rating": 3.5,
+          "rated_at": "2017-07-28T23:01:02+00:00"
+        },
+        {
+          "movie_id": 108930,
+          "title": "Jim Gaffigan: Beyond the Pale",
+          "rating": 4.0,
+          "rated_at": "2017-07-28T13:00:06+00:00"
+        },
+        {
+          "movie_id": 71677,
+          "title": "Assassination Games",
+          "rating": 3.0,
+          "rated_at": "2017-07-28T12:58:16+00:00"
+        },
+        {
+          "movie_id": 17133,
+          "title": "Homegrown",
+          "rating": 3.5,
+          "rated_at": "2017-07-28T02:23:44+00:00"
+        },
+        {
+          "movie_id": 19489,
+          "title": "Held Up",
+          "rating": 2.0,
+          "rated_at": "2017-07-27T16:11:54+00:00"
+        },
+        {
+          "movie_id": 9969,
+          "title": "Deck the Halls",
+          "rating": 2.0,
+          "rated_at": "2017-07-27T16:08:51+00:00"
+        },
+        {
+          "movie_id": 397837,
+          "title": "Before I Fall",
+          "rating": 3.0,
+          "rated_at": "2017-07-27T02:54:54+00:00"
+        },
+        {
+          "movie_id": 395992,
+          "title": "Life",
+          "rating": 4.0,
+          "rated_at": "2017-07-26T02:08:19+00:00"
+        },
+        {
+          "movie_id": 87440,
+          "title": "Struck by Lightning",
+          "rating": 4.0,
+          "rated_at": "2017-07-25T03:08:16+00:00"
+        },
+        {
+          "movie_id": 10706,
+          "title": "Mimic 2",
+          "rating": 2.0,
+          "rated_at": "2017-07-25T03:04:04+00:00"
+        },
+        {
+          "movie_id": 35176,
+          "title": "Kill Me Later",
+          "rating": 3.0,
+          "rated_at": "2017-07-25T03:02:50+00:00"
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R8",
+      "mysql": [
+        {
+          "movie_id": 184,
+          "title": "Jackie Brown",
+          "credit": "Ordell Robbie",
+          "average_rating": 3.77
+        },
+        {
+          "movie_id": 319,
+          "title": "True Romance",
+          "credit": "Big Don",
+          "average_rating": 3.722222
+        },
+        {
+          "movie_id": 326,
+          "title": "Snakes on a Plane",
+          "credit": "Neville Flynn",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 329,
+          "title": "Jurassic Park",
+          "credit": "Arnold",
+          "average_rating": 3.667235
+        },
+        {
+          "movie_id": 393,
+          "title": "Kill Bill: Vol. 2",
+          "credit": "Rufus",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 479,
+          "title": "Shaft",
+          "credit": "John Shaft",
+          "average_rating": 3.107143
+        },
+        {
+          "movie_id": 680,
+          "title": "Pulp Fiction",
+          "credit": "Jules Winfield",
+          "average_rating": 4.082822
+        },
+        {
+          "movie_id": 769,
+          "title": "GoodFellas",
+          "credit": "Stacks Edwards",
+          "average_rating": 4.169231
+        },
+        {
+          "movie_id": 925,
+          "title": "Do the Right Thing",
+          "credit": "Mister Se\u00f1or Love Daddy",
+          "average_rating": 3.913793
+        },
+        {
+          "movie_id": 1389,
+          "title": "Out of Sight",
+          "credit": "Hejira Henry",
+          "average_rating": 3.757576
+        },
+        {
+          "movie_id": 1537,
+          "title": "Changing Lanes",
+          "credit": "Doyle Gipson",
+          "average_rating": 3.272727
+        },
+        {
+          "movie_id": 1572,
+          "title": "Die Hard: With a Vengeance",
+          "credit": "Zeus Carver",
+          "average_rating": 3.607362
+        },
+        {
+          "movie_id": 1613,
+          "title": "The 51st State",
+          "credit": "Elmo McElroy",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 1645,
+          "title": "A Time to Kill",
+          "credit": "Carl Lee Hailey",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 1713,
+          "title": "Jungle Fever",
+          "credit": "Gator Purify",
+          "average_rating": 3.214286
+        },
+        {
+          "movie_id": 1726,
+          "title": "Iron Man",
+          "credit": "Director Nick Fury",
+          "average_rating": 3.856322
+        },
+        {
+          "movie_id": 1771,
+          "title": "Captain America: The First Avenger",
+          "credit": "Director Nick Fury",
+          "average_rating": 3.652174
+        },
+        {
+          "movie_id": 1893,
+          "title": "Star Wars: Episode I - The Phantom Menace",
+          "credit": "Mace Windu",
+          "average_rating": 3.146429
+        },
+        {
+          "movie_id": 1894,
+          "title": "Star Wars: Episode II - Attack of the Clones",
+          "credit": "Mace Windu",
+          "average_rating": 3.121795
+        },
+        {
+          "movie_id": 1895,
+          "title": "Star Wars: Episode III - Revenge of the Sith",
+          "credit": "Mace Windu",
+          "average_rating": 3.536364
+        },
+        {
+          "movie_id": 3021,
+          "title": "1408",
+          "credit": "Gerald Olin",
+          "average_rating": 3.444444
+        },
+        {
+          "movie_id": 6071,
+          "title": "Kiss of Death",
+          "credit": "Calvin Hart",
+          "average_rating": 2.857143
+        },
+        {
+          "movie_id": 6072,
+          "title": "One Eight Seven",
+          "credit": "Trevor Garfield",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 7214,
+          "title": "Coach Carter",
+          "credit": "Ken Carter",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 7451,
+          "title": "xXx",
+          "credit": "Agent Augustus Gibbons",
+          "average_rating": 3.026316
+        },
+        {
+          "movie_id": 7874,
+          "title": "Black Snake Moan",
+          "credit": "Lazarus",
+          "average_rating": 3.3
+        },
+        {
+          "movie_id": 8052,
+          "title": "Hard Eight",
+          "credit": "Jimmy",
+          "average_rating": 3.833333
+        },
+        {
+          "movie_id": 8247,
+          "title": "Jumper",
+          "credit": "Roland",
+          "average_rating": 3.153846
+        },
+        {
+          "movie_id": 8285,
+          "title": "The Spirit",
+          "credit": "Octopuss",
+          "average_rating": 2.25
+        },
+        {
+          "movie_id": 8914,
+          "title": "Deep Blue Sea",
+          "credit": "Russell Franklin",
+          "average_rating": 2.5875
+        },
+        {
+          "movie_id": 9257,
+          "title": "S.W.A.T.",
+          "credit": "Sgt. Dan 'Hondo' Harrelson",
+          "average_rating": 3.111111
+        },
+        {
+          "movie_id": 9516,
+          "title": "Menace II Society",
+          "credit": "Tat Lawson",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 9602,
+          "title": "Coming to America",
+          "credit": "Robber",
+          "average_rating": 3.553571
+        },
+        {
+          "movie_id": 9631,
+          "title": "The Negotiator",
+          "credit": "Lt. Danny Roman",
+          "average_rating": 3.742857
+        },
+        {
+          "movie_id": 9644,
+          "title": "National Lampoon's Loaded Weapon 1",
+          "credit": "Sgt. Wes Luger",
+          "average_rating": 2.75
+        },
+        {
+          "movie_id": 9741,
+          "title": "Unbreakable",
+          "credit": "Elijah Price",
+          "average_rating": 3.522059
+        },
+        {
+          "movie_id": 9806,
+          "title": "The Incredibles",
+          "credit": "Lucius Best / Frozone (voice)",
+          "average_rating": 3.771429
+        },
+        {
+          "movie_id": 9869,
+          "title": "Patriot Games",
+          "credit": "Lt. Cmdr. Robby Jackson",
+          "average_rating": 3.65
+        },
+        {
+          "movie_id": 10138,
+          "title": "Iron Man 2",
+          "credit": "Director Nick Fury",
+          "average_rating": 3.851351
+        },
+        {
+          "movie_id": 10153,
+          "title": "Sphere",
+          "credit": "Dr. Harry Adams",
+          "average_rating": 2.74
+        },
+        {
+          "movie_id": 10195,
+          "title": "Thor",
+          "credit": "Nick Fury",
+          "average_rating": 3.886364
+        },
+        {
+          "movie_id": 10479,
+          "title": "Rules of Engagement",
+          "credit": "Col. Terry L. Childers",
+          "average_rating": 3.15
+        },
+        {
+          "movie_id": 10782,
+          "title": "Basic",
+          "credit": "West",
+          "average_rating": 2.625
+        },
+        {
+          "movie_id": 11412,
+          "title": "The Long Kiss Goodnight",
+          "credit": "Mitch Henessey",
+          "average_rating": 3.428571
+        },
+        {
+          "movie_id": 11587,
+          "title": "The Exorcist III",
+          "credit": "Dream Blind Man",
+          "average_rating": 2.357143
+        },
+        {
+          "movie_id": 11679,
+          "title": "xXx: State of the Union",
+          "credit": "Agent Augustus Gibbons",
+          "average_rating": 3.375
+        },
+        {
+          "movie_id": 12150,
+          "title": "Sea of Love",
+          "credit": "Black Guy",
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 12180,
+          "title": "Star Wars: The Clone Wars",
+          "credit": "Mace Windu (voice)",
+          "average_rating": 2.833333
+        },
+        {
+          "movie_id": 13074,
+          "title": "Resurrecting the Champ",
+          "credit": "Champ",
+          "average_rating": 3.75
+        },
+        {
+          "movie_id": 13279,
+          "title": "Lakeview Terrace",
+          "credit": "Abel Turner",
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 13572,
+          "title": "Twisted",
+          "credit": "John Mills",
+          "average_rating": 2.666667
+        },
+        {
+          "movie_id": 13815,
+          "title": "Fresh",
+          "credit": "Sam",
+          "average_rating": 3.857143
+        },
+        {
+          "movie_id": 14283,
+          "title": "The Red Violin",
+          "credit": "Charles Morritz (Montr\u00e9al)",
+          "average_rating": 3.791667
+        },
+        {
+          "movie_id": 14711,
+          "title": "Afro Samurai: Resurrection",
+          "credit": "Afro Samurai / Ninja Ninja",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 16136,
+          "title": "Juice",
+          "credit": "Trip",
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 16577,
+          "title": "Astro Boy",
+          "credit": "Zog (voice)",
+          "average_rating": 4.25
+        },
+        {
+          "movie_id": 16869,
+          "title": "Inglourious Basterds",
+          "credit": "Narrator (uncredited / voice)",
+          "average_rating": 3.954545
+        },
+        {
+          "movie_id": 17159,
+          "title": "Eddie Murphy Raw",
+          "credit": "Eddie's Uncle",
+          "average_rating": 3.576923
+        },
+        {
+          "movie_id": 19380,
+          "title": "White Sands",
+          "credit": "Greg Meeker",
+          "average_rating": 2.333333
+        },
+        {
+          "movie_id": 20759,
+          "title": "The Great White Hype",
+          "credit": "Rev. Fred Sultan",
+          "average_rating": 2.75
+        },
+        {
+          "movie_id": 21183,
+          "title": "Fluke",
+          "credit": "Rumbo (voice)",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 24428,
+          "title": "The Avengers",
+          "credit": "Director Nick Fury",
+          "average_rating": 4.010638
+        },
+        {
+          "movie_id": 25208,
+          "title": "The Caveman's Valentine",
+          "credit": "Romulus",
+          "average_rating": 3.25
+        },
+        {
+          "movie_id": 25566,
+          "title": "Ragtime",
+          "credit": "Gang Member 2",
+          "average_rating": 3.166667
+        },
+        {
+          "movie_id": 27581,
+          "title": "The Other Guys",
+          "credit": "P.K. Highsmith",
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 27845,
+          "title": "Trees Lounge",
+          "credit": "Wendell",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 28313,
+          "title": "Losing Isaiah",
+          "credit": "Kadar Lewis",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 31000,
+          "title": "Amos & Andrew",
+          "credit": "Andrew Sterling",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 36739,
+          "title": "School Daze",
+          "credit": "Leeds",
+          "average_rating": 2.0
+        },
+        {
+          "movie_id": 37080,
+          "title": "Mother and Child",
+          "credit": "Paul",
+          "average_rating": 2.75
+        },
+        {
+          "movie_id": 38199,
+          "title": "Unthinkable",
+          "credit": "Henry Harold 'H' Humphries",
+          "average_rating": 3.75
+        },
+        {
+          "movie_id": 41823,
+          "title": "Mo' Better Blues",
+          "credit": "Madlock",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 45145,
+          "title": "Johnny Suede",
+          "credit": "B-Bop",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 45153,
+          "title": "Eve's Bayou",
+          "credit": "Louis Batiste",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 45153,
+          "title": "Eve's Bayou",
+          "credit": "Producer",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 47971,
+          "title": "xXx: Return of Xander Cage",
+          "credit": "Agent Augustus Gibbons",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 56831,
+          "title": "The Sunset Limited",
+          "credit": "Black",
+          "average_rating": 3.833333
+        },
+        {
+          "movie_id": 62931,
+          "title": "Afro Samurai",
+          "credit": "Afro Samurai",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 67365,
+          "title": "The Search for One-eye Jimmy",
+          "credit": "Col. Ron",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 68718,
+          "title": "Django Unchained",
+          "credit": "Stephen",
+          "average_rating": 3.872881
+        },
+        {
+          "movie_id": 71254,
+          "title": "Arena",
+          "credit": "Logan",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 77950,
+          "title": "Turbo",
+          "credit": "Whiplash (voice)",
+          "average_rating": 3.375
+        },
+        {
+          "movie_id": 87516,
+          "title": "Oldboy",
+          "credit": "Chaney",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 97020,
+          "title": "RoboCop",
+          "credit": "Pat Novak",
+          "average_rating": 2.777778
+        },
+        {
+          "movie_id": 99861,
+          "title": "Avengers: Age of Ultron",
+          "credit": "Nick Fury",
+          "average_rating": 3.625
+        },
+        {
+          "movie_id": 100402,
+          "title": "Captain America: The Winter Soldier",
+          "credit": "Nick Fury",
+          "average_rating": 3.84
+        },
+        {
+          "movie_id": 133931,
+          "title": "Zambezia",
+          "credit": "Tendai (voice)",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 168098,
+          "title": "Cell",
+          "credit": "Thomas \"Tom\" McCourt",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 207703,
+          "title": "Kingsman: The Secret Service",
+          "credit": "Valentine",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 208988,
+          "title": "The War",
+          "credit": "Narrator",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 230179,
+          "title": "Big Game",
+          "credit": "President William Alan Moore",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 248574,
+          "title": "Barely Lethal",
+          "credit": "Hardman",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 258489,
+          "title": "The Legend of Tarzan",
+          "credit": "George Washington Williams",
+          "average_rating": 4.25
+        },
+        {
+          "movie_id": 273248,
+          "title": "The Hateful Eight",
+          "credit": "Major Marquis Warren",
+          "average_rating": 3.647059
+        },
+        {
+          "movie_id": 283366,
+          "title": "Miss Peregrine's Home for Peculiar Children",
+          "credit": "Barron",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 411019,
+          "title": "I Am Not Your Negro",
+          "credit": "Narrator (voice)",
+          "average_rating": 4.0
+        }
+      ],
+      "mongo": [
+        {
+          "movie_id": 184,
+          "title": "Jackie Brown",
+          "credit": "Ordell Robbie",
+          "average_rating": 3.77
+        },
+        {
+          "movie_id": 319,
+          "title": "True Romance",
+          "credit": "Big Don",
+          "average_rating": 3.722222
+        },
+        {
+          "movie_id": 326,
+          "title": "Snakes on a Plane",
+          "credit": "Neville Flynn",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 329,
+          "title": "Jurassic Park",
+          "credit": "Arnold",
+          "average_rating": 3.667235
+        },
+        {
+          "movie_id": 393,
+          "title": "Kill Bill: Vol. 2",
+          "credit": "Rufus",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 479,
+          "title": "Shaft",
+          "credit": "John Shaft",
+          "average_rating": 3.107143
+        },
+        {
+          "movie_id": 680,
+          "title": "Pulp Fiction",
+          "credit": "Jules Winfield",
+          "average_rating": 4.082822
+        },
+        {
+          "movie_id": 769,
+          "title": "GoodFellas",
+          "credit": "Stacks Edwards",
+          "average_rating": 4.169231
+        },
+        {
+          "movie_id": 925,
+          "title": "Do the Right Thing",
+          "credit": "Mister Se\u00f1or Love Daddy",
+          "average_rating": 3.913793
+        },
+        {
+          "movie_id": 1389,
+          "title": "Out of Sight",
+          "credit": "Hejira Henry",
+          "average_rating": 3.757576
+        },
+        {
+          "movie_id": 1537,
+          "title": "Changing Lanes",
+          "credit": "Doyle Gipson",
+          "average_rating": 3.272727
+        },
+        {
+          "movie_id": 1572,
+          "title": "Die Hard: With a Vengeance",
+          "credit": "Zeus Carver",
+          "average_rating": 3.607362
+        },
+        {
+          "movie_id": 1613,
+          "title": "The 51st State",
+          "credit": "Elmo McElroy",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 1645,
+          "title": "A Time to Kill",
+          "credit": "Carl Lee Hailey",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 1713,
+          "title": "Jungle Fever",
+          "credit": "Gator Purify",
+          "average_rating": 3.214286
+        },
+        {
+          "movie_id": 1726,
+          "title": "Iron Man",
+          "credit": "Director Nick Fury",
+          "average_rating": 3.856322
+        },
+        {
+          "movie_id": 1771,
+          "title": "Captain America: The First Avenger",
+          "credit": "Director Nick Fury",
+          "average_rating": 3.652174
+        },
+        {
+          "movie_id": 1893,
+          "title": "Star Wars: Episode I - The Phantom Menace",
+          "credit": "Mace Windu",
+          "average_rating": 3.146429
+        },
+        {
+          "movie_id": 1894,
+          "title": "Star Wars: Episode II - Attack of the Clones",
+          "credit": "Mace Windu",
+          "average_rating": 3.121795
+        },
+        {
+          "movie_id": 1895,
+          "title": "Star Wars: Episode III - Revenge of the Sith",
+          "credit": "Mace Windu",
+          "average_rating": 3.536364
+        },
+        {
+          "movie_id": 3021,
+          "title": "1408",
+          "credit": "Gerald Olin",
+          "average_rating": 3.444444
+        },
+        {
+          "movie_id": 6071,
+          "title": "Kiss of Death",
+          "credit": "Calvin Hart",
+          "average_rating": 2.857143
+        },
+        {
+          "movie_id": 6072,
+          "title": "One Eight Seven",
+          "credit": "Trevor Garfield",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 7214,
+          "title": "Coach Carter",
+          "credit": "Ken Carter",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 7451,
+          "title": "xXx",
+          "credit": "Agent Augustus Gibbons",
+          "average_rating": 3.026316
+        },
+        {
+          "movie_id": 7874,
+          "title": "Black Snake Moan",
+          "credit": "Lazarus",
+          "average_rating": 3.3
+        },
+        {
+          "movie_id": 8052,
+          "title": "Hard Eight",
+          "credit": "Jimmy",
+          "average_rating": 3.833333
+        },
+        {
+          "movie_id": 8247,
+          "title": "Jumper",
+          "credit": "Roland",
+          "average_rating": 3.153846
+        },
+        {
+          "movie_id": 8285,
+          "title": "The Spirit",
+          "credit": "Octopuss",
+          "average_rating": 2.25
+        },
+        {
+          "movie_id": 8914,
+          "title": "Deep Blue Sea",
+          "credit": "Russell Franklin",
+          "average_rating": 2.5875
+        },
+        {
+          "movie_id": 9257,
+          "title": "S.W.A.T.",
+          "credit": "Sgt. Dan 'Hondo' Harrelson",
+          "average_rating": 3.111111
+        },
+        {
+          "movie_id": 9516,
+          "title": "Menace II Society",
+          "credit": "Tat Lawson",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 9602,
+          "title": "Coming to America",
+          "credit": "Robber",
+          "average_rating": 3.553571
+        },
+        {
+          "movie_id": 9631,
+          "title": "The Negotiator",
+          "credit": "Lt. Danny Roman",
+          "average_rating": 3.742857
+        },
+        {
+          "movie_id": 9644,
+          "title": "National Lampoon's Loaded Weapon 1",
+          "credit": "Sgt. Wes Luger",
+          "average_rating": 2.75
+        },
+        {
+          "movie_id": 9741,
+          "title": "Unbreakable",
+          "credit": "Elijah Price",
+          "average_rating": 3.522059
+        },
+        {
+          "movie_id": 9806,
+          "title": "The Incredibles",
+          "credit": "Lucius Best / Frozone (voice)",
+          "average_rating": 3.771429
+        },
+        {
+          "movie_id": 9869,
+          "title": "Patriot Games",
+          "credit": "Lt. Cmdr. Robby Jackson",
+          "average_rating": 3.65
+        },
+        {
+          "movie_id": 10138,
+          "title": "Iron Man 2",
+          "credit": "Director Nick Fury",
+          "average_rating": 3.851351
+        },
+        {
+          "movie_id": 10153,
+          "title": "Sphere",
+          "credit": "Dr. Harry Adams",
+          "average_rating": 2.74
+        },
+        {
+          "movie_id": 10195,
+          "title": "Thor",
+          "credit": "Nick Fury",
+          "average_rating": 3.886364
+        },
+        {
+          "movie_id": 10479,
+          "title": "Rules of Engagement",
+          "credit": "Col. Terry L. Childers",
+          "average_rating": 3.15
+        },
+        {
+          "movie_id": 10782,
+          "title": "Basic",
+          "credit": "West",
+          "average_rating": 2.625
+        },
+        {
+          "movie_id": 11412,
+          "title": "The Long Kiss Goodnight",
+          "credit": "Mitch Henessey",
+          "average_rating": 3.428571
+        },
+        {
+          "movie_id": 11587,
+          "title": "The Exorcist III",
+          "credit": "Dream Blind Man",
+          "average_rating": 2.357143
+        },
+        {
+          "movie_id": 11679,
+          "title": "xXx: State of the Union",
+          "credit": "Agent Augustus Gibbons",
+          "average_rating": 3.375
+        },
+        {
+          "movie_id": 12150,
+          "title": "Sea of Love",
+          "credit": "Black Guy",
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 12180,
+          "title": "Star Wars: The Clone Wars",
+          "credit": "Mace Windu (voice)",
+          "average_rating": 2.833333
+        },
+        {
+          "movie_id": 13074,
+          "title": "Resurrecting the Champ",
+          "credit": "Champ",
+          "average_rating": 3.75
+        },
+        {
+          "movie_id": 13279,
+          "title": "Lakeview Terrace",
+          "credit": "Abel Turner",
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 13572,
+          "title": "Twisted",
+          "credit": "John Mills",
+          "average_rating": 2.666667
+        },
+        {
+          "movie_id": 13815,
+          "title": "Fresh",
+          "credit": "Sam",
+          "average_rating": 3.857143
+        },
+        {
+          "movie_id": 14283,
+          "title": "The Red Violin",
+          "credit": "Charles Morritz (Montr\u00e9al)",
+          "average_rating": 3.791667
+        },
+        {
+          "movie_id": 14711,
+          "title": "Afro Samurai: Resurrection",
+          "credit": "Afro Samurai / Ninja Ninja",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 16136,
+          "title": "Juice",
+          "credit": "Trip",
+          "average_rating": 5.0
+        },
+        {
+          "movie_id": 16577,
+          "title": "Astro Boy",
+          "credit": "Zog (voice)",
+          "average_rating": 4.25
+        },
+        {
+          "movie_id": 16869,
+          "title": "Inglourious Basterds",
+          "credit": "Narrator (uncredited / voice)",
+          "average_rating": 3.954545
+        },
+        {
+          "movie_id": 17159,
+          "title": "Eddie Murphy Raw",
+          "credit": "Eddie's Uncle",
+          "average_rating": 3.576923
+        },
+        {
+          "movie_id": 19380,
+          "title": "White Sands",
+          "credit": "Greg Meeker",
+          "average_rating": 2.333333
+        },
+        {
+          "movie_id": 20759,
+          "title": "The Great White Hype",
+          "credit": "Rev. Fred Sultan",
+          "average_rating": 2.75
+        },
+        {
+          "movie_id": 21183,
+          "title": "Fluke",
+          "credit": "Rumbo (voice)",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 24428,
+          "title": "The Avengers",
+          "credit": "Director Nick Fury",
+          "average_rating": 4.010638
+        },
+        {
+          "movie_id": 25208,
+          "title": "The Caveman's Valentine",
+          "credit": "Romulus",
+          "average_rating": 3.25
+        },
+        {
+          "movie_id": 25566,
+          "title": "Ragtime",
+          "credit": "Gang Member 2",
+          "average_rating": 3.166667
+        },
+        {
+          "movie_id": 27581,
+          "title": "The Other Guys",
+          "credit": "P.K. Highsmith",
+          "average_rating": 3.333333
+        },
+        {
+          "movie_id": 27845,
+          "title": "Trees Lounge",
+          "credit": "Wendell",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 28313,
+          "title": "Losing Isaiah",
+          "credit": "Kadar Lewis",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 31000,
+          "title": "Amos & Andrew",
+          "credit": "Andrew Sterling",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 36739,
+          "title": "School Daze",
+          "credit": "Leeds",
+          "average_rating": 2.0
+        },
+        {
+          "movie_id": 37080,
+          "title": "Mother and Child",
+          "credit": "Paul",
+          "average_rating": 2.75
+        },
+        {
+          "movie_id": 38199,
+          "title": "Unthinkable",
+          "credit": "Henry Harold 'H' Humphries",
+          "average_rating": 3.75
+        },
+        {
+          "movie_id": 41823,
+          "title": "Mo' Better Blues",
+          "credit": "Madlock",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 45145,
+          "title": "Johnny Suede",
+          "credit": "B-Bop",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 45153,
+          "title": "Eve's Bayou",
+          "credit": "Louis Batiste",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 45153,
+          "title": "Eve's Bayou",
+          "credit": "Producer",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 47971,
+          "title": "xXx: Return of Xander Cage",
+          "credit": "Agent Augustus Gibbons",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 56831,
+          "title": "The Sunset Limited",
+          "credit": "Black",
+          "average_rating": 3.833333
+        },
+        {
+          "movie_id": 62931,
+          "title": "Afro Samurai",
+          "credit": "Afro Samurai",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 67365,
+          "title": "The Search for One-eye Jimmy",
+          "credit": "Col. Ron",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 68718,
+          "title": "Django Unchained",
+          "credit": "Stephen",
+          "average_rating": 3.872881
+        },
+        {
+          "movie_id": 71254,
+          "title": "Arena",
+          "credit": "Logan",
+          "average_rating": 4.0
+        },
+        {
+          "movie_id": 77950,
+          "title": "Turbo",
+          "credit": "Whiplash (voice)",
+          "average_rating": 3.375
+        },
+        {
+          "movie_id": 87516,
+          "title": "Oldboy",
+          "credit": "Chaney",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 97020,
+          "title": "RoboCop",
+          "credit": "Pat Novak",
+          "average_rating": 2.777778
+        },
+        {
+          "movie_id": 99861,
+          "title": "Avengers: Age of Ultron",
+          "credit": "Nick Fury",
+          "average_rating": 3.625
+        },
+        {
+          "movie_id": 100402,
+          "title": "Captain America: The Winter Soldier",
+          "credit": "Nick Fury",
+          "average_rating": 3.84
+        },
+        {
+          "movie_id": 133931,
+          "title": "Zambezia",
+          "credit": "Tendai (voice)",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 168098,
+          "title": "Cell",
+          "credit": "Thomas \"Tom\" McCourt",
+          "average_rating": 2.5
+        },
+        {
+          "movie_id": 207703,
+          "title": "Kingsman: The Secret Service",
+          "credit": "Valentine",
+          "average_rating": 3.785714
+        },
+        {
+          "movie_id": 208988,
+          "title": "The War",
+          "credit": "Narrator",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 230179,
+          "title": "Big Game",
+          "credit": "President William Alan Moore",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 248574,
+          "title": "Barely Lethal",
+          "credit": "Hardman",
+          "average_rating": 3.0
+        },
+        {
+          "movie_id": 258489,
+          "title": "The Legend of Tarzan",
+          "credit": "George Washington Williams",
+          "average_rating": 4.25
+        },
+        {
+          "movie_id": 273248,
+          "title": "The Hateful Eight",
+          "credit": "Major Marquis Warren",
+          "average_rating": 3.647059
+        },
+        {
+          "movie_id": 283366,
+          "title": "Miss Peregrine's Home for Peculiar Children",
+          "credit": "Barron",
+          "average_rating": 3.5
+        },
+        {
+          "movie_id": 411019,
+          "title": "I Am Not Your Negro",
+          "credit": "Narrator (voice)",
+          "average_rating": 4.0
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R9",
+      "mysql": [
+        {
+          "genre": "History",
+          "rating_count": 59,
+          "average_rating": 3.991525,
+          "users": 6
+        },
+        {
+          "genre": "Documentary",
+          "rating_count": 27,
+          "average_rating": 3.981481,
+          "users": 3
+        },
+        {
+          "genre": "TV Movie",
+          "rating_count": 17,
+          "average_rating": 3.794118,
+          "users": 2
+        },
+        {
+          "genre": "War",
+          "rating_count": 76,
+          "average_rating": 3.776316,
+          "users": 6
+        },
+        {
+          "genre": "Animation",
+          "rating_count": 306,
+          "average_rating": 3.627451,
+          "users": 7
+        },
+        {
+          "genre": "Western",
+          "rating_count": 59,
+          "average_rating": 3.618644,
+          "users": 6
+        },
+        {
+          "genre": "Music",
+          "rating_count": 95,
+          "average_rating": 3.484211,
+          "users": 7
+        },
+        {
+          "genre": "Drama",
+          "rating_count": 1541,
+          "average_rating": 3.449384,
+          "users": 12
+        },
+        {
+          "genre": "Adventure",
+          "rating_count": 948,
+          "average_rating": 3.421414,
+          "users": 12
+        },
+        {
+          "genre": "Fantasy",
+          "rating_count": 575,
+          "average_rating": 3.377391,
+          "users": 9
+        },
+        {
+          "genre": "Mystery",
+          "rating_count": 347,
+          "average_rating": 3.37464,
+          "users": 8
+        },
+        {
+          "genre": "Family",
+          "rating_count": 616,
+          "average_rating": 3.357955,
+          "users": 11
+        },
+        {
+          "genre": "Crime",
+          "rating_count": 715,
+          "average_rating": 3.356643,
+          "users": 10
+        },
+        {
+          "genre": "Science Fiction",
+          "rating_count": 749,
+          "average_rating": 3.34713,
+          "users": 12
+        },
+        {
+          "genre": "Action",
+          "rating_count": 1314,
+          "average_rating": 3.344368,
+          "users": 13
+        },
+        {
+          "genre": "Horror",
+          "rating_count": 655,
+          "average_rating": 3.29084,
+          "users": 9
+        },
+        {
+          "genre": "Thriller",
+          "rating_count": 1254,
+          "average_rating": 3.2811,
+          "users": 9
+        },
+        {
+          "genre": "Comedy",
+          "rating_count": 1947,
+          "average_rating": 3.207756,
+          "users": 12
+        },
+        {
+          "genre": "Romance",
+          "rating_count": 623,
+          "average_rating": 3.207063,
+          "users": 12
+        }
+      ],
+      "mongo": [
+        {
+          "genre": "History",
+          "rating_count": 59,
+          "average_rating": 3.991525,
+          "users": 6
+        },
+        {
+          "genre": "Documentary",
+          "rating_count": 27,
+          "average_rating": 3.981481,
+          "users": 3
+        },
+        {
+          "genre": "TV Movie",
+          "rating_count": 17,
+          "average_rating": 3.794118,
+          "users": 2
+        },
+        {
+          "genre": "War",
+          "rating_count": 76,
+          "average_rating": 3.776316,
+          "users": 6
+        },
+        {
+          "genre": "Animation",
+          "rating_count": 306,
+          "average_rating": 3.627451,
+          "users": 7
+        },
+        {
+          "genre": "Western",
+          "rating_count": 59,
+          "average_rating": 3.618644,
+          "users": 6
+        },
+        {
+          "genre": "Music",
+          "rating_count": 95,
+          "average_rating": 3.484211,
+          "users": 7
+        },
+        {
+          "genre": "Drama",
+          "rating_count": 1541,
+          "average_rating": 3.449384,
+          "users": 12
+        },
+        {
+          "genre": "Adventure",
+          "rating_count": 948,
+          "average_rating": 3.421414,
+          "users": 12
+        },
+        {
+          "genre": "Fantasy",
+          "rating_count": 575,
+          "average_rating": 3.377391,
+          "users": 9
+        },
+        {
+          "genre": "Mystery",
+          "rating_count": 347,
+          "average_rating": 3.37464,
+          "users": 8
+        },
+        {
+          "genre": "Family",
+          "rating_count": 616,
+          "average_rating": 3.357955,
+          "users": 11
+        },
+        {
+          "genre": "Crime",
+          "rating_count": 715,
+          "average_rating": 3.356643,
+          "users": 10
+        },
+        {
+          "genre": "Science Fiction",
+          "rating_count": 749,
+          "average_rating": 3.34713,
+          "users": 12
+        },
+        {
+          "genre": "Action",
+          "rating_count": 1314,
+          "average_rating": 3.344368,
+          "users": 13
+        },
+        {
+          "genre": "Horror",
+          "rating_count": 655,
+          "average_rating": 3.29084,
+          "users": 9
+        },
+        {
+          "genre": "Thriller",
+          "rating_count": 1254,
+          "average_rating": 3.2811,
+          "users": 9
+        },
+        {
+          "genre": "Comedy",
+          "rating_count": 1947,
+          "average_rating": 3.207756,
+          "users": 12
+        },
+        {
+          "genre": "Romance",
+          "rating_count": 623,
+          "average_rating": 3.207063,
+          "users": 12
+        }
+      ],
+      "same": true
+    },
+    {
+      "operation": "R10",
+      "mysql": [
+        {
+          "director_id": 74881,
+          "director": "Rocco Urbisci",
+          "actor_id": 15903,
+          "actor": "George Carlin",
+          "genre": "Comedy",
+          "rating_count": 5,
+          "average_rating": 5.0,
+          "users": 1
+        },
+        {
+          "director_id": 74881,
+          "director": "Rocco Urbisci",
+          "actor_id": 15903,
+          "actor": "George Carlin",
+          "genre": "Documentary",
+          "rating_count": 4,
+          "average_rating": 5.0,
+          "users": 1
+        },
+        {
+          "director_id": 74881,
+          "director": "Rocco Urbisci",
+          "actor_id": 15903,
+          "actor": "George Carlin",
+          "genre": "TV Movie",
+          "rating_count": 4,
+          "average_rating": 5.0,
+          "users": 1
+        },
+        {
+          "director_id": 7467,
+          "director": "David Fincher",
+          "actor_id": 287,
+          "actor": "Brad Pitt",
+          "genre": "Crime",
+          "rating_count": 3,
+          "average_rating": 5.0,
+          "users": 3
+        },
+        {
+          "director_id": 7467,
+          "director": "David Fincher",
+          "actor_id": 287,
+          "actor": "Brad Pitt",
+          "genre": "Mystery",
+          "rating_count": 3,
+          "average_rating": 5.0,
+          "users": 3
+        },
+        {
+          "director_id": 7467,
+          "director": "David Fincher",
+          "actor_id": 287,
+          "actor": "Brad Pitt",
+          "genre": "Thriller",
+          "rating_count": 3,
+          "average_rating": 5.0,
+          "users": 3
+        },
+        {
+          "director_id": 4027,
+          "director": "Frank Darabont",
+          "actor_id": 504,
+          "actor": "Tim Robbins",
+          "genre": "Crime",
+          "rating_count": 7,
+          "average_rating": 4.857143,
+          "users": 7
+        },
+        {
+          "director_id": 4027,
+          "director": "Frank Darabont",
+          "actor_id": 504,
+          "actor": "Tim Robbins",
+          "genre": "Drama",
+          "rating_count": 7,
+          "average_rating": 4.857143,
+          "users": 7
+        },
+        {
+          "director_id": 1776,
+          "director": "Francis Ford Coppola",
+          "actor_id": 3084,
+          "actor": "Marlon Brando",
+          "genre": "Crime",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 1776,
+          "director": "Francis Ford Coppola",
+          "actor_id": 3084,
+          "actor": "Marlon Brando",
+          "genre": "Drama",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Action",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Horror",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Science Fiction",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Thriller",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Action",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Adventure",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Mystery",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Science Fiction",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Thriller",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 7314,
+          "director": "Nick Park",
+          "actor_id": 7317,
+          "actor": "Peter Sallis",
+          "genre": "Animation",
+          "rating_count": 7,
+          "average_rating": 4.714286,
+          "users": 2
+        }
+      ],
+      "mongo": [
+        {
+          "director_id": 74881,
+          "director": "Rocco Urbisci",
+          "actor_id": 15903,
+          "actor": "George Carlin",
+          "genre": "Comedy",
+          "rating_count": 5,
+          "average_rating": 5.0,
+          "users": 1
+        },
+        {
+          "director_id": 74881,
+          "director": "Rocco Urbisci",
+          "actor_id": 15903,
+          "actor": "George Carlin",
+          "genre": "Documentary",
+          "rating_count": 4,
+          "average_rating": 5.0,
+          "users": 1
+        },
+        {
+          "director_id": 74881,
+          "director": "Rocco Urbisci",
+          "actor_id": 15903,
+          "actor": "George Carlin",
+          "genre": "TV Movie",
+          "rating_count": 4,
+          "average_rating": 5.0,
+          "users": 1
+        },
+        {
+          "director_id": 7467,
+          "director": "David Fincher",
+          "actor_id": 287,
+          "actor": "Brad Pitt",
+          "genre": "Crime",
+          "rating_count": 3,
+          "average_rating": 5.0,
+          "users": 3
+        },
+        {
+          "director_id": 7467,
+          "director": "David Fincher",
+          "actor_id": 287,
+          "actor": "Brad Pitt",
+          "genre": "Mystery",
+          "rating_count": 3,
+          "average_rating": 5.0,
+          "users": 3
+        },
+        {
+          "director_id": 7467,
+          "director": "David Fincher",
+          "actor_id": 287,
+          "actor": "Brad Pitt",
+          "genre": "Thriller",
+          "rating_count": 3,
+          "average_rating": 5.0,
+          "users": 3
+        },
+        {
+          "director_id": 4027,
+          "director": "Frank Darabont",
+          "actor_id": 504,
+          "actor": "Tim Robbins",
+          "genre": "Crime",
+          "rating_count": 7,
+          "average_rating": 4.857143,
+          "users": 7
+        },
+        {
+          "director_id": 4027,
+          "director": "Frank Darabont",
+          "actor_id": 504,
+          "actor": "Tim Robbins",
+          "genre": "Drama",
+          "rating_count": 7,
+          "average_rating": 4.857143,
+          "users": 7
+        },
+        {
+          "director_id": 1776,
+          "director": "Francis Ford Coppola",
+          "actor_id": 3084,
+          "actor": "Marlon Brando",
+          "genre": "Crime",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 1776,
+          "director": "Francis Ford Coppola",
+          "actor_id": 3084,
+          "actor": "Marlon Brando",
+          "genre": "Drama",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Action",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Horror",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Science Fiction",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 2710,
+          "director": "James Cameron",
+          "actor_id": 10205,
+          "actor": "Sigourney Weaver",
+          "genre": "Thriller",
+          "rating_count": 3,
+          "average_rating": 4.833333,
+          "users": 3
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Action",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Adventure",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Mystery",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Science Fiction",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 525,
+          "director": "Christopher Nolan",
+          "actor_id": 6193,
+          "actor": "Leonardo DiCaprio",
+          "genre": "Thriller",
+          "rating_count": 4,
+          "average_rating": 4.75,
+          "users": 4
+        },
+        {
+          "director_id": 7314,
+          "director": "Nick Park",
+          "actor_id": 7317,
+          "actor": "Peter Sallis",
+          "genre": "Animation",
+          "rating_count": 7,
+          "average_rating": 4.714286,
+          "users": 2
+        }
+      ],
+      "same": true
+    }
+  ],
+  "all_same": true
+}
