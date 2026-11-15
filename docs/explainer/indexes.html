@@ -257,7 +257,7 @@ window.page = function (UI) {
     host.appendChild(box);
   });
   var presets = document.getElementById("group-presets");
-  [["None", []], ["Kept (1, 2, 5)", [1, 2, 5]], ["All six", [1, 2, 3, 4, 5, 6]]].forEach(function (p) {
+  [["None", []], ["All six (final design)", [1, 2, 3, 4, 5, 6]]].forEach(function (p) {
     presets.appendChild(el("button", { class: "btn", type: "button", text: p[0], onclick: function () {
       on = {}; p[1].forEach(function (n) { on[n] = true; }); draw();
     } }));

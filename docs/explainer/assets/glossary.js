@@ -76,7 +76,7 @@ window.GLOSSARY = [
   { id: "plan", term: "Execution plan", page: "indexes", def: "The steps a database chooses to answer a query (which index, which join order), shown by EXPLAIN and explain." },
   { id: "collscan", term: "COLLSCAN / table scan", page: "indexes", def: "Reading every document or row because no index helps." },
   { id: "ixscan", term: "IXSCAN / index scan", page: "indexes", def: "Reading through an index, only the entries that match." },
-  { id: "optimize", term: "optimize", page: "indexes", def: "The command that applies the final design: index groups 1, 2 and 5 and both improvements." },
+  { id: "optimize", term: "optimize", page: "indexes", def: "The command that applies the final design: all six index groups and both improvements." },
 
   // --- measurement ---------------------------------------------------------------------
   { id: "median", term: "Median", page: "method", def: "The middle value of all measurements; less affected by a few slow calls than the mean." },

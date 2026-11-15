@@ -136,16 +136,16 @@
     <p class="src" data-src="times.after.source"></p>
     <h3>The pattern behind the table</h3>
     <ul>
-      <li><b>MongoDB wins what it embedded or copied.</b> The movie page (R6) is one document; the location
-        copy puts the spatial index on the ratings (R10). No join at read time.</li>
+      <li><b>MongoDB wins what it embedded or copied.</b> The movie page (R6) is one document; R1 to R3 read
+        one index over the embedded genres and stop at 20. No join at read time.</li>
       <li><b>MySQL wins what needs joining or grouping across many rows.</b> R4 groups 100,000 ratings;
-        R5, R7, R8 join through indexed keys; MySQL's optimizer and its covering indexes do this well.
+        R5, R8, R9 and R10 join through indexed keys; R7 is close to a tie; MySQL's optimizer and its covering indexes do this well.
         A <code>$lookup</code> per document is MongoDB's weak spot.</li>
       <li><b>MongoDB is faster on the four writes</b> on this laptop: one document per rating, no foreign keys
         to check, fewer indexes to maintain. With full durability on both (level 5), the gap narrows.</li>
-      <li><b>Indexes change the ranking.</b> Before tuning MySQL lost R1 to R3 to MongoDB; after group 2 and
-        the stored average it is "about the same" or ahead. The spatial index turned R10 from 3,245 ms into
-        under 200 ms. The numbers before tuning say little about the engines; the ones after say more.</li>
+      <li><b>Indexes change the ranking.</b> Before tuning MySQL won R1 to R3 and MongoDB won R10; after
+        the six groups and the stored average MongoDB wins R1 to R3 and MySQL wins R10. The spatial index and the credit indexes turned R10 from about 4.8 s into
+        63 ms. The numbers before tuning say little about the engines; the ones after say more.</li>
       <li><b>Limitations.</b> 100,000 ratings fit in memory in both; a dataset larger than the cache would
         move every number. One machine, one configuration per engine, no replication for MySQL. The levels
         3 to 5 on Linux (quiet machine, settled, another seed, durability) are what let these numbers be
@@ -234,7 +234,7 @@ window.page = function (UI) {
     R5: "A user's totals and favourite genres: the user's ratings joined to the genres of each movie. MySQL walks the ratings key by its user_id prefix and joins; MongoDB gathers the movie ids into one array and does a single $lookup. Close, MySQL ahead.",
     R6: "The movie page. In MongoDB it is one document read by _id: genres, top-ten cast and directors are embedded. MySQL needs 4 queries before and 1 query with JSON_ARRAYAGG after optimize. The clearest case of the document model winning.",
     R7: "A user's last 20 ratings with titles. Before, both read all the user's ratings, sort them and keep 20. After optimize the index of group 3 is already in time order: both read 20 entries and stop. Close to a tie.",
-    R8: "A person's filmography. MySQL had an index on credits by person from its foreign key. MongoDB had none: before, every call scanned the whole credits collection; index group 1 fixed that (about 30× faster).",
+    R8: "A person's filmography. MySQL had an index on credits by person from its foreign key. MongoDB had none: before, every call scanned the whole credits collection; index group 1 fixed that (more than 30× faster).",
     R9: "Genres rated near a point. MongoDB filters ratings by the location copied into each one, but then looks up each rated movie to read its genres. MySQL filters users with its spatial index and joins the ratings. Many ratings joined: MySQL wins.",
     R10: "Director and lead actor pairs near a point: 7 joins in MySQL, 1 $lookup in MongoDB, because the cast and directors were embedded once, at load time. Before tuning MySQL took seconds with no spatial index; after, with the spatial index and the credit indexes of group 6, MySQL is faster. Where the two models differ most.",
     W1: "Rate a movie: one transaction that inserts the rating and updates the movie's and the user's stored totals. MongoDB commits with w: majority and its journal; MySQL also writes its binary log on every commit, which level 5 shows is its biggest single cost.",
