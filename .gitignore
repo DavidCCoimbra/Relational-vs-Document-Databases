@@ -35,3 +35,12 @@ data/diagnose/
 .vscode/
 .DS_Store
 ._*
+
+# LaTeX auxiliary files (make paper removes them; this covers a failed build)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz

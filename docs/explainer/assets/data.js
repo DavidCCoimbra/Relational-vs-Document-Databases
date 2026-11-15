@@ -6958,11 +6958,11 @@ window.RELDOC = {
   },
   "paper": {
    "file": "make/report.mk",
-   "help": "Compiles the report to report/report.pdf",
-   "line": 7,
+   "help": "Compiles both reports to report/reldoc_report.pdf and report/reldoc_report_no_appendices.pdf",
+   "line": 8,
    "runs": [
     {
-     "shell": "docker run --rm --volume \"$(CURDIR)/report:/report\" --workdir /report $(LATEX_IMAGE) latexmk -pdf -interaction=nonstopmode report.tex"
+     "shell": "docker run --rm --volume \"$(CURDIR)/report:/report\" --workdir /report $(LATEX_IMAGE) sh -c \"latexmk -pdf -interaction=nonstopmode $(REPORTS) && latexmk -c $(REPORTS)\""
     }
    ]
   },
