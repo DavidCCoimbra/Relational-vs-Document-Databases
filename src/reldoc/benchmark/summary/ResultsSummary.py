@@ -21,7 +21,6 @@ class ResultsSummary:
     REPEATS: ClassVar[int] = 2
     REPEAT_TOLERANCE_PCT: ClassVar[int] = 10
     TIME_REPORTS: ClassVar[str] = "*_time-*.json"
-    EVERY_GROUP: ClassVar[str] = "every-group"
     ANSWER_REPORTS: ClassVar[str] = "*_answers-*.json"
     CONCURRENCY_REPORTS: ClassVar[str] = "*_concurrency-*.json"
 
@@ -35,7 +34,6 @@ class ResultsSummary:
             self._verification(),
             self._answers(),
             self._times(),
-            self._every_group(),
             self._repeats(),
             self._storage(),
             self._concurrency(),
@@ -136,40 +134,6 @@ class ResultsSummary:
         header.append("Faster, after" if medians["after"] else "Faster")
         table = MarkdownTable.of(header, rows)
         return f"## Time of each query and write\n\nMedian in ms, one call at a time.\n\n{table}"
-
-    def _every_group(self) -> str | None:
-        kept = self._shelf.latest(self.TIME_REPORTS, ReportShelf.optimized)
-        every = self._shelf.latest(
-            self.TIME_REPORTS,
-            lambda report: report.get("parameters", {}).get("label") == self.EVERY_GROUP,
-        )
-        if kept is None or every is None:
-            return None
-        medians = {
-            "kept": ReportReadings.time_medians(kept),
-            "every": ReportReadings.time_medians(every),
-        }
-        rows: list[Cells] = []
-        for operation in OperationOrder.sort([op for op, _ in medians["kept"]]):
-            row = [operation]
-            for target in Target.all():
-                old = medians["kept"].get((operation, target))
-                new = medians["every"].get((operation, target))
-                row += [MarkdownTable.number(old), MarkdownTable.number(new)]
-                row.append(MarkdownTable.factor(old, new))
-            rows.append(row)
-        header = ["Operation"]
-        for target in Target.all():
-            header += [
-                f"{target.label} kept",
-                f"{target.label} every group",
-                f"{target.label} change",
-            ]
-        return (
-            "## Every index group\n\n"
-            "Median in ms with the kept groups, and with all six at once.\n\n"
-            f"{MarkdownTable.of(header, rows)}"
-        )
 
     def _repeats(self) -> str | None:
         rows: list[Cells] = []

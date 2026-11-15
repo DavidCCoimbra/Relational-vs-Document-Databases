@@ -1,0 +1,3512 @@
+{
+  "status": "succeeded",
+  "error": null,
+  "kind": "batch-sizes",
+  "level": "100k",
+  "sample_seed": 42,
+  "workload_seed": 42,
+  "code_version": "205d7b82f511",
+  "session": "2026_11_14_225241_level-4_205d7b82f511",
+  "parameters": {
+    "batch_sizes": [
+      250,
+      500,
+      1000,
+      2500,
+      5000,
+      10000,
+      25000,
+      50000
+    ],
+    "workers": 1,
+    "rounds": 30,
+    "pause_s": 2.0
+  },
+  "environment": {
+    "kernel": "7.0.0-42-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-42.42-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "performance",
+    "turbo_off": "1",
+    "smt": "off",
+    "client_cpus": [
+      8,
+      10
+    ],
+    "online_cpus": "0,2,4,6,8,10,12,14,16-31",
+    "db_cpus": "2",
+    "db_cpuset": "0,2"
+  },
+  "engines_before": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 105,
+        "Innodb_buffer_pool_pages_data": 7701,
+        "Innodb_buffer_pool_pages_dirty": 0,
+        "Innodb_buffer_pool_pages_free": 57829,
+        "Innodb_buffer_pool_read_requests": 8346750,
+        "Innodb_buffer_pool_reads": 1038,
+        "Innodb_data_fsyncs": 4749,
+        "Innodb_os_log_fsyncs": 3746,
+        "Uptime": 125
+      },
+      "cpu_usec": 11739024
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 132,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 330618160,
+        "tracked dirty bytes in the cache": 2988727,
+        "pages read into cache": 389,
+        "pages written from cache": 5028
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 7
+      },
+      "cpu_usec": 81177620
+    }
+  },
+  "engines_after": {
+    "mysql": {
+      "durability": {
+        "log_bin": true,
+        "sync_binlog": 1,
+        "innodb_flush_log_at_trx_commit": 1
+      },
+      "buffer_pool_bytes": 1073741824,
+      "status": {
+        "Binlog_cache_use": 200955,
+        "Innodb_buffer_pool_pages_data": 64554,
+        "Innodb_buffer_pool_pages_dirty": 296,
+        "Innodb_buffer_pool_pages_free": 976,
+        "Innodb_buffer_pool_read_requests": 1904265240,
+        "Innodb_buffer_pool_reads": 2515,
+        "Innodb_data_fsyncs": 2381970,
+        "Innodb_os_log_fsyncs": 2140217,
+        "Uptime": 12236
+      },
+      "cpu_usec": 1922755324
+    },
+    "mongo": {
+      "durability": {
+        "j": true,
+        "w": "majority"
+      },
+      "uptime_s": 12243,
+      "cache": {
+        "maximum bytes configured": 1073741824,
+        "bytes currently in the cache": 857298344,
+        "tracked dirty bytes in the cache": 15268942,
+        "pages read into cache": 278767,
+        "pages written from cache": 1296943
+      },
+      "checkpoints": {
+        "checkpoints skipped because database was clean": 0,
+        "total succeed number of checkpoints": 230
+      },
+      "cpu_usec": 1014566741
+    }
+  },
+  "samples": [
+    {
+      "round_index": 0,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30586152839
+    },
+    {
+      "round_index": 0,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 10943807660
+    },
+    {
+      "round_index": 0,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39746464628
+    },
+    {
+      "round_index": 0,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17968278545
+    },
+    {
+      "round_index": 0,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20398055759
+    },
+    {
+      "round_index": 0,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4115105143
+    },
+    {
+      "round_index": 0,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 29077542594
+    },
+    {
+      "round_index": 0,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7330438496
+    },
+    {
+      "round_index": 0,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20835324194
+    },
+    {
+      "round_index": 0,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3943571985
+    },
+    {
+      "round_index": 0,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20579233293
+    },
+    {
+      "round_index": 0,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4042089535
+    },
+    {
+      "round_index": 0,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21104518830
+    },
+    {
+      "round_index": 0,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4328848979
+    },
+    {
+      "round_index": 0,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21880848007
+    },
+    {
+      "round_index": 0,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5233686148
+    },
+    {
+      "round_index": 1,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11187697052
+    },
+    {
+      "round_index": 1,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30667456511
+    },
+    {
+      "round_index": 1,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4341888921
+    },
+    {
+      "round_index": 1,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20957409594
+    },
+    {
+      "round_index": 1,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5200027100
+    },
+    {
+      "round_index": 1,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21989306863
+    },
+    {
+      "round_index": 1,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17962933196
+    },
+    {
+      "round_index": 1,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40032061561
+    },
+    {
+      "round_index": 1,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4036925286
+    },
+    {
+      "round_index": 1,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 19989526499
+    },
+    {
+      "round_index": 1,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4144000903
+    },
+    {
+      "round_index": 1,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20308536801
+    },
+    {
+      "round_index": 1,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7398090765
+    },
+    {
+      "round_index": 1,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25551781797
+    },
+    {
+      "round_index": 1,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3947181291
+    },
+    {
+      "round_index": 1,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20452556225
+    },
+    {
+      "round_index": 2,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40591316216
+    },
+    {
+      "round_index": 2,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17724270321
+    },
+    {
+      "round_index": 2,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20910695465
+    },
+    {
+      "round_index": 2,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4347450698
+    },
+    {
+      "round_index": 2,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30550926220
+    },
+    {
+      "round_index": 2,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11136262063
+    },
+    {
+      "round_index": 2,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20358637160
+    },
+    {
+      "round_index": 2,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3988918372
+    },
+    {
+      "round_index": 2,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21582150730
+    },
+    {
+      "round_index": 2,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5115520430
+    },
+    {
+      "round_index": 2,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20627813908
+    },
+    {
+      "round_index": 2,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3979022878
+    },
+    {
+      "round_index": 2,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20540270320
+    },
+    {
+      "round_index": 2,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4105674535
+    },
+    {
+      "round_index": 2,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25212567507
+    },
+    {
+      "round_index": 2,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7357593892
+    },
+    {
+      "round_index": 3,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17512956846
+    },
+    {
+      "round_index": 3,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40005461029
+    },
+    {
+      "round_index": 3,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4059126901
+    },
+    {
+      "round_index": 3,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20096719901
+    },
+    {
+      "round_index": 3,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11312453487
+    },
+    {
+      "round_index": 3,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30692897854
+    },
+    {
+      "round_index": 3,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5151190749
+    },
+    {
+      "round_index": 3,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21819684879
+    },
+    {
+      "round_index": 3,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7321888704
+    },
+    {
+      "round_index": 3,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25717835000
+    },
+    {
+      "round_index": 3,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4173542749
+    },
+    {
+      "round_index": 3,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20602504480
+    },
+    {
+      "round_index": 3,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4030692430
+    },
+    {
+      "round_index": 3,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20474607191
+    },
+    {
+      "round_index": 3,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4324865880
+    },
+    {
+      "round_index": 3,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21110443795
+    },
+    {
+      "round_index": 4,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20845254697
+    },
+    {
+      "round_index": 4,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4181009277
+    },
+    {
+      "round_index": 4,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40573915655
+    },
+    {
+      "round_index": 4,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 18055209510
+    },
+    {
+      "round_index": 4,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20388315207
+    },
+    {
+      "round_index": 4,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3984498770
+    },
+    {
+      "round_index": 4,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22071687613
+    },
+    {
+      "round_index": 4,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5162131942
+    },
+    {
+      "round_index": 4,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20437091953
+    },
+    {
+      "round_index": 4,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4018211584
+    },
+    {
+      "round_index": 4,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30433213402
+    },
+    {
+      "round_index": 4,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11079746443
+    },
+    {
+      "round_index": 4,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25479141776
+    },
+    {
+      "round_index": 4,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7430411179
+    },
+    {
+      "round_index": 4,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21009873106
+    },
+    {
+      "round_index": 4,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4368455592
+    },
+    {
+      "round_index": 5,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 18146876007
+    },
+    {
+      "round_index": 5,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40036152762
+    },
+    {
+      "round_index": 5,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4106086631
+    },
+    {
+      "round_index": 5,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20338655343
+    },
+    {
+      "round_index": 5,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5177411083
+    },
+    {
+      "round_index": 5,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22054113488
+    },
+    {
+      "round_index": 5,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4470644298
+    },
+    {
+      "round_index": 5,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20861930210
+    },
+    {
+      "round_index": 5,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3941738165
+    },
+    {
+      "round_index": 5,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20654154177
+    },
+    {
+      "round_index": 5,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 10899177167
+    },
+    {
+      "round_index": 5,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30571042389
+    },
+    {
+      "round_index": 5,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4115518905
+    },
+    {
+      "round_index": 5,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20454789130
+    },
+    {
+      "round_index": 5,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7303282712
+    },
+    {
+      "round_index": 5,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25218415978
+    },
+    {
+      "round_index": 6,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20415496130
+    },
+    {
+      "round_index": 6,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4199513059
+    },
+    {
+      "round_index": 6,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20630602303
+    },
+    {
+      "round_index": 6,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4396284170
+    },
+    {
+      "round_index": 6,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30991866848
+    },
+    {
+      "round_index": 6,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 10752564215
+    },
+    {
+      "round_index": 6,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39988156887
+    },
+    {
+      "round_index": 6,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 18030710474
+    },
+    {
+      "round_index": 6,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20314877411
+    },
+    {
+      "round_index": 6,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4044401298
+    },
+    {
+      "round_index": 6,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25215120479
+    },
+    {
+      "round_index": 6,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7243041838
+    },
+    {
+      "round_index": 6,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21858353193
+    },
+    {
+      "round_index": 6,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5059510221
+    },
+    {
+      "round_index": 6,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20499553654
+    },
+    {
+      "round_index": 6,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4011258004
+    },
+    {
+      "round_index": 7,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11123758681
+    },
+    {
+      "round_index": 7,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30397529767
+    },
+    {
+      "round_index": 7,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4059110994
+    },
+    {
+      "round_index": 7,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20363578571
+    },
+    {
+      "round_index": 7,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3970963373
+    },
+    {
+      "round_index": 7,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20743581023
+    },
+    {
+      "round_index": 7,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17949221532
+    },
+    {
+      "round_index": 7,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40167792922
+    },
+    {
+      "round_index": 7,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5123625389
+    },
+    {
+      "round_index": 7,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22051797740
+    },
+    {
+      "round_index": 7,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4209662354
+    },
+    {
+      "round_index": 7,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20489795347
+    },
+    {
+      "round_index": 7,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7424770018
+    },
+    {
+      "round_index": 7,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25525751885
+    },
+    {
+      "round_index": 7,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4325915500
+    },
+    {
+      "round_index": 7,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21072548364
+    },
+    {
+      "round_index": 8,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25191775708
+    },
+    {
+      "round_index": 8,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7320314573
+    },
+    {
+      "round_index": 8,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20895883755
+    },
+    {
+      "round_index": 8,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3956848105
+    },
+    {
+      "round_index": 8,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20583838136
+    },
+    {
+      "round_index": 8,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4082961493
+    },
+    {
+      "round_index": 8,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30478749739
+    },
+    {
+      "round_index": 8,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 10906953204
+    },
+    {
+      "round_index": 8,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20188954027
+    },
+    {
+      "round_index": 8,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4159643206
+    },
+    {
+      "round_index": 8,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22068090412
+    },
+    {
+      "round_index": 8,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5105161242
+    },
+    {
+      "round_index": 8,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 41088540026
+    },
+    {
+      "round_index": 8,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17891748028
+    },
+    {
+      "round_index": 8,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 23221090044
+    },
+    {
+      "round_index": 8,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4354469776
+    },
+    {
+      "round_index": 9,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5158705622
+    },
+    {
+      "round_index": 9,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21929342432
+    },
+    {
+      "round_index": 9,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11307282496
+    },
+    {
+      "round_index": 9,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30849569063
+    },
+    {
+      "round_index": 9,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3959254500
+    },
+    {
+      "round_index": 9,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20555843273
+    },
+    {
+      "round_index": 9,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4142104325
+    },
+    {
+      "round_index": 9,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20869037793
+    },
+    {
+      "round_index": 9,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7431368336
+    },
+    {
+      "round_index": 9,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25476750170
+    },
+    {
+      "round_index": 9,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4459058863
+    },
+    {
+      "round_index": 9,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20852784795
+    },
+    {
+      "round_index": 9,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 18193072299
+    },
+    {
+      "round_index": 9,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40605100598
+    },
+    {
+      "round_index": 9,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4060810484
+    },
+    {
+      "round_index": 9,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20553132940
+    },
+    {
+      "round_index": 10,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40525656003
+    },
+    {
+      "round_index": 10,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 23468649417
+    },
+    {
+      "round_index": 10,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30542887929
+    },
+    {
+      "round_index": 10,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 10982073888
+    },
+    {
+      "round_index": 10,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20672151899
+    },
+    {
+      "round_index": 10,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3997899026
+    },
+    {
+      "round_index": 10,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 24772202279
+    },
+    {
+      "round_index": 10,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7417227582
+    },
+    {
+      "round_index": 10,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21871458406
+    },
+    {
+      "round_index": 10,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5179522648
+    },
+    {
+      "round_index": 10,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20358677007
+    },
+    {
+      "round_index": 10,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4089319495
+    },
+    {
+      "round_index": 10,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20442992086
+    },
+    {
+      "round_index": 10,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4170705750
+    },
+    {
+      "round_index": 10,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21129841521
+    },
+    {
+      "round_index": 10,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4449298432
+    },
+    {
+      "round_index": 11,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4141650220
+    },
+    {
+      "round_index": 11,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20327384648
+    },
+    {
+      "round_index": 11,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11376558756
+    },
+    {
+      "round_index": 11,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30697689699
+    },
+    {
+      "round_index": 11,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3989575892
+    },
+    {
+      "round_index": 11,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20667566711
+    },
+    {
+      "round_index": 11,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5067265124
+    },
+    {
+      "round_index": 11,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21913647317
+    },
+    {
+      "round_index": 11,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4367265852
+    },
+    {
+      "round_index": 11,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20982921854
+    },
+    {
+      "round_index": 11,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7306431809
+    },
+    {
+      "round_index": 11,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25545867315
+    },
+    {
+      "round_index": 11,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4142137075
+    },
+    {
+      "round_index": 11,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20457679814
+    },
+    {
+      "round_index": 11,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17849118322
+    },
+    {
+      "round_index": 11,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40277982353
+    },
+    {
+      "round_index": 12,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21094278474
+    },
+    {
+      "round_index": 12,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4411178272
+    },
+    {
+      "round_index": 12,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30206649645
+    },
+    {
+      "round_index": 12,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 10962410464
+    },
+    {
+      "round_index": 12,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20248123890
+    },
+    {
+      "round_index": 12,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4017296309
+    },
+    {
+      "round_index": 12,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20541393312
+    },
+    {
+      "round_index": 12,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3980657644
+    },
+    {
+      "round_index": 12,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25436571342
+    },
+    {
+      "round_index": 12,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7532698862
+    },
+    {
+      "round_index": 12,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22176297178
+    },
+    {
+      "round_index": 12,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5181125079
+    },
+    {
+      "round_index": 12,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20542772273
+    },
+    {
+      "round_index": 12,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4232619238
+    },
+    {
+      "round_index": 12,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39747676631
+    },
+    {
+      "round_index": 12,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17790644572
+    },
+    {
+      "round_index": 13,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4265091929
+    },
+    {
+      "round_index": 13,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20373633669
+    },
+    {
+      "round_index": 13,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 10610597792
+    },
+    {
+      "round_index": 13,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30620296846
+    },
+    {
+      "round_index": 13,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4050485586
+    },
+    {
+      "round_index": 13,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20469104610
+    },
+    {
+      "round_index": 13,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4462262099
+    },
+    {
+      "round_index": 13,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21106217583
+    },
+    {
+      "round_index": 13,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5107352790
+    },
+    {
+      "round_index": 13,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25033952093
+    },
+    {
+      "round_index": 13,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 18007436328
+    },
+    {
+      "round_index": 13,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40286716643
+    },
+    {
+      "round_index": 13,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7476952801
+    },
+    {
+      "round_index": 13,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25567179456
+    },
+    {
+      "round_index": 13,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3952235040
+    },
+    {
+      "round_index": 13,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20776951103
+    },
+    {
+      "round_index": 14,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25543208359
+    },
+    {
+      "round_index": 14,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7440499565
+    },
+    {
+      "round_index": 14,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20238811241
+    },
+    {
+      "round_index": 14,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4121145137
+    },
+    {
+      "round_index": 14,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30928782874
+    },
+    {
+      "round_index": 14,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11302415079
+    },
+    {
+      "round_index": 14,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22141532659
+    },
+    {
+      "round_index": 14,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5152076422
+    },
+    {
+      "round_index": 14,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40431994886
+    },
+    {
+      "round_index": 14,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 18409574970
+    },
+    {
+      "round_index": 14,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 23876761592
+    },
+    {
+      "round_index": 14,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4147845524
+    },
+    {
+      "round_index": 14,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20718597375
+    },
+    {
+      "round_index": 14,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4044566695
+    },
+    {
+      "round_index": 14,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20603955041
+    },
+    {
+      "round_index": 14,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4408133147
+    },
+    {
+      "round_index": 15,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4373098307
+    },
+    {
+      "round_index": 15,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21014279212
+    },
+    {
+      "round_index": 15,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3966301967
+    },
+    {
+      "round_index": 15,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20659792829
+    },
+    {
+      "round_index": 15,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17514014784
+    },
+    {
+      "round_index": 15,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 39788873253
+    },
+    {
+      "round_index": 15,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4176540739
+    },
+    {
+      "round_index": 15,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20327587391
+    },
+    {
+      "round_index": 15,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7374275378
+    },
+    {
+      "round_index": 15,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25377413726
+    },
+    {
+      "round_index": 15,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5095883054
+    },
+    {
+      "round_index": 15,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21947105657
+    },
+    {
+      "round_index": 15,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11113112953
+    },
+    {
+      "round_index": 15,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30355615294
+    },
+    {
+      "round_index": 15,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4051864759
+    },
+    {
+      "round_index": 15,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20432426063
+    },
+    {
+      "round_index": 16,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21245684049
+    },
+    {
+      "round_index": 16,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4402232436
+    },
+    {
+      "round_index": 16,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22079368889
+    },
+    {
+      "round_index": 16,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5156981499
+    },
+    {
+      "round_index": 16,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30598458076
+    },
+    {
+      "round_index": 16,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11268194576
+    },
+    {
+      "round_index": 16,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20414296086
+    },
+    {
+      "round_index": 16,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3994697655
+    },
+    {
+      "round_index": 16,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39381760294
+    },
+    {
+      "round_index": 16,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17905917086
+    },
+    {
+      "round_index": 16,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25087019263
+    },
+    {
+      "round_index": 16,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7330711138
+    },
+    {
+      "round_index": 16,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20243965835
+    },
+    {
+      "round_index": 16,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4208147100
+    },
+    {
+      "round_index": 16,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20905303391
+    },
+    {
+      "round_index": 16,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3938114206
+    },
+    {
+      "round_index": 17,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11353922070
+    },
+    {
+      "round_index": 17,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30796770283
+    },
+    {
+      "round_index": 17,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4059249986
+    },
+    {
+      "round_index": 17,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20423810514
+    },
+    {
+      "round_index": 17,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4185103512
+    },
+    {
+      "round_index": 17,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20733104006
+    },
+    {
+      "round_index": 17,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7505460481
+    },
+    {
+      "round_index": 17,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25455264797
+    },
+    {
+      "round_index": 17,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4014559608
+    },
+    {
+      "round_index": 17,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20782323258
+    },
+    {
+      "round_index": 17,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 18577772275
+    },
+    {
+      "round_index": 17,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 39656784441
+    },
+    {
+      "round_index": 17,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5158153869
+    },
+    {
+      "round_index": 17,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22062102741
+    },
+    {
+      "round_index": 17,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4388499816
+    },
+    {
+      "round_index": 17,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20579213751
+    },
+    {
+      "round_index": 18,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39109333299
+    },
+    {
+      "round_index": 18,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17801369175
+    },
+    {
+      "round_index": 18,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20854518445
+    },
+    {
+      "round_index": 18,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4475860405
+    },
+    {
+      "round_index": 18,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30154098113
+    },
+    {
+      "round_index": 18,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7438452460
+    },
+    {
+      "round_index": 18,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22036806298
+    },
+    {
+      "round_index": 18,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5163584967
+    },
+    {
+      "round_index": 18,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20838561089
+    },
+    {
+      "round_index": 18,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4030918343
+    },
+    {
+      "round_index": 18,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20622590319
+    },
+    {
+      "round_index": 18,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4094496193
+    },
+    {
+      "round_index": 18,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30518303634
+    },
+    {
+      "round_index": 18,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11251002070
+    },
+    {
+      "round_index": 18,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20207394302
+    },
+    {
+      "round_index": 18,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4230672059
+    },
+    {
+      "round_index": 19,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5159933760
+    },
+    {
+      "round_index": 19,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21838295710
+    },
+    {
+      "round_index": 19,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17705544967
+    },
+    {
+      "round_index": 19,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 39645196391
+    },
+    {
+      "round_index": 19,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11155608323
+    },
+    {
+      "round_index": 19,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30113190127
+    },
+    {
+      "round_index": 19,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4412966006
+    },
+    {
+      "round_index": 19,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21368033773
+    },
+    {
+      "round_index": 19,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4086463811
+    },
+    {
+      "round_index": 19,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20598102399
+    },
+    {
+      "round_index": 19,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3988657682
+    },
+    {
+      "round_index": 19,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20804653481
+    },
+    {
+      "round_index": 19,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4191927093
+    },
+    {
+      "round_index": 19,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20663628015
+    },
+    {
+      "round_index": 19,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7383914975
+    },
+    {
+      "round_index": 19,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25534149602
+    },
+    {
+      "round_index": 20,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25294150465
+    },
+    {
+      "round_index": 20,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7432863345
+    },
+    {
+      "round_index": 20,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30536164822
+    },
+    {
+      "round_index": 20,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11255522159
+    },
+    {
+      "round_index": 20,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20346527166
+    },
+    {
+      "round_index": 20,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4216129801
+    },
+    {
+      "round_index": 20,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22148115321
+    },
+    {
+      "round_index": 20,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5107868558
+    },
+    {
+      "round_index": 20,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20348959067
+    },
+    {
+      "round_index": 20,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4032711372
+    },
+    {
+      "round_index": 20,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21160084584
+    },
+    {
+      "round_index": 20,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4411820604
+    },
+    {
+      "round_index": 20,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20565331168
+    },
+    {
+      "round_index": 20,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4112839244
+    },
+    {
+      "round_index": 20,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40477137469
+    },
+    {
+      "round_index": 20,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 18269937434
+    },
+    {
+      "round_index": 21,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5109013660
+    },
+    {
+      "round_index": 21,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22074170772
+    },
+    {
+      "round_index": 21,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4244605519
+    },
+    {
+      "round_index": 21,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20514415748
+    },
+    {
+      "round_index": 21,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7421377371
+    },
+    {
+      "round_index": 21,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25365193165
+    },
+    {
+      "round_index": 21,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4043064989
+    },
+    {
+      "round_index": 21,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20455270725
+    },
+    {
+      "round_index": 21,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4037262172
+    },
+    {
+      "round_index": 21,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20484788237
+    },
+    {
+      "round_index": 21,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11265278721
+    },
+    {
+      "round_index": 21,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30761592785
+    },
+    {
+      "round_index": 21,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4407936405
+    },
+    {
+      "round_index": 21,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20985543969
+    },
+    {
+      "round_index": 21,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 18473576434
+    },
+    {
+      "round_index": 21,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40640895366
+    },
+    {
+      "round_index": 22,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21891246888
+    },
+    {
+      "round_index": 22,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5072416042
+    },
+    {
+      "round_index": 22,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30554387238
+    },
+    {
+      "round_index": 22,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11125013201
+    },
+    {
+      "round_index": 22,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39641684100
+    },
+    {
+      "round_index": 22,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17781167127
+    },
+    {
+      "round_index": 22,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25343662663
+    },
+    {
+      "round_index": 22,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7450303335
+    },
+    {
+      "round_index": 22,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20723269402
+    },
+    {
+      "round_index": 22,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4159438087
+    },
+    {
+      "round_index": 22,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21060748620
+    },
+    {
+      "round_index": 22,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4471716059
+    },
+    {
+      "round_index": 22,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20611264517
+    },
+    {
+      "round_index": 22,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3981965672
+    },
+    {
+      "round_index": 22,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20395876935
+    },
+    {
+      "round_index": 22,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4114729396
+    },
+    {
+      "round_index": 23,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 18010275311
+    },
+    {
+      "round_index": 23,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40093226625
+    },
+    {
+      "round_index": 23,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4063605630
+    },
+    {
+      "round_index": 23,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20643516239
+    },
+    {
+      "round_index": 23,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4178199899
+    },
+    {
+      "round_index": 23,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 24483084034
+    },
+    {
+      "round_index": 23,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4118777408
+    },
+    {
+      "round_index": 23,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20831611884
+    },
+    {
+      "round_index": 23,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 10666047875
+    },
+    {
+      "round_index": 23,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30385936175
+    },
+    {
+      "round_index": 23,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4344473571
+    },
+    {
+      "round_index": 23,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20730497446
+    },
+    {
+      "round_index": 23,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7412949287
+    },
+    {
+      "round_index": 23,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25258617699
+    },
+    {
+      "round_index": 23,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5077974951
+    },
+    {
+      "round_index": 23,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22183797000
+    },
+    {
+      "round_index": 24,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30762004175
+    },
+    {
+      "round_index": 24,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11282129053
+    },
+    {
+      "round_index": 24,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21210060275
+    },
+    {
+      "round_index": 24,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4422445999
+    },
+    {
+      "round_index": 24,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20674040019
+    },
+    {
+      "round_index": 24,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3992178287
+    },
+    {
+      "round_index": 24,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25269768507
+    },
+    {
+      "round_index": 24,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7498216932
+    },
+    {
+      "round_index": 24,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21855230819
+    },
+    {
+      "round_index": 24,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5103101795
+    },
+    {
+      "round_index": 24,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 39517483536
+    },
+    {
+      "round_index": 24,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17554345069
+    },
+    {
+      "round_index": 24,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20465854383
+    },
+    {
+      "round_index": 24,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4106168526
+    },
+    {
+      "round_index": 24,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20583941989
+    },
+    {
+      "round_index": 24,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4231950726
+    },
+    {
+      "round_index": 25,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5061764766
+    },
+    {
+      "round_index": 25,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 21861356231
+    },
+    {
+      "round_index": 25,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4192830964
+    },
+    {
+      "round_index": 25,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20413120927
+    },
+    {
+      "round_index": 25,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3972296681
+    },
+    {
+      "round_index": 25,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20544031150
+    },
+    {
+      "round_index": 25,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4165724364
+    },
+    {
+      "round_index": 25,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20246788088
+    },
+    {
+      "round_index": 25,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11110500313
+    },
+    {
+      "round_index": 25,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 31252108371
+    },
+    {
+      "round_index": 25,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17749712051
+    },
+    {
+      "round_index": 25,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40542140462
+    },
+    {
+      "round_index": 25,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7432336736
+    },
+    {
+      "round_index": 25,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30109382669
+    },
+    {
+      "round_index": 25,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4431788171
+    },
+    {
+      "round_index": 25,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20932993646
+    },
+    {
+      "round_index": 26,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20558580169
+    },
+    {
+      "round_index": 26,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4182469385
+    },
+    {
+      "round_index": 26,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21947074957
+    },
+    {
+      "round_index": 26,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5098140529
+    },
+    {
+      "round_index": 26,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20293051580
+    },
+    {
+      "round_index": 26,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4076014801
+    },
+    {
+      "round_index": 26,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20737753420
+    },
+    {
+      "round_index": 26,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4038631657
+    },
+    {
+      "round_index": 26,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40675322423
+    },
+    {
+      "round_index": 26,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17722549675
+    },
+    {
+      "round_index": 26,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25376960698
+    },
+    {
+      "round_index": 26,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7281823844
+    },
+    {
+      "round_index": 26,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21183138052
+    },
+    {
+      "round_index": 26,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4364025317
+    },
+    {
+      "round_index": 26,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 30245685944
+    },
+    {
+      "round_index": 26,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11193391204
+    },
+    {
+      "round_index": 27,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4178297800
+    },
+    {
+      "round_index": 27,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20305066125
+    },
+    {
+      "round_index": 27,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4216713946
+    },
+    {
+      "round_index": 27,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20453807805
+    },
+    {
+      "round_index": 27,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7300547600
+    },
+    {
+      "round_index": 27,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25482951526
+    },
+    {
+      "round_index": 27,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17829863359
+    },
+    {
+      "round_index": 27,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 40011549445
+    },
+    {
+      "round_index": 27,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11169415720
+    },
+    {
+      "round_index": 27,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 30127814322
+    },
+    {
+      "round_index": 27,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4413138196
+    },
+    {
+      "round_index": 27,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20930918254
+    },
+    {
+      "round_index": 27,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 3969488087
+    },
+    {
+      "round_index": 27,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20735276456
+    },
+    {
+      "round_index": 27,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5202866542
+    },
+    {
+      "round_index": 27,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22073049485
+    },
+    {
+      "round_index": 28,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 25348661399
+    },
+    {
+      "round_index": 28,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 7331840961
+    },
+    {
+      "round_index": 28,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22175145452
+    },
+    {
+      "round_index": 28,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 5180645996
+    },
+    {
+      "round_index": 28,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 31069546671
+    },
+    {
+      "round_index": 28,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 11294501042
+    },
+    {
+      "round_index": 28,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20667488641
+    },
+    {
+      "round_index": 28,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 3992855793
+    },
+    {
+      "round_index": 28,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 22454106767
+    },
+    {
+      "round_index": 28,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4064519533
+    },
+    {
+      "round_index": 28,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 40359497283
+    },
+    {
+      "round_index": 28,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 17628105955
+    },
+    {
+      "round_index": 28,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 21002327163
+    },
+    {
+      "round_index": 28,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4398797947
+    },
+    {
+      "round_index": 28,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 0,
+      "elapsed_ns": 20375841657
+    },
+    {
+      "round_index": 28,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 1,
+      "elapsed_ns": 4219639129
+    },
+    {
+      "round_index": 29,
+      "batch_size": 500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 11161146441
+    },
+    {
+      "round_index": 29,
+      "batch_size": 500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 31079262875
+    },
+    {
+      "round_index": 29,
+      "batch_size": 250,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 17792011973
+    },
+    {
+      "round_index": 29,
+      "batch_size": 250,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 39926731754
+    },
+    {
+      "round_index": 29,
+      "batch_size": 10000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4233641784
+    },
+    {
+      "round_index": 29,
+      "batch_size": 10000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20589478100
+    },
+    {
+      "round_index": 29,
+      "batch_size": 5000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4450392840
+    },
+    {
+      "round_index": 29,
+      "batch_size": 5000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20815022531
+    },
+    {
+      "round_index": 29,
+      "batch_size": 25000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4113720893
+    },
+    {
+      "round_index": 29,
+      "batch_size": 25000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20568138484
+    },
+    {
+      "round_index": 29,
+      "batch_size": 2500,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 5132211005
+    },
+    {
+      "round_index": 29,
+      "batch_size": 2500,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 22163984212
+    },
+    {
+      "round_index": 29,
+      "batch_size": 1000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 7416337200
+    },
+    {
+      "round_index": 29,
+      "batch_size": 1000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 25268032267
+    },
+    {
+      "round_index": 29,
+      "batch_size": 50000,
+      "target": "mongo",
+      "position": 0,
+      "elapsed_ns": 4012832573
+    },
+    {
+      "round_index": 29,
+      "batch_size": 50000,
+      "target": "mysql",
+      "position": 1,
+      "elapsed_ns": 20656475777
+    }
+  ],
+  "medians_s": {
+    "mysql": {
+      "250": 40.0646896935,
+      "500": 30.578597614,
+      "1000": 25.406992534,
+      "2500": 22.044302019,
+      "5000": 21.006100134500002,
+      "10000": 20.4483999455,
+      "25000": 20.428118288500002,
+      "50000": 20.663640735
+    },
+    "mongo": {
+      "250": 17.898832557,
+      "500": 11.158377382,
+      "1000": 7.4146432435000005,
+      "2500": 5.141700877,
+      "5000": 4.4050844205,
+      "10000": 4.181739331,
+      "25000": 4.0626650085,
+      "50000": 3.989116787
+    }
+  },
+  "best": {
+    "mysql": 25000,
+    "mongo": 50000
+  }
+}

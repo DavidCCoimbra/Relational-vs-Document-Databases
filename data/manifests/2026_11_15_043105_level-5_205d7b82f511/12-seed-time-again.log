@@ -1,0 +1,30 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc time --optimized --detailed --runs 100 --warmup 5
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-bbf3fc6bbc7a Creating 
+ Container reldoc-movies-bench-run-bbf3fc6bbc7a Created 
+2026-11-15T06:10:27Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-15T06:10:27Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-15T06:10:27Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+                       MySQL                 MongoDB
+R1        1.01 / 1.59     cpu 0.4      0.64 / 0.75     cpu 0.3
+R2        0.88 / 1.31     cpu 0.3      0.63 / 0.72     cpu 0.3
+R3        2.09 / 2.57     cpu 1.4      1.66 / 1.78     cpu 1.3
+R4       28.74 / 29.02    cpu 28.0     35.24 / 35.50    cpu 34.9
+R5        6.61 / 7.24     cpu 6.1      8.36 / 8.63     cpu 7.9
+R6        0.97 / 1.50     cpu 0.5      0.47 / 0.55     cpu 0.1
+R7        0.93 / 1.41     cpu 0.4      1.16 / 1.32     cpu 0.8
+R8        1.73 / 2.18     cpu 0.7      3.15 / 3.27     cpu 2.6
+R9       37.61 / 37.88    cpu 36.8    221.17 / 222.18   cpu 221.2
+R10     117.32 / 118.70   cpu 117.3    353.48 / 355.21   cpu 353.7
+W1        6.29 / 6.98     cpu 0.5      3.64 / 7.65     cpu 1.1
+W2        6.32 / 6.96     cpu 0.6      2.77 / 6.71     cpu 0.7
+W3        6.21 / 6.68     cpu 0.5      2.77 / 6.80     cpu 0.7
+W4        5.73 / 6.33     cpu 0.5      2.86 / 6.82     cpu 0.9
+median and p95 in ms, n=100; report at /app/data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061027_time-100k.json
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

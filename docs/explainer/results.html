@@ -65,7 +65,7 @@
     <h2 id="times">Times before and after</h2>
     <p>The <span data-term="median">median</span> of 100 measured calls per operation, on a log scale
       (each grid step is 10× slower). "Before" is the schema with only its keys; "after" is
-      <code>make optimize</code>: the kept <span data-term="index-group">index groups</span> and the
+      <code>make optimize</code>: the six <span data-term="index-group">index groups</span> and the
       two improvements. Pick a view, then an operation for its explanation.</p>
     <div class="card">
       <div id="t-pick" class="controls"></div>
@@ -115,7 +115,7 @@
           cast and directors inside each movie; the location inside each rating): WiredTiger
           compresses its blocks by default, while InnoDB keeps uncompressed 16 KB pages with free
           room for later inserts.</p>
-        <p><b>Optimizing adds indexes, not data:</b> the kept groups grow the index size. MySQL's
+        <p><b>Optimizing adds indexes, not data:</b> the six groups grow the index size. MySQL's
           stored average is a <code>VIRTUAL</code> column, computed on read, so only its index takes
           space; MongoDB stores the field in every movie document.</p></div>
     </div>
@@ -220,7 +220,7 @@ window.page = function (UI) {
       { label: "Faster", value: function (r) { return r.who === "about the same" ? el("span", { class: "muted", text: r.who }) : el("b", { class: r.who === "MySQL" ? "mysql-ink" : "mongo-ink", text: r.who + (r.by ? " by " + r.by : "") }); } },
       { label: "Why", key: "why" }
     ]));
-    host.appendChild(el("p", { class: "muted", text: Object.keys(after).length ? "After tuning (the kept index groups and the two improvements), medians of the last run." : "Before tuning: the last run has no optimized timing yet." }));
+    host.appendChild(el("p", { class: "muted", text: Object.keys(after).length ? "After tuning (the six index groups and the two improvements), medians of the last run." : "Before tuning: the last run has no optimized timing yet." }));
   })();
   var ENG = { mysql: "MySQL", mongo: "MongoDB" };
   var OPS = D.operations || [];
@@ -230,13 +230,13 @@ window.page = function (UI) {
     R1: "Movies of a genre in a year. MongoDB has the genres embedded in each movie, so after optimize one index (genres.name, release_date, _id) returns the 20 newest and stops. MySQL joins movie_genres and genres; its index on release_date makes it cheap too, but it still joins.",
     R2: "Movies of a genre by average rating. Before, both compute the average of every movie and sort them all. After, the average is stored and indexed (a VIRTUAL column in MySQL, a maintained field in MongoDB): both read the best movies first and stop at 20.",
     R3: "The same as R2 with at least 20 ratings, so more movies are skipped before 20 qualify. Same fix, same gain.",
-    R4: "Ratings per year: a full aggregation over every rating, test only. No kept index helps it, so it is the same before and after. MySQL groups fixed-width rows; MongoDB sorts and groups whole documents, which costs about twice as much.",
+    R4: "Ratings per year: a full aggregation over every rating, test only. After optimize both read the index of group 4 instead of the table: MongoDB stops reading documents and gets much faster, MySQL reads the same number of entries and stays ahead.",
     R5: "A user's totals and favourite genres: the user's ratings joined to the genres of each movie. MySQL walks the ratings key by its user_id prefix and joins; MongoDB gathers the movie ids into one array and does a single $lookup. Close, MySQL ahead.",
     R6: "The movie page. In MongoDB it is one document read by _id: genres, top-ten cast and directors are embedded. MySQL needs 4 queries before and 1 query with JSON_ARRAYAGG after optimize. The clearest case of the document model winning.",
-    R7: "A user's last 20 ratings with titles. MySQL's ratings key starts with user_id, so the user's rows are together; MongoDB takes the _id range, sorts, limits to 20 and only then looks up the titles.",
+    R7: "A user's last 20 ratings with titles. Before, both read all the user's ratings, sort them and keep 20. After optimize the index of group 3 is already in time order: both read 20 entries and stop. Close to a tie.",
     R8: "A person's filmography. MySQL had an index on credits by person from its foreign key. MongoDB had none: before, every call scanned the whole credits collection; index group 1 fixed that (about 30× faster).",
     R9: "Genres rated near a point. MongoDB filters ratings by the location copied into each one, but then looks up each rated movie to read its genres. MySQL filters users with its spatial index and joins the ratings. Many ratings joined: MySQL wins.",
-    R10: "Director and lead actor pairs near a point: 7 joins in MySQL, 1 $lookup in MongoDB, because the cast and directors were embedded once, at load time. Before tuning MySQL took seconds with no spatial index; after, MongoDB is still faster. Where the two models differ most.",
+    R10: "Director and lead actor pairs near a point: 7 joins in MySQL, 1 $lookup in MongoDB, because the cast and directors were embedded once, at load time. Before tuning MySQL took seconds with no spatial index; after, with the spatial index and the credit indexes of group 6, MySQL is faster. Where the two models differ most.",
     W1: "Rate a movie: one transaction that inserts the rating and updates the movie's and the user's stored totals. MongoDB commits with w: majority and its journal; MySQL also writes its binary log on every commit, which level 5 shows is its biggest single cost.",
     W2: "Change a rating: lock or read the old value, update it, adjust both totals by the difference. Same pattern and same reason as W1.",
     W3: "Delete a rating and subtract it from both totals. Same pattern as W1.",

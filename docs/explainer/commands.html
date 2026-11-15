@@ -112,7 +112,7 @@
         <tr><td>schema-sql</td><td>Prints the 13 <code>CREATE TABLE</code> statements.</td><td></td><td>stdout</td></tr>
         <tr><td>schema-mongo</td><td>Prints the 5 <code>createCollection</code> calls with their validators.</td><td></td><td>stdout</td></tr>
         <tr><th colspan="4">Tuning</th></tr>
-        <tr><td>optimize</td><td>Applies the final design: the kept index groups and the stored average; or removes it.</td><td><code>--off</code>, <code>--groups 1 2 5</code></td><td>nothing</td></tr>
+        <tr><td>optimize</td><td>Applies the final design: the six index groups and the two improvements; or removes it.</td><td><code>--off</code>, <code>--groups 1 2 5</code></td><td>nothing</td></tr>
         <tr><td>plans</td><td>Runs R1 to R10 once and saves each database's plan for each.</td><td><code>--label</code>, <code>--optimized</code></td><td><code>…_plans-&lt;label&gt;-100k.json</code></td></tr>
         <tr><th colspan="4">Measure</th></tr>
         <tr><td>time</td><td>Times every read and write, one call at a time, in alternating order.</td><td><code>--runs 30</code>, <code>--warmup 3</code>, <code>--optimized</code>, <code>--label</code>, <code>--detailed</code></td><td><code>…_time-100k.json</code></td></tr>

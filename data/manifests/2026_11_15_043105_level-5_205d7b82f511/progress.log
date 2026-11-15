@@ -1,0 +1,29 @@
+2026-11-15 04:31:05  start  00-build  [1/14] 0% · eta ~3h 24m
+2026-11-15 04:31:07  done   00-build
+2026-11-15 04:31:07  start  10-seed-rebuild  [2/14] 7% · eta ~3h 24m
+2026-11-15 04:33:16  done   10-seed-rebuild
+2026-11-15 04:33:16  start  11-seed-settle  [3/14] 14% · eta ~3h 22m
+2026-11-15 05:13:37  done   11-seed-settle
+2026-11-15 05:13:37  start  12-seed-time  [4/14] 21% · eta ~2h 42m
+2026-11-15 05:15:23  done   12-seed-time
+2026-11-15 05:15:23  start  13-seed-concurrency  [5/14] 29% · eta ~2h 38m
+2026-11-15 06:10:24  done   13-seed-concurrency
+2026-11-15 06:10:24  start  12-seed-time-again  [6/14] 36% · eta ~1h 43m
+2026-11-15 06:12:10  done   12-seed-time-again
+2026-11-15 06:12:10  start  40-durability-rebuild  [7/14] 43% · eta ~1h 40m
+2026-11-15 06:14:23  done   40-durability-rebuild
+2026-11-15 06:14:23  start  41-durability-settle  [8/14] 50% · eta ~1h 37m
+2026-11-15 06:54:29  done   41-durability-settle
+2026-11-15 06:54:30  start  42-durability-full  [9/14] 57% · eta ~57m 36s
+2026-11-15 07:13:13  done   42-durability-full
+2026-11-15 07:13:13  start  43-durability-no-binlog  [10/14] 64% · eta ~38m 49s
+2026-11-15 07:32:01  done   43-durability-no-binlog
+2026-11-15 07:32:01  start  44-durability-relaxed  [11/14] 71% · eta ~19m 56s
+2026-11-15 07:50:58  done   44-durability-relaxed
+2026-11-15 07:50:58  start  45-durability-back-to-full  [12/14] 79% · eta ~57s
+2026-11-15 07:51:02  done   45-durability-back-to-full
+2026-11-15 07:51:02  start  69-verify  [13/14] 86% · eta ~52s
+2026-11-15 07:51:50  done   69-verify
+2026-11-15 07:51:50  start  98-summary  [14/14] 93% · eta ~4s
+2026-11-15 07:51:54  done   98-summary
+2026-11-15 07:51:54  finished: the results are in data/results/2026_11_15_043105_level-5_205d7b82f511.md

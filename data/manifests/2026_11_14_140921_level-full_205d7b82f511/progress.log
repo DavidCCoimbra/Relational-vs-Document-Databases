@@ -1,0 +1,11 @@
+2026-11-14 14:09:21  start  level-1  [1/5] 0% · eta ~17h 51m
+2026-11-14 14:19:08  done   level-1
+2026-11-14 14:19:08  start  level-2  [2/5] 20% · eta ~17h 41m
+2026-11-14 16:50:13  done   level-2
+2026-11-14 16:50:13  start  level-3  [3/5] 40% · eta ~15h 06m
+2026-11-14 22:52:40  done   level-3
+2026-11-14 22:52:40  start  level-4  [4/5] 60% · eta ~9h 00m
+2026-11-15 04:31:03  done   level-4
+2026-11-15 04:31:04  start  level-5  [5/5] 80% · eta ~3h 24m
+2026-11-15 07:51:54  done   level-5
+2026-11-15 07:51:54  finished: every level, each with its results in data/results

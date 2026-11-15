@@ -241,7 +241,7 @@ window.page = function (UI) {
   var OPS = {
     R1: { q: "Movies of a genre released in a year, newest first.", kind: "filter + sort", call: "search_movies(MovieSearchQuery(genre='Drama', year=1995, limit=20))",
       sql: ["sql.search_movies", /release_date DESC/], mongo: ["mongo.movie_search", /genres\.name|release_date/], mongo2: "mongo.find_and_rank",
-      group: "Group 2 (genre and year), kept", why: "MySQL joins movies to movie_genres and genres; MongoDB filters the embedded genres directly. With group 2 both read the index already in date order and stop after 20 rows." },
+      group: "Group 2 (genre and year)", why: "MySQL joins movies to movie_genres and genres; MongoDB filters the embedded genres directly. With group 2 both read the index already in date order and stop after 20 rows." },
     R2: { q: "Movies of a genre, best average rating first.", kind: "filter + computed sort", call: "search_movies(MovieSearchQuery(genre='Drama', sort=AVERAGE_RATING, limit=20))",
       sql: ["sql.ranked_by_average", /FORCE|STORED|COMPUTED/], mongo: ["mongo.top_movies", /average/], mongo2: "mongo.find_and_rank",
       group: "Stored average (an improvement, not a group)", why: "Before tuning, both divide rating_sum by rating_count for every movie of the genre and sort all of them. After, the average is stored and indexed: MySQL as a VIRTUAL generated column with FORCE INDEX, MongoDB as an average_rating field kept by the writes." },
@@ -250,25 +250,25 @@ window.page = function (UI) {
       group: "Stored average", why: "Like R2 with one more filter. Reading the best movies first, the index walk skips the ones with fewer than 20 ratings until it has 20." },
     R4: { q: "How many ratings, and their sum, in each year.", kind: "full aggregation", call: "ratings_per_year()",
       sql: ["sql.RATINGS_PER_YEAR", /GROUP BY/], mongo: ["mongo.ratings_per_year", /\$sort|\$group/],
-      group: "Group 4 (ratings per year), test only, not kept", why: "Every rating is read. Group 4 lets both scan an index instead of the table, but it costs every rating write, so it was not kept: R4 is the same before and after." },
+      group: "Group 4 (ratings per year), test only", why: "Every rating is counted. Group 4 lets both scan an index instead of the table; MongoDB then reads no document at all." },
     R5: { q: "A user's totals and five favourite genres.", kind: "lookup + join + group", call: "user_stats(user_id, top_genres=5)",
       sql: ["sql.user_totals", /GROUP BY|user_id/], mongo: ["mongo.favorite_genres", /\$push|\$lookup/], mongo2: "mongo.user_stats",
       group: "Primary keys (no extra group)", why: "Totals are stored on the user, so they cost one key read. The genres need the user's ratings joined to genres. MongoDB pushes all the user's movie ids into one array and does a single $lookup for all of them, instead of one per rating." },
     R6: { q: "The movie page: title, totals, genres, top 10 cast, directors.", kind: "point lookup", call: "movie_page(movie_id)",
       sql: ["sql.MOVIE_PAGE", /JSON_ARRAYAGG/], mongo: ["mongo.movie_page", /find_one/],
-      group: "Primary keys; group 6 (MySQL only) not kept", why: "MongoDB reads one document by _id. MySQL reads four tables: four statements before tuning, one statement with JSON sub-queries after. See R6 below." },
+      group: "Primary keys; group 6 for the crew (MySQL only)", why: "MongoDB reads one document by _id. MySQL reads four tables: four statements before tuning, one statement with JSON sub-queries after. See R6 below." },
     R7: { q: "A user's last 20 ratings, with the movie titles.", kind: "range + sort + join", call: "user_history(user_id, limit=20)",
       sql: ["sql.USER_HISTORY", /ORDER BY/], mongo: ["mongo.user_history", /_id\.user_id|\$limit/],
-      group: "Group 3 (user history), not kept", why: "Both read the user's ratings through the key whose first part is user_id, sort by time, keep 20, and only then fetch 20 titles. Group 3 would avoid the sort; the gain was too small to pay its write cost." },
+      group: "Group 3 (user history)", why: "Before tuning both read the user's ratings through the key whose first part is user_id, sort by time and keep 20. With group 3 the index is already in time order: both read 20 entries and stop, then fetch 20 titles." },
     R8: { q: "A person's filmography: every movie they acted in or worked on.", kind: "lookup + join", call: "filmography(person_id)",
       sql: ["sql.FILMOGRAPHY", /UNION ALL/], mongo: ["mongo.filmography", /person_id|\$lookup/],
-      group: "Group 1 (parity with foreign keys), kept", why: "MySQL already has an index on person_id because it is a foreign key. MongoDB has no foreign keys, so without group 1 it scans every credit. Group 1 gives MongoDB the index MySQL got for free." },
+      group: "Group 1 (parity with foreign keys)", why: "MySQL already has an index on person_id because it is a foreign key. MongoDB has no foreign keys, so without group 1 it scans every credit. Group 1 gives MongoDB the index MySQL got for free." },
     R9: { q: "Which genres the people within 100 km of a point rate best.", kind: "spatial + 3 joins + group", call: "nearby_genres(NearbyGenresQuery(center, 100.0, min_ratings=5))",
       sql: ["sql.NEARBY_GENRES", /ST_|JOIN/], mongo: ["mongo.nearby_genres", /\$lookup|_within_radius/],
-      group: "Group 5 (ratings near a point), kept", why: "MySQL filters users by location with its SPATIAL index, then joins ratings and genres. MongoDB starts from the ratings, which carry a copy of the user's location, but must $lookup each rating's movie for its genres." },
+      group: "Group 5 (ratings near a point)", why: "MySQL filters users by location with its SPATIAL index, then joins ratings and genres. MongoDB starts from the ratings, which carry a copy of the user's location, but must $lookup each rating's movie for its genres." },
     R10: { q: "Director and lead-actor pairs, by genre, best rated within 100 km.", kind: "spatial + 7 joins + group", call: "nearby_pairs(NearbyPairsQuery(center, 100.0, min_ratings=3, limit=20))",
       sql: ["sql.NEARBY_PAIRS", /JOIN|ST_/], mongo: ["mongo.nearby_pairs", /\$lookup|\$unwind|order/],
-      group: "Group 5 (ratings near a point), kept", why: "The same question as R9, much deeper. MySQL needs seven joins (ratings, genres, crew, cast, people twice). MongoDB needs one $lookup: the genres, directors and main cast are already inside each movie." }
+      group: "Group 5 (ratings near a point); group 6 in MySQL", why: "The same question as R9, much deeper. MySQL needs seven joins (ratings, genres, crew, cast, people twice). MongoDB needs one $lookup: the genres, directors and main cast are already inside each movie." }
   };
 
   function renderOp(op) {

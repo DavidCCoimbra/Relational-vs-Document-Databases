@@ -115,10 +115,6 @@
       <dd>Everything measured before <code>optimize</code> is the baseline; the same measurements after it, in
         the same session and on the same data, are the "after". The summary pairs them by session, so a
         before and an after from different runs are never mixed.</dd>
-      <dt>Why turn on every index group (36) and then go back (38) in level 2?</dt>
-      <dd>Step 37 times the queries with all six groups, including the ones not kept, to show what the
-        discarded groups would have bought. Step 38 restores the final design, so the last
-        <code>verify</code> sees the database as delivered.</dd>
       <dt>Why does level 0 not repeat its timings?</dt>
       <dd>Level 0 is the fastest pass over what the assignment asks (about 6 minutes). The repeat check
         starts at level 1; level 2 adds the 100-run timings, plans, storage and concurrency.</dd>
@@ -247,7 +243,7 @@ window.page = function (UI) {
         ["10-storage-baseline", "make storage ARGS=\"--label baseline\""], ["11-plans-baseline", "make plans ARGS=\"--label baseline\""], ["12-answers-baseline", "make answers"], ["13-time-baseline", "make time ARGS=\"" + LONG + "\""], ["14-concurrency-baseline", "make bench-concurrency ARGS=\"" + CONC + "\""], ["13-time-baseline-again", "make time ARGS=\"" + LONG + "\""],
         ["20-indexes", "make bench-indexes"], ["21-indexes-writes", "make bench-indexes ARGS=\"--read-share 0\""], ["22-improvements", "make bench-improvements"], ["23-improvements-writes", "make bench-improvements ARGS=\"--read-share 0\""],
         ["30-optimize", "make optimize"], ["31-storage-optimized", "make storage ARGS=\"--label optimized\""], ["32-plans-optimized", "make plans ARGS=\"--label optimized --optimized\""], ["33-answers-optimized", "make answers ARGS=--optimized"], ["34-time-optimized", "make time ARGS=\"--optimized " + LONG + "\""], ["35-concurrency-optimized", "make bench-concurrency ARGS=\"" + CONC + " --optimized\""], ["34-time-optimized-again", "make time ARGS=\"--optimized " + LONG + "\""],
-        ["36-optimize-every-group", "make optimize ARGS=\"--groups 1 2 3 4 5 6\""], ["37-time-every-group", "make time ARGS=\"--optimized --label every-group " + LONG + "\""], ["38-optimize-kept", "make optimize"], ["40-verify", "make verify"]] },
+        ["40-verify", "make verify"]] },
     { n: 3, name: "Fair method", time: "about 3 hours", where: "Linux, native Docker",
       q: "Are the numbers trustworthy? Level 2's measurements on a quiet machine, every load settled, the database's CPU per call, more blocks, the lost update, pinned cores.",
       steps: [["00-build", "make build"], ["10-rebuild-baseline", "make rebuild"], ["11-preflight", "make preflight"], ["12-storage-baseline", "make storage"], ["13-plans-baseline", "make plans"], ["14-settle-baseline", "make settle"], ["15-answers-baseline", "make answers"], ["16-time-baseline", "make time ARGS=\"--detailed " + LONG + "\""], ["17-concurrency-baseline", "make bench-concurrency"], ["18-lost-update", "make lost-update"], ["16-time-baseline-again", "make time (again)"], ["19-verify", "make verify"],
@@ -276,10 +272,7 @@ window.page = function (UI) {
     [/storage/, "Saves the size of the data and of the indexes of every table and collection; baseline against optimized is the storage cost of the indexes."],
     [/plans/, "Saves the execution plan of R1–R10; baseline against optimized shows which index each query starts using, and how many rows it stops reading."],
     [/answers/, "Runs each query once in both databases and compares the answers. After optimizing, it proves the indexes and improvements changed no answer."],
-    [/optimize-every-group/, "Turns on all six index groups, including the ones not kept."],
-    [/time-every-group/, "Times the queries with every group on: what the discarded groups would have bought, and why they were not kept."],
-    [/optimize-kept/, "Back to the final design, so the last verify sees the database as delivered."],
-    [/optimize/, "Applies the final physical design: the kept index groups and the stored average. What follows measures the same things again, as the \"after\"."],
+    [/optimize/, "Applies the final physical design: the six index groups and the two improvements. What follows measures the same things again, as the \"after\"."],
     [/concurrency-2-cores|seed-concurrency/, "Concurrent clients with the databases on 2 cores, so the server saturates and the conflicts show."],
     [/concurrency/, "Several client processes at once for a fixed time: response times, throughput, conflicts, and a consistency check of the data they leave."],
     [/indexes-writes/, "The index groups again, with writes only: what each group costs the inserts, updates and deletes."],

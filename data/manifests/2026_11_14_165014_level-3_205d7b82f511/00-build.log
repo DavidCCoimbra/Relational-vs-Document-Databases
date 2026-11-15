@@ -1,0 +1,71 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose build bench
+ Image reldoc-movies-bench Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 531B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 708B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.18-slim-trixie
+#3 DONE 0.7s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.6
+#4 DONE 0.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 FROM ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0
+#6 resolve ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-0 1/9] FROM docker.io/library/python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+#7 resolve docker.io/library/python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 96.06kB 0.0s done
+#8 DONE 0.0s
+
+#9 [stage-0 3/9] WORKDIR /app
+#9 CACHED
+
+#10 [stage-0 4/9] COPY pyproject.toml uv.lock ./
+#10 CACHED
+
+#11 [stage-0 8/9] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --all-groups
+#11 CACHED
+
+#12 [stage-0 2/9] COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /uvx /bin/
+#12 CACHED
+
+#13 [stage-0 5/9] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --all-groups --no-install-project
+#13 CACHED
+
+#14 [stage-0 7/9] COPY src ./src
+#14 CACHED
+
+#15 [stage-0 6/9] COPY README.md ./
+#15 CACHED
+
+#16 [stage-0 9/9] RUN useradd --create-home --uid 10001 app && chown -R app /app && chmod -R a+rwX /app
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:f8b296f2503ab92469028d1e54a7df3dc25b319c020e672c14526a7589c00e3c done
+#17 exporting config sha256:388ae8834504fd25fa9a97c1333e4eaf7294fcb434cc0d59a8387099d0fd8b12 done
+#17 exporting attestation manifest sha256:84f851dee51d9763591f0ddd527e735db9d05b4c840683da9e4b69e11b93c320 0.0s done
+#17 exporting manifest list sha256:2a75b50047627998a952e33aa56fb2a31b0473354f2906371d7c9819d180a9d2 0.0s done
+#17 naming to docker.io/library/reldoc-movies-bench:latest done
+#17 unpacking to docker.io/library/reldoc-movies-bench:latest done
+#17 DONE 0.1s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image reldoc-movies-bench Built 
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

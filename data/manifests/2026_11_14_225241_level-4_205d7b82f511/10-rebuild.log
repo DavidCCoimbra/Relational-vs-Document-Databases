@@ -1,0 +1,169 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+make reset-databases up build
+make[2]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose rm --stop --force mysql mongo
+ Container reldoc-movies-mysql-1 Stopping 
+ Container reldoc-movies-mongo-1 Stopping 
+ Container reldoc-movies-mongo-1 Stopped 
+ Container reldoc-movies-mysql-1 Stopped 
+Going to remove reldoc-movies-mysql-1, reldoc-movies-mongo-1
+ Container reldoc-movies-mongo-1 Removing 
+ Container reldoc-movies-mysql-1 Removing 
+ Container reldoc-movies-mongo-1 Removed 
+ Container reldoc-movies-mysql-1 Removed 
+docker volume rm --force reldoc-movies_mysql_data reldoc-movies_mongo_data
+reldoc-movies_mysql_data
+reldoc-movies_mongo_data
+docker compose up --detach --wait mysql mongo
+ Volume reldoc-movies_mysql_data Creating 
+ Volume reldoc-movies_mysql_data Creating 
+ Volume reldoc-movies_mongo_data Creating 
+ Volume reldoc-movies_mongo_data Creating 
+ Volume reldoc-movies_mysql_data Created 
+ Volume reldoc-movies_mysql_data Created 
+ Container reldoc-movies-mysql-1 Creating 
+ Volume reldoc-movies_mongo_data Created 
+ Volume reldoc-movies_mongo_data Created 
+ Container reldoc-movies-mongo-1 Creating 
+ Container reldoc-movies-mysql-1 Created 
+ Container reldoc-movies-mongo-1 Created 
+ Container reldoc-movies-mongo-1 Starting 
+ Container reldoc-movies-mysql-1 Starting 
+ Container reldoc-movies-mongo-1 Started 
+ Container reldoc-movies-mysql-1 Started 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+docker compose build bench
+ Image reldoc-movies-bench Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 531B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 708B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.18-slim-trixie
+#3 ...
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.6
+#4 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/python:3.13.18-slim-trixie
+#3 DONE 0.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 FROM ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0
+#6 resolve ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-0 1/9] FROM docker.io/library/python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+#7 resolve docker.io/library/python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 96.06kB 0.0s done
+#8 DONE 0.0s
+
+#9 [stage-0 6/9] COPY README.md ./
+#9 CACHED
+
+#10 [stage-0 8/9] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --all-groups
+#10 CACHED
+
+#11 [stage-0 2/9] COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /uvx /bin/
+#11 CACHED
+
+#12 [stage-0 4/9] COPY pyproject.toml uv.lock ./
+#12 CACHED
+
+#13 [stage-0 5/9] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --all-groups --no-install-project
+#13 CACHED
+
+#14 [stage-0 7/9] COPY src ./src
+#14 CACHED
+
+#15 [stage-0 3/9] WORKDIR /app
+#15 CACHED
+
+#16 [stage-0 9/9] RUN useradd --create-home --uid 10001 app && chown -R app /app && chmod -R a+rwX /app
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:f8b296f2503ab92469028d1e54a7df3dc25b319c020e672c14526a7589c00e3c done
+#17 exporting config sha256:388ae8834504fd25fa9a97c1333e4eaf7294fcb434cc0d59a8387099d0fd8b12 done
+#17 exporting attestation manifest sha256:222605dbc0b3a838806322235363172d283f0596c2ddbf9be9da0ca12f367e3f 0.0s done
+#17 exporting manifest list sha256:b78ff8d504a57b0bbcc5fa4717b7195766ac38590b0bf906506ae20ef2b8a63f 0.0s done
+#17 naming to docker.io/library/reldoc-movies-bench:latest done
+#17 unpacking to docker.io/library/reldoc-movies-bench:latest done
+#17 DONE 0.1s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image reldoc-movies-bench Built 
+make[2]: Leaving directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc etl
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-45e98e9be8cd Creating 
+ Container reldoc-movies-bench-run-45e98e9be8cd Created 
+2026-11-14T22:53:03Z INFO    reldoc.framework.etl.pipeline.Pipeline | run 20261114T225303Z-d01d4c5c: stages [<PipelineStage.TRANSFORM: 'transform'>, <PipelineStage.LOAD: 'load'>]
+2026-11-14T22:53:04Z INFO    reldoc.framework.etl.pipeline.Pipeline | extract tmdb: {'raw_movies': 45466, 'raw_keywords': 46419}
+2026-11-14T22:53:04Z INFO    reldoc.framework.etl.pipeline.Pipeline | extract tmdb_credits: {'raw_credits': 45476}
+2026-11-14T22:53:05Z INFO    reldoc.framework.etl.pipeline.Pipeline | extract movielens: {'raw_ratings': 26024289, 'raw_links': 45843}
+2026-11-14T22:53:05Z INFO    reldoc.framework.etl.pipeline.Pipeline | extract geonames: {'raw_cities': 34135}
+2026-11-14T22:53:05Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform clean_movies
+2026-11-14T22:53:06Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform sample_ratings
+2026-11-14T22:53:06Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform locate_users
+2026-11-14T22:53:07Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform build_movies
+2026-11-14T22:53:18Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform build_credits
+2026-11-14T22:53:22Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform embed_credits_subset
+2026-11-14T22:53:22Z INFO    reldoc.framework.etl.pipeline.Pipeline | transform keep_tables
+2026-11-14T22:53:22Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-14T22:53:22Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-14T22:53:22Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-14T22:53:52Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 21505.9 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T22:54:02Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4071.3 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T22:54:02Z INFO    reldoc.framework.etl.pipeline.Pipeline | manifest written to /app/data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_14_225303_etl_d01d4c5c.json
+round 0  mysql     21.51 s
+round 0  mongo      4.07 s
+make verify
+make[2]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc verify
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-2c04b2e0cd91 Creating 
+ Container reldoc-movies-bench-run-2c04b2e0cd91 Created 
+2026-11-14T22:54:06Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-14T22:54:06Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-14T22:54:06Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+OK   counts: equal values: 5
+OK   ratings per movie: equal values: 10300
+OK   ratings per user: equal values: 1092
+OK   movie totals in MySQL vs ratings: equal values: 10300
+OK   user totals in MySQL vs ratings: equal values: 1092
+OK   movie totals in MongoDB vs ratings: equal values: 10300
+OK   user totals in MongoDB vs ratings: equal values: 1092
+OK   200 movies compared field by field: equal values: 200
+OK   ratings of the 200 movies, value and time: equal values: 1798
+OK   credits of the 200 movies, every field: equal values: 8260
+OK   user locations: equal values: 1092
+OK   rating locations match their users: 0 ratings with a stale copy
+OK   embedded subset matches credits: 200 of 200 movies
+report at /app/data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_14_225455_verify.json
+make[2]: Leaving directory '/home/dcoimbra/Desktop/reldoc'
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

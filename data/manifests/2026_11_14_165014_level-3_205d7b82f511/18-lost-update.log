@@ -1,0 +1,16 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc lost-update
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-5558fb169f27 Creating 
+ Container reldoc-movies-bench-run-5558fb169f27 Created 
+2026-11-14T18:11:16Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-14T18:11:16Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-14T18:11:16Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+mysql  expected 1600  unsafe lost 1394  atomic lost 0
+mongo  expected 1600  unsafe lost 1082  atomic lost 0
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

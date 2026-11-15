@@ -1,0 +1,136 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc etl --stage load --rounds 30
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-b081c2f1ab1a Creating 
+ Container reldoc-movies-bench-run-b081c2f1ab1a Created 
+2026-11-14T14:21:23Z INFO    reldoc.framework.etl.pipeline.Pipeline | run 20261114T142123Z-a5971035: stages [<PipelineStage.LOAD: 'load'>]
+2026-11-14T14:21:23Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-14T14:21:23Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-14T14:21:23Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-14T14:21:51Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19624.0 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:22:01Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4063.8 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:22:11Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4066.6 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:22:39Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19732.5 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:23:07Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19682.4 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:23:17Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4087.2 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:23:27Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4074.0 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:23:55Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19582.8 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:24:23Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19744.2 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:24:33Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4020.8 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:24:43Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4072.4 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:25:10Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19765.6 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:25:38Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19453.1 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:25:48Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4046.5 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:25:58Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4091.5 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:26:26Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19599.4 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:26:54Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19753.5 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:27:04Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4095.0 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:27:13Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4033.9 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:27:41Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19525.7 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:28:09Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19404.3 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:28:19Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 3962.9 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:28:28Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4102.2 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:28:56Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19799.7 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:29:24Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19668.7 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:29:34Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4059.5 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:29:44Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4018.2 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:30:12Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19763.6 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:30:39Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19559.3 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:30:49Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4076.9 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:30:59Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4093.3 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:31:27Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19745.3 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:31:55Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19999.9 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:32:05Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4037.2 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:32:15Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4068.9 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:32:43Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19773.3 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:33:11Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19808.3 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:33:21Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4130.8 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:33:31Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4111.8 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:33:59Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19939.2 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:34:27Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19758.7 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:34:37Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 3982.1 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:34:46Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4076.0 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:35:14Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19781.1 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:35:42Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19836.0 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:35:52Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4001.1 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:36:02Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4086.7 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:36:30Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19699.1 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:36:58Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19712.3 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:37:08Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4039.5 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:37:18Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4117.3 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:37:45Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19606.8 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:38:13Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19615.8 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:38:23Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4016.3 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:38:33Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4056.6 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:39:01Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19852.6 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:39:29Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19577.1 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:39:39Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4105.1 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:39:48Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mongo: 4015.8 ms, {'people': 163536, 'users': 1092, 'movies': 10300, 'credits': 408729, 'ratings': 100000}
+2026-11-14T14:40:16Z INFO    reldoc.framework.etl.pipeline.Pipeline | load mysql: 19567.2 ms, {'collections': 890, 'genres': 20, 'companies': 8457, 'keywords': 13727, 'people': 163536, 'users': 1092, 'movies': 10300, 'movie_genres': 25271, 'movie_companies': 24889, 'movie_keywords': 69716, 'cast_credits': 197594, 'crew_credits': 211135, 'ratings': 100000}
+2026-11-14T14:40:16Z INFO    reldoc.framework.etl.pipeline.Pipeline | manifest written to /app/data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_142123_etl_a5971035.json
+round 0  mysql     19.62 s
+round 0  mongo      4.06 s
+round 1  mongo      4.07 s
+round 1  mysql     19.73 s
+round 2  mysql     19.68 s
+round 2  mongo      4.09 s
+round 3  mongo      4.07 s
+round 3  mysql     19.58 s
+round 4  mysql     19.74 s
+round 4  mongo      4.02 s
+round 5  mongo      4.07 s
+round 5  mysql     19.77 s
+round 6  mysql     19.45 s
+round 6  mongo      4.05 s
+round 7  mongo      4.09 s
+round 7  mysql     19.60 s
+round 8  mysql     19.75 s
+round 8  mongo      4.10 s
+round 9  mongo      4.03 s
+round 9  mysql     19.53 s
+round 10  mysql     19.40 s
+round 10  mongo      3.96 s
+round 11  mongo      4.10 s
+round 11  mysql     19.80 s
+round 12  mysql     19.67 s
+round 12  mongo      4.06 s
+round 13  mongo      4.02 s
+round 13  mysql     19.76 s
+round 14  mysql     19.56 s
+round 14  mongo      4.08 s
+round 15  mongo      4.09 s
+round 15  mysql     19.75 s
+round 16  mysql     20.00 s
+round 16  mongo      4.04 s
+round 17  mongo      4.07 s
+round 17  mysql     19.77 s
+round 18  mysql     19.81 s
+round 18  mongo      4.13 s
+round 19  mongo      4.11 s
+round 19  mysql     19.94 s
+round 20  mysql     19.76 s
+round 20  mongo      3.98 s
+round 21  mongo      4.08 s
+round 21  mysql     19.78 s
+round 22  mysql     19.84 s
+round 22  mongo      4.00 s
+round 23  mongo      4.09 s
+round 23  mysql     19.70 s
+round 24  mysql     19.71 s
+round 24  mongo      4.04 s
+round 25  mongo      4.12 s
+round 25  mysql     19.61 s
+round 26  mysql     19.62 s
+round 26  mongo      4.02 s
+round 27  mongo      4.06 s
+round 27  mysql     19.85 s
+round 28  mysql     19.58 s
+round 28  mongo      4.11 s
+round 29  mongo      4.02 s
+round 29  mysql     19.57 s
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

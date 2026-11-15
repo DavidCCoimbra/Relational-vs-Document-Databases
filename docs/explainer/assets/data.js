@@ -4,29 +4,29 @@ window.RELDOC = {
   "loads_per_size": 30,
   "medians_s": {
    "mongo": {
-    "1000": 7.404,
-    "10000": 4.176,
-    "250": 17.824,
-    "2500": 5.152,
-    "25000": 4.095,
-    "500": 11.122,
+    "1000": 7.415,
+    "10000": 4.182,
+    "250": 17.899,
+    "2500": 5.142,
+    "25000": 4.063,
+    "500": 11.158,
     "5000": 4.405,
-    "50000": 4.018
+    "50000": 3.989
    },
    "mysql": {
-    "1000": 24.793,
-    "10000": 19.924,
-    "250": 39.654,
-    "2500": 21.427,
-    "25000": 19.84,
-    "500": 30.017,
-    "5000": 20.478,
-    "50000": 20.069
+    "1000": 25.407,
+    "10000": 20.448,
+    "250": 40.065,
+    "2500": 22.044,
+    "25000": 20.428,
+    "500": 30.579,
+    "5000": 21.006,
+    "50000": 20.664
    }
   },
   "source": {
-   "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_13_235238_batch-sizes-100k.json",
-   "session": "2026_11_13_235015_level-4_6bc2f6014076"
+   "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_14_225503_batch-sizes-100k.json",
+   "session": "2026_11_14_225241_level-4_205d7b82f511"
   }
  },
  "code": {
@@ -91,10 +91,10 @@ window.RELDOC = {
    "text": "    @staticmethod\n    def build(\n        targets: Sequence[Target],\n        states: Sequence[State],\n        client_counts: Sequence[int],\n        *,\n        blocks: int,\n        seed: int,\n    ) -> list[PlannedStateRunDto]:\n        BalancedOrder.require_even(blocks)\n        rng = random.Random(seed)  # noqa: S311 - repeatable order, not security\n        positions = {clients: position for position, clients in enumerate(client_counts)}\n        runs: list[PlannedStateRunDto] = []\n        for block in range(blocks):\n            order = BalancedOrder.alternated(targets, block)\n            for state in rng.sample(list(states), len(states)):\n                runs.extend(\n                    PlannedStateRunDto(\n                        block, state, target, max(client_counts), measured=False, seed=seed\n                    )\n                    for target in order\n                )\n                for clients in rng.sample(list(client_counts), len(client_counts)):\n                    run = block * len(client_counts) + positions[clients]\n                    run_seed = BalancedOrder.run_seed(seed, run)\n                    runs.extend(\n                        PlannedStateRunDto(\n                            block, state, target, clients, measured=True, seed=run_seed\n                        )\n                        for target in order\n                    )\n        return runs"
   },
   "bench.summary_repeat": {
-   "end": 320,
+   "end": 284,
    "file": "src/reldoc/benchmark/summary/ResultsSummary.py",
    "line": 20,
-   "text": "class ResultsSummary:\n    REPEATS: ClassVar[int] = 2\n    REPEAT_TOLERANCE_PCT: ClassVar[int] = 10\n    TIME_REPORTS: ClassVar[str] = \"*_time-*.json\"\n    EVERY_GROUP: ClassVar[str] = \"every-group\"\n    ANSWER_REPORTS: ClassVar[str] = \"*_answers-*.json\"\n    CONCURRENCY_REPORTS: ClassVar[str] = \"*_concurrency-*.json\"\n\n    def __init__(self, shelf: ReportShelf) -> None:\n        self._shelf = shelf\n\n    def markdown(self) -> str:\n        sections = [\n            self._run_time(),\n            self._loads(),\n            self._verification(),\n            self._answers(),\n            self._times(),\n            self._every_group(),\n            self._repeats(),\n            self._storage(),\n            self._concurrency(),\n            self._states(\"indexes\", \"Index groups, one at a time\"),\n            self._states(\"improvements\", \"Query and schema improvements\"),\n        ]\n        found = [section for section in sections if section]\n        body = (\n            \"\\n\\n\".join(found) if found else \"No reports yet: run a level first (`make level-1`).\"\n        )\n        session = f\" Session {self._shelf.session}.\" if self._shelf.session else \"\"\n        stamp = f\"Summarised at {datetime.now(UTC):%Y-%m-%d %H:%M} UTC.{session}\"\n        return f\"# Results\\n\\n{stamp}\\n\\n{body}\\n\"\n\n    def _run_time(self) -> str | None:\n        folder = self._shelf.session_folder\n        times = SessionTimes.read(folder) if folder else None\n        if times is None or not times.steps():\n            return None\n        rows = [[step, SessionTimes.duration(seconds)] for step, seconds in times.steps()]\n        table = MarkdownTable.of([\"Step\", \"Time\"], rows)\n        total = SessionTimes.duration(times.total_seconds())\n        return (\n            f\"## Time of the run\\n\\nTotal: **{total}**, from the first step to the summary.\\n\\n\"\n            f\"{table}\"\n        )\n\n    def _loads(self) -> str | None:\n        etl = self._shelf.latest_etl()\n        if etl is None:\n            return None\n        rows = [\n            [target.label, str(len(times)), MarkdownTable.number(statistics.median(times))]\n            for target, times in ReportReadings.load_seconds(etl).items()\n        ]\n        table = MarkdownTable.of([\"Database\", \"Loads\", \"Median (s)\"], rows)\n        return f\"## Ingestion\\n\\nLevel {etl['level']}, run {etl['run_id']}.\\n\\n{table}\"\n\n    def _verification(self) -> str | None:\n        report = self._shelf.latest(\"*_verify.json\")\n        if report is None:\n            return None\n        checks = report[\"checks\"]\n        rows = [[c[\"name\"], \"OK\" if c[\"passed\"] else \"FAILED\", c[\"detail\"]] for c in checks]\n        passed = sum(check[\"passed\"] for check in checks)\n        table = MarkdownTable.of([\"Check\", \"Result\", \"Detail\"], rows)\n        return f\"## Equivalence\\n\\n{passed} of {len(checks)} checks passed.\\n\\n{table}\"\n\n    def _answers(self) -> str | None:\n        states = {\n            \"before\": self._shelf.latest(self.ANSWER_REPORTS, ReportShelf.baseline),\n            \"after\": self._shelf.latest(self.ANSWER_REPORTS, ReportShelf.optimized),\n        }\n        found = {state: report for state, report in states.items() if report}\n        if not found:\n            return None\n        verdicts: dict[str, dict[str, str]] = {}\n        for state, report in found.items():\n            for answer in report[\"answers\"]:\n                verdicts.setdefault(answer[\"operation\"], {})[state] = (\n                    \"same\" if answer[\"same\"] else \"DIFFERENT\"\n                )\n        rows = [\n            [operation, *(by_state.get(state, \"-\") for state in found)]\n            for operation, by_state in verdicts.items()\n        ]\n        table = MarkdownTable.of([\"Query\", *(f\"Answers, {state}\" for state in found)], rows)\n        same = all(report[\"all_same\"] for report in found.values())\n        verdict = \"Both databases give the same answers.\" if same else \"Some answers DIFFER.\"\n        return f\"## Same answers\\n\\n{verdict}\\n\\n{table}\"\n\n    def _times(self) -> str | None:\n        before = self._shelf.latest(self.TIME_REPORTS, ReportShelf.baseline)\n        after = self._shelf.latest(self.TIME_REPORTS, ReportShelf.optimized)\n        if before is None and after is None:\n            return None\n        medians = {\n            \"before\": ReportReadings.time_medians(before),\n            \"after\": ReportReadings.time_medians(after),\n        }\n        operations = OperationOrder.sort([op for state in medians.values() for op, _ in state])\n        rows: list[Cells] = []\n        for operation in operations:\n            row = [operation]\n            for target in Target.all():\n                old = medians[\"before\"].get((operation, target))\n                new = medians[\"after\"].get((operation, target))\n                row += [\n                    MarkdownTable.number(old),\n                    MarkdownTable.number(new),\n                    MarkdownTable.factor(old, new),\n                ]\n            row.append(self._faster(medians[\"after\"] or medians[\"before\"], operation))\n            rows.append(row)\n        header = [\"Operation\"]\n        for target in Target.all():\n            header += [f\"{target.label} before\", f\"{target.label} after\", f\"{target.label} change\"]\n        header.append(\"Faster, after\" if medians[\"after\"] else \"Faster\")\n        table = MarkdownTable.of(header, rows)\n        return f\"## Time of each query and write\\n\\nMedian in ms, one call at a time.\\n\\n{table}\"\n\n    def _every_group(self) -> str | None:\n        kept = self._shelf.latest(self.TIME_REPORTS, ReportShelf.optimized)\n        every = self._shelf.latest(\n            self.TIME_REPORTS,\n            lambda report: report.get(\"parameters\", {}).get(\"label\") == self.EVERY_GROUP,\n        )\n        if kept is None or every is None:\n            return None\n        medians = {\n            \"kept\": ReportReadings.time_medians(kept),\n            \"every\": ReportReadings.time_medians(every),\n        }\n        rows: list[Cells] = []\n        for operation in OperationOrder.sort([op for op, _ in medians[\"kept\"]]):\n            row = [operation]\n            for target in Target.all():\n                old = medians[\"kept\"].get((operation, target))\n                new = medians[\"every\"].get((operation, target))\n                row += [MarkdownTable.number(old), MarkdownTable.number(new)]\n                row.append(MarkdownTable.factor(old, new))\n            rows.append(row)\n        header = [\"Operation\"]\n        for target in Target.all():\n            header += [\n                f\"{target.label} kept\",\n                f\"{target.label} every group\",\n                f\"{target.label} change\",\n            ]\n        return (\n            \"## Every index group\\n\\n\"\n            \"Median in ms with the kept groups, and with all six at once.\\n\\n\"\n            f\"{MarkdownTable.of(header, rows)}\"\n        )\n\n    def _repeats(self) -> str | None:\n        rows: list[Cells] = []\n        for (level, state), reports in self._repeat_groups().items():\n            if len(reports) >= self.REPEATS:\n                rows += self._repeat_rows(level, state, reports[0], reports[-1])\n        if not rows:\n            return None\n        header = [\"Data\", \"State\", \"Operation\", \"Database\", \"First\", \"Again\", \"Change\", \"Result\"]\n        moved = sum(row[-1] == \"MOVED\" for row in rows)\n        return (\n            \"## Repeated timings\\n\\nThe same timing, measured again later in the session\"\n            f\" (median, ms). {self._repeat_verdict(moved, len(rows))}\\n\\n\"\n            f\"{MarkdownTable.of(header, rows)}\"\n        )\n\n    def _repeat_groups(self) -> dict[tuple[str, str], list[Report]]:\n        groups: dict[tuple[str, str], list[Report]] = {}\n        for report in self._shelf.all(self.TIME_REPORTS):\n            if ReportShelf.labeled(report):\n                continue\n            state = \"after\" if ReportShelf.optimized(report) else \"before\"\n            groups.setdefault((str(report.get(\"level\", \"\")), state), []).append(report)\n        return groups\n\n    def _repeat_rows(self, level: str, state: str, first: Report, last: Report) -> list[Cells]:\n        first_medians = ReportReadings.time_medians(first)\n        last_medians = ReportReadings.time_medians(last)\n        rows: list[Cells] = []\n        for operation in OperationOrder.sort([op for op, _ in first_medians]):\n            for target in Target.all():\n                old = first_medians.get((operation, target))\n                new = last_medians.get((operation, target))\n                if old is None or new is None or old <= 0:\n                    continue\n                change = 100 * (new - old) / old\n                flag = \"MOVED\" if abs(change) > self.REPEAT_TOLERANCE_PCT else \"steady\"\n                rows.append(\n                    [\n                        level,\n                        state,\n                        operation,\n                        target.label,\n                        MarkdownTable.number(old),\n                        MarkdownTable.number(new),\n                        f\"{change:+.1f}%\",\n                        flag,\n                    ]\n                )\n        return rows\n\n    def _repeat_verdict(self, moved: int, total: int) -> str:\n        if moved:\n            return (\n                f\"{moved} of {total} medians moved more than {self.REPEAT_TOLERANCE_PCT}%:\"\n                \" read those numbers with care.\"\n            )\n        return f\"Every median repeated within {self.REPEAT_TOLERANCE_PCT}%.\"\n\n    def _storage(self) -> str | None:\n        reports = {\n            label: self._shelf.latest(f\"*_storage-{label}-*.json\")\n            for label in (\"baseline\", \"optimized\")\n        }\n        if not any(reports.values()):\n            return None\n        sizes = {label: ReportReadings.storage_mb(report) for label, report in reports.items()}\n        rows: list[Cells] = []\n        for target in Target.all():\n            row = [target.label]\n            for by_target in sizes.values():\n                data, indexes = by_target.get(target, (None, None))\n                row += [MarkdownTable.number(data, 1), MarkdownTable.number(indexes, 1)]\n            rows.append(row)\n        header = [\"Database\", \"Data before\", \"Indexes before\", \"Data after\", \"Indexes after\"]\n        return f\"## Storage\\n\\nIn MB.\\n\\n{MarkdownTable.of(header, rows)}\"\n\n    def _concurrency(self) -> str | None:\n        before = self._shelf.latest(self.CONCURRENCY_REPORTS, ReportShelf.baseline)\n        after = self._shelf.latest(self.CONCURRENCY_REPORTS, ReportShelf.optimized)\n        if before is None and after is None:\n            return None\n        throughput = {\n            \"before\": ReportReadings.throughput(before),\n            \"after\": ReportReadings.throughput(after),\n        }\n        cells = sorted(\n            {(clients, choice) for state in throughput.values() for clients, choice, _ in state}\n        )\n        rows = [\n            [\n                str(clients),\n                choice,\n                *(\n                    MarkdownTable.number(throughput[state].get((clients, choice, target)), 1)\n                    for target in Target.all()\n                    for state in (\"before\", \"after\")\n                ),\n            ]\n            for clients, choice in cells\n        ]\n        header = [\"Clients\", \"Movies\"]\n        for target in Target.all():\n            header += [f\"{target.label} before\", f\"{target.label} after\"]\n        table = MarkdownTable.of(header, rows)\n        intro = \"Operations per second, median of the measured runs.\"\n        return f\"## Concurrent clients\\n\\n{intro}\\n\\n{table}\"\n\n    def _states(self, kind: str, title: str) -> str | None:\n        mixes = {\n            \"Reads and writes\": lambda r: r.get(\"parameters\", {}).get(\"read_share\") != 0,\n            \"Writes only\": lambda r: r.get(\"parameters\", {}).get(\"read_share\") == 0,\n        }\n        tables = []\n        for mix, accept in mixes.items():\n            report = self._shelf.latest(f\"*_{kind}-*.json\", accept)\n            if report and report.get(\"summary\"):\n                tables.append(f\"{mix}.\\n\\n{self._state_table(report)}\")\n        return f\"## {title}\\n\\n\" + \"\\n\\n\".join(tables) if tables else None\n\n    @staticmethod\n    def _state_table(report: Report) -> str:\n        ops: dict[tuple[str, int], dict[str, float]] = {}\n        for row in report[\"summary\"]:\n            state = \"+\".join(str(part) for part in row[\"state\"]) or \"none\"\n            ops.setdefault((state, row[\"clients\"]), {})[row[\"target\"]] = row[\"operations_per_s\"]\n        rows = [\n            [\n                state,\n                str(clients),\n                *(MarkdownTable.number(values.get(t.value), 1) for t in Target.all()),\n            ]\n            for (state, clients), values in ops.items()\n        ]\n        header = [\"In place\", \"Clients\", *(f\"{t.label} ops/s\" for t in Target.all())]\n        return MarkdownTable.of(header, rows)\n\n    @staticmethod\n    def _faster(medians: dict[tuple[str, Target], float], operation: str) -> str:\n        times = {target: medians.get((operation, target)) for target in Target.all()}\n        known = {target: value for target, value in times.items() if value is not None}\n        if len(known) < len(times):\n            return \"-\"\n        fastest = min(known, key=lambda target: known[target])\n        slowest = max(known, key=lambda target: known[target])\n        if MarkdownTable.factor(known[slowest], known[fastest]) == \"same\":\n            return \"about the same\"\n        return fastest.label"
+   "text": "class ResultsSummary:\n    REPEATS: ClassVar[int] = 2\n    REPEAT_TOLERANCE_PCT: ClassVar[int] = 10\n    TIME_REPORTS: ClassVar[str] = \"*_time-*.json\"\n    ANSWER_REPORTS: ClassVar[str] = \"*_answers-*.json\"\n    CONCURRENCY_REPORTS: ClassVar[str] = \"*_concurrency-*.json\"\n\n    def __init__(self, shelf: ReportShelf) -> None:\n        self._shelf = shelf\n\n    def markdown(self) -> str:\n        sections = [\n            self._run_time(),\n            self._loads(),\n            self._verification(),\n            self._answers(),\n            self._times(),\n            self._repeats(),\n            self._storage(),\n            self._concurrency(),\n            self._states(\"indexes\", \"Index groups, one at a time\"),\n            self._states(\"improvements\", \"Query and schema improvements\"),\n        ]\n        found = [section for section in sections if section]\n        body = (\n            \"\\n\\n\".join(found) if found else \"No reports yet: run a level first (`make level-1`).\"\n        )\n        session = f\" Session {self._shelf.session}.\" if self._shelf.session else \"\"\n        stamp = f\"Summarised at {datetime.now(UTC):%Y-%m-%d %H:%M} UTC.{session}\"\n        return f\"# Results\\n\\n{stamp}\\n\\n{body}\\n\"\n\n    def _run_time(self) -> str | None:\n        folder = self._shelf.session_folder\n        times = SessionTimes.read(folder) if folder else None\n        if times is None or not times.steps():\n            return None\n        rows = [[step, SessionTimes.duration(seconds)] for step, seconds in times.steps()]\n        table = MarkdownTable.of([\"Step\", \"Time\"], rows)\n        total = SessionTimes.duration(times.total_seconds())\n        return (\n            f\"## Time of the run\\n\\nTotal: **{total}**, from the first step to the summary.\\n\\n\"\n            f\"{table}\"\n        )\n\n    def _loads(self) -> str | None:\n        etl = self._shelf.latest_etl()\n        if etl is None:\n            return None\n        rows = [\n            [target.label, str(len(times)), MarkdownTable.number(statistics.median(times))]\n            for target, times in ReportReadings.load_seconds(etl).items()\n        ]\n        table = MarkdownTable.of([\"Database\", \"Loads\", \"Median (s)\"], rows)\n        return f\"## Ingestion\\n\\nLevel {etl['level']}, run {etl['run_id']}.\\n\\n{table}\"\n\n    def _verification(self) -> str | None:\n        report = self._shelf.latest(\"*_verify.json\")\n        if report is None:\n            return None\n        checks = report[\"checks\"]\n        rows = [[c[\"name\"], \"OK\" if c[\"passed\"] else \"FAILED\", c[\"detail\"]] for c in checks]\n        passed = sum(check[\"passed\"] for check in checks)\n        table = MarkdownTable.of([\"Check\", \"Result\", \"Detail\"], rows)\n        return f\"## Equivalence\\n\\n{passed} of {len(checks)} checks passed.\\n\\n{table}\"\n\n    def _answers(self) -> str | None:\n        states = {\n            \"before\": self._shelf.latest(self.ANSWER_REPORTS, ReportShelf.baseline),\n            \"after\": self._shelf.latest(self.ANSWER_REPORTS, ReportShelf.optimized),\n        }\n        found = {state: report for state, report in states.items() if report}\n        if not found:\n            return None\n        verdicts: dict[str, dict[str, str]] = {}\n        for state, report in found.items():\n            for answer in report[\"answers\"]:\n                verdicts.setdefault(answer[\"operation\"], {})[state] = (\n                    \"same\" if answer[\"same\"] else \"DIFFERENT\"\n                )\n        rows = [\n            [operation, *(by_state.get(state, \"-\") for state in found)]\n            for operation, by_state in verdicts.items()\n        ]\n        table = MarkdownTable.of([\"Query\", *(f\"Answers, {state}\" for state in found)], rows)\n        same = all(report[\"all_same\"] for report in found.values())\n        verdict = \"Both databases give the same answers.\" if same else \"Some answers DIFFER.\"\n        return f\"## Same answers\\n\\n{verdict}\\n\\n{table}\"\n\n    def _times(self) -> str | None:\n        before = self._shelf.latest(self.TIME_REPORTS, ReportShelf.baseline)\n        after = self._shelf.latest(self.TIME_REPORTS, ReportShelf.optimized)\n        if before is None and after is None:\n            return None\n        medians = {\n            \"before\": ReportReadings.time_medians(before),\n            \"after\": ReportReadings.time_medians(after),\n        }\n        operations = OperationOrder.sort([op for state in medians.values() for op, _ in state])\n        rows: list[Cells] = []\n        for operation in operations:\n            row = [operation]\n            for target in Target.all():\n                old = medians[\"before\"].get((operation, target))\n                new = medians[\"after\"].get((operation, target))\n                row += [\n                    MarkdownTable.number(old),\n                    MarkdownTable.number(new),\n                    MarkdownTable.factor(old, new),\n                ]\n            row.append(self._faster(medians[\"after\"] or medians[\"before\"], operation))\n            rows.append(row)\n        header = [\"Operation\"]\n        for target in Target.all():\n            header += [f\"{target.label} before\", f\"{target.label} after\", f\"{target.label} change\"]\n        header.append(\"Faster, after\" if medians[\"after\"] else \"Faster\")\n        table = MarkdownTable.of(header, rows)\n        return f\"## Time of each query and write\\n\\nMedian in ms, one call at a time.\\n\\n{table}\"\n\n    def _repeats(self) -> str | None:\n        rows: list[Cells] = []\n        for (level, state), reports in self._repeat_groups().items():\n            if len(reports) >= self.REPEATS:\n                rows += self._repeat_rows(level, state, reports[0], reports[-1])\n        if not rows:\n            return None\n        header = [\"Data\", \"State\", \"Operation\", \"Database\", \"First\", \"Again\", \"Change\", \"Result\"]\n        moved = sum(row[-1] == \"MOVED\" for row in rows)\n        return (\n            \"## Repeated timings\\n\\nThe same timing, measured again later in the session\"\n            f\" (median, ms). {self._repeat_verdict(moved, len(rows))}\\n\\n\"\n            f\"{MarkdownTable.of(header, rows)}\"\n        )\n\n    def _repeat_groups(self) -> dict[tuple[str, str], list[Report]]:\n        groups: dict[tuple[str, str], list[Report]] = {}\n        for report in self._shelf.all(self.TIME_REPORTS):\n            if ReportShelf.labeled(report):\n                continue\n            state = \"after\" if ReportShelf.optimized(report) else \"before\"\n            groups.setdefault((str(report.get(\"level\", \"\")), state), []).append(report)\n        return groups\n\n    def _repeat_rows(self, level: str, state: str, first: Report, last: Report) -> list[Cells]:\n        first_medians = ReportReadings.time_medians(first)\n        last_medians = ReportReadings.time_medians(last)\n        rows: list[Cells] = []\n        for operation in OperationOrder.sort([op for op, _ in first_medians]):\n            for target in Target.all():\n                old = first_medians.get((operation, target))\n                new = last_medians.get((operation, target))\n                if old is None or new is None or old <= 0:\n                    continue\n                change = 100 * (new - old) / old\n                flag = \"MOVED\" if abs(change) > self.REPEAT_TOLERANCE_PCT else \"steady\"\n                rows.append(\n                    [\n                        level,\n                        state,\n                        operation,\n                        target.label,\n                        MarkdownTable.number(old),\n                        MarkdownTable.number(new),\n                        f\"{change:+.1f}%\",\n                        flag,\n                    ]\n                )\n        return rows\n\n    def _repeat_verdict(self, moved: int, total: int) -> str:\n        if moved:\n            return (\n                f\"{moved} of {total} medians moved more than {self.REPEAT_TOLERANCE_PCT}%:\"\n                \" read those numbers with care.\"\n            )\n        return f\"Every median repeated within {self.REPEAT_TOLERANCE_PCT}%.\"\n\n    def _storage(self) -> str | None:\n        reports = {\n            label: self._shelf.latest(f\"*_storage-{label}-*.json\")\n            for label in (\"baseline\", \"optimized\")\n        }\n        if not any(reports.values()):\n            return None\n        sizes = {label: ReportReadings.storage_mb(report) for label, report in reports.items()}\n        rows: list[Cells] = []\n        for target in Target.all():\n            row = [target.label]\n            for by_target in sizes.values():\n                data, indexes = by_target.get(target, (None, None))\n                row += [MarkdownTable.number(data, 1), MarkdownTable.number(indexes, 1)]\n            rows.append(row)\n        header = [\"Database\", \"Data before\", \"Indexes before\", \"Data after\", \"Indexes after\"]\n        return f\"## Storage\\n\\nIn MB.\\n\\n{MarkdownTable.of(header, rows)}\"\n\n    def _concurrency(self) -> str | None:\n        before = self._shelf.latest(self.CONCURRENCY_REPORTS, ReportShelf.baseline)\n        after = self._shelf.latest(self.CONCURRENCY_REPORTS, ReportShelf.optimized)\n        if before is None and after is None:\n            return None\n        throughput = {\n            \"before\": ReportReadings.throughput(before),\n            \"after\": ReportReadings.throughput(after),\n        }\n        cells = sorted(\n            {(clients, choice) for state in throughput.values() for clients, choice, _ in state}\n        )\n        rows = [\n            [\n                str(clients),\n                choice,\n                *(\n                    MarkdownTable.number(throughput[state].get((clients, choice, target)), 1)\n                    for target in Target.all()\n                    for state in (\"before\", \"after\")\n                ),\n            ]\n            for clients, choice in cells\n        ]\n        header = [\"Clients\", \"Movies\"]\n        for target in Target.all():\n            header += [f\"{target.label} before\", f\"{target.label} after\"]\n        table = MarkdownTable.of(header, rows)\n        intro = \"Operations per second, median of the measured runs.\"\n        return f\"## Concurrent clients\\n\\n{intro}\\n\\n{table}\"\n\n    def _states(self, kind: str, title: str) -> str | None:\n        mixes = {\n            \"Reads and writes\": lambda r: r.get(\"parameters\", {}).get(\"read_share\") != 0,\n            \"Writes only\": lambda r: r.get(\"parameters\", {}).get(\"read_share\") == 0,\n        }\n        tables = []\n        for mix, accept in mixes.items():\n            report = self._shelf.latest(f\"*_{kind}-*.json\", accept)\n            if report and report.get(\"summary\"):\n                tables.append(f\"{mix}.\\n\\n{self._state_table(report)}\")\n        return f\"## {title}\\n\\n\" + \"\\n\\n\".join(tables) if tables else None\n\n    @staticmethod\n    def _state_table(report: Report) -> str:\n        ops: dict[tuple[str, int], dict[str, float]] = {}\n        for row in report[\"summary\"]:\n            state = \"+\".join(str(part) for part in row[\"state\"]) or \"none\"\n            ops.setdefault((state, row[\"clients\"]), {})[row[\"target\"]] = row[\"operations_per_s\"]\n        rows = [\n            [\n                state,\n                str(clients),\n                *(MarkdownTable.number(values.get(t.value), 1) for t in Target.all()),\n            ]\n            for (state, clients), values in ops.items()\n        ]\n        header = [\"In place\", \"Clients\", *(f\"{t.label} ops/s\" for t in Target.all())]\n        return MarkdownTable.of(header, rows)\n\n    @staticmethod\n    def _faster(medians: dict[tuple[str, Target], float], operation: str) -> str:\n        times = {target: medians.get((operation, target)) for target in Target.all()}\n        known = {target: value for target, value in times.items() if value is not None}\n        if len(known) < len(times):\n            return \"-\"\n        fastest = min(known, key=lambda target: known[target])\n        slowest = max(known, key=lambda target: known[target])\n        if MarkdownTable.factor(known[slowest], known[fastest]) == \"same\":\n            return \"about the same\"\n        return fastest.label"
   },
   "bench.time_command": {
    "end": 59,
@@ -465,10 +465,10 @@ window.RELDOC = {
    "text": "    def _write_in_parallel(self, tasks: Sequence[tuple[str, Sequence[Row]]]) -> None:\n        pending = iter(tasks)\n        lock = Lock()\n        failed = Event()\n\n        def drain() -> None:\n            while not failed.is_set():\n                with lock:\n                    task = next(pending, None)\n                if task is None:\n                    return\n                try:\n                    self._write_batch(*task)\n                except BaseException:\n                    failed.set()\n                    raise\n\n        with ThreadPoolExecutor(max_workers=self._workers - 1) as pool:\n            forked = [pool.submit(drain) for _ in range(self._workers - 1)]\n            try:\n                drain()\n            finally:\n                for future in forked:\n                    future.result()"
   },
   "index.catalog": {
-   "end": 99,
+   "end": 102,
    "file": "src/reldoc/tuning/indexes/IndexCatalog.py",
    "line": 95,
-   "text": "    KEPT: ClassVar[tuple[IndexGroupId, ...]] = (\n        IndexGroupId.FOREIGN_KEY_PARITY,\n        IndexGroupId.GENRE_AND_YEAR,\n        IndexGroupId.NEARBY_RATINGS,\n    )"
+   "text": "    KEPT: ClassVar[tuple[IndexGroupId, ...]] = (\n        IndexGroupId.FOREIGN_KEY_PARITY,\n        IndexGroupId.GENRE_AND_YEAR,\n        IndexGroupId.USER_HISTORY,\n        IndexGroupId.RATINGS_PER_YEAR,\n        IndexGroupId.NEARBY_RATINGS,\n        IndexGroupId.MOVIE_PAGE,\n    )"
   },
   "index.set_groups": {
    "end": 36,
@@ -714,7 +714,7 @@ window.RELDOC = {
   },
   "sh.whole_level": {
    "file": "scripts/run.sh",
-   "line": 110,
+   "line": 106,
    "text": "whole_level() {\n  run_level\n  step 98-summary make summary ARGS=\"--out $RESULTS.md\"\n}"
   },
   "sql.FAVORITE_GENRES": {
@@ -820,10 +820,10 @@ window.RELDOC = {
    "text": "def test_a_rating_by_a_missing_user_leaves_the_movie_totals_untouched(\n    store: IProbedStore, movie: MovieId\n) -> None:\n    page = store.movie_page(movie)\n\n    with pytest.raises(NotFoundError):\n        store.rate_movie(rating(UNUSED_USER_ID, movie))\n\n    assert store.movie_page(movie) == page\n    assert store.total_mismatches() == 0\n\n\ndef test_a_rating_of_a_missing_movie_leaves_the_user_untouched(\n    store: IProbedStore, new_user: UserId\n) -> None:\n    with pytest.raises(NotFoundError):\n        store.rate_movie(rating(new_user, UNUSED_MOVIE_ID))\n\n    assert store.user_stats(new_user, top_genres=1).rating_count == 0\n    assert store.user_history(new_user, limit=1) == []\n\n\ndef test_a_duplicate_rating_rolls_everything_back(\n    store: IProbedStore, new_user: UserId, movie: MovieId\n) -> None:\n    store.rate_movie(rating(new_user, movie))\n    page = store.movie_page(movie)\n    user = store.user_stats(new_user, top_genres=1)\n\n    with pytest.raises(DuplicateRatingError):\n        store.rate_movie(rating(new_user, movie))\n\n    assert store.movie_page(movie) == page\n    assert store.user_stats(new_user, top_genres=1) == user\n\n\ndef test_a_movie_with_a_missing_person_is_not_created(store: IProbedStore, genre: GenreDto) -> None:\n    cast = (CastCreditDto(\"rollback-credit-0000001\", MISSING_PERSON_ID, \"Nobody\", 0),)\n\n    with pytest.raises(NotFoundError):\n        store.add_movie(new_movie(genre, cast))\n\n    with pytest.raises(NotFoundError):\n        store.movie_page(UNUSED_MOVIE_ID)"
   },
   "tune.catalog": {
-   "end": 107,
+   "end": 110,
    "file": "src/reldoc/tuning/indexes/IndexCatalog.py",
    "line": 17,
-   "text": "class IndexCatalog:\n    PREFIX: ClassVar[str] = \"reldoc_\"\n\n    GROUPS: ClassVar[tuple[IndexGroupDto, ...]] = (\n        IndexGroupDto(\n            IndexGroupId.FOREIGN_KEY_PARITY,\n            \"parity with foreign keys (R8)\",\n            (),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}credits_person\", CreditsCollection.NAME, ((\"person_id\", 1),)\n                ),\n                MongoIndexDto(f\"{PREFIX}credits_movie\", CreditsCollection.NAME, ((\"movie_id\", 1),)),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.GENRE_AND_YEAR,\n            \"genre and year (R1, R2, R3)\",\n            (MySQLIndexDto(f\"{PREFIX}movies_release\", \"movies\", \"release_date DESC, movie_id\"),),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}movies_genre_release\",\n                    MoviesCollection.NAME,\n                    ((\"genres.name\", 1), (\"release_date\", -1), (\"_id\", 1)),\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.USER_HISTORY,\n            \"user history (R7)\",\n            (\n                MySQLIndexDto(\n                    f\"{PREFIX}ratings_history\", \"ratings\", \"user_id, rated_at DESC, movie_id\"\n                ),\n            ),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}ratings_history\",\n                    RatingsCollection.NAME,\n                    ((\"_id.user_id\", 1), (\"rated_at\", -1), (\"_id.movie_id\", 1)),\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.RATINGS_PER_YEAR,\n            \"ratings per year, test only (R4)\",\n            (MySQLIndexDto(f\"{PREFIX}ratings_year\", \"ratings\", \"rated_at, rating\"),),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}ratings_year\",\n                    RatingsCollection.NAME,\n                    ((\"rated_at\", 1), (\"rating\", 1)),\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.NEARBY_RATINGS,\n            \"ratings near a point (R9, R10)\",\n            (MySQLIndexDto(f\"{PREFIX}users_location\", \"users\", \"location\", kind=\"SPATIAL INDEX\"),),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}ratings_location\", RatingsCollection.NAME, ((\"location\", \"2dsphere\"),)\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.MOVIE_PAGE,\n            \"movie page, MySQL only: Mongo keeps the cast in the movie (R6)\",\n            (\n                MySQLIndexDto(\n                    f\"{PREFIX}cast_movie_order\", \"cast_credits\", \"movie_id, cast_order, person_id\"\n                ),\n                MySQLIndexDto(f\"{PREFIX}crew_movie_job\", \"crew_credits\", \"movie_id, job\"),\n            ),\n            (),\n        ),\n    )\n\n    KEPT: ClassVar[tuple[IndexGroupId, ...]] = (\n        IndexGroupId.FOREIGN_KEY_PARITY,\n        IndexGroupId.GENRE_AND_YEAR,\n        IndexGroupId.NEARBY_RATINGS,\n    )\n\n    @classmethod\n    def selected(cls, numbers: Collection[int]) -> tuple[IndexGroupDto, ...]:\n        unknown = set(numbers) - {group.number for group in cls.GROUPS}\n        if unknown:\n            msg = f\"unknown index groups: {sorted(unknown)}\"\n            raise ValueError(msg)\n        return tuple(group for group in cls.GROUPS if group.number in numbers)"
+   "text": "class IndexCatalog:\n    PREFIX: ClassVar[str] = \"reldoc_\"\n\n    GROUPS: ClassVar[tuple[IndexGroupDto, ...]] = (\n        IndexGroupDto(\n            IndexGroupId.FOREIGN_KEY_PARITY,\n            \"parity with foreign keys (R8)\",\n            (),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}credits_person\", CreditsCollection.NAME, ((\"person_id\", 1),)\n                ),\n                MongoIndexDto(f\"{PREFIX}credits_movie\", CreditsCollection.NAME, ((\"movie_id\", 1),)),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.GENRE_AND_YEAR,\n            \"genre and year (R1, R2, R3)\",\n            (MySQLIndexDto(f\"{PREFIX}movies_release\", \"movies\", \"release_date DESC, movie_id\"),),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}movies_genre_release\",\n                    MoviesCollection.NAME,\n                    ((\"genres.name\", 1), (\"release_date\", -1), (\"_id\", 1)),\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.USER_HISTORY,\n            \"user history (R7)\",\n            (\n                MySQLIndexDto(\n                    f\"{PREFIX}ratings_history\", \"ratings\", \"user_id, rated_at DESC, movie_id\"\n                ),\n            ),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}ratings_history\",\n                    RatingsCollection.NAME,\n                    ((\"_id.user_id\", 1), (\"rated_at\", -1), (\"_id.movie_id\", 1)),\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.RATINGS_PER_YEAR,\n            \"ratings per year, test only (R4)\",\n            (MySQLIndexDto(f\"{PREFIX}ratings_year\", \"ratings\", \"rated_at, rating\"),),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}ratings_year\",\n                    RatingsCollection.NAME,\n                    ((\"rated_at\", 1), (\"rating\", 1)),\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.NEARBY_RATINGS,\n            \"ratings near a point (R9, R10)\",\n            (MySQLIndexDto(f\"{PREFIX}users_location\", \"users\", \"location\", kind=\"SPATIAL INDEX\"),),\n            (\n                MongoIndexDto(\n                    f\"{PREFIX}ratings_location\", RatingsCollection.NAME, ((\"location\", \"2dsphere\"),)\n                ),\n            ),\n        ),\n        IndexGroupDto(\n            IndexGroupId.MOVIE_PAGE,\n            \"movie page, MySQL only: Mongo keeps the cast in the movie (R6)\",\n            (\n                MySQLIndexDto(\n                    f\"{PREFIX}cast_movie_order\", \"cast_credits\", \"movie_id, cast_order, person_id\"\n                ),\n                MySQLIndexDto(f\"{PREFIX}crew_movie_job\", \"crew_credits\", \"movie_id, job\"),\n            ),\n            (),\n        ),\n    )\n\n    KEPT: ClassVar[tuple[IndexGroupId, ...]] = (\n        IndexGroupId.FOREIGN_KEY_PARITY,\n        IndexGroupId.GENRE_AND_YEAR,\n        IndexGroupId.USER_HISTORY,\n        IndexGroupId.RATINGS_PER_YEAR,\n        IndexGroupId.NEARBY_RATINGS,\n        IndexGroupId.MOVIE_PAGE,\n    )\n\n    @classmethod\n    def selected(cls, numbers: Collection[int]) -> tuple[IndexGroupDto, ...]:\n        unknown = set(numbers) - {group.number for group in cls.GROUPS}\n        if unknown:\n            msg = f\"unknown index groups: {sorted(unknown)}\"\n            raise ValueError(msg)\n        return tuple(group for group in cls.GROUPS if group.number in numbers)"
   },
   "tune.mongo_explain": {
    "end": 37,
@@ -2087,306 +2087,306 @@ window.RELDOC = {
       "by_kind": {
        "R1": {
         "p50": 0.369,
-        "p95": 0.4
+        "p95": 0.401
        },
        "R2": {
-        "p50": 0.344,
-        "p95": 0.374
+        "p50": 0.345,
+        "p95": 0.375
        },
        "R3": {
-        "p50": 0.729,
-        "p95": 1.226
+        "p50": 0.735,
+        "p95": 1.24
        },
        "R5": {
-        "p50": 0.942,
-        "p95": 2.371
+        "p50": 0.947,
+        "p95": 2.378
        },
        "R6": {
-        "p50": 0.204,
+        "p50": 0.203,
         "p95": 0.224
        },
        "R7": {
-        "p50": 0.902,
-        "p95": 1.299
+        "p50": 0.839,
+        "p95": 0.898
        },
        "R8": {
-        "p50": 0.433,
-        "p95": 0.661
+        "p50": 0.435,
+        "p95": 0.686
        },
        "W1": {
-        "p50": 2.292,
-        "p95": 6.348
+        "p50": 2.301,
+        "p95": 6.368
        },
        "W2": {
-        "p50": 2.101,
-        "p95": 6.08
+        "p50": 2.109,
+        "p95": 6.1
        },
        "W3": {
-        "p50": 2.119,
-        "p95": 6.097
+        "p50": 2.134,
+        "p95": 6.143
        }
       },
       "client_bound": 0,
       "conflicts_per_1k": 0.0,
-      "db_cpu": 0.468,
+      "db_cpu": 0.47,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 926.643
+      "ops_per_s": 927.79
      },
      "16": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 1.463,
-        "p95": 3.592
+        "p50": 1.446,
+        "p95": 3.509
        },
        "R2": {
-        "p50": 1.443,
-        "p95": 3.561
+        "p50": 1.429,
+        "p95": 3.499
        },
        "R3": {
-        "p50": 1.963,
+        "p50": 1.949,
         "p95": 4.145
        },
        "R5": {
-        "p50": 3.656,
-        "p95": 7.433
+        "p50": 3.574,
+        "p95": 7.37
        },
        "R6": {
-        "p50": 1.345,
-        "p95": 3.458
+        "p50": 1.338,
+        "p95": 3.396
        },
        "R7": {
-        "p50": 2.004,
-        "p95": 4.24
+        "p50": 1.858,
+        "p95": 3.909
        },
        "R8": {
-        "p50": 1.568,
-        "p95": 3.707
+        "p50": 1.557,
+        "p95": 3.618
        },
        "W1": {
-        "p50": 12.976,
-        "p95": 25.326
+        "p50": 12.961,
+        "p95": 25.966
        },
        "W2": {
-        "p50": 11.389,
-        "p95": 23.58
+        "p50": 11.33,
+        "p95": 23.888
        },
        "W3": {
-        "p50": 11.322,
-        "p95": 20.733
+        "p50": 11.183,
+        "p95": 21.122
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 14.276,
+      "conflicts_per_1k": 14.62,
       "db_cpu": 1.939,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 3626.241
+      "ops_per_s": 3637.475
      },
      "2": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 0.372,
-        "p95": 0.406
+        "p50": 0.371,
+        "p95": 0.407
        },
        "R2": {
-        "p50": 0.348,
+        "p50": 0.347,
         "p95": 0.382
        },
        "R3": {
-        "p50": 0.735,
-        "p95": 1.238
+        "p50": 0.733,
+        "p95": 1.225
        },
        "R5": {
-        "p50": 0.953,
-        "p95": 2.352
+        "p50": 0.956,
+        "p95": 2.367
        },
        "R6": {
-        "p50": 0.207,
+        "p50": 0.206,
         "p95": 0.229
        },
        "R7": {
-        "p50": 0.909,
-        "p95": 1.316
+        "p50": 0.844,
+        "p95": 0.906
        },
        "R8": {
-        "p50": 0.437,
-        "p95": 0.664
+        "p50": 0.438,
+        "p95": 0.676
        },
        "W1": {
-        "p50": 2.461,
-        "p95": 6.209
+        "p50": 2.5,
+        "p95": 6.405
        },
        "W2": {
-        "p50": 2.216,
-        "p95": 6.025
+        "p50": 2.236,
+        "p95": 6.196
        },
        "W3": {
-        "p50": 2.267,
-        "p95": 6.033
+        "p50": 2.265,
+        "p95": 6.176
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 0.417,
-      "db_cpu": 0.898,
+      "conflicts_per_1k": 0.421,
+      "db_cpu": 0.889,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1725.381
+      "ops_per_s": 1728.053
      },
      "32": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 3.205,
-        "p95": 6.329
+        "p50": 3.201,
+        "p95": 6.309
        },
        "R2": {
-        "p50": 3.193,
-        "p95": 6.265
+        "p50": 3.178,
+        "p95": 6.27
        },
        "R3": {
-        "p50": 3.684,
-        "p95": 6.836
+        "p50": 3.676,
+        "p95": 6.967
        },
        "R5": {
-        "p50": 7.161,
-        "p95": 12.59
+        "p50": 7.099,
+        "p95": 12.785
        },
        "R6": {
-        "p50": 3.108,
-        "p95": 6.128
+        "p50": 3.083,
+        "p95": 6.097
        },
        "R7": {
-        "p50": 3.702,
-        "p95": 6.905
+        "p50": 3.58,
+        "p95": 6.625
        },
        "R8": {
-        "p50": 3.29,
-        "p95": 6.418
+        "p50": 3.281,
+        "p95": 6.345
        },
        "W1": {
-        "p50": 22.629,
-        "p95": 52.278
+        "p50": 22.524,
+        "p95": 56.608
        },
        "W2": {
-        "p50": 19.498,
-        "p95": 53.422
+        "p50": 19.356,
+        "p95": 53.605
        },
        "W3": {
-        "p50": 19.079,
-        "p95": 36.457
+        "p50": 18.985,
+        "p95": 37.193
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 44.876,
-      "db_cpu": 1.984,
+      "conflicts_per_1k": 44.991,
+      "db_cpu": 1.982,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 3520.811
+      "ops_per_s": 3571.251
      },
      "4": {
       "blocks": 8,
       "by_kind": {
        "R1": {
         "p50": 0.402,
-        "p95": 1.009
+        "p95": 0.976
        },
        "R2": {
         "p50": 0.377,
-        "p95": 0.997
+        "p95": 0.956
        },
        "R3": {
-        "p50": 0.895,
-        "p95": 1.624
+        "p50": 0.891,
+        "p95": 1.56
        },
        "R5": {
-        "p50": 1.218,
-        "p95": 2.996
+        "p50": 1.214,
+        "p95": 2.899
        },
        "R6": {
-        "p50": 0.236,
-        "p95": 0.883
+        "p50": 0.237,
+        "p95": 0.839
        },
        "R7": {
-        "p50": 0.975,
-        "p95": 1.763
+        "p50": 0.887,
+        "p95": 1.453
        },
        "R8": {
-        "p50": 0.496,
-        "p95": 1.227
+        "p50": 0.495,
+        "p95": 1.195
        },
        "W1": {
-        "p50": 5.334,
-        "p95": 8.191
+        "p50": 5.404,
+        "p95": 8.162
        },
        "W2": {
-        "p50": 4.521,
-        "p95": 7.63
+        "p50": 4.553,
+        "p95": 7.619
        },
        "W3": {
-        "p50": 4.67,
-        "p95": 7.592
+        "p50": 4.569,
+        "p95": 7.582
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 1.561,
-      "db_cpu": 1.307,
+      "conflicts_per_1k": 1.708,
+      "db_cpu": 1.3,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 2491.249
+      "ops_per_s": 2514.296
      },
      "8": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 0.635,
-        "p95": 1.886
+        "p50": 0.636,
+        "p95": 1.836
        },
        "R2": {
-        "p50": 0.615,
-        "p95": 1.882
+        "p50": 0.62,
+        "p95": 1.815
        },
        "R3": {
-        "p50": 1.213,
-        "p95": 2.473
+        "p50": 1.208,
+        "p95": 2.429
        },
        "R5": {
-        "p50": 1.937,
-        "p95": 4.392
+        "p50": 1.92,
+        "p95": 4.291
        },
        "R6": {
-        "p50": 0.51,
-        "p95": 1.787
+        "p50": 0.516,
+        "p95": 1.723
        },
        "R7": {
-        "p50": 1.227,
-        "p95": 2.628
+        "p50": 1.094,
+        "p95": 2.304
        },
        "R8": {
-        "p50": 0.766,
-        "p95": 2.103
+        "p50": 0.77,
+        "p95": 2.013
        },
        "W1": {
-        "p50": 7.882,
-        "p95": 13.562
+        "p50": 7.861,
+        "p95": 13.388
        },
        "W2": {
-        "p50": 6.978,
-        "p95": 12.827
+        "p50": 6.929,
+        "p95": 12.831
        },
        "W3": {
-        "p50": 7.039,
-        "p95": 12.439
+        "p50": 7.017,
+        "p95": 12.28
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 4.764,
-      "db_cpu": 1.666,
+      "conflicts_per_1k": 4.749,
+      "db_cpu": 1.656,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 3179.319
+      "ops_per_s": 3214.297
      }
     },
     "mysql": {
@@ -2395,43 +2395,43 @@ window.RELDOC = {
       "by_kind": {
        "R1": {
         "p50": 0.932,
-        "p95": 1.138
+        "p95": 1.143
        },
        "R2": {
-        "p50": 1.073,
-        "p95": 1.42
+        "p50": 1.074,
+        "p95": 1.426
        },
        "R3": {
-        "p50": 2.186,
-        "p95": 2.546
+        "p50": 2.185,
+        "p95": 2.555
        },
        "R5": {
-        "p50": 0.726,
-        "p95": 1.844
+        "p50": 0.734,
+        "p95": 1.884
        },
        "R6": {
-        "p50": 0.834,
-        "p95": 1.004
+        "p50": 0.783,
+        "p95": 0.925
        },
        "R7": {
-        "p50": 0.614,
-        "p95": 0.779
+        "p50": 0.642,
+        "p95": 0.836
        },
        "R8": {
-        "p50": 0.489,
-        "p95": 0.659
+        "p50": 0.491,
+        "p95": 0.668
        },
        "W1": {
-        "p50": 5.895,
-        "p95": 6.569
+        "p50": 6.004,
+        "p95": 6.605
        },
        "W2": {
-        "p50": 5.883,
-        "p95": 6.659
+        "p50": 6.017,
+        "p95": 6.716
        },
        "W3": {
-        "p50": 5.968,
-        "p95": 6.63
+        "p50": 6.056,
+        "p95": 6.692
        }
       },
       "client_bound": 0,
@@ -2439,268 +2439,268 @@ window.RELDOC = {
       "db_cpu": 0.338,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 509.95
+      "ops_per_s": 504.657
      },
      "16": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 3.782,
-        "p95": 6.716
+        "p50": 3.718,
+        "p95": 6.692
        },
        "R2": {
-        "p50": 4.075,
-        "p95": 7.444
+        "p50": 4.068,
+        "p95": 7.596
        },
        "R3": {
-        "p50": 6.358,
-        "p95": 12.147
+        "p50": 6.437,
+        "p95": 12.541
        },
        "R5": {
-        "p50": 4.193,
-        "p95": 8.466
+        "p50": 4.187,
+        "p95": 8.572
        },
        "R6": {
-        "p50": 3.27,
-        "p95": 6.371
+        "p50": 3.159,
+        "p95": 6.172
        },
        "R7": {
-        "p50": 3.025,
-        "p95": 5.806
+        "p50": 3.046,
+        "p95": 5.778
        },
        "R8": {
-        "p50": 2.624,
-        "p95": 5.376
+        "p50": 2.607,
+        "p95": 5.348
        },
        "W1": {
-        "p50": 10.732,
-        "p95": 17.169
+        "p50": 10.791,
+        "p95": 18.654
        },
        "W2": {
-        "p50": 11.817,
-        "p95": 20.087
+        "p50": 11.866,
+        "p95": 21.247
        },
        "W3": {
-        "p50": 11.907,
-        "p95": 18.681
+        "p50": 11.948,
+        "p95": 19.947
        }
       },
-      "client_bound": 4,
-      "conflicts_per_1k": 14.553,
-      "db_cpu": 1.776,
+      "client_bound": 3,
+      "conflicts_per_1k": 14.964,
+      "db_cpu": 1.783,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 2731.546
+      "ops_per_s": 2658.194
      },
      "2": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 0.953,
-        "p95": 1.218
+        "p50": 0.949,
+        "p95": 1.225
        },
        "R2": {
-        "p50": 1.104,
-        "p95": 1.526
+        "p50": 1.106,
+        "p95": 1.54
        },
        "R3": {
-        "p50": 2.26,
-        "p95": 2.791
+        "p50": 2.275,
+        "p95": 2.837
        },
        "R5": {
-        "p50": 0.75,
-        "p95": 1.936
+        "p50": 0.761,
+        "p95": 1.947
        },
        "R6": {
-        "p50": 0.851,
-        "p95": 1.093
+        "p50": 0.795,
+        "p95": 1.004
        },
        "R7": {
-        "p50": 0.624,
-        "p95": 0.852
+        "p50": 0.654,
+        "p95": 0.877
        },
        "R8": {
-        "p50": 0.497,
-        "p95": 0.747
+        "p50": 0.5,
+        "p95": 0.749
        },
        "W1": {
-        "p50": 5.476,
-        "p95": 7.73
+        "p50": 5.491,
+        "p95": 7.766
        },
        "W2": {
-        "p50": 4.799,
-        "p95": 7.746
+        "p50": 4.899,
+        "p95": 7.769
        },
        "W3": {
-        "p50": 5.449,
-        "p95": 7.774
+        "p50": 5.565,
+        "p95": 7.809
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 1.66,
-      "db_cpu": 0.693,
+      "conflicts_per_1k": 1.737,
+      "db_cpu": 0.697,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1064.45
+      "ops_per_s": 1062.105
      },
      "32": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 7.824,
-        "p95": 13.574
+        "p50": 7.677,
+        "p95": 13.482
        },
        "R2": {
-        "p50": 8.284,
-        "p95": 14.883
+        "p50": 8.298,
+        "p95": 16.712
        },
        "R3": {
-        "p50": 13.102,
-        "p95": 29.182
+        "p50": 13.559,
+        "p95": 31.502
        },
        "R5": {
-        "p50": 8.728,
-        "p95": 17.017
+        "p50": 8.581,
+        "p95": 17.004
        },
        "R6": {
-        "p50": 6.644,
-        "p95": 12.755
+        "p50": 6.354,
+        "p95": 12.21
        },
        "R7": {
-        "p50": 6.366,
-        "p95": 11.567
+        "p50": 6.309,
+        "p95": 11.595
        },
        "R8": {
-        "p50": 5.571,
-        "p95": 10.847
+        "p50": 5.437,
+        "p95": 10.898
        },
        "W1": {
-        "p50": 17.225,
-        "p95": 35.652
+        "p50": 17.39,
+        "p95": 37.296
        },
        "W2": {
-        "p50": 19.942,
-        "p95": 49.461
+        "p50": 20.196,
+        "p95": 50.136
        },
        "W3": {
-        "p50": 19.73,
-        "p95": 38.607
+        "p50": 19.791,
+        "p95": 39.374
        }
       },
       "client_bound": 8,
-      "conflicts_per_1k": 22.656,
-      "db_cpu": 1.833,
+      "conflicts_per_1k": 23.194,
+      "db_cpu": 1.869,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 2771.937
+      "ops_per_s": 2746.931
      },
      "4": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 1.107,
-        "p95": 2.043
+        "p50": 1.101,
+        "p95": 2.03
        },
        "R2": {
-        "p50": 1.379,
-        "p95": 2.293
+        "p50": 1.374,
+        "p95": 2.328
        },
        "R3": {
-        "p50": 2.549,
-        "p95": 3.781
+        "p50": 2.551,
+        "p95": 3.778
        },
        "R5": {
-        "p50": 1.029,
-        "p95": 2.732
+        "p50": 1.041,
+        "p95": 2.741
        },
        "R6": {
-        "p50": 0.981,
-        "p95": 1.852
+        "p50": 0.907,
+        "p95": 1.735
        },
        "R7": {
-        "p50": 0.721,
-        "p95": 1.581
+        "p50": 0.777,
+        "p95": 1.606
        },
        "R8": {
-        "p50": 0.597,
-        "p95": 1.423
+        "p50": 0.601,
+        "p95": 1.405
        },
        "W1": {
-        "p50": 5.418,
-        "p95": 9.247
+        "p50": 5.45,
+        "p95": 9.026
        },
        "W2": {
-        "p50": 5.442,
-        "p95": 9.412
+        "p50": 5.472,
+        "p95": 9.359
        },
        "W3": {
-        "p50": 5.63,
-        "p95": 9.433
+        "p50": 5.658,
+        "p95": 9.31
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 4.86,
-      "db_cpu": 1.137,
+      "conflicts_per_1k": 4.436,
+      "db_cpu": 1.147,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1767.298
+      "ops_per_s": 1780.097
      },
      "8": {
       "blocks": 8,
       "by_kind": {
        "R1": {
-        "p50": 1.893,
-        "p95": 3.582
+        "p50": 1.884,
+        "p95": 3.619
        },
        "R2": {
-        "p50": 2.098,
-        "p95": 3.972
+        "p50": 2.103,
+        "p95": 4.005
        },
        "R3": {
-        "p50": 3.517,
-        "p95": 6.019
+        "p50": 3.542,
+        "p95": 6.158
        },
        "R5": {
-        "p50": 1.978,
-        "p95": 4.445
+        "p50": 1.992,
+        "p95": 4.485
        },
        "R6": {
-        "p50": 1.656,
-        "p95": 3.339
+        "p50": 1.587,
+        "p95": 3.247
        },
        "R7": {
-        "p50": 1.409,
-        "p95": 2.992
+        "p50": 1.446,
+        "p95": 3.067
        },
        "R8": {
-        "p50": 1.209,
-        "p95": 2.76
+        "p50": 1.223,
+        "p95": 2.809
        },
        "W1": {
-        "p50": 7.32,
-        "p95": 11.422
+        "p50": 7.347,
+        "p95": 11.471
        },
        "W2": {
-        "p50": 7.689,
-        "p95": 12.418
+        "p50": 7.724,
+        "p95": 12.47
        },
        "W3": {
-        "p50": 7.81,
-        "p95": 12.108
+        "p50": 7.851,
+        "p95": 12.131
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 8.98,
-      "db_cpu": 1.546,
+      "conflicts_per_1k": 8.763,
+      "db_cpu": 1.559,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 2402.929
+      "ops_per_s": 2392.76
      }
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_225245_concurrency-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_215619_concurrency-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   },
   "before": {
@@ -2710,307 +2710,307 @@ window.RELDOC = {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 9.586,
-        "p95": 10.816
+        "p50": 10.556,
+        "p95": 11.99
        },
        "R2": {
-        "p50": 13.467,
-        "p95": 17.298
+        "p50": 14.683,
+        "p95": 18.283
        },
        "R3": {
-        "p50": 10.394,
-        "p95": 11.628
+        "p50": 11.372,
+        "p95": 12.874
        },
        "R5": {
-        "p50": 1.492,
-        "p95": 2.901
+        "p50": 1.498,
+        "p95": 2.884
        },
        "R6": {
-        "p50": 0.452,
-        "p95": 0.512
+        "p50": 0.457,
+        "p95": 0.51
        },
        "R7": {
-        "p50": 1.168,
-        "p95": 1.631
+        "p50": 1.184,
+        "p95": 1.613
        },
        "R8": {
-        "p50": 105.824,
-        "p95": 106.607
+        "p50": 107.889,
+        "p95": 108.916
        },
        "W1": {
-        "p50": 3.428,
-        "p95": 7.598
+        "p50": 3.493,
+        "p95": 7.707
        },
        "W2": {
-        "p50": 3.013,
-        "p95": 7.069
+        "p50": 3.015,
+        "p95": 7.085
        },
        "W3": {
-        "p50": 3.091,
-        "p95": 7.124
+        "p50": 2.985,
+        "p95": 7.139
        }
       },
       "client_bound": 0,
       "conflicts_per_1k": 0.0,
-      "db_cpu": 0.951,
+      "db_cpu": 0.954,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 58.811
+      "ops_per_s": 56.033
      },
      "16": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 66.995,
-        "p95": 99.083
+        "p50": 73.82,
+        "p95": 104.673
        },
        "R2": {
-        "p50": 91.702,
-        "p95": 133.317
+        "p50": 99.052,
+        "p95": 145.952
        },
        "R3": {
-        "p50": 74.009,
-        "p95": 104.618
+        "p50": 78.355,
+        "p95": 109.109
        },
        "R5": {
-        "p50": 49.395,
-        "p95": 80.447
+        "p50": 50.93,
+        "p95": 85.1
        },
        "R6": {
-        "p50": 23.62,
-        "p95": 38.742
+        "p50": 22.798,
+        "p95": 41.726
        },
        "R7": {
-        "p50": 23.577,
-        "p95": 42.501
+        "p50": 24.302,
+        "p95": 41.596
        },
        "R8": {
-        "p50": 607.769,
-        "p95": 723.239
+        "p50": 617.069,
+        "p95": 730.911
        },
        "W1": {
-        "p50": 131.151,
-        "p95": 206.742
+        "p50": 130.168,
+        "p95": 202.791
        },
        "W2": {
-        "p50": 106.813,
-        "p95": 156.266
+        "p50": 107.445,
+        "p95": 166.14
        },
        "W3": {
-        "p50": 104.629,
-        "p95": 163.184
+        "p50": 106.654,
+        "p95": 153.741
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 9.628,
-      "db_cpu": 1.996,
+      "conflicts_per_1k": 10.902,
+      "db_cpu": 1.995,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 118.905
+      "ops_per_s": 116.543
      },
      "2": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 9.311,
-        "p95": 11.216
+        "p50": 10.192,
+        "p95": 12.406
        },
        "R2": {
-        "p50": 13.42,
-        "p95": 17.023
+        "p50": 14.576,
+        "p95": 18.408
        },
        "R3": {
-        "p50": 10.149,
-        "p95": 12.002
+        "p50": 10.958,
+        "p95": 13.455
        },
        "R5": {
-        "p50": 1.457,
-        "p95": 2.939
+        "p50": 1.465,
+        "p95": 2.941
        },
        "R6": {
-        "p50": 0.448,
-        "p95": 0.533
+        "p50": 0.453,
+        "p95": 0.538
        },
        "R7": {
-        "p50": 1.132,
-        "p95": 1.547
+        "p50": 1.156,
+        "p95": 1.588
        },
        "R8": {
-        "p50": 106.233,
-        "p95": 110.142
+        "p50": 106.454,
+        "p95": 111.939
        },
        "W1": {
-        "p50": 3.238,
-        "p95": 7.512
+        "p50": 3.283,
+        "p95": 7.51
        },
        "W2": {
-        "p50": 2.799,
-        "p95": 6.846
+        "p50": 2.839,
+        "p95": 6.985
        },
        "W3": {
-        "p50": 2.904,
-        "p95": 6.948
+        "p50": 2.756,
+        "p95": 6.879
        }
       },
       "client_bound": 0,
       "conflicts_per_1k": 0.0,
-      "db_cpu": 1.888,
+      "db_cpu": 1.891,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 116.285
+      "ops_per_s": 113.924
      },
      "32": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 130.971,
-        "p95": 177.08
+        "p50": 145.789,
+        "p95": 194.209
        },
        "R2": {
-        "p50": 178.378,
-        "p95": 247.642
+        "p50": 193.09,
+        "p95": 269.399
        },
        "R3": {
-        "p50": 141.561,
-        "p95": 187.385
+        "p50": 150.211,
+        "p95": 201.191
        },
        "R5": {
-        "p50": 102.854,
-        "p95": 145.396
+        "p50": 103.529,
+        "p95": 147.192
        },
        "R6": {
-        "p50": 49.292,
-        "p95": 73.38
+        "p50": 49.661,
+        "p95": 71.671
        },
        "R7": {
-        "p50": 50.656,
-        "p95": 78.008
+        "p50": 50.99,
+        "p95": 75.331
        },
        "R8": {
-        "p50": 1132.598,
-        "p95": 1305.348
+        "p50": 1178.672,
+        "p95": 1374.851
        },
        "W1": {
-        "p50": 272.972,
-        "p95": 661.027
+        "p50": 272.924,
+        "p95": 623.994
        },
        "W2": {
-        "p50": 222.377,
-        "p95": 377.678
+        "p50": 225.548,
+        "p95": 402.024
        },
        "W3": {
-        "p50": 213.972,
-        "p95": 355.409
+        "p50": 218.865,
+        "p95": 358.717
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 44.121,
-      "db_cpu": 1.996,
+      "conflicts_per_1k": 40.34,
+      "db_cpu": 1.995,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 123.072
+      "ops_per_s": 117.887
      },
      "4": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 19.466,
-        "p95": 27.408
+        "p50": 21.554,
+        "p95": 29.498
        },
        "R2": {
-        "p50": 27.283,
-        "p95": 39.115
+        "p50": 29.088,
+        "p95": 41.804
        },
        "R3": {
-        "p50": 21.408,
-        "p95": 30.978
+        "p50": 23.03,
+        "p95": 31.594
        },
        "R5": {
-        "p50": 9.327,
-        "p95": 16.97
+        "p50": 9.537,
+        "p95": 18.49
        },
        "R6": {
-        "p50": 3.389,
-        "p95": 7.038
+        "p50": 3.368,
+        "p95": 6.955
        },
        "R7": {
-        "p50": 4.122,
-        "p95": 8.218
+        "p50": 4.045,
+        "p95": 8.432
        },
        "R8": {
-        "p50": 173.005,
-        "p95": 220.354
+        "p50": 173.406,
+        "p95": 220.57
        },
        "W1": {
-        "p50": 24.7,
-        "p95": 40.689
+        "p50": 24.767,
+        "p95": 38.972
        },
        "W2": {
-        "p50": 19.445,
-        "p95": 32.169
+        "p50": 19.037,
+        "p95": 34.005
        },
        "W3": {
-        "p50": 19.605,
-        "p95": 34.807
+        "p50": 18.609,
+        "p95": 31.407
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 0.809,
+      "conflicts_per_1k": 0.671,
       "db_cpu": 1.985,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 120.165
+      "ops_per_s": 117.735
      },
      "8": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 34.647,
-        "p95": 52.911
+        "p50": 37.586,
+        "p95": 56.452
        },
        "R2": {
-        "p50": 47.353,
-        "p95": 70.411
+        "p50": 50.142,
+        "p95": 77.469
        },
        "R3": {
-        "p50": 37.339,
-        "p95": 55.1
+        "p50": 39.652,
+        "p95": 57.433
        },
        "R5": {
-        "p50": 22.119,
-        "p95": 36.174
+        "p50": 21.52,
+        "p95": 36.22
        },
        "R6": {
-        "p50": 9.67,
-        "p95": 18.271
+        "p50": 9.281,
+        "p95": 18.294
        },
        "R7": {
-        "p50": 10.264,
-        "p95": 19.013
+        "p50": 9.93,
+        "p95": 19.292
        },
        "R8": {
-        "p50": 319.743,
-        "p95": 403.449
+        "p50": 325.235,
+        "p95": 407.697
        },
        "W1": {
-        "p50": 58.036,
-        "p95": 86.507
+        "p50": 58.28,
+        "p95": 88.082
        },
        "W2": {
-        "p50": 46.372,
-        "p95": 72.855
+        "p50": 46.429,
+        "p95": 71.246
        },
        "W3": {
-        "p50": 46.448,
-        "p95": 69.577
+        "p50": 46.011,
+        "p95": 72.852
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 3.56,
+      "conflicts_per_1k": 3.29,
       "db_cpu": 1.996,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 123.625
+      "ops_per_s": 119.756
      }
     },
     "mysql": {
@@ -3018,44 +3018,44 @@ window.RELDOC = {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 3.3,
-        "p95": 3.643
+        "p50": 3.298,
+        "p95": 3.65
        },
        "R2": {
-        "p50": 4.127,
-        "p95": 6.296
+        "p50": 4.125,
+        "p95": 6.285
        },
        "R3": {
-        "p50": 3.355,
-        "p95": 3.659
+        "p50": 3.357,
+        "p95": 3.657
        },
        "R5": {
-        "p50": 0.716,
-        "p95": 1.823
+        "p50": 0.723,
+        "p95": 1.809
        },
        "R6": {
-        "p50": 1.235,
-        "p95": 1.423
+        "p50": 1.228,
+        "p95": 1.42
        },
        "R7": {
-        "p50": 0.605,
-        "p95": 0.747
+        "p50": 0.606,
+        "p95": 0.754
        },
        "R8": {
-        "p50": 0.485,
-        "p95": 0.641
+        "p50": 0.488,
+        "p95": 0.628
        },
        "W1": {
-        "p50": 5.847,
-        "p95": 6.416
+        "p50": 5.908,
+        "p95": 6.468
        },
        "W2": {
-        "p50": 5.862,
-        "p95": 6.481
+        "p50": 5.908,
+        "p95": 6.544
        },
        "W3": {
-        "p50": 5.91,
-        "p95": 6.513
+        "p50": 5.946,
+        "p95": 6.542
        }
       },
       "client_bound": 0,
@@ -3063,268 +3063,268 @@ window.RELDOC = {
       "db_cpu": 0.513,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 351.231
+      "ops_per_s": 352.525
      },
      "16": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 13.527,
-        "p95": 27.249
+        "p50": 13.58,
+        "p95": 27.536
        },
        "R2": {
-        "p50": 22.584,
-        "p95": 47.39
+        "p50": 22.662,
+        "p95": 47.896
        },
        "R3": {
-        "p50": 13.945,
-        "p95": 27.977
+        "p50": 14.043,
+        "p95": 27.612
        },
        "R5": {
-        "p50": 5.502,
-        "p95": 16.154
+        "p50": 5.469,
+        "p95": 16.166
        },
        "R6": {
-        "p50": 8.968,
-        "p95": 20.83
+        "p50": 8.969,
+        "p95": 20.935
        },
        "R7": {
-        "p50": 3.381,
-        "p95": 11.004
+        "p50": 3.422,
+        "p95": 10.939
        },
        "R8": {
-        "p50": 3.173,
-        "p95": 10.787
+        "p50": 3.182,
+        "p95": 10.793
        },
        "W1": {
-        "p50": 11.778,
-        "p95": 23.499
+        "p50": 11.649,
+        "p95": 23.153
        },
        "W2": {
-        "p50": 12.7,
-        "p95": 25.388
+        "p50": 12.766,
+        "p95": 25.698
        },
        "W3": {
-        "p50": 13.193,
-        "p95": 25.958
+        "p50": 13.041,
+        "p95": 25.05
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 8.776,
-      "db_cpu": 1.977,
+      "conflicts_per_1k": 8.96,
+      "db_cpu": 1.978,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1344.121
+      "ops_per_s": 1341.453
      },
      "2": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 3.421,
-        "p95": 3.815
+        "p50": 3.448,
+        "p95": 3.853
        },
        "R2": {
-        "p50": 4.211,
-        "p95": 6.423
+        "p50": 4.276,
+        "p95": 6.458
        },
        "R3": {
-        "p50": 3.483,
-        "p95": 3.841
+        "p50": 3.514,
+        "p95": 3.88
        },
        "R5": {
-        "p50": 0.744,
-        "p95": 1.925
+        "p50": 0.748,
+        "p95": 1.955
        },
        "R6": {
-        "p50": 1.254,
-        "p95": 1.594
+        "p50": 1.259,
+        "p95": 1.629
        },
        "R7": {
-        "p50": 0.616,
-        "p95": 0.831
+        "p50": 0.619,
+        "p95": 0.838
        },
        "R8": {
-        "p50": 0.493,
-        "p95": 0.737
+        "p50": 0.496,
+        "p95": 0.751
        },
        "W1": {
-        "p50": 6.043,
-        "p95": 8.56
+        "p50": 5.899,
+        "p95": 8.295
        },
        "W2": {
-        "p50": 5.976,
-        "p95": 8.635
+        "p50": 5.863,
+        "p95": 8.594
        },
        "W3": {
-        "p50": 6.094,
-        "p95": 8.743
+        "p50": 6.026,
+        "p95": 8.253
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 1.147,
-      "db_cpu": 1.024,
+      "conflicts_per_1k": 1.326,
+      "db_cpu": 1.032,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 695.145
+      "ops_per_s": 696.681
      },
      "32": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 33.605,
-        "p95": 58.742
+        "p50": 33.841,
+        "p95": 59.121
        },
        "R2": {
-        "p50": 55.354,
-        "p95": 103.994
+        "p50": 56.261,
+        "p95": 103.765
        },
        "R3": {
-        "p50": 34.483,
-        "p95": 60.446
+        "p50": 34.868,
+        "p95": 60.047
        },
        "R5": {
-        "p50": 8.973,
-        "p95": 29.385
+        "p50": 9.116,
+        "p95": 29.11
        },
        "R6": {
-        "p50": 14.07,
-        "p95": 32.329
+        "p50": 13.978,
+        "p95": 32.307
        },
        "R7": {
-        "p50": 5.318,
-        "p95": 17.787
+        "p50": 5.374,
+        "p95": 17.77
        },
        "R8": {
-        "p50": 5.285,
-        "p95": 17.684
+        "p50": 5.195,
+        "p95": 17.68
        },
        "W1": {
-        "p50": 16.541,
-        "p95": 37.212
+        "p50": 16.428,
+        "p95": 37.583
        },
        "W2": {
-        "p50": 17.942,
-        "p95": 41.548
+        "p50": 17.94,
+        "p95": 41.491
        },
        "W3": {
-        "p50": 18.49,
-        "p95": 40.345
+        "p50": 18.352,
+        "p95": 39.93
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 15.012,
-      "db_cpu": 1.984,
+      "conflicts_per_1k": 13.146,
+      "db_cpu": 1.985,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1357.278
+      "ops_per_s": 1345.103
      },
      "4": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 3.799,
-        "p95": 6.697
+        "p50": 3.805,
+        "p95": 6.7
        },
        "R2": {
-        "p50": 5.949,
-        "p95": 9.607
+        "p50": 6.004,
+        "p95": 9.647
        },
        "R3": {
-        "p50": 3.823,
-        "p95": 6.809
+        "p50": 3.851,
+        "p95": 6.744
        },
        "R5": {
-        "p50": 1.158,
-        "p95": 4.152
+        "p50": 1.149,
+        "p95": 4.095
        },
        "R6": {
-        "p50": 1.769,
-        "p95": 5.045
+        "p50": 1.782,
+        "p95": 5.163
        },
        "R7": {
-        "p50": 0.772,
-        "p95": 2.868
+        "p50": 0.773,
+        "p95": 2.916
        },
        "R8": {
-        "p50": 0.65,
-        "p95": 2.691
+        "p50": 0.651,
+        "p95": 2.717
        },
        "W1": {
-        "p50": 6.774,
-        "p95": 11.189
+        "p50": 6.794,
+        "p95": 11.431
        },
        "W2": {
-        "p50": 6.836,
-        "p95": 11.71
+        "p50": 6.928,
+        "p95": 11.786
        },
        "W3": {
-        "p50": 7.05,
-        "p95": 11.757
+        "p50": 7.118,
+        "p95": 11.72
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 3.773,
-      "db_cpu": 1.587,
+      "conflicts_per_1k": 4.028,
+      "db_cpu": 1.585,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1071.176
+      "ops_per_s": 1061.095
      },
      "8": {
       "blocks": 4,
       "by_kind": {
        "R1": {
-        "p50": 6.419,
-        "p95": 12.124
+        "p50": 6.396,
+        "p95": 12.249
        },
        "R2": {
-        "p50": 9.251,
-        "p95": 18.504
+        "p50": 9.301,
+        "p95": 19.128
        },
        "R3": {
-        "p50": 6.505,
-        "p95": 12.227
+        "p50": 6.583,
+        "p95": 12.114
        },
        "R5": {
-        "p50": 2.721,
-        "p95": 7.825
+        "p50": 2.735,
+        "p95": 7.966
        },
        "R6": {
-        "p50": 4.596,
-        "p95": 10.137
+        "p50": 4.612,
+        "p95": 10.263
        },
        "R7": {
-        "p50": 1.73,
-        "p95": 5.322
+        "p50": 1.766,
+        "p95": 5.398
        },
        "R8": {
-        "p50": 1.567,
-        "p95": 5.145
+        "p50": 1.583,
+        "p95": 5.263
        },
        "W1": {
-        "p50": 9.423,
-        "p95": 16.246
+        "p50": 9.251,
+        "p95": 15.88
        },
        "W2": {
-        "p50": 9.88,
-        "p95": 17.335
+        "p50": 9.674,
+        "p95": 16.875
        },
        "W3": {
-        "p50": 10.235,
-        "p95": 17.159
+        "p50": 9.93,
+        "p95": 16.758
        }
       },
       "client_bound": 0,
-      "conflicts_per_1k": 6.545,
-      "db_cpu": 1.888,
+      "conflicts_per_1k": 5.795,
+      "db_cpu": 1.895,
       "errors": 0,
       "mismatches": 0,
-      "ops_per_s": 1269.208
+      "ops_per_s": 1273.998
      }
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_183739_concurrency-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_174315_concurrency-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   },
   "durability": {
@@ -3335,47 +3335,47 @@ window.RELDOC = {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 2.022,
-         "p95": 5.828
+         "p50": 2.02,
+         "p95": 5.841
         },
         "W2": {
-         "p50": 2.019,
-         "p95": 5.83
+         "p50": 2.014,
+         "p95": 5.829
         },
         "W3": {
-         "p50": 2.025,
-         "p95": 5.833
+         "p50": 2.017,
+         "p95": 5.838
         }
        },
        "client_bound": 0,
        "conflicts_per_1k": 0.0,
-       "db_cpu": 0.158,
+       "db_cpu": 0.162,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 357.922
+       "ops_per_s": 360.425
       },
       "8": {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 7.468,
-         "p95": 12.785
+         "p50": 7.482,
+         "p95": 12.824
         },
         "W2": {
-         "p50": 6.086,
-         "p95": 12.351
+         "p50": 6.113,
+         "p95": 12.474
         },
         "W3": {
-         "p50": 6.079,
-         "p95": 9.93
+         "p50": 6.095,
+         "p95": 9.957
         }
        },
        "client_bound": 0,
-       "conflicts_per_1k": 32.399,
-       "db_cpu": 0.516,
+       "conflicts_per_1k": 32.304,
+       "db_cpu": 0.521,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 1107.426
+       "ops_per_s": 1103.479
       }
      },
      "mysql": {
@@ -3383,53 +3383,53 @@ window.RELDOC = {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 5.679,
-         "p95": 6.205
+         "p50": 5.687,
+         "p95": 6.203
         },
         "W2": {
-         "p50": 5.695,
-         "p95": 6.225
+         "p50": 5.709,
+         "p95": 6.237
         },
         "W3": {
-         "p50": 5.737,
-         "p95": 6.254
+         "p50": 5.763,
+         "p95": 6.293
         }
        },
        "client_bound": 0,
        "conflicts_per_1k": 0.0,
-       "db_cpu": 0.185,
+       "db_cpu": 0.175,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 185.346
+       "ops_per_s": 185.727
       },
       "8": {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 6.317,
-         "p95": 10.447
+         "p50": 6.341,
+         "p95": 10.675
         },
         "W2": {
-         "p50": 6.682,
-         "p95": 12.463
+         "p50": 6.718,
+         "p95": 12.505
         },
         "W3": {
-         "p50": 6.763,
-         "p95": 11.105
+         "p50": 6.736,
+         "p95": 11.139
         }
        },
        "client_bound": 0,
-       "conflicts_per_1k": 84.727,
-       "db_cpu": 0.528,
+       "conflicts_per_1k": 85.842,
+       "db_cpu": 0.521,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 1138.586
+       "ops_per_s": 1131.556
       }
      }
     },
     "source": {
-     "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_075309_concurrency-100k.json",
-     "session": "2026_11_14_052616_level-5_6bc2f6014076"
+     "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_065433_concurrency-100k.json",
+     "session": "2026_11_15_043105_level-5_205d7b82f511"
     }
    },
    "no_binlog": {
@@ -3439,47 +3439,47 @@ window.RELDOC = {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 2.021,
-         "p95": 5.861
+         "p50": 2.02,
+         "p95": 5.876
         },
         "W2": {
-         "p50": 2.021,
-         "p95": 5.85
+         "p50": 2.017,
+         "p95": 5.87
         },
         "W3": {
-         "p50": 2.026,
-         "p95": 5.859
+         "p50": 2.023,
+         "p95": 5.889
         }
        },
        "client_bound": 0,
        "conflicts_per_1k": 0.0,
-       "db_cpu": 0.159,
+       "db_cpu": 0.155,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 357.219
+       "ops_per_s": 357.993
       },
       "8": {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 7.396,
-         "p95": 12.958
+         "p50": 7.423,
+         "p95": 12.69
         },
         "W2": {
-         "p50": 6.136,
-         "p95": 12.436
+         "p50": 6.132,
+         "p95": 12.522
         },
         "W3": {
-         "p50": 6.127,
-         "p95": 9.969
+         "p50": 6.114,
+         "p95": 10.021
         }
        },
        "client_bound": 0,
-       "conflicts_per_1k": 32.788,
-       "db_cpu": 0.519,
+       "conflicts_per_1k": 32.566,
+       "db_cpu": 0.517,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 1102.486
+       "ops_per_s": 1100.759
       }
      },
      "mysql": {
@@ -3487,53 +3487,53 @@ window.RELDOC = {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 1.547,
-         "p95": 1.758
+         "p50": 1.562,
+         "p95": 1.781
         },
         "W2": {
-         "p50": 1.445,
-         "p95": 1.827
+         "p50": 1.459,
+         "p95": 1.837
         },
         "W3": {
-         "p50": 1.642,
-         "p95": 1.853
+         "p50": 1.638,
+         "p95": 1.855
         }
        },
        "client_bound": 0,
        "conflicts_per_1k": 0.0,
-       "db_cpu": 0.284,
+       "db_cpu": 0.285,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 670.65
+       "ops_per_s": 669.871
       },
       "8": {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 2.056,
-         "p95": 2.809
+         "p50": 2.106,
+         "p95": 2.87
         },
         "W2": {
-         "p50": 2.473,
-         "p95": 3.272
+         "p50": 2.498,
+         "p95": 3.327
         },
         "W3": {
-         "p50": 2.499,
-         "p95": 3.279
+         "p50": 2.52,
+         "p95": 3.318
         }
        },
        "client_bound": 6,
-       "conflicts_per_1k": 22.051,
-       "db_cpu": 1.031,
+       "conflicts_per_1k": 22.14,
+       "db_cpu": 1.012,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 3206.619
+       "ops_per_s": 3149.32
       }
      }
     },
     "source": {
-     "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_081200_concurrency-100k.json",
-     "session": "2026_11_14_052616_level-5_6bc2f6014076"
+     "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_071320_concurrency-100k.json",
+     "session": "2026_11_15_043105_level-5_205d7b82f511"
     }
    },
    "relaxed": {
@@ -3543,16 +3543,16 @@ window.RELDOC = {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 0.753,
-         "p95": 0.813
+         "p50": 0.757,
+         "p95": 0.82
         },
         "W2": {
-         "p50": 0.574,
-         "p95": 0.624
+         "p50": 0.58,
+         "p95": 0.626
         },
         "W3": {
-         "p50": 0.569,
-         "p95": 0.616
+         "p50": 0.575,
+         "p95": 0.623
         }
        },
        "client_bound": 0,
@@ -3560,30 +3560,30 @@ window.RELDOC = {
        "db_cpu": 0.501,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 1523.923
+       "ops_per_s": 1514.29
       },
       "8": {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 1.734,
-         "p95": 5.3
+         "p50": 1.745,
+         "p95": 5.25
         },
         "W2": {
-         "p50": 1.328,
-         "p95": 5.217
+         "p50": 1.337,
+         "p95": 5.216
         },
         "W3": {
-         "p50": 1.308,
-         "p95": 3.337
+         "p50": 1.317,
+         "p95": 3.136
         }
        },
        "client_bound": 8,
-       "conflicts_per_1k": 58.136,
-       "db_cpu": 1.539,
-       "errors": 9,
+       "conflicts_per_1k": 58.56,
+       "db_cpu": 1.538,
+       "errors": 4,
        "mismatches": 0,
-       "ops_per_s": 3946.632
+       "ops_per_s": 3881.472
       }
      },
      "mysql": {
@@ -3591,53 +3591,53 @@ window.RELDOC = {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 0.464,
-         "p95": 0.686
+         "p50": 0.465,
+         "p95": 0.708
         },
         "W2": {
-         "p50": 0.621,
-         "p95": 0.903
+         "p50": 0.624,
+         "p95": 0.919
         },
         "W3": {
-         "p50": 0.615,
-         "p95": 0.909
+         "p50": 0.617,
+         "p95": 0.908
         }
        },
        "client_bound": 0,
        "conflicts_per_1k": 0.0,
-       "db_cpu": 0.418,
+       "db_cpu": 0.421,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 1595.148
+       "ops_per_s": 1588.986
       },
       "8": {
        "blocks": 8,
        "by_kind": {
         "W1": {
-         "p50": 1.721,
-         "p95": 2.663
+         "p50": 1.727,
+         "p95": 2.678
         },
         "W2": {
-         "p50": 2.266,
-         "p95": 3.411
+         "p50": 2.276,
+         "p95": 3.434
         },
         "W3": {
-         "p50": 2.236,
-         "p95": 3.331
+         "p50": 2.244,
+         "p95": 3.355
         }
        },
        "client_bound": 8,
-       "conflicts_per_1k": 41.242,
-       "db_cpu": 1.877,
+       "conflicts_per_1k": 40.614,
+       "db_cpu": 1.869,
        "errors": 0,
        "mismatches": 0,
-       "ops_per_s": 3442.379
+       "ops_per_s": 3527.487
       }
      }
     },
     "source": {
-     "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_083052_concurrency-100k.json",
-     "session": "2026_11_14_052616_level-5_6bc2f6014076"
+     "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_073209_concurrency-100k.json",
+     "session": "2026_11_15_043105_level-5_205d7b82f511"
     }
    }
   }
@@ -3934,13 +3934,13 @@ window.RELDOC = {
   ],
   "load_seconds": {
    "mongo": {
-    "first": 4.04,
-    "median": 4.081,
+    "first": 4.02,
+    "median": 4.067,
     "n": 31
    },
    "mysql": {
-    "first": 21.52,
-    "median": 19.748,
+    "first": 21.58,
+    "median": 19.732,
     "n": 31
    }
   },
@@ -3978,8 +3978,8 @@ window.RELDOC = {
   },
   "source": [
    {
-    "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_150955_etl_eb0d7ae9.json",
-    "session": "2026_11_13_150937_level-2_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_141927_etl_143593bb.json",
+    "session": "2026_11_14_141909_level-2_205d7b82f511"
    }
   ],
   "transformers": [
@@ -3996,76 +3996,76 @@ window.RELDOC = {
  "improvements": {
   "mixed": {
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_211743_improvements-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_202202_improvements-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    },
    "states": {
     "1": {
      "mongo": {
-      "1": 360.743,
-      "8": 944.95
+      "1": 359.505,
+      "8": 965.73
      },
      "mysql": {
-      "1": 392.849,
-      "8": 1546.169
+      "1": 391.337,
+      "8": 1544.321
      }
     },
     "1,2": {
      "mongo": {
-      "1": 920.748,
-      "8": 3213.497
+      "1": 931.24,
+      "8": 3254.741
      },
      "mysql": {
-      "1": 504.246,
-      "8": 2432.708
+      "1": 441.848,
+      "8": 2428.083
      }
     },
     "none": {
      "mongo": {
-      "1": 363.011,
-      "8": 968.843
+      "1": 366.587,
+      "8": 969.594
      },
      "mysql": {
-      "1": 388.877,
-      "8": 1429.94
+      "1": 383.117,
+      "8": 1520.562
      }
     }
    }
   },
   "writes": {
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_213012_improvements-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_203426_improvements-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    },
    "states": {
     "1": {
      "mongo": {
-      "1": 353.063,
-      "8": 1102.622
+      "1": 352.885,
+      "8": 1097.328
      },
      "mysql": {
-      "1": 182.175,
-      "8": 1177.323
+      "1": 185.598,
+      "8": 1174.523
      }
     },
     "1,2": {
      "mongo": {
-      "1": 349.977,
-      "8": 1063.851
+      "1": 351.652,
+      "8": 1051.834
      },
      "mysql": {
-      "1": 187.646,
-      "8": 1171.984
+      "1": 187.862,
+      "8": 1174.554
      }
     },
     "none": {
      "mongo": {
-      "1": 351.005,
-      "8": 1101.617
+      "1": 353.05,
+      "8": 1091.713
      },
      "mysql": {
-      "1": 182.001,
-      "8": 1180.618
+      "1": 186.061,
+      "8": 1170.471
      }
     }
    }
@@ -4074,156 +4074,156 @@ window.RELDOC = {
  "indexes": {
   "mixed": {
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_191719_indexes-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_182230_indexes-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    },
    "states": {
     "1": {
      "mongo": {
-      "1": 198.117,
-      "8": 482.786
+      "1": 196.002,
+      "8": 478.438
      },
      "mysql": {
-      "1": 351.707,
-      "8": 1274.927
+      "1": 352.069,
+      "8": 1271.328
      }
     },
     "1,2": {
      "mongo": {
-      "1": 371.545,
-      "8": 970.46
+      "1": 367.87,
+      "8": 959.688
      },
      "mysql": {
-      "1": 383.474,
-      "8": 1532.819
+      "1": 384.745,
+      "8": 1528.124
      }
     },
     "1,2,3": {
      "mongo": {
-      "1": 371.813,
-      "8": 981.97
+      "1": 372.417,
+      "8": 962.136
      },
      "mysql": {
-      "1": 380.315,
-      "8": 1525.313
+      "1": 382.593,
+      "8": 1513.465
      }
     },
     "1,2,3,4": {
      "mongo": {
-      "1": 374.232,
-      "8": 976.008
+      "1": 370.134,
+      "8": 965.676
      },
      "mysql": {
-      "1": 382.578,
-      "8": 1438.394
+      "1": 382.597,
+      "8": 1526.373
      }
     },
     "1,2,3,4,5": {
      "mongo": {
-      "1": 376.595,
-      "8": 970.814
+      "1": 370.058,
+      "8": 961.763
      },
      "mysql": {
-      "1": 384.92,
-      "8": 1525.851
+      "1": 384.322,
+      "8": 1518.73
      }
     },
     "1,2,3,4,5,6": {
      "mongo": {
-      "1": 373.792,
-      "8": 976.464
+      "1": 367.288,
+      "8": 951.676
      },
      "mysql": {
-      "1": 386.5,
-      "8": 1529.775
+      "1": 383.602,
+      "8": 1524.167
      }
     },
     "none": {
      "mongo": {
-      "1": 60.131,
-      "8": 118.683
+      "1": 60.007,
+      "8": 117.412
      },
      "mysql": {
-      "1": 349.599,
-      "8": 1277.786
+      "1": 350.651,
+      "8": 1275.673
      }
     }
    }
   },
   "writes": {
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_194753_indexes-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_185251_indexes-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    },
    "states": {
     "1": {
      "mongo": {
-      "1": 353.507,
-      "8": 1106.103
+      "1": 353.677,
+      "8": 1100.476
      },
      "mysql": {
-      "1": 182.837,
-      "8": 1182.952
+      "1": 181.802,
+      "8": 1188.347
      }
     },
     "1,2": {
      "mongo": {
-      "1": 353.576,
-      "8": 1107.533
+      "1": 353.332,
+      "8": 1100.948
      },
      "mysql": {
-      "1": 182.894,
-      "8": 1173.953
+      "1": 182.42,
+      "8": 1190.857
      }
     },
     "1,2,3": {
      "mongo": {
-      "1": 354.31,
-      "8": 1104.374
+      "1": 354.713,
+      "8": 1094.09
      },
      "mysql": {
-      "1": 182.578,
-      "8": 1190.424
+      "1": 181.794,
+      "8": 1171.183
      }
     },
     "1,2,3,4": {
      "mongo": {
-      "1": 352.673,
-      "8": 1103.864
+      "1": 353.232,
+      "8": 1091.634
      },
      "mysql": {
-      "1": 185.86,
-      "8": 1175.971
+      "1": 186.573,
+      "8": 1172.947
      }
     },
     "1,2,3,4,5": {
      "mongo": {
-      "1": 353.024,
-      "8": 1096.395
+      "1": 352.133,
+      "8": 1094.919
      },
      "mysql": {
-      "1": 185.564,
-      "8": 1173.719
+      "1": 186.481,
+      "8": 1182.549
      }
     },
     "1,2,3,4,5,6": {
      "mongo": {
-      "1": 351.588,
-      "8": 1102.246
+      "1": 353.284,
+      "8": 1094.405
      },
      "mysql": {
-      "1": 186.353,
-      "8": 1182.477
+      "1": 186.566,
+      "8": 1183.019
      }
     },
     "none": {
      "mongo": {
-      "1": 354.06,
-      "8": 1112.214
+      "1": 355.057,
+      "8": 1099.761
      },
      "mysql": {
-      "1": 182.707,
-      "8": 1179.497
+      "1": 182.188,
+      "8": 1176.488
      }
     }
    }
@@ -4235,17 +4235,17 @@ window.RELDOC = {
    "not_run_yet": [],
    "results": [
     {
-     "file": "data/results/2026_11_13_145925_level-1_6bc2f6014076-answers-optimized.md"
+     "file": "data/results/2026_11_14_140922_level-1_205d7b82f511-answers-optimized.md"
     },
     {
-     "file": "data/results/2026_11_13_145925_level-1_6bc2f6014076-answers.md"
+     "file": "data/results/2026_11_14_140922_level-1_205d7b82f511-answers.md"
     },
     {
-     "file": "data/results/2026_11_13_145925_level-1_6bc2f6014076.md"
+     "file": "data/results/2026_11_14_140922_level-1_205d7b82f511.md"
     }
    ],
-   "seconds": 610,
-   "session": "2026_11_13_145925_level-1_6bc2f6014076",
+   "seconds": 585,
+   "session": "2026_11_14_140922_level-1_205d7b82f511",
    "steps": [
     {
      "command": "make rebuild",
@@ -4254,1473 +4254,7 @@ window.RELDOC = {
      "name": "01-rebuild",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_145943_etl_aeb470e8.json",
-       "kind": "etl",
-       "values": [
-        [
-         "gate checks",
-         "23 of 23 passed"
-        ],
-        [
-         "clean tables",
-         "6; ratings 100,000"
-        ],
-        [
-         "rows loaded",
-         "mysql 826,627 · mongo 683,657"
-        ],
-        [
-         "load time",
-         "mysql 21.6 s · mongo 4.0 s"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150138_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 53
-     },
-     "seconds": 133,
-     "start": "14:59:25"
-    },
-    {
-     "command": "make answers ARGS=\"--out data/results/2026_11_13_145925_level-1_6bc2f6014076-answers.md\"",
-     "in_script": true,
-     "make": "answers",
-     "name": "02-answers",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150138_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150142_answers-100k.json",
-       "kind": "answers",
-       "values": [
-        [
-         "answers",
-         "10 queries, all the same"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 54
-     },
-     "seconds": 10,
-     "start": "15:01:38"
-    },
-    {
-     "command": "make time ARGS=",
-     "in_script": true,
-     "make": "time",
-     "name": "03-time",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150151_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "30 per operation, warm-up 3, before tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 2.21 ms · mongo 0.47 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 33.75 ms · mongo 191.08 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.67 ms · mongo 3.81 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 55
-     },
-     "seconds": 191,
-     "start": "15:01:48"
-    },
-    {
-     "command": "make time ARGS=",
-     "in_script": true,
-     "make": "time",
-     "name": "03-time-again",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150502_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "30 per operation, warm-up 3, before tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 2.04 ms · mongo 0.48 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 33.64 ms · mongo 191.05 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.46 ms · mongo 3.74 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 56
-     },
-     "seconds": 191,
-     "start": "15:04:59"
-    },
-    {
-     "command": "make optimize",
-     "in_script": true,
-     "make": "optimize",
-     "name": "04-optimize",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 57
-     },
-     "seconds": 6,
-     "start": "15:08:10"
-    },
-    {
-     "command": "make answers ARGS=\"--optimized --out data/results/2026_11_13_145925_level-1_6bc2f6014076-answers-optimized.md\"",
-     "in_script": true,
-     "make": "answers",
-     "name": "05-answers-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150819_answers-100k.json",
-       "kind": "answers",
-       "values": [
-        [
-         "answers",
-         "10 queries, all the same"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 58
-     },
-     "seconds": 5,
-     "start": "15:08:16"
-    },
-    {
-     "command": "make time ARGS=\"--optimized \"",
-     "in_script": true,
-     "make": "time",
-     "name": "06-time-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150824_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "30 per operation, warm-up 3, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.36 ms · mongo 0.46 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 19.18 ms · mongo 115.01 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.87 ms · mongo 3.85 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 59
-     },
-     "seconds": 35,
-     "start": "15:08:21"
-    },
-    {
-     "command": "make time ARGS=\"--optimized \"",
-     "in_script": true,
-     "make": "time",
-     "name": "06-time-optimized-again",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_145925_level-1_6bc2f6014076/2026_11_13_150900_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "30 per operation, warm-up 3, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.35 ms · mongo 0.45 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 19.20 ms · mongo 115.10 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.59 ms · mongo 3.79 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 60
-     },
-     "seconds": 35,
-     "start": "15:08:57"
-    },
-    {
-     "command": "make summary ARGS=\"--out data/results/2026_11_13_145925_level-1_6bc2f6014076.md\"",
-     "in_script": true,
-     "make": "summary",
-     "name": "98-summary",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 112
-     },
-     "seconds": 4,
-     "start": "15:09:32"
-    }
-   ]
-  },
-  "2": {
-   "answers": "Assignment, about an hour: plans, storage, concurrency and the cost on writes, before and after",
-   "not_run_yet": [
-    {
-     "command": "make plans ARGS=\"--label every-group --optimized\"",
-     "name": "36-plans-every-group",
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 88
-     }
-    }
-   ],
-   "results": [
-    {
-     "file": "data/results/2026_11_13_150937_level-2_6bc2f6014076-answers-optimized.md"
-    },
-    {
-     "file": "data/results/2026_11_13_150937_level-2_6bc2f6014076-answers.md"
-    },
-    {
-     "file": "data/results/2026_11_13_150937_level-2_6bc2f6014076.md"
-    }
-   ],
-   "seconds": 9273,
-   "session": "2026_11_13_150937_level-2_6bc2f6014076",
-   "steps": [
-    {
-     "command": "make rebuild",
-     "in_script": true,
-     "make": "rebuild",
-     "name": "01-rebuild",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_150955_etl_eb0d7ae9.json",
-       "kind": "etl",
-       "values": [
-        [
-         "gate checks",
-         "23 of 23 passed"
-        ],
-        [
-         "clean tables",
-         "6; ratings 100,000"
-        ],
-        [
-         "rows loaded",
-         "mysql 826,627 · mongo 683,657"
-        ],
-        [
-         "load time",
-         "mysql 21.5 s · mongo 4.0 s"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_151151_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 64
-     },
-     "seconds": 135,
-     "start": "15:09:37"
-    },
-    {
-     "command": "make load ROUNDS=30",
-     "in_script": true,
-     "make": "load",
-     "name": "02-load-30-times",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_151155_etl_d981a630.json",
-       "kind": "etl",
-       "values": [
-        [
-         "rows loaded",
-         "mysql 826,627 · mongo 683,657"
-        ],
-        [
-         "load time, median of 30",
-         "mysql 19.7 s · mongo 4.1 s"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 65
-     },
-     "seconds": 1142,
-     "start": "15:11:52"
-    },
-    {
-     "command": "make verify",
-     "in_script": true,
-     "make": "verify",
-     "name": "03-verify",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_153147_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 66
-     },
-     "seconds": 54,
-     "start": "15:30:54"
-    },
-    {
-     "command": "make storage ARGS=\"--label baseline\"",
-     "in_script": true,
-     "make": "storage",
-     "name": "10-storage-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_153151_storage-baseline-100k.json",
-       "kind": "storage-baseline",
-       "values": [
-        [
-         "data",
-         "mysql 58.0 MB · mongo 36.7 MB"
-        ],
-        [
-         "indexes",
-         "mysql 61.9 MB · mongo 24.8 MB"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 68
-     },
-     "seconds": 4,
-     "start": "15:31:48"
-    },
-    {
-     "command": "make plans ARGS=\"--label baseline\"",
-     "in_script": true,
-     "make": "plans",
-     "name": "11-plans-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_153155_plans-baseline-100k.json",
-       "kind": "plans-baseline",
-       "values": [
-        [
-         "plans kept",
-         "10 reads per database"
-        ],
-        [
-         "MySQL R9 starts with",
-         "Table scan on u"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 69
-     },
-     "seconds": 15,
-     "start": "15:31:52"
-    },
-    {
-     "command": "make answers ARGS=\"--out data/results/2026_11_13_150937_level-2_6bc2f6014076-answers.md\"",
-     "in_script": true,
-     "make": "answers",
-     "name": "12-answers-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_153210_answers-100k.json",
-       "kind": "answers",
-       "values": [
-        [
-         "answers",
-         "10 queries, all the same"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 70
-     },
-     "seconds": 10,
-     "start": "15:32:07"
-    },
-    {
-     "command": "make time ARGS=\"--runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "13-time-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_153220_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, before tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 2.22 ms · mongo 0.48 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 33.80 ms · mongo 191.03 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.44 ms · mongo 3.82 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 71
-     },
-     "seconds": 600,
-     "start": "15:32:17"
-    },
-    {
-     "command": "make bench-concurrency ARGS=\"--clients 1 4 16 --duration 20\"",
-     "in_script": true,
-     "make": "bench-concurrency",
-     "name": "14-concurrency-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_154220_concurrency-100k.json",
-       "kind": "concurrency",
-       "values": [
-        [
-         "clients",
-         "1, 4, 16"
-        ],
-        [
-         "ops/s at 16 clients",
-         "mysql 1,333 · mongo 109"
-        ],
-        [
-         "mismatches",
-         "0"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 72
-     },
-     "seconds": 611,
-     "start": "15:42:17"
-    },
-    {
-     "command": "make time ARGS=\"--runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "13-time-baseline-again",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_155231_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, before tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 2.27 ms · mongo 0.49 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 33.72 ms · mongo 191.88 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.33 ms · mongo 3.80 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 73
-     },
-     "seconds": 600,
-     "start": "15:52:28"
-    },
-    {
-     "command": "make bench-indexes",
-     "in_script": true,
-     "make": "bench-indexes",
-     "name": "20-indexes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_160231_indexes-100k.json",
-       "kind": "indexes",
-       "values": [
-        [
-         "states measured",
-         "7, 80% reads"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 75
-     },
-     "seconds": 1835,
-     "start": "16:02:28"
-    },
-    {
-     "command": "make bench-indexes ARGS=\"--read-share 0\"",
-     "in_script": true,
-     "make": "bench-indexes",
-     "name": "21-indexes-writes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_163307_indexes-100k.json",
-       "kind": "indexes",
-       "values": [
-        [
-         "states measured",
-         "7, writes only"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 76
-     },
-     "seconds": 1841,
-     "start": "16:33:03"
-    },
-    {
-     "command": "make bench-improvements",
-     "in_script": true,
-     "make": "bench-improvements",
-     "name": "22-improvements",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_170347_improvements-100k.json",
-       "kind": "improvements",
-       "values": [
-        [
-         "states measured",
-         "3, 80% reads"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 77
-     },
-     "seconds": 749,
-     "start": "17:03:44"
-    },
-    {
-     "command": "make bench-improvements ARGS=\"--read-share 0\"",
-     "in_script": true,
-     "make": "bench-improvements",
-     "name": "23-improvements-writes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_171616_improvements-100k.json",
-       "kind": "improvements",
-       "values": [
-        [
-         "states measured",
-         "3, writes only"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 78
-     },
-     "seconds": 751,
-     "start": "17:16:13"
-    },
-    {
-     "command": "make optimize",
-     "in_script": true,
-     "make": "optimize",
-     "name": "30-optimize",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 80
-     },
-     "seconds": 6,
-     "start": "17:28:44"
-    },
-    {
-     "command": "make storage ARGS=\"--label optimized\"",
-     "in_script": true,
-     "make": "storage",
-     "name": "31-storage-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_172854_storage-optimized-100k.json",
-       "kind": "storage-optimized",
-       "values": [
-        [
-         "data",
-         "mysql 60.1 MB · mongo 61.8 MB"
-        ],
-        [
-         "indexes",
-         "mysql 62.2 MB · mongo 34.5 MB"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 81
-     },
-     "seconds": 4,
-     "start": "17:28:50"
-    },
-    {
-     "command": "make plans ARGS=\"--label optimized --optimized\"",
-     "in_script": true,
-     "make": "plans",
-     "name": "32-plans-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_172854_storage-optimized-100k.json",
-       "kind": "storage-optimized",
-       "values": [
-        [
-         "data",
-         "mysql 60.1 MB · mongo 61.8 MB"
-        ],
-        [
-         "indexes",
-         "mysql 62.2 MB · mongo 34.5 MB"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_172858_plans-optimized-100k.json",
-       "kind": "plans-optimized",
-       "values": [
-        [
-         "plans kept",
-         "10 reads per database"
-        ],
-        [
-         "MySQL R9 starts with",
-         "Index range scan on u using reldoc_users_location over"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 82
-     },
-     "seconds": 6,
-     "start": "17:28:54"
-    },
-    {
-     "command": "make answers ARGS=\"--optimized --out data/results/2026_11_13_150937_level-2_6bc2f6014076-answers-optimized.md\"",
-     "in_script": true,
-     "make": "answers",
-     "name": "33-answers-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_172904_answers-100k.json",
-       "kind": "answers",
-       "values": [
-        [
-         "answers",
-         "10 queries, all the same"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 83
-     },
-     "seconds": 5,
-     "start": "17:29:00"
-    },
-    {
-     "command": "make time ARGS=\"--optimized --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "34-time-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_172908_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.42 ms · mongo 0.47 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 19.26 ms · mongo 114.26 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.69 ms · mongo 3.81 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 84
-     },
-     "seconds": 105,
-     "start": "17:29:05"
-    },
-    {
-     "command": "make bench-concurrency ARGS=\"--clients 1 4 16 --duration 20 --optimized\"",
-     "in_script": true,
-     "make": "bench-concurrency",
-     "name": "35-concurrency-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_173053_concurrency-100k.json",
-       "kind": "concurrency",
-       "values": [
-        [
-         "clients",
-         "1, 4, 16"
-        ],
-        [
-         "ops/s at 16 clients",
-         "mysql 2,706 · mongo 3,672"
-        ],
-        [
-         "mismatches",
-         "0"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 85
-     },
-     "seconds": 614,
-     "start": "17:30:50"
-    },
-    {
-     "command": "make time ARGS=\"--optimized --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "34-time-optimized-again",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_174107_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.42 ms · mongo 0.47 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 19.20 ms · mongo 114.57 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.66 ms · mongo 3.81 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 86
-     },
-     "seconds": 104,
-     "start": "17:41:04"
-    },
-    {
-     "command": "make optimize ARGS=\"--groups 1 2 3 4 5 6\"",
-     "in_script": true,
-     "make": "optimize",
-     "name": "36-optimize-every-group",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 87
-     },
-     "seconds": 7,
-     "start": "17:42:48"
-    },
-    {
-     "command": "make time ARGS=\"--optimized --label every-group --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "37-time-every-group",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_174258_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.20 ms · mongo 0.46 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 19.16 ms · mongo 114.66 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.72 ms · mongo 3.82 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 89
-     },
-     "seconds": 62,
-     "start": "17:42:55"
-    },
-    {
-     "command": "make optimize",
-     "in_script": true,
-     "make": "optimize",
-     "name": "38-optimize-kept",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 90
-     },
-     "seconds": 4,
-     "start": "17:43:57"
-    },
-    {
-     "command": "make verify",
-     "in_script": true,
-     "make": "verify",
-     "name": "40-verify",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_174407_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 91
-     },
-     "seconds": 6,
-     "start": "17:44:02"
-    },
-    {
-     "command": "make summary ARGS=\"--out data/results/2026_11_13_150937_level-2_6bc2f6014076.md\"",
-     "in_script": true,
-     "make": "summary",
-     "name": "98-summary",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 112
-     },
-     "seconds": 3,
-     "start": "17:44:08"
-    }
-   ]
-  },
-  "3": {
-   "answers": "Fair method, Linux: the same with a quiet machine, settling, more blocks, the database's CPU and the lost update",
-   "not_run_yet": [],
-   "results": [
-    {
-     "file": "data/results/2026_11_13_174412_level-3_6bc2f6014076-answers-optimized.md"
-    },
-    {
-     "file": "data/results/2026_11_13_174412_level-3_6bc2f6014076-answers.md"
-    },
-    {
-     "file": "data/results/2026_11_13_174412_level-3_6bc2f6014076.md"
-    }
-   ],
-   "seconds": 21959,
-   "session": "2026_11_13_174412_level-3_6bc2f6014076",
-   "steps": [
-    {
-     "command": "make build",
-     "in_script": true,
-     "make": "build",
-     "name": "00-build",
-     "reports": [],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 10
-     },
-     "seconds": 2,
-     "start": "17:44:13"
-    },
-    {
-     "command": "make rebuild",
-     "in_script": true,
-     "make": "rebuild",
-     "name": "10-rebuild-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174434_etl_77f7c5ea.json",
-       "kind": "etl",
-       "values": [
-        [
-         "gate checks",
-         "23 of 23 passed"
-        ],
-        [
-         "clean tables",
-         "6; ratings 100,000"
-        ],
-        [
-         "rows loaded",
-         "mysql 826,627 · mongo 683,657"
-        ],
-        [
-         "load time",
-         "mysql 21.5 s · mongo 4.0 s"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174626_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 12
-     },
-     "seconds": 132,
-     "start": "17:44:15"
-    },
-    {
-     "command": "make preflight",
-     "in_script": true,
-     "make": "preflight",
-     "name": "11-preflight",
-     "reports": [],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 13
-     },
-     "seconds": 4,
-     "start": "17:46:27"
-    },
-    {
-     "command": "make storage ARGS=\"--label baseline\"",
-     "in_script": true,
-     "make": "storage",
-     "name": "12-storage-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174634_storage-baseline-100k.json",
-       "kind": "storage-baseline",
-       "values": [
-        [
-         "data",
-         "mysql 58.0 MB · mongo 35.9 MB"
-        ],
-        [
-         "indexes",
-         "mysql 61.9 MB · mongo 24.1 MB"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 14
-     },
-     "seconds": 4,
-     "start": "17:46:31"
-    },
-    {
-     "command": "make plans ARGS=\"--label baseline\"",
-     "in_script": true,
-     "make": "plans",
-     "name": "13-plans-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174638_plans-baseline-100k.json",
-       "kind": "plans-baseline",
-       "values": [
-        [
-         "plans kept",
-         "10 reads per database"
-        ],
-        [
-         "MySQL R9 starts with",
-         "Table scan on u"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 15
-     },
-     "seconds": 15,
-     "start": "17:46:35"
-    },
-    {
-     "command": "make settle",
-     "in_script": true,
-     "make": "settle",
-     "name": "14-settle-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174654_settle-100k.json",
-       "kind": "settle",
-       "values": [
-        [
-         "settled",
-         "40.0 min, 8 clients, not counted"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 16
-     },
-     "seconds": 2420,
-     "start": "17:46:51"
-    },
-    {
-     "command": "make answers ARGS=\"--out data/results/2026_11_13_174412_level-3_6bc2f6014076-answers.md\"",
-     "in_script": true,
-     "make": "answers",
-     "name": "15-answers-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_182714_answers-100k.json",
-       "kind": "answers",
-       "values": [
-        [
-         "answers",
-         "10 queries, all the same"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 17
-     },
-     "seconds": 9,
-     "start": "18:27:11"
-    },
-    {
-     "command": "make time ARGS=\"--detailed --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "16-time-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_182724_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, before tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.59 ms · mongo 0.49 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 34.07 ms · mongo 187.89 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.34 ms · mongo 3.62 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 18
-     },
-     "seconds": 615,
-     "start": "18:27:20"
-    },
-    {
-     "command": "make bench-concurrency",
-     "in_script": true,
-     "make": "bench-concurrency",
-     "name": "17-concurrency-baseline",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_183739_concurrency-100k.json",
-       "kind": "concurrency",
-       "values": [
-        [
-         "clients",
-         "1, 2, 4, 8, 16, 32"
-        ],
-        [
-         "ops/s at 8 clients",
-         "mysql 1,269 · mongo 124"
-        ],
-        [
-         "mismatches",
-         "0"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 19
-     },
-     "seconds": 1695,
-     "start": "18:37:35"
-    },
-    {
-     "command": "make lost-update",
-     "in_script": true,
-     "make": "lost-update",
-     "name": "18-lost-update",
-     "reports": [],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 20
-     },
-     "seconds": 20,
-     "start": "19:05:50"
-    },
-    {
-     "command": "make time ARGS=\"--detailed --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "16-time-baseline-again",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_190614_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, before tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.61 ms · mongo 0.50 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 34.18 ms · mongo 187.31 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.38 ms · mongo 3.61 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 21
-     },
-     "seconds": 617,
-     "start": "19:06:10"
-    },
-    {
-     "command": "make verify",
-     "in_script": true,
-     "make": "verify",
-     "name": "19-verify",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_191715_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 22
-     },
-     "seconds": 48,
-     "start": "19:16:27"
-    },
-    {
-     "command": "make bench-indexes",
-     "in_script": true,
-     "make": "bench-indexes",
-     "name": "20-indexes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_191715_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_191719_indexes-100k.json",
-       "kind": "indexes",
-       "values": [
-        [
-         "states measured",
-         "7, 80% reads"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 24
-     },
-     "seconds": 1835,
-     "start": "19:17:15"
-    },
-    {
-     "command": "make bench-indexes ARGS=\"--read-share 0 --blocks 6\"",
-     "in_script": true,
-     "make": "bench-indexes",
-     "name": "21-indexes-writes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_194753_indexes-100k.json",
-       "kind": "indexes",
-       "values": [
-        [
-         "states measured",
-         "7, writes only"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 25
-     },
-     "seconds": 5389,
-     "start": "19:47:50"
-    },
-    {
-     "command": "make bench-improvements",
-     "in_script": true,
-     "make": "bench-improvements",
-     "name": "22-improvements",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_211743_improvements-100k.json",
-       "kind": "improvements",
-       "values": [
-        [
-         "states measured",
-         "3, 80% reads"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 26
-     },
-     "seconds": 749,
-     "start": "21:17:39"
-    },
-    {
-     "command": "make bench-improvements ARGS=\"--read-share 0 --blocks 6\"",
-     "in_script": true,
-     "make": "bench-improvements",
-     "name": "23-improvements-writes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_213012_improvements-100k.json",
-       "kind": "improvements",
-       "values": [
-        [
-         "states measured",
-         "3, writes only"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 27
-     },
-     "seconds": 2227,
-     "start": "21:30:09"
-    },
-    {
-     "command": "make verify",
-     "in_script": true,
-     "make": "verify",
-     "name": "24-verify",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_220804_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 28
-     },
-     "seconds": 48,
-     "start": "22:07:16"
-    },
-    {
-     "command": "make rebuild-optimized",
-     "in_script": true,
-     "make": "rebuild-optimized",
-     "name": "40-rebuild-optimized",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_220804_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_220825_etl_c83c78ed.json",
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_140940_etl_e2f4bfca.json",
        "kind": "etl",
        "values": [
         [
@@ -5742,7 +4276,1389 @@ window.RELDOC = {
        ]
       },
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_221017_verify.json",
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141136_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 53
+     },
+     "seconds": 134,
+     "start": "14:09:22"
+    },
+    {
+     "command": "make answers ARGS=\"--out data/results/2026_11_14_140922_level-1_205d7b82f511-answers.md\"",
+     "in_script": true,
+     "make": "answers",
+     "name": "02-answers",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141140_answers-100k.json",
+       "kind": "answers",
+       "values": [
+        [
+         "answers",
+         "10 queries, all the same"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 54
+     },
+     "seconds": 9,
+     "start": "14:11:37"
+    },
+    {
+     "command": "make time ARGS=",
+     "in_script": true,
+     "make": "time",
+     "name": "03-time",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141149_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "30 per operation, warm-up 3, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 2.20 ms · mongo 0.48 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 33.80 ms · mongo 190.96 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.80 ms · mongo 3.82 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 55
+     },
+     "seconds": 191,
+     "start": "14:11:46"
+    },
+    {
+     "command": "make time ARGS=",
+     "in_script": true,
+     "make": "time",
+     "name": "03-time-again",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141500_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "30 per operation, warm-up 3, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 2.18 ms · mongo 0.48 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 33.57 ms · mongo 190.64 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.63 ms · mongo 3.80 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 56
+     },
+     "seconds": 189,
+     "start": "14:14:57"
+    },
+    {
+     "command": "make optimize",
+     "in_script": true,
+     "make": "optimize",
+     "name": "04-optimize",
+     "reports": [],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 57
+     },
+     "seconds": 9,
+     "start": "14:18:06"
+    },
+    {
+     "command": "make answers ARGS=\"--optimized --out data/results/2026_11_14_140922_level-1_205d7b82f511-answers-optimized.md\"",
+     "in_script": true,
+     "make": "answers",
+     "name": "05-answers-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141818_answers-100k.json",
+       "kind": "answers",
+       "values": [
+        [
+         "answers",
+         "10 queries, all the same"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 58
+     },
+     "seconds": 4,
+     "start": "14:18:15"
+    },
+    {
+     "command": "make time ARGS=\"--optimized \"",
+     "in_script": true,
+     "make": "time",
+     "name": "06-time-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141823_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "30 per operation, warm-up 3, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 1.19 ms · mongo 0.45 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 19.23 ms · mongo 115.08 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.69 ms · mongo 3.85 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 59
+     },
+     "seconds": 23,
+     "start": "14:18:19"
+    },
+    {
+     "command": "make time ARGS=\"--optimized \"",
+     "in_script": true,
+     "make": "time",
+     "name": "06-time-optimized-again",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141845_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "30 per operation, warm-up 3, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 1.11 ms · mongo 0.41 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 19.21 ms · mongo 114.80 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.35 ms · mongo 3.80 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 60
+     },
+     "seconds": 22,
+     "start": "14:18:42"
+    },
+    {
+     "command": "make summary ARGS=\"--out data/results/2026_11_14_140922_level-1_205d7b82f511.md\"",
+     "in_script": true,
+     "make": "summary",
+     "name": "98-summary",
+     "reports": [],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 108
+     },
+     "seconds": 4,
+     "start": "14:19:04"
+    }
+   ]
+  },
+  "2": {
+   "answers": "Assignment, about an hour: plans, storage, concurrency and the cost on writes, before and after",
+   "not_run_yet": [],
+   "results": [
+    {
+     "file": "data/results/2026_11_14_141909_level-2_205d7b82f511-answers-optimized.md"
+    },
+    {
+     "file": "data/results/2026_11_14_141909_level-2_205d7b82f511-answers.md"
+    },
+    {
+     "file": "data/results/2026_11_14_141909_level-2_205d7b82f511.md"
+    }
+   ],
+   "seconds": 9063,
+   "session": "2026_11_14_141909_level-2_205d7b82f511",
+   "steps": [
+    {
+     "command": "make rebuild",
+     "in_script": true,
+     "make": "rebuild",
+     "name": "01-rebuild",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_141927_etl_143593bb.json",
+       "kind": "etl",
+       "values": [
+        [
+         "gate checks",
+         "23 of 23 passed"
+        ],
+        [
+         "clean tables",
+         "6; ratings 100,000"
+        ],
+        [
+         "rows loaded",
+         "mysql 826,627 · mongo 683,657"
+        ],
+        [
+         "load time",
+         "mysql 21.6 s · mongo 4.0 s"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_142120_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 64
+     },
+     "seconds": 131,
+     "start": "14:19:09"
+    },
+    {
+     "command": "make load ROUNDS=30",
+     "in_script": true,
+     "make": "load",
+     "name": "02-load-30-times",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_142120_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_142123_etl_a5971035.json",
+       "kind": "etl",
+       "values": [
+        [
+         "rows loaded",
+         "mysql 826,627 · mongo 683,657"
+        ],
+        [
+         "load time, median of 30",
+         "mysql 19.7 s · mongo 4.1 s"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 65
+     },
+     "seconds": 1137,
+     "start": "14:21:20"
+    },
+    {
+     "command": "make verify",
+     "in_script": true,
+     "make": "verify",
+     "name": "03-verify",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_144113_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 66
+     },
+     "seconds": 56,
+     "start": "14:40:17"
+    },
+    {
+     "command": "make storage ARGS=\"--label baseline\"",
+     "in_script": true,
+     "make": "storage",
+     "name": "10-storage-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_144117_storage-baseline-100k.json",
+       "kind": "storage-baseline",
+       "values": [
+        [
+         "data",
+         "mysql 58.0 MB · mongo 36.8 MB"
+        ],
+        [
+         "indexes",
+         "mysql 61.9 MB · mongo 24.8 MB"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 68
+     },
+     "seconds": 4,
+     "start": "14:41:14"
+    },
+    {
+     "command": "make plans ARGS=\"--label baseline\"",
+     "in_script": true,
+     "make": "plans",
+     "name": "11-plans-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_144121_plans-baseline-100k.json",
+       "kind": "plans-baseline",
+       "values": [
+        [
+         "plans kept",
+         "10 reads per database"
+        ],
+        [
+         "MySQL R9 starts with",
+         "Table scan on u"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 69
+     },
+     "seconds": 15,
+     "start": "14:41:18"
+    },
+    {
+     "command": "make answers ARGS=\"--out data/results/2026_11_14_141909_level-2_205d7b82f511-answers.md\"",
+     "in_script": true,
+     "make": "answers",
+     "name": "12-answers-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_144136_answers-100k.json",
+       "kind": "answers",
+       "values": [
+        [
+         "answers",
+         "10 queries, all the same"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 70
+     },
+     "seconds": 9,
+     "start": "14:41:33"
+    },
+    {
+     "command": "make time ARGS=\"--runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "13-time-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_144146_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 2.29 ms · mongo 0.48 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 33.61 ms · mongo 190.71 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.38 ms · mongo 3.79 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 71
+     },
+     "seconds": 598,
+     "start": "14:41:42"
+    },
+    {
+     "command": "make bench-concurrency ARGS=\"--clients 1 4 16 --duration 20\"",
+     "in_script": true,
+     "make": "bench-concurrency",
+     "name": "14-concurrency-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_145143_concurrency-100k.json",
+       "kind": "concurrency",
+       "values": [
+        [
+         "clients",
+         "1, 4, 16"
+        ],
+        [
+         "ops/s at 16 clients",
+         "mysql 1,332 · mongo 110"
+        ],
+        [
+         "mismatches",
+         "0"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 72
+     },
+     "seconds": 606,
+     "start": "14:51:40"
+    },
+    {
+     "command": "make time ARGS=\"--runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "13-time-baseline-again",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_150149_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 2.30 ms · mongo 0.48 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 33.66 ms · mongo 190.08 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.38 ms · mongo 3.82 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 73
+     },
+     "seconds": 598,
+     "start": "15:01:46"
+    },
+    {
+     "command": "make bench-indexes",
+     "in_script": true,
+     "make": "bench-indexes",
+     "name": "20-indexes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_151148_indexes-100k.json",
+       "kind": "indexes",
+       "values": [
+        [
+         "states measured",
+         "7, 80% reads"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 75
+     },
+     "seconds": 1823,
+     "start": "15:11:44"
+    },
+    {
+     "command": "make bench-indexes ARGS=\"--read-share 0\"",
+     "in_script": true,
+     "make": "bench-indexes",
+     "name": "21-indexes-writes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_154210_indexes-100k.json",
+       "kind": "indexes",
+       "values": [
+        [
+         "states measured",
+         "7, writes only"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 76
+     },
+     "seconds": 1828,
+     "start": "15:42:07"
+    },
+    {
+     "command": "make bench-improvements",
+     "in_script": true,
+     "make": "bench-improvements",
+     "name": "22-improvements",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_161238_improvements-100k.json",
+       "kind": "improvements",
+       "values": [
+        [
+         "states measured",
+         "3, 80% reads"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 77
+     },
+     "seconds": 743,
+     "start": "16:12:35"
+    },
+    {
+     "command": "make bench-improvements ARGS=\"--read-share 0\"",
+     "in_script": true,
+     "make": "bench-improvements",
+     "name": "23-improvements-writes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_162502_improvements-100k.json",
+       "kind": "improvements",
+       "values": [
+        [
+         "states measured",
+         "3, writes only"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 78
+     },
+     "seconds": 747,
+     "start": "16:24:58"
+    },
+    {
+     "command": "make optimize",
+     "in_script": true,
+     "make": "optimize",
+     "name": "30-optimize",
+     "reports": [],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 80
+     },
+     "seconds": 8,
+     "start": "16:37:25"
+    },
+    {
+     "command": "make storage ARGS=\"--label optimized\"",
+     "in_script": true,
+     "make": "storage",
+     "name": "31-storage-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_163737_storage-optimized-100k.json",
+       "kind": "storage-optimized",
+       "values": [
+        [
+         "data",
+         "mysql 60.1 MB · mongo 63.5 MB"
+        ],
+        [
+         "indexes",
+         "mysql 89.6 MB · mongo 37.9 MB"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 81
+     },
+     "seconds": 6,
+     "start": "16:37:33"
+    },
+    {
+     "command": "make plans ARGS=\"--label optimized --optimized\"",
+     "in_script": true,
+     "make": "plans",
+     "name": "32-plans-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_163742_plans-optimized-100k.json",
+       "kind": "plans-optimized",
+       "values": [
+        [
+         "plans kept",
+         "10 reads per database"
+        ],
+        [
+         "MySQL R9 starts with",
+         "Index range scan on u using reldoc_users_location over"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 82
+     },
+     "seconds": 5,
+     "start": "16:37:39"
+    },
+    {
+     "command": "make answers ARGS=\"--optimized --out data/results/2026_11_14_141909_level-2_205d7b82f511-answers-optimized.md\"",
+     "in_script": true,
+     "make": "answers",
+     "name": "33-answers-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_163748_answers-100k.json",
+       "kind": "answers",
+       "values": [
+        [
+         "answers",
+         "10 queries, all the same"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 83
+     },
+     "seconds": 5,
+     "start": "16:37:44"
+    },
+    {
+     "command": "make time ARGS=\"--optimized --runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "34-time-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_163752_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 1.23 ms · mongo 0.46 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 19.17 ms · mongo 113.83 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.66 ms · mongo 3.79 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 84
+     },
+     "seconds": 63,
+     "start": "16:37:49"
+    },
+    {
+     "command": "make bench-concurrency ARGS=\"--clients 1 4 16 --duration 20 --optimized\"",
+     "in_script": true,
+     "make": "bench-concurrency",
+     "name": "35-concurrency-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_163855_concurrency-100k.json",
+       "kind": "concurrency",
+       "values": [
+        [
+         "clients",
+         "1, 4, 16"
+        ],
+        [
+         "ops/s at 16 clients",
+         "mysql 2,703 · mongo 3,715"
+        ],
+        [
+         "mismatches",
+         "0"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 85
+     },
+     "seconds": 609,
+     "start": "16:38:52"
+    },
+    {
+     "command": "make time ARGS=\"--optimized --runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "34-time-optimized-again",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_164904_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 1.21 ms · mongo 0.47 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 19.10 ms · mongo 114.23 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.69 ms · mongo 3.81 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 86
+     },
+     "seconds": 62,
+     "start": "16:49:01"
+    },
+    {
+     "command": "make verify",
+     "in_script": true,
+     "make": "verify",
+     "name": "40-verify",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_165009_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 87
+     },
+     "seconds": 6,
+     "start": "16:50:03"
+    },
+    {
+     "command": "make summary ARGS=\"--out data/results/2026_11_14_141909_level-2_205d7b82f511.md\"",
+     "in_script": true,
+     "make": "summary",
+     "name": "98-summary",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_165009_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 108
+     },
+     "seconds": 4,
+     "start": "16:50:09"
+    }
+   ]
+  },
+  "3": {
+   "answers": "Fair method, Linux: the same with a quiet machine, settling, more blocks, the database's CPU and the lost update",
+   "not_run_yet": [],
+   "results": [
+    {
+     "file": "data/results/2026_11_14_165014_level-3_205d7b82f511-answers-optimized.md"
+    },
+    {
+     "file": "data/results/2026_11_14_165014_level-3_205d7b82f511-answers.md"
+    },
+    {
+     "file": "data/results/2026_11_14_165014_level-3_205d7b82f511.md"
+    }
+   ],
+   "seconds": 21743,
+   "session": "2026_11_14_165014_level-3_205d7b82f511",
+   "steps": [
+    {
+     "command": "make build",
+     "in_script": true,
+     "make": "build",
+     "name": "00-build",
+     "reports": [],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 10
+     },
+     "seconds": 3,
+     "start": "16:50:14"
+    },
+    {
+     "command": "make rebuild",
+     "in_script": true,
+     "make": "rebuild",
+     "name": "10-rebuild-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165035_etl_28794835.json",
+       "kind": "etl",
+       "values": [
+        [
+         "gate checks",
+         "23 of 23 passed"
+        ],
+        [
+         "clean tables",
+         "6; ratings 100,000"
+        ],
+        [
+         "rows loaded",
+         "mysql 826,627 · mongo 683,657"
+        ],
+        [
+         "load time",
+         "mysql 21.6 s · mongo 4.1 s"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165227_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 12
+     },
+     "seconds": 131,
+     "start": "16:50:17"
+    },
+    {
+     "command": "make preflight",
+     "in_script": true,
+     "make": "preflight",
+     "name": "11-preflight",
+     "reports": [],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 13
+     },
+     "seconds": 4,
+     "start": "16:52:28"
+    },
+    {
+     "command": "make storage ARGS=\"--label baseline\"",
+     "in_script": true,
+     "make": "storage",
+     "name": "12-storage-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165235_storage-baseline-100k.json",
+       "kind": "storage-baseline",
+       "values": [
+        [
+         "data",
+         "mysql 58.0 MB · mongo 36.7 MB"
+        ],
+        [
+         "indexes",
+         "mysql 61.9 MB · mongo 24.1 MB"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 14
+     },
+     "seconds": 4,
+     "start": "16:52:32"
+    },
+    {
+     "command": "make plans ARGS=\"--label baseline\"",
+     "in_script": true,
+     "make": "plans",
+     "name": "13-plans-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165239_plans-baseline-100k.json",
+       "kind": "plans-baseline",
+       "values": [
+        [
+         "plans kept",
+         "10 reads per database"
+        ],
+        [
+         "MySQL R9 starts with",
+         "Table scan on u"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 15
+     },
+     "seconds": 15,
+     "start": "16:52:36"
+    },
+    {
+     "command": "make settle",
+     "in_script": true,
+     "make": "settle",
+     "name": "14-settle-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165255_settle-100k.json",
+       "kind": "settle",
+       "values": [
+        [
+         "settled",
+         "40.0 min, 8 clients, not counted"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 16
+     },
+     "seconds": 2406,
+     "start": "16:52:51"
+    },
+    {
+     "command": "make answers ARGS=\"--out data/results/2026_11_14_165014_level-3_205d7b82f511-answers.md\"",
+     "in_script": true,
+     "make": "answers",
+     "name": "15-answers-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_173300_answers-100k.json",
+       "kind": "answers",
+       "values": [
+        [
+         "answers",
+         "10 queries, all the same"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 17
+     },
+     "seconds": 9,
+     "start": "17:32:57"
+    },
+    {
+     "command": "make time ARGS=\"--detailed --runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "16-time-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_173310_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 1.58 ms · mongo 0.49 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 33.73 ms · mongo 188.60 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.36 ms · mongo 3.58 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 18
+     },
+     "seconds": 605,
+     "start": "17:33:07"
+    },
+    {
+     "command": "make bench-concurrency",
+     "in_script": true,
+     "make": "bench-concurrency",
+     "name": "17-concurrency-baseline",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_174315_concurrency-100k.json",
+       "kind": "concurrency",
+       "values": [
+        [
+         "clients",
+         "1, 2, 4, 8, 16, 32"
+        ],
+        [
+         "ops/s at 8 clients",
+         "mysql 1,274 · mongo 120"
+        ],
+        [
+         "mismatches",
+         "0"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 19
+     },
+     "seconds": 1681,
+     "start": "17:43:12"
+    },
+    {
+     "command": "make lost-update",
+     "in_script": true,
+     "make": "lost-update",
+     "name": "18-lost-update",
+     "reports": [],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 20
+     },
+     "seconds": 20,
+     "start": "18:11:13"
+    },
+    {
+     "command": "make time ARGS=\"--detailed --runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "16-time-baseline-again",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_181136_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, before tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 1.59 ms · mongo 0.50 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 33.83 ms · mongo 187.62 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.17 ms · mongo 3.61 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 21
+     },
+     "seconds": 605,
+     "start": "18:11:33"
+    },
+    {
+     "command": "make verify",
+     "in_script": true,
+     "make": "verify",
+     "name": "19-verify",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_182226_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 22
+     },
+     "seconds": 48,
+     "start": "18:21:38"
+    },
+    {
+     "command": "make bench-indexes",
+     "in_script": true,
+     "make": "bench-indexes",
+     "name": "20-indexes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_182226_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_182230_indexes-100k.json",
+       "kind": "indexes",
+       "values": [
+        [
+         "states measured",
+         "7, 80% reads"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 24
+     },
+     "seconds": 1821,
+     "start": "18:22:26"
+    },
+    {
+     "command": "make bench-indexes ARGS=\"--read-share 0 --blocks 6\"",
+     "in_script": true,
+     "make": "bench-indexes",
+     "name": "21-indexes-writes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_185251_indexes-100k.json",
+       "kind": "indexes",
+       "values": [
+        [
+         "states measured",
+         "7, writes only"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 25
+     },
+     "seconds": 5351,
+     "start": "18:52:48"
+    },
+    {
+     "command": "make bench-improvements",
+     "in_script": true,
+     "make": "bench-improvements",
+     "name": "22-improvements",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_202202_improvements-100k.json",
+       "kind": "improvements",
+       "values": [
+        [
+         "states measured",
+         "3, 80% reads"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 26
+     },
+     "seconds": 744,
+     "start": "20:21:59"
+    },
+    {
+     "command": "make bench-improvements ARGS=\"--read-share 0 --blocks 6\"",
+     "in_script": true,
+     "make": "bench-improvements",
+     "name": "23-improvements-writes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_203426_improvements-100k.json",
+       "kind": "improvements",
+       "values": [
+        [
+         "states measured",
+         "3, writes only"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 27
+     },
+     "seconds": 2211,
+     "start": "20:34:23"
+    },
+    {
+     "command": "make verify",
+     "in_script": true,
+     "make": "verify",
+     "name": "24-verify",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211202_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 28
+     },
+     "seconds": 49,
+     "start": "21:11:14"
+    },
+    {
+     "command": "make rebuild-optimized",
+     "in_script": true,
+     "make": "rebuild-optimized",
+     "name": "40-rebuild-optimized",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211223_etl_7d371e99.json",
+       "kind": "etl",
+       "values": [
+        [
+         "gate checks",
+         "23 of 23 passed"
+        ],
+        [
+         "clean tables",
+         "6; ratings 100,000"
+        ],
+        [
+         "rows loaded",
+         "mysql 826,627 · mongo 683,657"
+        ],
+        [
+         "load time",
+         "mysql 21.5 s · mongo 4.2 s"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211416_verify.json",
        "kind": "verify",
        "values": [
         [
@@ -5756,8 +5672,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 30
      },
-     "seconds": 139,
-     "start": "22:08:04"
+     "seconds": 141,
+     "start": "21:12:03"
     },
     {
      "command": "make preflight ARGS=\"--optimized\"",
@@ -5770,7 +5686,7 @@ window.RELDOC = {
       "line": 31
      },
      "seconds": 4,
-     "start": "22:10:23"
+     "start": "21:14:24"
     },
     {
      "command": "make storage ARGS=\"--label optimized\"",
@@ -5779,16 +5695,16 @@ window.RELDOC = {
      "name": "42-storage-optimized",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_221030_storage-optimized-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211431_storage-optimized-100k.json",
        "kind": "storage-optimized",
        "values": [
         [
          "data",
-         "mysql 58.0 MB · mongo 36.8 MB"
+         "mysql 58.0 MB · mongo 36.5 MB"
         ],
         [
          "indexes",
-         "mysql 62.3 MB · mongo 31.1 MB"
+         "mysql 89.7 MB · mongo 34.4 MB"
         ]
        ]
       }
@@ -5798,7 +5714,7 @@ window.RELDOC = {
       "line": 32
      },
      "seconds": 4,
-     "start": "22:10:27"
+     "start": "21:14:28"
     },
     {
      "command": "make plans ARGS=\"--label optimized --optimized\"",
@@ -5807,7 +5723,7 @@ window.RELDOC = {
      "name": "43-plans-optimized",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_221034_plans-optimized-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211435_plans-optimized-100k.json",
        "kind": "plans-optimized",
        "values": [
         [
@@ -5825,8 +5741,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 33
      },
-     "seconds": 6,
-     "start": "22:10:31"
+     "seconds": 5,
+     "start": "21:14:32"
     },
     {
      "command": "make settle ARGS=\"--optimized\"",
@@ -5835,7 +5751,7 @@ window.RELDOC = {
      "name": "44-settle-optimized",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_221040_settle-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211440_settle-100k.json",
        "kind": "settle",
        "values": [
         [
@@ -5849,17 +5765,17 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 34
      },
-     "seconds": 2407,
-     "start": "22:10:37"
+     "seconds": 2423,
+     "start": "21:14:37"
     },
     {
-     "command": "make answers ARGS=\"--optimized --out data/results/2026_11_13_174412_level-3_6bc2f6014076-answers-optimized.md\"",
+     "command": "make answers ARGS=\"--optimized --out data/results/2026_11_14_165014_level-3_205d7b82f511-answers-optimized.md\"",
      "in_script": true,
      "make": "answers",
      "name": "45-answers-optimized",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_225047_answers-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_215503_answers-100k.json",
        "kind": "answers",
        "values": [
         [
@@ -5873,8 +5789,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 35
      },
-     "seconds": 5,
-     "start": "22:50:44"
+     "seconds": 4,
+     "start": "21:55:00"
     },
     {
      "command": "make time ARGS=\"--optimized --detailed --runs 100 --warmup 5\"",
@@ -5883,7 +5799,7 @@ window.RELDOC = {
      "name": "46-time-optimized",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_225052_time-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_215508_time-100k.json",
        "kind": "time",
        "values": [
         [
@@ -5892,15 +5808,15 @@ window.RELDOC = {
         ],
         [
          "R6 median",
-         "mysql 1.17 ms · mongo 0.47 ms"
+         "mysql 0.98 ms · mongo 0.47 ms"
         ],
         [
          "R9 median",
-         "mysql 19.18 ms · mongo 114.66 ms"
+         "mysql 19.10 ms · mongo 114.86 ms"
         ],
         [
          "W1 median",
-         "mysql 6.35 ms · mongo 3.64 ms"
+         "mysql 6.44 ms · mongo 3.58 ms"
         ]
        ]
       }
@@ -5909,8 +5825,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 36
      },
-     "seconds": 113,
-     "start": "22:50:49"
+     "seconds": 71,
+     "start": "21:55:05"
     },
     {
      "command": "on_cores 2 make bench-concurrency ARGS=\"--optimized --blocks 4\"",
@@ -5919,7 +5835,7 @@ window.RELDOC = {
      "name": "47-concurrency-2-cores",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_225245_concurrency-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_215619_concurrency-100k.json",
        "kind": "concurrency",
        "values": [
         [
@@ -5928,7 +5844,7 @@ window.RELDOC = {
         ],
         [
          "ops/s at 8 clients",
-         "mysql 2,403 · mongo 3,179"
+         "mysql 2,393 · mongo 3,214"
         ],
         [
          "mismatches",
@@ -5941,8 +5857,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 37
      },
-     "seconds": 3329,
-     "start": "22:52:42"
+     "seconds": 3303,
+     "start": "21:56:16"
     },
     {
      "command": "make time ARGS=\"--optimized --detailed --runs 100 --warmup 5\"",
@@ -5951,7 +5867,7 @@ window.RELDOC = {
      "name": "46-time-optimized-again",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_234815_time-100k.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_225123_time-100k.json",
        "kind": "time",
        "values": [
         [
@@ -5960,15 +5876,15 @@ window.RELDOC = {
         ],
         [
          "R6 median",
-         "mysql 1.15 ms · mongo 0.48 ms"
+         "mysql 0.97 ms · mongo 0.47 ms"
         ],
         [
          "R9 median",
-         "mysql 19.17 ms · mongo 114.45 ms"
+         "mysql 19.16 ms · mongo 115.49 ms"
         ],
         [
          "W1 median",
-         "mysql 6.24 ms · mongo 3.62 ms"
+         "mysql 6.30 ms · mongo 3.61 ms"
         ]
        ]
       }
@@ -5977,8 +5893,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 38
      },
-     "seconds": 113,
-     "start": "23:48:11"
+     "seconds": 71,
+     "start": "22:51:19"
     },
     {
      "command": "make verify",
@@ -5987,7 +5903,7 @@ window.RELDOC = {
      "name": "49-verify",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_235010_verify.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_225236_verify.json",
        "kind": "verify",
        "values": [
         [
@@ -6002,16 +5918,16 @@ window.RELDOC = {
       "line": 39
      },
      "seconds": 6,
-     "start": "23:50:04"
+     "start": "22:52:30"
     },
     {
-     "command": "make summary ARGS=\"--out data/results/2026_11_13_174412_level-3_6bc2f6014076.md\"",
+     "command": "make summary ARGS=\"--out data/results/2026_11_14_165014_level-3_205d7b82f511.md\"",
      "in_script": true,
      "make": "summary",
      "name": "98-summary",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_235010_verify.json",
+       "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_225236_verify.json",
        "kind": "verify",
        "values": [
         [
@@ -6023,10 +5939,10 @@ window.RELDOC = {
      ],
      "script": {
       "file": "scripts/run.sh",
-      "line": 112
+      "line": 108
      },
      "seconds": 4,
-     "start": "23:50:10"
+     "start": "22:52:36"
     }
    ]
   },
@@ -6035,11 +5951,11 @@ window.RELDOC = {
    "not_run_yet": [],
    "results": [
     {
-     "file": "data/results/2026_11_13_235015_level-4_6bc2f6014076.md"
+     "file": "data/results/2026_11_14_225241_level-4_205d7b82f511.md"
     }
    ],
-   "seconds": 20160,
-   "session": "2026_11_13_235015_level-4_6bc2f6014076",
+   "seconds": 20302,
+   "session": "2026_11_14_225241_level-4_205d7b82f511",
    "steps": [
     {
      "command": "make build",
@@ -6052,7 +5968,7 @@ window.RELDOC = {
       "line": 44
      },
      "seconds": 3,
-     "start": "23:50:15"
+     "start": "22:52:41"
     },
     {
      "command": "make rebuild",
@@ -6061,355 +5977,7 @@ window.RELDOC = {
      "name": "10-rebuild",
      "reports": [
       {
-       "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_13_235037_etl_61394505.json",
-       "kind": "etl",
-       "values": [
-        [
-         "gate checks",
-         "23 of 23 passed"
-        ],
-        [
-         "clean tables",
-         "6; ratings 100,000"
-        ],
-        [
-         "rows loaded",
-         "mysql 826,627 · mongo 683,657"
-        ],
-        [
-         "load time",
-         "mysql 21.7 s · mongo 4.1 s"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_13_235230_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 45
-     },
-     "seconds": 133,
-     "start": "23:50:18"
-    },
-    {
-     "command": "make preflight",
-     "in_script": true,
-     "make": "preflight",
-     "name": "11-preflight",
-     "reports": [],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 46
-     },
-     "seconds": 4,
-     "start": "23:52:31"
-    },
-    {
-     "command": "make bench-batches",
-     "in_script": true,
-     "make": "bench-batches",
-     "name": "12-batch-sizes",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_13_235238_batch-sizes-100k.json",
-       "kind": "batch-sizes",
-       "values": [
-        [
-         "batch sizes tried",
-         "8, from 250 to 50000"
-        ],
-        [
-         "chosen",
-         "mysql None · mongo None"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 47
-     },
-     "seconds": 11953,
-     "start": "23:52:35"
-    },
-    {
-     "command": "make bench-ingest",
-     "in_script": true,
-     "make": "bench-ingest",
-     "name": "13-ingestion",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_14_031151_ingestion-100k.json",
-       "kind": "ingestion",
-       "values": [
-        [
-         "speed-up at the most workers",
-         "mysql 1.76 times with 8 workers · mongo 2.00 times with 8 workers"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 48
-     },
-     "seconds": 8009,
-     "start": "03:11:48"
-    },
-    {
-     "command": "make verify",
-     "in_script": true,
-     "make": "verify",
-     "name": "19-verify",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_14_052610_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 49
-     },
-     "seconds": 54,
-     "start": "05:25:17"
-    },
-    {
-     "command": "make summary ARGS=\"--out data/results/2026_11_13_235015_level-4_6bc2f6014076.md\"",
-     "in_script": true,
-     "make": "summary",
-     "name": "98-summary",
-     "reports": [],
-     "script": {
-      "file": "scripts/run.sh",
-      "line": 112
-     },
-     "seconds": 4,
-     "start": "05:26:11"
-    }
-   ]
-  },
-  "5": {
-   "answers": "Robustness, Linux: another sample seed, and each layer of durability",
-   "not_run_yet": [],
-   "results": [
-    {
-     "file": "data/results/2026_11_14_052616_level-5_6bc2f6014076.md"
-    }
-   ],
-   "seconds": 12265,
-   "session": "2026_11_14_052616_level-5_6bc2f6014076",
-   "steps": [
-    {
-     "command": "make build",
-     "in_script": true,
-     "make": "build",
-     "name": "00-build",
-     "reports": [],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 54
-     },
-     "seconds": 3,
-     "start": "05:26:16"
-    },
-    {
-     "command": "env RELDOC_SAMPLE_SEED=7 make rebuild-optimized",
-     "in_script": true,
-     "make": "rebuild-optimized",
-     "name": "10-seed-rebuild",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_052638_etl_1ef06460.json",
-       "kind": "etl",
-       "values": [
-        [
-         "gate checks",
-         "23 of 23 passed"
-        ],
-        [
-         "clean tables",
-         "6; ratings 100,000"
-        ],
-        [
-         "rows loaded",
-         "mysql 751,148 · mongo 623,947"
-        ],
-        [
-         "load time",
-         "mysql 19.7 s · mongo 3.7 s"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_052820_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 57
-     },
-     "seconds": 126,
-     "start": "05:26:19"
-    },
-    {
-     "command": "env RELDOC_SAMPLE_SEED=7 make settle ARGS=\"--optimized\"",
-     "in_script": true,
-     "make": "settle",
-     "name": "11-seed-settle",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_052828_settle-100k.json",
-       "kind": "settle",
-       "values": [
-        [
-         "settled",
-         "40.0 min, 8 clients, not counted"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 58
-     },
-     "seconds": 2405,
-     "start": "05:28:25"
-    },
-    {
-     "command": "env RELDOC_SAMPLE_SEED=7 make time ARGS=\"--optimized --detailed --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "12-seed-time",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_060834_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.17 ms · mongo 0.47 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 37.77 ms · mongo 220.84 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.21 ms · mongo 3.60 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 59
-     },
-     "seconds": 196,
-     "start": "06:08:30"
-    },
-    {
-     "command": "on_cores 2 env RELDOC_SAMPLE_SEED=7 make bench-concurrency ARGS=\"--optimized --blocks 4\"",
-     "in_script": true,
-     "make": "bench-concurrency",
-     "name": "13-seed-concurrency",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_061150_concurrency-100k.json",
-       "kind": "concurrency",
-       "values": [
-        [
-         "clients",
-         "1, 2, 4, 8, 16, 32"
-        ],
-        [
-         "ops/s at 8 clients",
-         "mysql 2,418 · mongo 3,166"
-        ],
-        [
-         "mismatches",
-         "0"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 60
-     },
-     "seconds": 3330,
-     "start": "06:11:46"
-    },
-    {
-     "command": "env RELDOC_SAMPLE_SEED=7 make time ARGS=\"--optimized --detailed --runs 100 --warmup 5\"",
-     "in_script": true,
-     "make": "time",
-     "name": "12-seed-time-again",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_070719_time-100k.json",
-       "kind": "time",
-       "values": [
-        [
-         "runs",
-         "100 per operation, warm-up 5, after tuning"
-        ],
-        [
-         "R6 median",
-         "mysql 1.17 ms · mongo 0.47 ms"
-        ],
-        [
-         "R9 median",
-         "mysql 37.58 ms · mongo 221.74 ms"
-        ],
-        [
-         "W1 median",
-         "mysql 6.38 ms · mongo 3.61 ms"
-        ]
-       ]
-      }
-     ],
-     "script": {
-      "file": "scripts/extras/levels.sh",
-      "line": 61
-     },
-     "seconds": 196,
-     "start": "07:07:16"
-    },
-    {
-     "command": "make rebuild",
-     "in_script": true,
-     "make": "rebuild",
-     "name": "40-durability-rebuild",
-     "reports": [
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_071052_etl_84834591.json",
+       "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_14_225303_etl_d01d4c5c.json",
        "kind": "etl",
        "values": [
         [
@@ -6431,7 +5999,355 @@ window.RELDOC = {
        ]
       },
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_071244_verify.json",
+       "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_14_225455_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 45
+     },
+     "seconds": 132,
+     "start": "22:52:44"
+    },
+    {
+     "command": "make preflight",
+     "in_script": true,
+     "make": "preflight",
+     "name": "11-preflight",
+     "reports": [],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 46
+     },
+     "seconds": 4,
+     "start": "22:54:56"
+    },
+    {
+     "command": "make bench-batches",
+     "in_script": true,
+     "make": "bench-batches",
+     "name": "12-batch-sizes",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_14_225503_batch-sizes-100k.json",
+       "kind": "batch-sizes",
+       "values": [
+        [
+         "batch sizes tried",
+         "8, from 250 to 50000"
+        ],
+        [
+         "chosen",
+         "mysql None · mongo None"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 47
+     },
+     "seconds": 12116,
+     "start": "22:55:00"
+    },
+    {
+     "command": "make bench-ingest",
+     "in_script": true,
+     "make": "bench-ingest",
+     "name": "13-ingestion",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_15_021659_ingestion-100k.json",
+       "kind": "ingestion",
+       "values": [
+        [
+         "speed-up at the most workers",
+         "mysql 1.77 times with 8 workers · mongo 2.01 times with 8 workers"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 48
+     },
+     "seconds": 7990,
+     "start": "02:16:56"
+    },
+    {
+     "command": "make verify",
+     "in_script": true,
+     "make": "verify",
+     "name": "19-verify",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_15_043059_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 49
+     },
+     "seconds": 54,
+     "start": "04:30:06"
+    },
+    {
+     "command": "make summary ARGS=\"--out data/results/2026_11_14_225241_level-4_205d7b82f511.md\"",
+     "in_script": true,
+     "make": "summary",
+     "name": "98-summary",
+     "reports": [],
+     "script": {
+      "file": "scripts/run.sh",
+      "line": 108
+     },
+     "seconds": 3,
+     "start": "04:31:00"
+    }
+   ]
+  },
+  "5": {
+   "answers": "Robustness, Linux: another sample seed, and each layer of durability",
+   "not_run_yet": [],
+   "results": [
+    {
+     "file": "data/results/2026_11_15_043105_level-5_205d7b82f511.md"
+    }
+   ],
+   "seconds": 12048,
+   "session": "2026_11_15_043105_level-5_205d7b82f511",
+   "steps": [
+    {
+     "command": "make build",
+     "in_script": true,
+     "make": "build",
+     "name": "00-build",
+     "reports": [],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 54
+     },
+     "seconds": 2,
+     "start": "04:31:05"
+    },
+    {
+     "command": "env RELDOC_SAMPLE_SEED=7 make rebuild-optimized",
+     "in_script": true,
+     "make": "rebuild-optimized",
+     "name": "10-seed-rebuild",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_043127_etl_33549a6c.json",
+       "kind": "etl",
+       "values": [
+        [
+         "gate checks",
+         "23 of 23 passed"
+        ],
+        [
+         "clean tables",
+         "6; ratings 100,000"
+        ],
+        [
+         "rows loaded",
+         "mysql 751,148 · mongo 623,947"
+        ],
+        [
+         "load time",
+         "mysql 19.8 s · mongo 3.7 s"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_043309_verify.json",
+       "kind": "verify",
+       "values": [
+        [
+         "checks",
+         "13 of 13 passed"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 57
+     },
+     "seconds": 129,
+     "start": "04:31:07"
+    },
+    {
+     "command": "env RELDOC_SAMPLE_SEED=7 make settle ARGS=\"--optimized\"",
+     "in_script": true,
+     "make": "settle",
+     "name": "11-seed-settle",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_043320_settle-100k.json",
+       "kind": "settle",
+       "values": [
+        [
+         "settled",
+         "40.0 min, 8 clients, not counted"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 58
+     },
+     "seconds": 2421,
+     "start": "04:33:16"
+    },
+    {
+     "command": "env RELDOC_SAMPLE_SEED=7 make time ARGS=\"--optimized --detailed --runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "12-seed-time",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_051341_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 0.96 ms · mongo 0.47 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 37.59 ms · mongo 221.87 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.34 ms · mongo 3.63 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 59
+     },
+     "seconds": 106,
+     "start": "05:13:37"
+    },
+    {
+     "command": "on_cores 2 env RELDOC_SAMPLE_SEED=7 make bench-concurrency ARGS=\"--optimized --blocks 4\"",
+     "in_script": true,
+     "make": "bench-concurrency",
+     "name": "13-seed-concurrency",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_051526_concurrency-100k.json",
+       "kind": "concurrency",
+       "values": [
+        [
+         "clients",
+         "1, 2, 4, 8, 16, 32"
+        ],
+        [
+         "ops/s at 8 clients",
+         "mysql 2,416 · mongo 3,186"
+        ],
+        [
+         "mismatches",
+         "0"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 60
+     },
+     "seconds": 3301,
+     "start": "05:15:23"
+    },
+    {
+     "command": "env RELDOC_SAMPLE_SEED=7 make time ARGS=\"--optimized --detailed --runs 100 --warmup 5\"",
+     "in_script": true,
+     "make": "time",
+     "name": "12-seed-time-again",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061027_time-100k.json",
+       "kind": "time",
+       "values": [
+        [
+         "runs",
+         "100 per operation, warm-up 5, after tuning"
+        ],
+        [
+         "R6 median",
+         "mysql 0.97 ms · mongo 0.47 ms"
+        ],
+        [
+         "R9 median",
+         "mysql 37.61 ms · mongo 221.17 ms"
+        ],
+        [
+         "W1 median",
+         "mysql 6.29 ms · mongo 3.64 ms"
+        ]
+       ]
+      }
+     ],
+     "script": {
+      "file": "scripts/extras/levels.sh",
+      "line": 61
+     },
+     "seconds": 106,
+     "start": "06:10:24"
+    },
+    {
+     "command": "make rebuild",
+     "in_script": true,
+     "make": "rebuild",
+     "name": "40-durability-rebuild",
+     "reports": [
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061230_etl_b40253a7.json",
+       "kind": "etl",
+       "values": [
+        [
+         "gate checks",
+         "23 of 23 passed"
+        ],
+        [
+         "clean tables",
+         "6; ratings 100,000"
+        ],
+        [
+         "rows loaded",
+         "mysql 826,627 · mongo 683,657"
+        ],
+        [
+         "load time",
+         "mysql 21.7 s · mongo 4.0 s"
+        ]
+       ]
+      },
+      {
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061422_verify.json",
        "kind": "verify",
        "values": [
         [
@@ -6445,8 +6361,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 63
      },
-     "seconds": 132,
-     "start": "07:10:32"
+     "seconds": 133,
+     "start": "06:12:10"
     },
     {
      "command": "make settle",
@@ -6455,17 +6371,7 @@ window.RELDOC = {
      "name": "41-durability-settle",
      "reports": [
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_071244_verify.json",
-       "kind": "verify",
-       "values": [
-        [
-         "checks",
-         "13 of 13 passed"
-        ]
-       ]
-      },
-      {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_071247_settle-100k.json",
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061427_settle-100k.json",
        "kind": "settle",
        "values": [
         [
@@ -6479,8 +6385,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 64
      },
-     "seconds": 2421,
-     "start": "07:12:44"
+     "seconds": 2406,
+     "start": "06:14:23"
     },
     {
      "command": "make bench-concurrency ARGS=\"--clients 1 8 --read-share 0 --duration 30 --blocks 4\"",
@@ -6489,7 +6395,7 @@ window.RELDOC = {
      "name": "42-durability-full",
      "reports": [
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_075309_concurrency-100k.json",
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_065433_concurrency-100k.json",
        "kind": "concurrency",
        "values": [
         [
@@ -6498,7 +6404,7 @@ window.RELDOC = {
         ],
         [
          "ops/s at 8 clients",
-         "mysql 1,139 · mongo 1,107"
+         "mysql 1,132 · mongo 1,103"
         ],
         [
          "mismatches",
@@ -6511,8 +6417,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 65
      },
-     "seconds": 1127,
-     "start": "07:53:05"
+     "seconds": 1123,
+     "start": "06:54:30"
     },
     {
      "command": "env MYSQL_BINLOG=--disable-log-bin make bench-concurrency ARGS=\"--clients 1 8 --read-share 0 --duration 30 --blocks 4\"",
@@ -6521,7 +6427,7 @@ window.RELDOC = {
      "name": "43-durability-no-binlog",
      "reports": [
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_081200_concurrency-100k.json",
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_071320_concurrency-100k.json",
        "kind": "concurrency",
        "values": [
         [
@@ -6530,7 +6436,7 @@ window.RELDOC = {
         ],
         [
          "ops/s at 8 clients",
-         "mysql 3,207 · mongo 1,102"
+         "mysql 3,149 · mongo 1,101"
         ],
         [
          "mismatches",
@@ -6543,8 +6449,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 66
      },
-     "seconds": 1133,
-     "start": "08:11:52"
+     "seconds": 1128,
+     "start": "07:13:13"
     },
     {
      "command": "env MYSQL_BINLOG=--disable-log-bin MYSQL_FLUSH_AT_COMMIT=2 MONGO_DURABLE_WRITES=false make bench-concurrency ARGS=\"--clients 1 8 --read-share 0 --duration 30 --blocks 4\"",
@@ -6553,7 +6459,7 @@ window.RELDOC = {
      "name": "44-durability-relaxed",
      "reports": [
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_083052_concurrency-100k.json",
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_073209_concurrency-100k.json",
        "kind": "concurrency",
        "values": [
         [
@@ -6562,7 +6468,7 @@ window.RELDOC = {
         ],
         [
          "ops/s at 8 clients",
-         "mysql 3,442 · mongo 3,947"
+         "mysql 3,527 · mongo 3,881"
         ],
         [
          "mismatches",
@@ -6575,8 +6481,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 67
      },
-     "seconds": 1139,
-     "start": "08:30:45"
+     "seconds": 1137,
+     "start": "07:32:01"
     },
     {
      "command": "docker compose up --detach --wait mysql mongo",
@@ -6588,8 +6494,8 @@ window.RELDOC = {
       "file": "scripts/extras/levels.sh",
       "line": 69
      },
-     "seconds": 5,
-     "start": "08:49:44"
+     "seconds": 4,
+     "start": "07:50:58"
     },
     {
      "command": "make verify",
@@ -6598,7 +6504,7 @@ window.RELDOC = {
      "name": "69-verify",
      "reports": [
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_085037_verify.json",
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_075150_verify.json",
        "kind": "verify",
        "values": [
         [
@@ -6613,16 +6519,16 @@ window.RELDOC = {
       "line": 71
      },
      "seconds": 48,
-     "start": "08:49:49"
+     "start": "07:51:02"
     },
     {
-     "command": "make summary ARGS=\"--out data/results/2026_11_14_052616_level-5_6bc2f6014076.md\"",
+     "command": "make summary ARGS=\"--out data/results/2026_11_15_043105_level-5_205d7b82f511.md\"",
      "in_script": true,
      "make": "summary",
      "name": "98-summary",
      "reports": [
       {
-       "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_085037_verify.json",
+       "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_075150_verify.json",
        "kind": "verify",
        "values": [
         [
@@ -6634,10 +6540,10 @@ window.RELDOC = {
      ],
      "script": {
       "file": "scripts/run.sh",
-      "line": 112
+      "line": 108
      },
      "seconds": 4,
-     "start": "08:50:37"
+     "start": "07:51:50"
     }
    ]
   }
@@ -7274,16 +7180,16 @@ window.RELDOC = {
  "parallel": {
   "medians_s": {
    "mongo": {
-    "1": 4.084,
-    "2": 2.666,
-    "4": 2.206,
-    "8": 2.045
+    "1": 4.105,
+    "2": 2.675,
+    "4": 2.198,
+    "8": 2.046
    },
    "mysql": {
-    "1": 19.718,
-    "2": 13.858,
-    "4": 11.97,
-    "8": 11.209
+    "1": 19.808,
+    "2": 13.851,
+    "4": 11.971,
+    "8": 11.19
    }
   },
   "runs": {
@@ -7301,8 +7207,8 @@ window.RELDOC = {
    }
   },
   "source": {
-   "file": "data/manifests/2026_11_13_235015_level-4_6bc2f6014076/2026_11_14_031151_ingestion-100k.json",
-   "session": "2026_11_13_235015_level-4_6bc2f6014076"
+   "file": "data/manifests/2026_11_14_225241_level-4_205d7b82f511/2026_11_15_021659_ingestion-100k.json",
+   "session": "2026_11_14_225241_level-4_205d7b82f511"
   }
  },
  "plans": {
@@ -7388,590 +7294,9 @@ window.RELDOC = {
     ],
     "R4": [
      {
-      "docs_examined": 100000,
-      "keys_examined": 0,
-      "milliseconds": 63,
-      "pipeline": [
-       "$sort"
-      ],
-      "plan": [
-       "GROUP",
-       "SORT",
-       "PROJECTION_SIMPLE",
-       "COLLSCAN"
-      ],
-      "returned": 22
-     }
-    ],
-    "R5": [
-     {
-      "docs_examined": 1,
-      "keys_examined": 1,
-      "milliseconds": 0,
-      "pipeline": [],
-      "plan": [
-       "EXPRESS_IXSCAN[_id_]"
-      ],
-      "returned": 1
-     },
-     {
-      "docs_examined": 3599,
-      "keys_examined": 3599,
-      "milliseconds": 16,
-      "pipeline": [
-       "$lookup",
-       "$unwind",
-       "$group",
-       "$sort"
-      ],
-      "plan": [
-       "GROUP",
-       "FETCH",
-       "IXSCAN[_id_]"
-      ],
-      "returned": 1
-     }
-    ],
-    "R6": [
-     {
-      "docs_examined": 1,
-      "keys_examined": 1,
-      "milliseconds": 0,
-      "pipeline": [],
-      "plan": [
-       "EXPRESS_IXSCAN[_id_]"
-      ],
-      "returned": 1
-     }
-    ],
-    "R7": [
-     {
-      "docs_examined": 3599,
-      "keys_examined": 3599,
-      "milliseconds": 4,
-      "pipeline": [
-       "$lookup"
-      ],
-      "plan": [
-       "SORT",
-       "FETCH",
-       "IXSCAN[_id_]"
-      ],
-      "returned": 20
-     }
-    ],
-    "R8": [
-     {
-      "docs_examined": 96,
-      "keys_examined": 96,
-      "milliseconds": 2,
-      "pipeline": [
-       "$set",
-       "$lookup",
-       "$sort"
-      ],
-      "plan": [
-       "FETCH",
-       "IXSCAN[reldoc_credits_person]"
-      ],
-      "returned": 96
-     }
-    ],
-    "R9": [
-     {
-      "docs_examined": 4442,
-      "keys_examined": 4443,
-      "milliseconds": 120,
-      "pipeline": [
-       "$lookup",
-       "$unwind",
-       "$group",
-       "$match",
-       "$project",
-       "$sort"
-      ],
-      "plan": [
-       "PROJECTION_DEFAULT",
-       "FETCH",
-       "IXSCAN[reldoc_ratings_location]"
-      ],
-      "returned": 4442
-     }
-    ]
-   },
-   "mysql": {
-    "R1": {
-     "ms": 0.151,
-     "rows": 42.0,
-     "statements": 1,
-     "step": "Index range scan on m using reldoc_movies_release over",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=225 rows=20) (actual time=0.053..0.151 rows=20 loops=1)\n    -> Nested loop inner join  (cost=225 rows=281) (actual time=0.0491..0.146 rows=20 loops=1)\n        -> Index range scan on m using reldoc_movies_release over ('1995-12-31' <= release_date <= '1995-01-01'), with index condition: ((m.release_date >= DATE'1995-01-01') and (m.release_date <= DATE'1995-12-31'))  (cost=127 rows=281) (actual time=0.0375..0.0924 rows=42 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00101..0.00102 rows=0.476 loops=42)\n"
-     ]
-    },
-    "R10": {
-     "ms": 448.0,
-     "rows": 13.0,
-     "statements": 1,
-     "step": "Index range scan on u using reldoc_users_location over",
-     "text": [
-      "-> Limit: 20 row(s)  (actual time=448..448 rows=20 loops=1)\n    -> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, total DESC, d.person_id, a.person_id, g.`name`  (actual time=448..448 rows=20 loops=1)\n        -> Filter: (`count(0)` >= 3)  (actual time=439..448 rows=464 loops=1)\n            -> Stream results  (actual time=439..448 rows=10187 loops=1)\n                -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=439..444 rows=10187 loops=1)\n                    -> Sort: d.person_id, d.`name`, a.person_id, a.`name`, g.genre_id, g.`name`  (actual time=439..440 rows=12912 loops=1)\n                        -> Stream results  (cost=2381 rows=897) (actual time=0.189..433 rows=12912 loops=1)\n                            -> Nested loop inner join  (cost=2381 rows=897) (actual time=0.187..429 rows=12912 loops=1)\n                                -> Nested loop inner join  (cost=2235 rows=897) (actual time=0.185..420 rows=12912 loops=1)\n                                    -> Nested loop inner join  (cost=2054 rows=364) (actual time=0.182..413 rows=4799 loops=1)\n                                        -> Nested loop inner join  (cost=1970 rows=364) (actual time=0.181..407 rows=4799 loops=1)\n                                            -> Nested loop inner join  (cost=695 rows=178) (actual time=0.169..180 rows=4376 loops=1)\n                                                -> Nested loop inner join  (cost=633 rows=178) (actual time=0.166..175 rows=4376 loops=1)\n                                                    -> Nested loop inner join  (cost=10.1 rows=91.6) (actual time=0.153..1.39 rows=4442 loops=1)\n                                                        -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.71 rows=1) (actual time=0.14..0.464 rows=13 loops=1)\n                                                            -> Index range scan on u using reldoc_users_location over (location unprintable_geometry_value)  (cost=0.71 rows=1) (actual time=0.0465..0.0836 rows=13 loops=1)\n                                                        -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=9.43 rows=91.6) (actual time=0.00532..0.055 rows=342 loops=13)\n                                                    -> Filter: (ca.cast_order = 0)  (cost=4.86 rows=1.94) (actual time=0.00796..0.0391 rows=0.985 loops=4442)\n                                                        -> Index lookup on ca using ix_cast_credits_movie_id (movie_id=r.movie_id)  (cost=4.86 rows=19.4) (actual time=0.00676..0.038 rows=25 loops=4442)\n                                                -> Single-row index lookup on a using PRIMARY (person_id=ca.person_id)  (cost=0.251 rows=1) (actual time=978e-6..0.001 rows=1 loops=4376)\n                                            -> Filter: (cc.job = 'Director')  (cost=5.12 rows=2.05) (actual time=0.0102..0.0517 rows=1.1 loops=4376)\n                                                -> Index lookup on cc using ix_crew_credits_movie_id (movie_id=r.movie_id)  (cost=5.12 rows=20.5) (actual time=0.00918..0.0501 rows=33 loops=4376)\n                                        -> Single-row index lookup on d using PRIMARY (person_id=cc.person_id)  (cost=0.129 rows=1) (actual time=0.00101..0.00104 rows=1 loops=4799)\n                                    -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=972e-6..0.0014 rows=2.69 loops=4799)\n                                -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.063 rows=1) (actual time=522e-6..547e-6 rows=1 loops=12912)\n"
-     ]
-    },
-    "R2": {
-     "ms": 0.162,
-     "rows": 30.0,
-     "statements": 1,
-     "step": "Index scan on m using imp_movies_average",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=9047 rows=20) (actual time=0.0374..0.162 rows=20 loops=1)\n    -> Nested loop inner join  (cost=9047 rows=20) (actual time=0.037..0.161 rows=20 loops=1)\n        -> Nested loop inner join  (cost=2663 rows=399) (actual time=0.032..0.0983 rows=71 loops=1)\n            -> Index scan on m using imp_movies_average  (cost=40.8 rows=162) (actual time=0.0222..0.0451 rows=30 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=m.movie_id)  (cost=0.251 rows=2.46) (actual time=985e-6..0.00135 rows=2.37 loops=30)\n        -> Filter: (g.`name` = 'Drama')  (cost=0.25 rows=0.05) (actual time=717e-6..734e-6 rows=0.282 loops=71)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=523e-6..544e-6 rows=1 loops=71)\n"
-     ]
-    },
-    "R3": {
-     "ms": 1.04,
-     "rows": 845.0,
-     "statements": 1,
-     "step": "Index scan on m using imp_movies_average",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=3053 rows=6.65) (actual time=0.682..1.04 rows=20 loops=1)\n    -> Nested loop inner join  (cost=3053 rows=6.65) (actual time=0.682..1.04 rows=20 loops=1)\n        -> Nested loop inner join  (cost=925 rows=133) (actual time=0.679..0.988 rows=62 loops=1)\n            -> Filter: (m.rating_count >= 20)  (cost=51.4 rows=54) (actual time=0.677..0.948 rows=25 loops=1)\n                -> Index scan on m using imp_movies_average  (cost=51.4 rows=162) (actual time=0.0213..0.918 rows=845 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=m.movie_id)  (cost=0.251 rows=2.46) (actual time=0.00106..0.00143 rows=2.48 loops=25)\n        -> Filter: (g.`name` = 'Drama')  (cost=0.25 rows=0.05) (actual time=661e-6..681e-6 rows=0.323 loops=62)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=518e-6..540e-6 rows=1 loops=62)\n"
-     ]
-    },
-    "R4": {
-     "ms": 32.5,
-     "rows": 22.0,
-     "statements": 1,
-     "step": "Table scan on <temporary>",
-     "text": [
-      "-> Sort: `year`  (actual time=32.5..32.5 rows=22 loops=1)\n    -> Table scan on <temporary>  (actual time=32.5..32.5 rows=22 loops=1)\n        -> Aggregate using temporary table  (actual time=32.5..32.5 rows=22 loops=1)\n            -> Table scan on ratings  (cost=10056 rows=100000) (actual time=0.589..11.2 rows=100000 loops=1)\n"
-     ]
-    },
-    "R5": {
-     "ms": 0.000185,
-     "rows": 1.0,
-     "statements": 2,
-     "step": "Rows fetched before execution",
-     "text": [
-      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=135e-6..185e-6 rows=1 loops=1)\n",
-      "-> Limit: 5 row(s)  (actual time=14.7..14.7 rows=5 loops=1)\n    -> Sort: `count(0)` DESC, g.`name`, limit input to 5 row(s) per chunk  (actual time=14.7..14.7 rows=5 loops=1)\n        -> Table scan on <temporary>  (actual time=14.7..14.7 rows=19 loops=1)\n            -> Aggregate using temporary table  (actual time=14.7..14.7 rows=19 loops=1)\n                -> Nested loop inner join  (cost=5254 rows=8866) (actual time=0.0445..11.7 rows=9640 loops=1)\n                    -> Nested loop inner join  (cost=2151 rows=8866) (actual time=0.036..5.76 rows=9640 loops=1)\n                        -> Covering index lookup on r using PRIMARY (user_id=39742)  (cost=362 rows=3599) (actual time=0.0328..0.445 rows=3599 loops=1)\n                        -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=888e-6..0.0013 rows=2.68 loops=3599)\n                    -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=492e-6..513e-6 rows=1 loops=9640)\n"
-     ]
-    },
-    "R6": {
-     "ms": 0.000182,
-     "rows": 1.0,
-     "statements": 1,
-     "step": "Rows fetched before execution",
-     "text": [
-      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=144e-6..182e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',g.genre_id,'name',g.`name`))  (cost=1.9 rows=1) (actual time=0.0135..0.0135 rows=1 loops=1)\n        -> Nested loop inner join  (cost=1.6 rows=3) (actual time=0.0054..0.00883 rows=3 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=13)  (cost=0.551 rows=3) (actual time=0.00283..0.00408 rows=3 loops=1)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.283 rows=1) (actual time=0.00122..0.00126 rows=1 loops=3)\n-> Select #3 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',top.person_id,'name',top.`name`,'character',top.character_name,'order',top.cast_order))  (cost=50.8..50.8 rows=1) (actual time=0.163..0.163 rows=1 loops=1)\n        -> Table scan on top  (cost=47.5..49.8 rows=10) (actual time=0.153..0.154 rows=10 loops=1)\n            -> Materialize  (cost=47.2..47.2 rows=10) (actual time=0.152..0.152 rows=10 loops=1)\n                -> Limit: 10 row(s)  (cost=46.2 rows=10) (actual time=0.134..0.146 rows=10 loops=1)\n                    -> Nested loop inner join  (cost=46.2 rows=66) (actual time=0.134..0.145 rows=10 loops=1)\n                        -> Sort: c.cast_order, c.person_id, c.character_name  (cost=23.1 rows=66) (actual time=0.131..0.131 rows=10 loops=1)\n                            -> Index lookup on c using ix_cast_credits_movie_id (movie_id=13)  (cost=23.1 rows=66) (actual time=0.0176..0.109 rows=66 loops=1)\n                        -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.252 rows=1) (actual time=0.00118..0.0012 rows=1 loops=10)\n-> Select #5 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',p.person_id,'name',p.`name`))  (cost=40 rows=1) (actual time=0.2..0.2 rows=1 loops=1)\n        -> Nested loop inner join  (cost=38.6 rows=13.1) (actual time=0.0261..0.199 rows=1 loops=1)\n            -> Filter: (c.job = 'Director')  (cost=34.1 rows=13.1) (actual time=0.0239..0.196 rows=1 loops=1)\n                -> Index lookup on c using ix_crew_credits_movie_id (movie_id=13)  (cost=34.1 rows=131) (actual time=0.0232..0.19 rows=131 loops=1)\n            -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.258 rows=1) (actual time=0.00182..0.00184 rows=1 loops=1)\n"
-     ]
-    },
-    "R7": {
-     "ms": 1.2,
-     "rows": 3599.0,
-     "statements": 1,
-     "step": "Index lookup on r using PRIMARY",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=1621 rows=20) (actual time=1.17..1.2 rows=20 loops=1)\n    -> Nested loop inner join  (cost=1621 rows=3599) (actual time=1.17..1.2 rows=20 loops=1)\n        -> Sort: r.rated_at DESC, r.movie_id  (cost=361 rows=3599) (actual time=1.16..1.16 rows=20 loops=1)\n            -> Index lookup on r using PRIMARY (user_id=39742)  (cost=361 rows=3599) (actual time=0.0375..0.453 rows=3599 loops=1)\n        -> Single-row index lookup on m using PRIMARY (movie_id=r.movie_id)  (cost=0.25 rows=1) (actual time=0.00154..0.00157 rows=1 loops=20)\n"
-     ]
-    },
-    "R8": {
-     "ms": 0.412,
-     "rows": 96.0,
-     "statements": 1,
-     "step": "Table scan on credit",
-     "text": [
-      "-> Sort: m.movie_id, credit.label  (actual time=0.407..0.412 rows=96 loops=1)\n    -> Stream results  (cost=80.8 rows=96) (actual time=0.212..0.383 rows=96 loops=1)\n        -> Nested loop inner join  (cost=80.8 rows=96) (actual time=0.211..0.362 rows=96 loops=1)\n            -> Table scan on credit  (cost=43.2..46.9 rows=96) (actual time=0.205..0.214 rows=96 loops=1)\n                -> Union all materialize  (cost=43.2..43.2 rows=96) (actual time=0.205..0.205 rows=96 loops=1)\n                    -> Index lookup on cast_credits using person_id (person_id=2231)  (cost=33.2 rows=95) (actual time=0.0272..0.184 rows=95 loops=1)\n                    -> Index lookup on crew_credits using person_id (person_id=2231)  (cost=0.35 rows=1) (actual time=0.00435..0.00463 rows=1 loops=1)\n            -> Single-row index lookup on m using PRIMARY (movie_id=credit.movie_id)  (cost=0.251 rows=1) (actual time=0.0014..0.00142 rows=1 loops=96)\n"
-     ]
-    },
-    "R9": {
-     "ms": 22.4,
-     "rows": 13.0,
-     "statements": 1,
-     "step": "Index range scan on u using reldoc_users_location over",
-     "text": [
-      "-> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, g.`name`  (actual time=22.4..22.4 rows=19 loops=1)\n    -> Filter: (`count(0)` >= 5)  (actual time=20.4..22.4 rows=19 loops=1)\n        -> Stream results  (actual time=20.4..22.4 rows=19 loops=1)\n            -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=20.4..22.4 rows=19 loops=1)\n                -> Sort: g.genre_id, g.`name`  (actual time=20.2..20.7 rows=11923 loops=1)\n                    -> Stream results  (cost=135 rows=226) (actual time=0.159..16.8 rows=11923 loops=1)\n                        -> Nested loop inner join  (cost=135 rows=226) (actual time=0.158..15.1 rows=11923 loops=1)\n                            -> Nested loop inner join  (cost=55.7 rows=226) (actual time=0.155..7.71 rows=11923 loops=1)\n                                -> Nested loop inner join  (cost=10.1 rows=91.6) (actual time=0.152..1.18 rows=4442 loops=1)\n                                    -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.71 rows=1) (actual time=0.141..0.373 rows=13 loops=1)\n                                        -> Index range scan on u using reldoc_users_location over (location unprintable_geometry_value)  (cost=0.71 rows=1) (actual time=0.055..0.0732 rows=13 loops=1)\n                                    -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=9.43 rows=91.6) (actual time=0.00435..0.0482 rows=342 loops=13)\n                                -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.253 rows=2.46) (actual time=877e-6..0.0013 rows=2.68 loops=4442)\n                            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=493e-6..514e-6 rows=1 loops=11923)\n"
-     ]
-    }
-   },
-   "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_221034_plans-optimized-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
-   }
-  },
-  "before": {
-   "inputs": {
-    "center": {
-     "latitude": 40.879057,
-     "longitude": -73.932496
-    },
-    "movie_id": 13,
-    "person_id": 2231,
-    "user_id": 39742
-   },
-   "mongo": {
-    "R1": [
-     {
-      "docs_examined": 10300,
-      "keys_examined": 0,
-      "milliseconds": 10,
-      "pipeline": [],
-      "plan": [
-       "PROJECTION_SIMPLE",
-       "SORT",
-       "COLLSCAN"
-      ],
-      "returned": 20
-     }
-    ],
-    "R10": [
-     {
-      "docs_examined": 100000,
-      "keys_examined": 0,
-      "milliseconds": 270,
-      "pipeline": [
-       "$lookup",
-       "$unwind",
-       "$match",
-       "$unwind",
-       "$unwind",
-       "$group",
-       "$match",
-       "$project",
-       "$sort"
-      ],
-      "plan": [
-       "PROJECTION_DEFAULT",
-       "COLLSCAN"
-      ],
-      "returned": 4442
-     }
-    ],
-    "R2": [
-     {
-      "docs_examined": 10300,
-      "keys_examined": 0,
-      "milliseconds": 16,
-      "pipeline": [
-       "$sort"
-      ],
-      "plan": [
-       "PROJECTION_DEFAULT",
-       "COLLSCAN"
-      ],
-      "returned": 4921
-     }
-    ],
-    "R3": [
-     {
-      "docs_examined": 10300,
-      "keys_examined": 0,
-      "milliseconds": 9,
-      "pipeline": [
-       "$sort"
-      ],
-      "plan": [
-       "PROJECTION_DEFAULT",
-       "COLLSCAN"
-      ],
-      "returned": 562
-     }
-    ],
-    "R4": [
-     {
-      "docs_examined": 100000,
-      "keys_examined": 0,
-      "milliseconds": 63,
-      "pipeline": [
-       "$sort"
-      ],
-      "plan": [
-       "GROUP",
-       "SORT",
-       "PROJECTION_SIMPLE",
-       "COLLSCAN"
-      ],
-      "returned": 22
-     }
-    ],
-    "R5": [
-     {
-      "docs_examined": 1,
-      "keys_examined": 1,
-      "milliseconds": 0,
-      "pipeline": [],
-      "plan": [
-       "EXPRESS_IXSCAN[_id_]"
-      ],
-      "returned": 1
-     },
-     {
-      "docs_examined": 3599,
-      "keys_examined": 3599,
-      "milliseconds": 15,
-      "pipeline": [
-       "$lookup",
-       "$unwind",
-       "$group",
-       "$sort"
-      ],
-      "plan": [
-       "GROUP",
-       "FETCH",
-       "IXSCAN[_id_]"
-      ],
-      "returned": 1
-     }
-    ],
-    "R6": [
-     {
-      "docs_examined": 1,
-      "keys_examined": 1,
-      "milliseconds": 0,
-      "pipeline": [],
-      "plan": [
-       "EXPRESS_IXSCAN[_id_]"
-      ],
-      "returned": 1
-     }
-    ],
-    "R7": [
-     {
-      "docs_examined": 3599,
-      "keys_examined": 3599,
-      "milliseconds": 4,
-      "pipeline": [
-       "$lookup"
-      ],
-      "plan": [
-       "SORT",
-       "FETCH",
-       "IXSCAN[_id_]"
-      ],
-      "returned": 20
-     }
-    ],
-    "R8": [
-     {
-      "docs_examined": 408729,
-      "keys_examined": 0,
-      "milliseconds": 123,
-      "pipeline": [
-       "$set",
-       "$lookup",
-       "$sort"
-      ],
-      "plan": [
-       "COLLSCAN"
-      ],
-      "returned": 96
-     }
-    ],
-    "R9": [
-     {
-      "docs_examined": 100000,
-      "keys_examined": 0,
-      "milliseconds": 194,
-      "pipeline": [
-       "$lookup",
-       "$unwind",
-       "$group",
-       "$match",
-       "$project",
-       "$sort"
-      ],
-      "plan": [
-       "PROJECTION_DEFAULT",
-       "COLLSCAN"
-      ],
-      "returned": 4442
-     }
-    ]
-   },
-   "mysql": {
-    "R1": {
-     "ms": 3.5,
-     "rows": 10300.0,
-     "statements": 1,
-     "step": "Table scan on m",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=2450 rows=20) (actual time=3.44..3.5 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2450 rows=10300) (actual time=3.44..3.49 rows=20 loops=1)\n        -> Sort: m.release_date DESC, m.movie_id  (cost=1134 rows=10300) (actual time=3.43..3.43 rows=42 loops=1)\n            -> Filter: ((m.release_date >= DATE'1995-01-01') and (m.release_date <= DATE'1995-12-31'))  (cost=1134 rows=10300) (actual time=0.0126..3.37 rows=281 loops=1)\n                -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0109..2.7 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00136..0.00137 rows=0.476 loops=42)\n"
-     ]
-    },
-    "R10": {
-     "ms": 5064.0,
-     "rows": 197594.0,
-     "statements": 1,
-     "step": "Table scan on ca",
-     "text": [
-      "-> Limit: 20 row(s)  (actual time=5064..5064 rows=20 loops=1)\n    -> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, total DESC, d.person_id, a.person_id, g.`name`  (actual time=5064..5064 rows=20 loops=1)\n        -> Filter: (`count(0)` >= 3)  (actual time=5055..5064 rows=464 loops=1)\n            -> Stream results  (actual time=5055..5064 rows=10187 loops=1)\n                -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=5055..5060 rows=10187 loops=1)\n                    -> Sort: d.person_id, d.`name`, a.person_id, a.`name`, g.genre_id, g.`name`  (actual time=5055..5056 rows=12912 loops=1)\n                        -> Stream results  (cost=707265 rows=966012) (actual time=0.267..5048 rows=12912 loops=1)\n                            -> Nested loop inner join  (cost=707265 rows=966012) (actual time=0.265..5044 rows=12912 loops=1)\n                                -> Nested loop inner join  (cost=562704 rows=966012) (actual time=0.0567..730 rows=290301 loops=1)\n                                    -> Nested loop inner join  (cost=224600 rows=99499) (actual time=0.0514..431 rows=26476 loops=1)\n                                        -> Nested loop inner join  (cost=202481 rows=99499) (actual time=0.0495..411 rows=26476 loops=1)\n                                            -> Nested loop inner join  (cost=182405 rows=40389) (actual time=0.0462..394 rows=10608 loops=1)\n                                                -> Nested loop inner join  (cost=168269 rows=40389) (actual time=0.0434..381 rows=10608 loops=1)\n                                                    -> Nested loop inner join  (cost=26908 rows=19759) (actual time=0.0265..50 rows=9712 loops=1)\n                                                        -> Filter: (ca.cast_order = 0)  (cost=19992 rows=19759) (actual time=0.0199..37.6 rows=9712 loops=1)\n                                                            -> Table scan on ca  (cost=19992 rows=197594) (actual time=0.0193..30.6 rows=197594 loops=1)\n                                                        -> Single-row index lookup on a using PRIMARY (person_id=ca.person_id)  (cost=0.25 rows=1) (actual time=0.00113..0.00115 rows=1 loops=9712)\n                                                    -> Filter: (cc.job = 'Director')  (cost=5.11 rows=2.04) (actual time=0.00924..0.0339 rows=1.09 loops=9712)\n                                                        -> Index lookup on cc using ix_crew_credits_movie_id (movie_id=ca.movie_id)  (cost=5.11 rows=20.4) (actual time=0.0086..0.0328 rows=21.2 loops=9712)\n                                                -> Single-row index lookup on d using PRIMARY (person_id=cc.person_id)  (cost=0.25 rows=1) (actual time=0.00107..0.00109 rows=1 loops=10608)\n                                            -> Covering index lookup on mg using PRIMARY (movie_id=ca.movie_id)  (cost=0.251 rows=2.46) (actual time=984e-6..0.00142 rows=2.5 loops=10608)\n                                        -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.122 rows=1) (actual time=612e-6..634e-6 rows=1 loops=26476)\n                                    -> Index lookup on r using movie_id (movie_id=ca.movie_id)  (cost=2.43 rows=9.71) (actual time=0.00453..0.0108 rows=11 loops=26476)\n                                -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.0496 rows=1) (actual time=0.0148..0.0148 rows=0.0445 loops=290301)\n                                    -> Single-row index lookup on u using PRIMARY (user_id=r.user_id)  (cost=0.0496 rows=1) (actual time=743e-6..771e-6 rows=1 loops=290301)\n"
-     ]
-    },
-    "R2": {
-     "ms": 6.07,
-     "rows": 10300.0,
-     "statements": 1,
-     "step": "Table scan on m",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=4739 rows=20) (actual time=6.03..6.07 rows=20 loops=1)\n    -> Nested loop inner join  (cost=4739 rows=10300) (actual time=6.03..6.07 rows=20 loops=1)\n        -> Sort: (cast(m.rating_sum as double) / m.rating_count) DESC, m.movie_id  (cost=1134 rows=10300) (actual time=6.03..6.03 rows=30 loops=1)\n            -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0129..2.67 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00114..0.00115 rows=0.667 loops=30)\n"
-     ]
-    },
-    "R3": {
-     "ms": 3.3,
-     "rows": 10300.0,
-     "statements": 1,
-     "step": "Table scan on m",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=3022 rows=20) (actual time=3.28..3.3 rows=20 loops=1)\n    -> Nested loop inner join  (cost=3022 rows=10300) (actual time=3.28..3.3 rows=20 loops=1)\n        -> Sort: (cast(m.rating_sum as double) / m.rating_count) DESC, m.movie_id  (cost=1134 rows=10300) (actual time=3.27..3.27 rows=25 loops=1)\n            -> Filter: (m.rating_count >= 20)  (cost=1134 rows=10300) (actual time=0.0103..2.96 rows=1216 loops=1)\n                -> Table scan on m  (cost=1134 rows=10300) (actual time=0.00905..2.58 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00103..0.00105 rows=0.8 loops=25)\n"
-     ]
-    },
-    "R4": {
-     "ms": 32.9,
-     "rows": 22.0,
-     "statements": 1,
-     "step": "Table scan on <temporary>",
-     "text": [
-      "-> Sort: `year`  (actual time=32.9..32.9 rows=22 loops=1)\n    -> Table scan on <temporary>  (actual time=32.9..32.9 rows=22 loops=1)\n        -> Aggregate using temporary table  (actual time=32.9..32.9 rows=22 loops=1)\n            -> Table scan on ratings  (cost=10056 rows=100000) (actual time=0.583..11.3 rows=100000 loops=1)\n"
-     ]
-    },
-    "R5": {
-     "ms": 0.000181,
-     "rows": 1.0,
-     "statements": 2,
-     "step": "Rows fetched before execution",
-     "text": [
-      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=143e-6..181e-6 rows=1 loops=1)\n",
-      "-> Limit: 5 row(s)  (actual time=15..15 rows=5 loops=1)\n    -> Sort: `count(0)` DESC, g.`name`, limit input to 5 row(s) per chunk  (actual time=15..15 rows=5 loops=1)\n        -> Table scan on <temporary>  (actual time=15..15 rows=19 loops=1)\n            -> Aggregate using temporary table  (actual time=15..15 rows=19 loops=1)\n                -> Nested loop inner join  (cost=5254 rows=8866) (actual time=0.0355..11.8 rows=9640 loops=1)\n                    -> Nested loop inner join  (cost=2151 rows=8866) (actual time=0.0333..5.78 rows=9640 loops=1)\n                        -> Covering index lookup on r using PRIMARY (user_id=39742)  (cost=362 rows=3599) (actual time=0.0303..0.445 rows=3599 loops=1)\n                        -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=892e-6..0.00131 rows=2.68 loops=3599)\n                    -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=494e-6..515e-6 rows=1 loops=9640)\n"
-     ]
-    },
-    "R6": {
-     "ms": 0.000183,
-     "rows": 1.0,
-     "statements": 4,
-     "step": "Rows fetched before execution",
-     "text": [
-      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=145e-6..183e-6 rows=1 loops=1)\n",
-      "-> Sort: g.genre_id  (actual time=0.0122..0.0123 rows=3 loops=1)\n    -> Stream results  (cost=1.6 rows=3) (actual time=0.00594..0.0094 rows=3 loops=1)\n        -> Nested loop inner join  (cost=1.6 rows=3) (actual time=0.00498..0.00798 rows=3 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=13)  (cost=0.551 rows=3) (actual time=0.00268..0.0036 rows=3 loops=1)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.283 rows=1) (actual time=0.00112..0.00116 rows=1 loops=3)\n",
-      "-> Limit: 10 row(s)  (cost=46.2 rows=10) (actual time=0.121..0.131 rows=10 loops=1)\n    -> Nested loop inner join  (cost=46.2 rows=66) (actual time=0.12..0.131 rows=10 loops=1)\n        -> Sort: c.cast_order, c.person_id, c.character_name  (cost=23.1 rows=66) (actual time=0.117..0.118 rows=10 loops=1)\n            -> Index lookup on c using ix_cast_credits_movie_id (movie_id=13)  (cost=23.1 rows=66) (actual time=0.0163..0.104 rows=66 loops=1)\n        -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.252 rows=1) (actual time=0.0011..0.00112 rows=1 loops=10)\n",
-      "-> Sort: p.person_id  (actual time=0.218..0.218 rows=1 loops=1)\n    -> Stream results  (cost=38.6 rows=13.1) (actual time=0.0324..0.216 rows=1 loops=1)\n        -> Nested loop inner join  (cost=38.6 rows=13.1) (actual time=0.0315..0.215 rows=1 loops=1)\n            -> Filter: (c.job = 'Director')  (cost=34.1 rows=13.1) (actual time=0.0293..0.212 rows=1 loops=1)\n                -> Index lookup on c using ix_crew_credits_movie_id (movie_id=13)  (cost=34.1 rows=131) (actual time=0.0287..0.198 rows=131 loops=1)\n            -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.258 rows=1) (actual time=0.00195..0.00199 rows=1 loops=1)\n"
-     ]
-    },
-    "R7": {
-     "ms": 1.14,
-     "rows": 3599.0,
-     "statements": 1,
-     "step": "Index lookup on r using PRIMARY",
-     "text": [
-      "-> Limit: 20 row(s)  (cost=1621 rows=20) (actual time=1.12..1.14 rows=20 loops=1)\n    -> Nested loop inner join  (cost=1621 rows=3599) (actual time=1.12..1.14 rows=20 loops=1)\n        -> Sort: r.rated_at DESC, r.movie_id  (cost=361 rows=3599) (actual time=1.12..1.12 rows=20 loops=1)\n            -> Index lookup on r using PRIMARY (user_id=39742)  (cost=361 rows=3599) (actual time=0.0308..0.439 rows=3599 loops=1)\n        -> Single-row index lookup on m using PRIMARY (movie_id=r.movie_id)  (cost=0.25 rows=1) (actual time=0.00116..0.00119 rows=1 loops=20)\n"
-     ]
-    },
-    "R8": {
-     "ms": 0.358,
-     "rows": 96.0,
-     "statements": 1,
-     "step": "Table scan on credit",
-     "text": [
-      "-> Sort: m.movie_id, credit.label  (actual time=0.352..0.358 rows=96 loops=1)\n    -> Stream results  (cost=80.8 rows=96) (actual time=0.181..0.33 rows=96 loops=1)\n        -> Nested loop inner join  (cost=80.8 rows=96) (actual time=0.18..0.31 rows=96 loops=1)\n            -> Table scan on credit  (cost=43.2..46.9 rows=96) (actual time=0.172..0.18 rows=96 loops=1)\n                -> Union all materialize  (cost=43.2..43.2 rows=96) (actual time=0.171..0.171 rows=96 loops=1)\n                    -> Index lookup on cast_credits using person_id (person_id=2231)  (cost=33.2 rows=95) (actual time=0.0206..0.152 rows=95 loops=1)\n                    -> Index lookup on crew_credits using person_id (person_id=2231)  (cost=0.35 rows=1) (actual time=0.00373..0.00398 rows=1 loops=1)\n            -> Single-row index lookup on m using PRIMARY (movie_id=credit.movie_id)  (cost=0.251 rows=1) (actual time=0.00116..0.00118 rows=1 loops=96)\n"
-     ]
-    },
-    "R9": {
-     "ms": 37.6,
-     "rows": 1092.0,
-     "statements": 1,
-     "step": "Table scan on u",
-     "text": [
-      "-> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, g.`name`  (actual time=37.6..37.6 rows=19 loops=1)\n    -> Filter: (`count(0)` >= 5)  (actual time=35.6..37.5 rows=19 loops=1)\n        -> Stream results  (actual time=35.6..37.5 rows=19 loops=1)\n            -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=35.6..37.5 rows=19 loops=1)\n                -> Sort: g.genre_id, g.`name`  (actual time=35.4..35.9 rows=11923 loops=1)\n                    -> Stream results  (cost=146340 rows=246354) (actual time=0.368..32 rows=11923 loops=1)\n                        -> Nested loop inner join  (cost=146340 rows=246354) (actual time=0.366..30.2 rows=11923 loops=1)\n                            -> Nested loop inner join  (cost=60116 rows=246354) (actual time=0.364..22.8 rows=11923 loops=1)\n                                -> Nested loop inner join  (cost=10409 rows=100000) (actual time=0.362..16.2 rows=4442 loops=1)\n                                    -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=111 rows=1092) (actual time=0.353..15.4 rows=13 loops=1)\n                                        -> Table scan on u  (cost=111 rows=1092) (actual time=0.00567..0.355 rows=1092 loops=1)\n                                    -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=0.282 rows=91.6) (actual time=0.00435..0.0486 rows=342 loops=13)\n                                -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=885e-6..0.0013 rows=2.68 loops=4442)\n                            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=497e-6..518e-6 rows=1 loops=11923)\n"
-     ]
-    }
-   },
-   "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174638_plans-baseline-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
-   }
-  },
-  "every_group": {
-   "inputs": {
-    "center": {
-     "latitude": 40.879057,
-     "longitude": -73.932496
-    },
-    "movie_id": 13,
-    "person_id": 2231,
-    "user_id": 39742
-   },
-   "mongo": {
-    "R1": [
-     {
-      "docs_examined": 20,
-      "keys_examined": 20,
-      "milliseconds": 0,
-      "pipeline": [],
-      "plan": [
-       "LIMIT",
-       "PROJECTION_SIMPLE",
-       "FETCH",
-       "IXSCAN[reldoc_movies_genre_release]"
-      ],
-      "returned": 20
-     }
-    ],
-    "R10": [
-     {
-      "docs_examined": 4442,
-      "keys_examined": 4443,
-      "milliseconds": 196,
-      "pipeline": [
-       "$lookup",
-       "$unwind",
-       "$match",
-       "$unwind",
-       "$unwind",
-       "$group",
-       "$match",
-       "$project",
-       "$sort"
-      ],
-      "plan": [
-       "PROJECTION_DEFAULT",
-       "FETCH",
-       "IXSCAN[reldoc_ratings_location]"
-      ],
-      "returned": 4442
-     }
-    ],
-    "R2": [
-     {
-      "docs_examined": 20,
-      "keys_examined": 20,
-      "milliseconds": 0,
-      "pipeline": [],
-      "plan": [
-       "LIMIT",
-       "PROJECTION_SIMPLE",
-       "FETCH",
-       "IXSCAN[imp_movies_genre_average]"
-      ],
-      "returned": 20
-     }
-    ],
-    "R3": [
-     {
-      "docs_examined": 478,
-      "keys_examined": 478,
-      "milliseconds": 1,
-      "pipeline": [],
-      "plan": [
-       "LIMIT",
-       "PROJECTION_SIMPLE",
-       "FETCH",
-       "IXSCAN[imp_movies_genre_average]"
-      ],
-      "returned": 20
-     }
-    ],
-    "R4": [
-     {
       "docs_examined": 0,
       "keys_examined": 100000,
-      "milliseconds": 37,
+      "milliseconds": 36,
       "pipeline": [
        "$sort"
       ],
@@ -8081,100 +7406,390 @@ window.RELDOC = {
    },
    "mysql": {
     "R1": {
-     "ms": 0.151,
+     "ms": 0.156,
      "rows": 42.0,
      "statements": 1,
      "step": "Index range scan on m using reldoc_movies_release over",
      "text": [
-      "-> Limit: 20 row(s)  (cost=225 rows=20) (actual time=0.0549..0.151 rows=20 loops=1)\n    -> Nested loop inner join  (cost=225 rows=281) (actual time=0.0509..0.146 rows=20 loops=1)\n        -> Index range scan on m using reldoc_movies_release over ('1995-12-31' <= release_date <= '1995-01-01'), with index condition: ((m.release_date >= DATE'1995-01-01') and (m.release_date <= DATE'1995-12-31'))  (cost=127 rows=281) (actual time=0.0384..0.0924 rows=42 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00101..0.00102 rows=0.476 loops=42)\n"
+      "-> Limit: 20 row(s)  (cost=225 rows=20) (actual time=0.0552..0.156 rows=20 loops=1)\n    -> Nested loop inner join  (cost=225 rows=281) (actual time=0.0515..0.151 rows=20 loops=1)\n        -> Index range scan on m using reldoc_movies_release over ('1995-12-31' <= release_date <= '1995-01-01'), with index condition: ((m.release_date >= DATE'1995-01-01') and (m.release_date <= DATE'1995-12-31'))  (cost=127 rows=281) (actual time=0.0396..0.0936 rows=42 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=989e-6..0.001 rows=0.476 loops=42)\n"
      ]
     },
     "R10": {
-     "ms": 70.7,
+     "ms": 69.7,
      "rows": 13.0,
      "statements": 1,
      "step": "Index range scan on u using reldoc_users_location over",
      "text": [
-      "-> Limit: 20 row(s)  (actual time=70.7..70.7 rows=20 loops=1)\n    -> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, total DESC, d.person_id, a.person_id, g.`name`  (actual time=70.7..70.7 rows=20 loops=1)\n        -> Filter: (`count(0)` >= 3)  (actual time=61.3..70.5 rows=464 loops=1)\n            -> Stream results  (actual time=61.3..70.1 rows=10187 loops=1)\n                -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=61.3..66.6 rows=10187 loops=1)\n                    -> Sort: d.person_id, d.`name`, a.person_id, a.`name`, g.genre_id, g.`name`  (actual time=61.3..62.1 rows=12912 loops=1)\n                        -> Stream results  (cost=385 rows=317) (actual time=0.171..54.8 rows=12912 loops=1)\n                            -> Nested loop inner join  (cost=385 rows=317) (actual time=0.169..51 rows=12912 loops=1)\n                                -> Nested loop inner join  (cost=297 rows=317) (actual time=0.168..42.6 rows=12912 loops=1)\n                                    -> Nested loop inner join  (cost=233 rows=129) (actual time=0.165..35 rows=4799 loops=1)\n                                        -> Nested loop inner join  (cost=188 rows=129) (actual time=0.164..30 rows=4799 loops=1)\n                                            -> Nested loop inner join  (cost=143 rows=91.6) (actual time=0.156..13.9 rows=4376 loops=1)\n                                                -> Nested loop inner join  (cost=111 rows=91.6) (actual time=0.152..9.44 rows=4376 loops=1)\n                                                    -> Nested loop inner join  (cost=10.1 rows=91.6) (actual time=0.146..1.27 rows=4442 loops=1)\n                                                        -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.71 rows=1) (actual time=0.134..0.405 rows=13 loops=1)\n                                                            -> Index range scan on u using reldoc_users_location over (location unprintable_geometry_value)  (cost=0.71 rows=1) (actual time=0.0428..0.0693 rows=13 loops=1)\n                                                        -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=9.43 rows=91.6) (actual time=0.00493..0.051 rows=342 loops=13)\n                                                    -> Covering index lookup on ca using reldoc_cast_movie_order (movie_id=r.movie_id, cast_order=0)  (cost=1 rows=1) (actual time=0.00146..0.00173 rows=0.985 loops=4442)\n                                                -> Single-row index lookup on a using PRIMARY (person_id=ca.person_id)  (cost=0.251 rows=1) (actual time=887e-6..909e-6 rows=1 loops=4376)\n                                            -> Index lookup on cc using reldoc_crew_movie_job (movie_id=r.movie_id, job='Director')  (cost=0.352 rows=1.4) (actual time=0.0032..0.00354 rows=1.1 loops=4376)\n                                        -> Single-row index lookup on d using PRIMARY (person_id=cc.person_id)  (cost=0.251 rows=1) (actual time=925e-6..946e-6 rows=1 loops=4799)\n                                    -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.253 rows=2.46) (actual time=964e-6..0.00139 rows=2.69 loops=4799)\n                                -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.178 rows=1) (actual time=524e-6..545e-6 rows=1 loops=12912)\n"
+      "-> Limit: 20 row(s)  (actual time=69.7..69.7 rows=20 loops=1)\n    -> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, total DESC, d.person_id, a.person_id, g.`name`  (actual time=69.7..69.7 rows=20 loops=1)\n        -> Filter: (`count(0)` >= 3)  (actual time=60.4..69.5 rows=464 loops=1)\n            -> Stream results  (actual time=60.4..69.1 rows=10187 loops=1)\n                -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=60.4..65.7 rows=10187 loops=1)\n                    -> Sort: d.person_id, d.`name`, a.person_id, a.`name`, g.genre_id, g.`name`  (actual time=60.4..61.3 rows=12912 loops=1)\n                        -> Stream results  (cost=385 rows=317) (actual time=0.16..54 rows=12912 loops=1)\n                            -> Nested loop inner join  (cost=385 rows=317) (actual time=0.159..50.3 rows=12912 loops=1)\n                                -> Nested loop inner join  (cost=297 rows=317) (actual time=0.157..41.9 rows=12912 loops=1)\n                                    -> Nested loop inner join  (cost=233 rows=129) (actual time=0.155..34.4 rows=4799 loops=1)\n                                        -> Nested loop inner join  (cost=188 rows=129) (actual time=0.153..29.4 rows=4799 loops=1)\n                                            -> Nested loop inner join  (cost=143 rows=91.6) (actual time=0.146..13.8 rows=4376 loops=1)\n                                                -> Nested loop inner join  (cost=111 rows=91.6) (actual time=0.143..9.38 rows=4376 loops=1)\n                                                    -> Nested loop inner join  (cost=10.1 rows=91.6) (actual time=0.138..1.27 rows=4442 loops=1)\n                                                        -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.71 rows=1) (actual time=0.127..0.387 rows=13 loops=1)\n                                                            -> Index range scan on u using reldoc_users_location over (location unprintable_geometry_value)  (cost=0.71 rows=1) (actual time=0.0407..0.0655 rows=13 loops=1)\n                                                        -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=9.43 rows=91.6) (actual time=0.00463..0.0522 rows=342 loops=13)\n                                                    -> Covering index lookup on ca using reldoc_cast_movie_order (movie_id=r.movie_id, cast_order=0)  (cost=1 rows=1) (actual time=0.00145..0.00172 rows=0.985 loops=4442)\n                                                -> Single-row index lookup on a using PRIMARY (person_id=ca.person_id)  (cost=0.251 rows=1) (actual time=869e-6..889e-6 rows=1 loops=4376)\n                                            -> Index lookup on cc using reldoc_crew_movie_job (movie_id=r.movie_id, job='Director')  (cost=0.352 rows=1.4) (actual time=0.00311..0.00344 rows=1.1 loops=4376)\n                                        -> Single-row index lookup on d using PRIMARY (person_id=cc.person_id)  (cost=0.251 rows=1) (actual time=894e-6..916e-6 rows=1 loops=4799)\n                                    -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.253 rows=2.46) (actual time=955e-6..0.00139 rows=2.69 loops=4799)\n                                -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.178 rows=1) (actual time=516e-6..536e-6 rows=1 loops=12912)\n"
      ]
     },
     "R2": {
-     "ms": 0.159,
+     "ms": 0.162,
      "rows": 30.0,
      "statements": 1,
      "step": "Index scan on m using imp_movies_average",
      "text": [
-      "-> Limit: 20 row(s)  (cost=9047 rows=20) (actual time=0.0362..0.159 rows=20 loops=1)\n    -> Nested loop inner join  (cost=9047 rows=20) (actual time=0.0358..0.157 rows=20 loops=1)\n        -> Nested loop inner join  (cost=2663 rows=399) (actual time=0.0308..0.0963 rows=71 loops=1)\n            -> Index scan on m using imp_movies_average  (cost=40.8 rows=162) (actual time=0.0217..0.0439 rows=30 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=m.movie_id)  (cost=0.251 rows=2.46) (actual time=977e-6..0.00134 rows=2.37 loops=30)\n        -> Filter: (g.`name` = 'Drama')  (cost=0.25 rows=0.05) (actual time=709e-6..727e-6 rows=0.282 loops=71)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=518e-6..540e-6 rows=1 loops=71)\n"
+      "-> Limit: 20 row(s)  (cost=9047 rows=20) (actual time=0.035..0.162 rows=20 loops=1)\n    -> Nested loop inner join  (cost=9047 rows=20) (actual time=0.0347..0.161 rows=20 loops=1)\n        -> Nested loop inner join  (cost=2663 rows=399) (actual time=0.0298..0.095 rows=71 loops=1)\n            -> Index scan on m using imp_movies_average  (cost=40.8 rows=162) (actual time=0.0215..0.0437 rows=30 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=m.movie_id)  (cost=0.251 rows=2.46) (actual time=962e-6..0.00133 rows=2.37 loops=30)\n        -> Filter: (g.`name` = 'Drama')  (cost=0.25 rows=0.05) (actual time=789e-6..807e-6 rows=0.282 loops=71)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=592e-6..613e-6 rows=1 loops=71)\n"
      ]
     },
     "R3": {
-     "ms": 1.03,
+     "ms": 1.04,
      "rows": 845.0,
      "statements": 1,
      "step": "Index scan on m using imp_movies_average",
      "text": [
-      "-> Limit: 20 row(s)  (cost=3053 rows=6.65) (actual time=0.681..1.03 rows=20 loops=1)\n    -> Nested loop inner join  (cost=3053 rows=6.65) (actual time=0.681..1.03 rows=20 loops=1)\n        -> Nested loop inner join  (cost=925 rows=133) (actual time=0.679..0.977 rows=62 loops=1)\n            -> Filter: (m.rating_count >= 20)  (cost=51.4 rows=54) (actual time=0.676..0.936 rows=25 loops=1)\n                -> Index scan on m using imp_movies_average  (cost=51.4 rows=162) (actual time=0.0215..0.906 rows=845 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=m.movie_id)  (cost=0.251 rows=2.46) (actual time=0.00106..0.00143 rows=2.48 loops=25)\n        -> Filter: (g.`name` = 'Drama')  (cost=0.25 rows=0.05) (actual time=663e-6..684e-6 rows=0.323 loops=62)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=516e-6..538e-6 rows=1 loops=62)\n"
+      "-> Limit: 20 row(s)  (cost=3053 rows=6.65) (actual time=0.682..1.04 rows=20 loops=1)\n    -> Nested loop inner join  (cost=3053 rows=6.65) (actual time=0.681..1.04 rows=20 loops=1)\n        -> Nested loop inner join  (cost=925 rows=133) (actual time=0.68..0.995 rows=62 loops=1)\n            -> Filter: (m.rating_count >= 20)  (cost=51.4 rows=54) (actual time=0.677..0.955 rows=25 loops=1)\n                -> Index scan on m using imp_movies_average  (cost=51.4 rows=162) (actual time=0.0207..0.92 rows=845 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=m.movie_id)  (cost=0.251 rows=2.46) (actual time=0.00106..0.00143 rows=2.48 loops=25)\n        -> Filter: (g.`name` = 'Drama')  (cost=0.25 rows=0.05) (actual time=657e-6..677e-6 rows=0.323 loops=62)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=514e-6..536e-6 rows=1 loops=62)\n"
      ]
     },
     "R4": {
-     "ms": 32.2,
+     "ms": 31.9,
      "rows": 22.0,
      "statements": 1,
      "step": "Table scan on <temporary>",
      "text": [
-      "-> Sort: `year`  (actual time=32.2..32.2 rows=22 loops=1)\n    -> Table scan on <temporary>  (actual time=32.2..32.2 rows=22 loops=1)\n        -> Aggregate using temporary table  (actual time=32.2..32.2 rows=22 loops=1)\n            -> Covering index scan on ratings using reldoc_ratings_year  (cost=10056 rows=100000) (actual time=0.543..11 rows=100000 loops=1)\n"
+      "-> Sort: `year`  (actual time=31.9..31.9 rows=22 loops=1)\n    -> Table scan on <temporary>  (actual time=31.9..31.9 rows=22 loops=1)\n        -> Aggregate using temporary table  (actual time=31.9..31.9 rows=22 loops=1)\n            -> Covering index scan on ratings using reldoc_ratings_year  (cost=10056 rows=100000) (actual time=0.535..10.9 rows=100000 loops=1)\n"
      ]
     },
     "R5": {
-     "ms": 0.000191,
+     "ms": 0.000187,
      "rows": 1.0,
      "statements": 2,
      "step": "Rows fetched before execution",
      "text": [
-      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=144e-6..191e-6 rows=1 loops=1)\n",
-      "-> Limit: 5 row(s)  (actual time=14.8..14.8 rows=5 loops=1)\n    -> Sort: `count(0)` DESC, g.`name`, limit input to 5 row(s) per chunk  (actual time=14.8..14.8 rows=5 loops=1)\n        -> Table scan on <temporary>  (actual time=14.8..14.8 rows=19 loops=1)\n            -> Aggregate using temporary table  (actual time=14.8..14.8 rows=19 loops=1)\n                -> Nested loop inner join  (cost=5254 rows=8866) (actual time=0.0364..11.8 rows=9640 loops=1)\n                    -> Nested loop inner join  (cost=2151 rows=8866) (actual time=0.0342..5.79 rows=9640 loops=1)\n                        -> Covering index lookup on r using PRIMARY (user_id=39742)  (cost=362 rows=3599) (actual time=0.0314..0.445 rows=3599 loops=1)\n                        -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=891e-6..0.0013 rows=2.68 loops=3599)\n                    -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=493e-6..514e-6 rows=1 loops=9640)\n"
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=140e-6..187e-6 rows=1 loops=1)\n",
+      "-> Limit: 5 row(s)  (actual time=14.8..14.8 rows=5 loops=1)\n    -> Sort: `count(0)` DESC, g.`name`, limit input to 5 row(s) per chunk  (actual time=14.8..14.8 rows=5 loops=1)\n        -> Table scan on <temporary>  (actual time=14.8..14.8 rows=19 loops=1)\n            -> Aggregate using temporary table  (actual time=14.8..14.8 rows=19 loops=1)\n                -> Nested loop inner join  (cost=5254 rows=8866) (actual time=0.036..11.7 rows=9640 loops=1)\n                    -> Nested loop inner join  (cost=2151 rows=8866) (actual time=0.0338..5.74 rows=9640 loops=1)\n                        -> Covering index lookup on r using PRIMARY (user_id=39742)  (cost=362 rows=3599) (actual time=0.031..0.445 rows=3599 loops=1)\n                        -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=887e-6..0.0013 rows=2.68 loops=3599)\n                    -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=492e-6..513e-6 rows=1 loops=9640)\n"
      ]
     },
     "R6": {
-     "ms": 0.000181,
+     "ms": 0.000184,
      "rows": 1.0,
      "statements": 1,
      "step": "Rows fetched before execution",
      "text": [
-      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=140e-6..181e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',g.genre_id,'name',g.`name`))  (cost=1.9 rows=1) (actual time=0.0119..0.0119 rows=1 loops=1)\n        -> Nested loop inner join  (cost=1.6 rows=3) (actual time=0.00468..0.00766 rows=3 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=13)  (cost=0.551 rows=3) (actual time=0.00255..0.00351 rows=3 loops=1)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.283 rows=1) (actual time=0.00103..0.00107 rows=1 loops=3)\n-> Select #3 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',top.person_id,'name',top.`name`,'character',top.character_name,'order',top.cast_order))  (cost=50.8..50.8 rows=1) (actual time=0.15..0.15 rows=1 loops=1)\n        -> Table scan on top  (cost=47.5..49.8 rows=10) (actual time=0.14..0.141 rows=10 loops=1)\n            -> Materialize  (cost=47.2..47.2 rows=10) (actual time=0.139..0.139 rows=10 loops=1)\n                -> Limit: 10 row(s)  (cost=46.2 rows=10) (actual time=0.123..0.133 rows=10 loops=1)\n                    -> Nested loop inner join  (cost=46.2 rows=66) (actual time=0.122..0.132 rows=10 loops=1)\n                        -> Sort: c.cast_order, c.person_id, c.character_name  (cost=23.1 rows=66) (actual time=0.12..0.12 rows=10 loops=1)\n                            -> Index lookup on c using ix_cast_credits_movie_id (movie_id=13)  (cost=23.1 rows=66) (actual time=0.0161..0.105 rows=66 loops=1)\n                        -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.252 rows=1) (actual time=0.00107..0.00109 rows=1 loops=10)\n-> Select #5 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',p.person_id,'name',p.`name`))  (cost=0.8 rows=1) (actual time=0.00843..0.00847 rows=1 loops=1)\n        -> Nested loop inner join  (cost=0.7 rows=1) (actual time=0.00667..0.00728 rows=1 loops=1)\n            -> Index lookup on c using reldoc_crew_movie_job (movie_id=13, job='Director')  (cost=0.35 rows=1) (actual time=0.00499..0.00546 rows=1 loops=1)\n            -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.35 rows=1) (actual time=0.00149..0.00153 rows=1 loops=1)\n"
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=141e-6..184e-6 rows=1 loops=1)\n-> Select #2 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',g.genre_id,'name',g.`name`))  (cost=1.9 rows=1) (actual time=0.021..0.0211 rows=1 loops=1)\n        -> Nested loop inner join  (cost=1.6 rows=3) (actual time=0.0134..0.0168 rows=3 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=13)  (cost=0.551 rows=3) (actual time=0.00245..0.00365 rows=3 loops=1)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.283 rows=1) (actual time=0.00402..0.00406 rows=1 loops=3)\n-> Select #3 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',top.person_id,'name',top.`name`,'character',top.character_name,'order',top.cast_order))  (cost=50.8..50.8 rows=1) (actual time=0.148..0.148 rows=1 loops=1)\n        -> Table scan on top  (cost=47.5..49.8 rows=10) (actual time=0.137..0.138 rows=10 loops=1)\n            -> Materialize  (cost=47.2..47.2 rows=10) (actual time=0.136..0.136 rows=10 loops=1)\n                -> Limit: 10 row(s)  (cost=46.2 rows=10) (actual time=0.119..0.13 rows=10 loops=1)\n                    -> Nested loop inner join  (cost=46.2 rows=66) (actual time=0.119..0.129 rows=10 loops=1)\n                        -> Sort: c.cast_order, c.person_id, c.character_name  (cost=23.1 rows=66) (actual time=0.117..0.117 rows=10 loops=1)\n                            -> Index lookup on c using ix_cast_credits_movie_id (movie_id=13)  (cost=23.1 rows=66) (actual time=0.0156..0.102 rows=66 loops=1)\n                        -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.252 rows=1) (actual time=0.00108..0.0011 rows=1 loops=10)\n-> Select #5 (subquery in projection; run only once)\n    -> Aggregate: json_arrayagg(json_object('id',p.person_id,'name',p.`name`))  (cost=0.8 rows=1) (actual time=0.00855..0.00859 rows=1 loops=1)\n        -> Nested loop inner join  (cost=0.7 rows=1) (actual time=0.00675..0.00742 rows=1 loops=1)\n            -> Index lookup on c using reldoc_crew_movie_job (movie_id=13, job='Director')  (cost=0.35 rows=1) (actual time=0.00504..0.00555 rows=1 loops=1)\n            -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.35 rows=1) (actual time=0.00153..0.00158 rows=1 loops=1)\n"
      ]
     },
     "R7": {
-     "ms": 0.33,
+     "ms": 0.31,
      "rows": 20.0,
      "statements": 1,
      "step": "Index lookup on r using reldoc_ratings_history",
      "text": [
-      "-> Limit: 20 row(s)  (cost=1621 rows=20) (actual time=0.299..0.33 rows=20 loops=1)\n    -> Nested loop inner join  (cost=1621 rows=3599) (actual time=0.299..0.329 rows=20 loops=1)\n        -> Index lookup on r using reldoc_ratings_history (user_id=39742)  (cost=361 rows=3599) (actual time=0.293..0.295 rows=20 loops=1)\n        -> Single-row index lookup on m using PRIMARY (movie_id=r.movie_id)  (cost=0.25 rows=1) (actual time=0.00157..0.00159 rows=1 loops=20)\n"
+      "-> Limit: 20 row(s)  (cost=1621 rows=20) (actual time=0.286..0.31 rows=20 loops=1)\n    -> Nested loop inner join  (cost=1621 rows=3599) (actual time=0.285..0.309 rows=20 loops=1)\n        -> Index lookup on r using reldoc_ratings_history (user_id=39742)  (cost=361 rows=3599) (actual time=0.282..0.284 rows=20 loops=1)\n        -> Single-row index lookup on m using PRIMARY (movie_id=r.movie_id)  (cost=0.25 rows=1) (actual time=0.00111..0.00113 rows=1 loops=20)\n"
      ]
     },
     "R8": {
-     "ms": 0.394,
+     "ms": 0.359,
      "rows": 96.0,
      "statements": 1,
      "step": "Table scan on credit",
      "text": [
-      "-> Sort: m.movie_id, credit.label  (actual time=0.388..0.394 rows=96 loops=1)\n    -> Stream results  (cost=80.8 rows=96) (actual time=0.198..0.364 rows=96 loops=1)\n        -> Nested loop inner join  (cost=80.8 rows=96) (actual time=0.197..0.344 rows=96 loops=1)\n            -> Table scan on credit  (cost=43.2..46.9 rows=96) (actual time=0.192..0.201 rows=96 loops=1)\n                -> Union all materialize  (cost=43.2..43.2 rows=96) (actual time=0.191..0.191 rows=96 loops=1)\n                    -> Index lookup on cast_credits using person_id (person_id=2231)  (cost=33.2 rows=95) (actual time=0.0253..0.171 rows=95 loops=1)\n                    -> Index lookup on crew_credits using person_id (person_id=2231)  (cost=0.35 rows=1) (actual time=0.00418..0.00445 rows=1 loops=1)\n            -> Single-row index lookup on m using PRIMARY (movie_id=credit.movie_id)  (cost=0.251 rows=1) (actual time=0.00135..0.00138 rows=1 loops=96)\n"
+      "-> Sort: m.movie_id, credit.label  (actual time=0.353..0.359 rows=96 loops=1)\n    -> Stream results  (cost=80.8 rows=96) (actual time=0.179..0.331 rows=96 loops=1)\n        -> Nested loop inner join  (cost=80.8 rows=96) (actual time=0.178..0.31 rows=96 loops=1)\n            -> Table scan on credit  (cost=43.2..46.9 rows=96) (actual time=0.174..0.182 rows=96 loops=1)\n                -> Union all materialize  (cost=43.2..43.2 rows=96) (actual time=0.173..0.173 rows=96 loops=1)\n                    -> Index lookup on cast_credits using person_id (person_id=2231)  (cost=33.2 rows=95) (actual time=0.0214..0.154 rows=95 loops=1)\n                    -> Index lookup on crew_credits using person_id (person_id=2231)  (cost=0.35 rows=1) (actual time=0.00384..0.0041 rows=1 loops=1)\n            -> Single-row index lookup on m using PRIMARY (movie_id=credit.movie_id)  (cost=0.251 rows=1) (actual time=0.00119..0.00121 rows=1 loops=96)\n"
      ]
     },
     "R9": {
-     "ms": 22.5,
+     "ms": 22.4,
      "rows": 13.0,
      "statements": 1,
      "step": "Index range scan on u using reldoc_users_location over",
      "text": [
-      "-> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, g.`name`  (actual time=22.5..22.5 rows=19 loops=1)\n    -> Filter: (`count(0)` >= 5)  (actual time=20.5..22.5 rows=19 loops=1)\n        -> Stream results  (actual time=20.5..22.5 rows=19 loops=1)\n            -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=20.5..22.5 rows=19 loops=1)\n                -> Sort: g.genre_id, g.`name`  (actual time=20.4..20.9 rows=11923 loops=1)\n                    -> Stream results  (cost=135 rows=226) (actual time=0.179..17 rows=11923 loops=1)\n                        -> Nested loop inner join  (cost=135 rows=226) (actual time=0.177..15.1 rows=11923 loops=1)\n                            -> Nested loop inner join  (cost=55.7 rows=226) (actual time=0.175..7.75 rows=11923 loops=1)\n                                -> Nested loop inner join  (cost=10.1 rows=91.6) (actual time=0.172..1.2 rows=4442 loops=1)\n                                    -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.71 rows=1) (actual time=0.147..0.382 rows=13 loops=1)\n                                        -> Index range scan on u using reldoc_users_location over (location unprintable_geometry_value)  (cost=0.71 rows=1) (actual time=0.0562..0.0753 rows=13 loops=1)\n                                    -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=9.43 rows=91.6) (actual time=0.00554..0.0493 rows=342 loops=13)\n                                -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.253 rows=2.46) (actual time=888e-6..0.0013 rows=2.68 loops=4442)\n                            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=494e-6..515e-6 rows=1 loops=11923)\n"
+      "-> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, g.`name`  (actual time=22.4..22.4 rows=19 loops=1)\n    -> Filter: (`count(0)` >= 5)  (actual time=20.4..22.4 rows=19 loops=1)\n        -> Stream results  (actual time=20.4..22.4 rows=19 loops=1)\n            -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=20.4..22.4 rows=19 loops=1)\n                -> Sort: g.genre_id, g.`name`  (actual time=20.3..20.8 rows=11923 loops=1)\n                    -> Stream results  (cost=135 rows=226) (actual time=0.154..16.8 rows=11923 loops=1)\n                        -> Nested loop inner join  (cost=135 rows=226) (actual time=0.152..15.1 rows=11923 loops=1)\n                            -> Nested loop inner join  (cost=55.7 rows=226) (actual time=0.15..7.73 rows=11923 loops=1)\n                                -> Nested loop inner join  (cost=10.1 rows=91.6) (actual time=0.148..1.18 rows=4442 loops=1)\n                                    -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.71 rows=1) (actual time=0.136..0.37 rows=13 loops=1)\n                                        -> Index range scan on u using reldoc_users_location over (location unprintable_geometry_value)  (cost=0.71 rows=1) (actual time=0.05..0.0691 rows=13 loops=1)\n                                    -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=9.43 rows=91.6) (actual time=0.00446..0.0481 rows=342 loops=13)\n                                -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.253 rows=2.46) (actual time=883e-6..0.0013 rows=2.68 loops=4442)\n                            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=493e-6..514e-6 rows=1 loops=11923)\n"
      ]
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_14_130309_plans-every-group-100k.json",
-    "session": "2026_11_13_150937_level-2_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211435_plans-optimized-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
+   }
+  },
+  "before": {
+   "inputs": {
+    "center": {
+     "latitude": 40.879057,
+     "longitude": -73.932496
+    },
+    "movie_id": 13,
+    "person_id": 2231,
+    "user_id": 39742
+   },
+   "mongo": {
+    "R1": [
+     {
+      "docs_examined": 10300,
+      "keys_examined": 0,
+      "milliseconds": 10,
+      "pipeline": [],
+      "plan": [
+       "PROJECTION_SIMPLE",
+       "SORT",
+       "COLLSCAN"
+      ],
+      "returned": 20
+     }
+    ],
+    "R10": [
+     {
+      "docs_examined": 100000,
+      "keys_examined": 0,
+      "milliseconds": 274,
+      "pipeline": [
+       "$lookup",
+       "$unwind",
+       "$match",
+       "$unwind",
+       "$unwind",
+       "$group",
+       "$match",
+       "$project",
+       "$sort"
+      ],
+      "plan": [
+       "PROJECTION_DEFAULT",
+       "COLLSCAN"
+      ],
+      "returned": 4442
+     }
+    ],
+    "R2": [
+     {
+      "docs_examined": 10300,
+      "keys_examined": 0,
+      "milliseconds": 15,
+      "pipeline": [
+       "$sort"
+      ],
+      "plan": [
+       "PROJECTION_DEFAULT",
+       "COLLSCAN"
+      ],
+      "returned": 4921
+     }
+    ],
+    "R3": [
+     {
+      "docs_examined": 10300,
+      "keys_examined": 0,
+      "milliseconds": 9,
+      "pipeline": [
+       "$sort"
+      ],
+      "plan": [
+       "PROJECTION_DEFAULT",
+       "COLLSCAN"
+      ],
+      "returned": 562
+     }
+    ],
+    "R4": [
+     {
+      "docs_examined": 100000,
+      "keys_examined": 0,
+      "milliseconds": 66,
+      "pipeline": [
+       "$sort"
+      ],
+      "plan": [
+       "GROUP",
+       "SORT",
+       "PROJECTION_SIMPLE",
+       "COLLSCAN"
+      ],
+      "returned": 22
+     }
+    ],
+    "R5": [
+     {
+      "docs_examined": 1,
+      "keys_examined": 1,
+      "milliseconds": 0,
+      "pipeline": [],
+      "plan": [
+       "EXPRESS_IXSCAN[_id_]"
+      ],
+      "returned": 1
+     },
+     {
+      "docs_examined": 3599,
+      "keys_examined": 3599,
+      "milliseconds": 15,
+      "pipeline": [
+       "$lookup",
+       "$unwind",
+       "$group",
+       "$sort"
+      ],
+      "plan": [
+       "GROUP",
+       "FETCH",
+       "IXSCAN[_id_]"
+      ],
+      "returned": 1
+     }
+    ],
+    "R6": [
+     {
+      "docs_examined": 1,
+      "keys_examined": 1,
+      "milliseconds": 0,
+      "pipeline": [],
+      "plan": [
+       "EXPRESS_IXSCAN[_id_]"
+      ],
+      "returned": 1
+     }
+    ],
+    "R7": [
+     {
+      "docs_examined": 3599,
+      "keys_examined": 3599,
+      "milliseconds": 4,
+      "pipeline": [
+       "$lookup"
+      ],
+      "plan": [
+       "SORT",
+       "FETCH",
+       "IXSCAN[_id_]"
+      ],
+      "returned": 20
+     }
+    ],
+    "R8": [
+     {
+      "docs_examined": 408729,
+      "keys_examined": 0,
+      "milliseconds": 123,
+      "pipeline": [
+       "$set",
+       "$lookup",
+       "$sort"
+      ],
+      "plan": [
+       "COLLSCAN"
+      ],
+      "returned": 96
+     }
+    ],
+    "R9": [
+     {
+      "docs_examined": 100000,
+      "keys_examined": 0,
+      "milliseconds": 198,
+      "pipeline": [
+       "$lookup",
+       "$unwind",
+       "$group",
+       "$match",
+       "$project",
+       "$sort"
+      ],
+      "plan": [
+       "PROJECTION_DEFAULT",
+       "COLLSCAN"
+      ],
+      "returned": 4442
+     }
+    ]
+   },
+   "mysql": {
+    "R1": {
+     "ms": 3.5,
+     "rows": 10300.0,
+     "statements": 1,
+     "step": "Table scan on m",
+     "text": [
+      "-> Limit: 20 row(s)  (cost=2450 rows=20) (actual time=3.44..3.5 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2450 rows=10300) (actual time=3.44..3.5 rows=20 loops=1)\n        -> Sort: m.release_date DESC, m.movie_id  (cost=1134 rows=10300) (actual time=3.43..3.44 rows=42 loops=1)\n            -> Filter: ((m.release_date >= DATE'1995-01-01') and (m.release_date <= DATE'1995-12-31'))  (cost=1134 rows=10300) (actual time=0.0122..3.37 rows=281 loops=1)\n                -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0105..2.72 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.00123..0.00124 rows=0.476 loops=42)\n"
+     ]
+    },
+    "R10": {
+     "ms": 4975.0,
+     "rows": 197594.0,
+     "statements": 1,
+     "step": "Table scan on ca",
+     "text": [
+      "-> Limit: 20 row(s)  (actual time=4975..4975 rows=20 loops=1)\n    -> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, total DESC, d.person_id, a.person_id, g.`name`  (actual time=4975..4975 rows=20 loops=1)\n        -> Filter: (`count(0)` >= 3)  (actual time=4966..4975 rows=464 loops=1)\n            -> Stream results  (actual time=4966..4975 rows=10187 loops=1)\n                -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=4966..4971 rows=10187 loops=1)\n                    -> Sort: d.person_id, d.`name`, a.person_id, a.`name`, g.genre_id, g.`name`  (actual time=4966..4967 rows=12912 loops=1)\n                        -> Stream results  (cost=707236 rows=965966) (actual time=0.276..4959 rows=12912 loops=1)\n                            -> Nested loop inner join  (cost=707236 rows=965966) (actual time=0.274..4955 rows=12912 loops=1)\n                                -> Nested loop inner join  (cost=562679 rows=965966) (actual time=0.0564..728 rows=290301 loops=1)\n                                    -> Nested loop inner join  (cost=224591 rows=99494) (actual time=0.0511..430 rows=26476 loops=1)\n                                        -> Nested loop inner join  (cost=202472 rows=99494) (actual time=0.0492..411 rows=26476 loops=1)\n                                            -> Nested loop inner join  (cost=182397 rows=40387) (actual time=0.0458..394 rows=10608 loops=1)\n                                                -> Nested loop inner join  (cost=168262 rows=40387) (actual time=0.043..381 rows=10608 loops=1)\n                                                    -> Nested loop inner join  (cost=26908 rows=19759) (actual time=0.0259..49.6 rows=9712 loops=1)\n                                                        -> Filter: (ca.cast_order = 0)  (cost=19992 rows=19759) (actual time=0.0189..37.5 rows=9712 loops=1)\n                                                            -> Table scan on ca  (cost=19992 rows=197594) (actual time=0.0183..30.5 rows=197594 loops=1)\n                                                        -> Single-row index lookup on a using PRIMARY (person_id=ca.person_id)  (cost=0.25 rows=1) (actual time=0.0011..0.00113 rows=1 loops=9712)\n                                                    -> Filter: (cc.job = 'Director')  (cost=5.11 rows=2.04) (actual time=0.00923..0.034 rows=1.09 loops=9712)\n                                                        -> Index lookup on cc using ix_crew_credits_movie_id (movie_id=ca.movie_id)  (cost=5.11 rows=20.4) (actual time=0.00858..0.0329 rows=21.2 loops=9712)\n                                                -> Single-row index lookup on d using PRIMARY (person_id=cc.person_id)  (cost=0.25 rows=1) (actual time=0.00105..0.00108 rows=1 loops=10608)\n                                            -> Covering index lookup on mg using PRIMARY (movie_id=ca.movie_id)  (cost=0.251 rows=2.46) (actual time=964e-6..0.00141 rows=2.5 loops=10608)\n                                        -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.122 rows=1) (actual time=592e-6..616e-6 rows=1 loops=26476)\n                                    -> Index lookup on r using movie_id (movie_id=ca.movie_id)  (cost=2.43 rows=9.71) (actual time=0.00448..0.0107 rows=11 loops=26476)\n                                -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=0.0496 rows=1) (actual time=0.0145..0.0145 rows=0.0445 loops=290301)\n                                    -> Single-row index lookup on u using PRIMARY (user_id=r.user_id)  (cost=0.0496 rows=1) (actual time=758e-6..784e-6 rows=1 loops=290301)\n"
+     ]
+    },
+    "R2": {
+     "ms": 6.01,
+     "rows": 10300.0,
+     "statements": 1,
+     "step": "Table scan on m",
+     "text": [
+      "-> Limit: 20 row(s)  (cost=4739 rows=20) (actual time=5.98..6.01 rows=20 loops=1)\n    -> Nested loop inner join  (cost=4739 rows=10300) (actual time=5.98..6.01 rows=20 loops=1)\n        -> Sort: (cast(m.rating_sum as double) / m.rating_count) DESC, m.movie_id  (cost=1134 rows=10300) (actual time=5.97..5.97 rows=30 loops=1)\n            -> Table scan on m  (cost=1134 rows=10300) (actual time=0.0143..2.67 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=0.0011..0.00112 rows=0.667 loops=30)\n"
+     ]
+    },
+    "R3": {
+     "ms": 3.26,
+     "rows": 10300.0,
+     "statements": 1,
+     "step": "Table scan on m",
+     "text": [
+      "-> Limit: 20 row(s)  (cost=3022 rows=20) (actual time=3.24..3.26 rows=20 loops=1)\n    -> Nested loop inner join  (cost=3022 rows=10300) (actual time=3.24..3.26 rows=20 loops=1)\n        -> Sort: (cast(m.rating_sum as double) / m.rating_count) DESC, m.movie_id  (cost=1134 rows=10300) (actual time=3.23..3.24 rows=25 loops=1)\n            -> Filter: (m.rating_count >= 20)  (cost=1134 rows=10300) (actual time=0.0096..2.93 rows=1216 loops=1)\n                -> Table scan on m  (cost=1134 rows=10300) (actual time=0.00837..2.55 rows=10300 loops=1)\n        -> Single-row covering index lookup on mg using PRIMARY (movie_id=m.movie_id, genre_id='18')  (cost=0.25 rows=1) (actual time=956e-6..974e-6 rows=0.8 loops=25)\n"
+     ]
+    },
+    "R4": {
+     "ms": 32.5,
+     "rows": 22.0,
+     "statements": 1,
+     "step": "Table scan on <temporary>",
+     "text": [
+      "-> Sort: `year`  (actual time=32.5..32.5 rows=22 loops=1)\n    -> Table scan on <temporary>  (actual time=32.5..32.5 rows=22 loops=1)\n        -> Aggregate using temporary table  (actual time=32.5..32.5 rows=22 loops=1)\n            -> Table scan on ratings  (cost=10056 rows=100000) (actual time=0.574..11.2 rows=100000 loops=1)\n"
+     ]
+    },
+    "R5": {
+     "ms": 0.000195,
+     "rows": 1.0,
+     "statements": 2,
+     "step": "Rows fetched before execution",
+     "text": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=159e-6..195e-6 rows=1 loops=1)\n",
+      "-> Limit: 5 row(s)  (actual time=15.1..15.1 rows=5 loops=1)\n    -> Sort: `count(0)` DESC, g.`name`, limit input to 5 row(s) per chunk  (actual time=15.1..15.1 rows=5 loops=1)\n        -> Table scan on <temporary>  (actual time=15.1..15.1 rows=19 loops=1)\n            -> Aggregate using temporary table  (actual time=15.1..15.1 rows=19 loops=1)\n                -> Nested loop inner join  (cost=5254 rows=8866) (actual time=0.0359..11.8 rows=9640 loops=1)\n                    -> Nested loop inner join  (cost=2151 rows=8866) (actual time=0.0337..5.79 rows=9640 loops=1)\n                        -> Covering index lookup on r using PRIMARY (user_id=39742)  (cost=362 rows=3599) (actual time=0.0308..0.446 rows=3599 loops=1)\n                        -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=890e-6..0.00131 rows=2.68 loops=3599)\n                    -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=494e-6..515e-6 rows=1 loops=9640)\n"
+     ]
+    },
+    "R6": {
+     "ms": 0.000174,
+     "rows": 1.0,
+     "statements": 4,
+     "step": "Rows fetched before execution",
+     "text": [
+      "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=136e-6..174e-6 rows=1 loops=1)\n",
+      "-> Sort: g.genre_id  (actual time=0.015..0.0151 rows=3 loops=1)\n    -> Stream results  (cost=1.6 rows=3) (actual time=0.00775..0.0116 rows=3 loops=1)\n        -> Nested loop inner join  (cost=1.6 rows=3) (actual time=0.00669..0.0101 rows=3 loops=1)\n            -> Covering index lookup on mg using PRIMARY (movie_id=13)  (cost=0.551 rows=3) (actual time=0.00381..0.005 rows=3 loops=1)\n            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.283 rows=1) (actual time=0.00132..0.00136 rows=1 loops=3)\n",
+      "-> Limit: 10 row(s)  (cost=46.2 rows=10) (actual time=0.126..0.138 rows=10 loops=1)\n    -> Nested loop inner join  (cost=46.2 rows=66) (actual time=0.126..0.137 rows=10 loops=1)\n        -> Sort: c.cast_order, c.person_id, c.character_name  (cost=23.1 rows=66) (actual time=0.122..0.123 rows=10 loops=1)\n            -> Index lookup on c using ix_cast_credits_movie_id (movie_id=13)  (cost=23.1 rows=66) (actual time=0.018..0.107 rows=66 loops=1)\n        -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.252 rows=1) (actual time=0.00126..0.00128 rows=1 loops=10)\n",
+      "-> Sort: p.person_id  (actual time=0.227..0.227 rows=1 loops=1)\n    -> Stream results  (cost=38.6 rows=13.1) (actual time=0.0302..0.224 rows=1 loops=1)\n        -> Nested loop inner join  (cost=38.6 rows=13.1) (actual time=0.0293..0.223 rows=1 loops=1)\n            -> Filter: (c.job = 'Director')  (cost=34.1 rows=13.1) (actual time=0.0266..0.221 rows=1 loops=1)\n                -> Index lookup on c using ix_crew_credits_movie_id (movie_id=13)  (cost=34.1 rows=131) (actual time=0.026..0.205 rows=131 loops=1)\n            -> Single-row index lookup on p using PRIMARY (person_id=c.person_id)  (cost=0.258 rows=1) (actual time=0.00221..0.00225 rows=1 loops=1)\n"
+     ]
+    },
+    "R7": {
+     "ms": 1.2,
+     "rows": 3599.0,
+     "statements": 1,
+     "step": "Index lookup on r using PRIMARY",
+     "text": [
+      "-> Limit: 20 row(s)  (cost=1621 rows=20) (actual time=1.17..1.2 rows=20 loops=1)\n    -> Nested loop inner join  (cost=1621 rows=3599) (actual time=1.17..1.2 rows=20 loops=1)\n        -> Sort: r.rated_at DESC, r.movie_id  (cost=361 rows=3599) (actual time=1.16..1.17 rows=20 loops=1)\n            -> Index lookup on r using PRIMARY (user_id=39742)  (cost=361 rows=3599) (actual time=0.0391..0.45 rows=3599 loops=1)\n        -> Single-row index lookup on m using PRIMARY (movie_id=r.movie_id)  (cost=0.25 rows=1) (actual time=0.00164..0.00166 rows=1 loops=20)\n"
+     ]
+    },
+    "R8": {
+     "ms": 0.399,
+     "rows": 96.0,
+     "statements": 1,
+     "step": "Table scan on credit",
+     "text": [
+      "-> Sort: m.movie_id, credit.label  (actual time=0.393..0.399 rows=96 loops=1)\n    -> Stream results  (cost=80.8 rows=96) (actual time=0.207..0.37 rows=96 loops=1)\n        -> Nested loop inner join  (cost=80.8 rows=96) (actual time=0.205..0.35 rows=96 loops=1)\n            -> Table scan on credit  (cost=43.2..46.9 rows=96) (actual time=0.195..0.204 rows=96 loops=1)\n                -> Union all materialize  (cost=43.2..43.2 rows=96) (actual time=0.194..0.194 rows=96 loops=1)\n                    -> Index lookup on cast_credits using person_id (person_id=2231)  (cost=33.2 rows=95) (actual time=0.0243..0.174 rows=95 loops=1)\n                    -> Index lookup on crew_credits using person_id (person_id=2231)  (cost=0.35 rows=1) (actual time=0.00409..0.00436 rows=1 loops=1)\n            -> Single-row index lookup on m using PRIMARY (movie_id=credit.movie_id)  (cost=0.251 rows=1) (actual time=0.00133..0.00135 rows=1 loops=96)\n"
+     ]
+    },
+    "R9": {
+     "ms": 37.1,
+     "rows": 1092.0,
+     "statements": 1,
+     "step": "Table scan on u",
+     "text": [
+      "-> Sort: (cast(`sum(ratings.rating)` as double) / `count(0)`) DESC, g.`name`  (actual time=37.1..37.1 rows=19 loops=1)\n    -> Filter: (`count(0)` >= 5)  (actual time=35.1..37.1 rows=19 loops=1)\n        -> Stream results  (actual time=35.1..37.1 rows=19 loops=1)\n            -> Group aggregate: count(0), count(0), sum(ratings.rating), count(0), sum(ratings.rating), count(distinct ratings.user_id)  (actual time=35.1..37.1 rows=19 loops=1)\n                -> Sort: g.genre_id, g.`name`  (actual time=34.9..35.4 rows=11923 loops=1)\n                    -> Stream results  (cost=146340 rows=246354) (actual time=0.362..31.5 rows=11923 loops=1)\n                        -> Nested loop inner join  (cost=146340 rows=246354) (actual time=0.361..29.8 rows=11923 loops=1)\n                            -> Nested loop inner join  (cost=60116 rows=246354) (actual time=0.354..22.4 rows=11923 loops=1)\n                                -> Nested loop inner join  (cost=10409 rows=100000) (actual time=0.351..15.8 rows=4442 loops=1)\n                                    -> Filter: (st_within(u.location,<cache>(st_buffer(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'),102000.0))) and (st_distance_sphere(u.location,<cache>(st_geomfromtext('POINT(-73.932496 40.879057)',4326,'axis-order=long-lat'))) <= 100000.0))  (cost=111 rows=1092) (actual time=0.342..15 rows=13 loops=1)\n                                        -> Table scan on u  (cost=111 rows=1092) (actual time=0.00563..0.358 rows=1092 loops=1)\n                                    -> Index lookup on r using PRIMARY (user_id=u.user_id)  (cost=0.282 rows=91.6) (actual time=0.00458..0.0484 rows=342 loops=13)\n                                -> Covering index lookup on mg using PRIMARY (movie_id=r.movie_id)  (cost=0.251 rows=2.46) (actual time=881e-6..0.00129 rows=2.68 loops=4442)\n                            -> Single-row index lookup on g using PRIMARY (genre_id=mg.genre_id)  (cost=0.25 rows=1) (actual time=496e-6..516e-6 rows=1 loops=11923)\n"
+     ]
+    }
+   },
+   "source": {
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165239_plans-baseline-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   }
  },
@@ -8286,33 +7901,33 @@ window.RELDOC = {
  },
  "sessions": {
   "level-0": null,
-  "level-1": "2026_11_13_145925_level-1_6bc2f6014076",
-  "level-2": "2026_11_13_150937_level-2_6bc2f6014076",
-  "level-3": "2026_11_13_174412_level-3_6bc2f6014076",
-  "level-4": "2026_11_13_235015_level-4_6bc2f6014076",
-  "level-5": "2026_11_14_052616_level-5_6bc2f6014076"
+  "level-1": "2026_11_14_140922_level-1_205d7b82f511",
+  "level-2": "2026_11_14_141909_level-2_205d7b82f511",
+  "level-3": "2026_11_14_165014_level-3_205d7b82f511",
+  "level-4": "2026_11_14_225241_level-4_205d7b82f511",
+  "level-5": "2026_11_15_043105_level-5_205d7b82f511"
  },
  "storage": {
   "after": {
    "sizes": {
     "mongo": {
-     "data_bytes": 36831232,
-     "index_bytes": 31055872
+     "data_bytes": 36450304,
+     "index_bytes": 34385920
     },
     "mysql": {
      "data_bytes": 58015744,
-     "index_bytes": 62259200
+     "index_bytes": 89669632
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_221030_storage-optimized-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_211431_storage-optimized-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   },
   "before": {
    "sizes": {
     "mongo": {
-     "data_bytes": 35893248,
+     "data_bytes": 36691968,
      "index_bytes": 24072192
     },
     "mysql": {
@@ -8321,8 +7936,8 @@ window.RELDOC = {
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_174634_storage-baseline-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_165235_storage-baseline-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   }
  },
@@ -8393,612 +8008,408 @@ window.RELDOC = {
    "ops": {
     "R1": {
      "mongo": {
-      "cpu": 0.304,
-      "p50": 0.667,
-      "p95": 0.784,
+      "cpu": 0.302,
+      "p50": 0.661,
+      "p95": 0.746,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.387,
-      "p50": 1.02,
-      "p95": 1.415,
+      "cpu": 0.388,
+      "p50": 1.01,
+      "p95": 1.48,
       "runs": 100
      }
     },
     "R10": {
      "mongo": {
-      "cpu": 190.621,
-      "p50": 190.871,
-      "p95": 191.704,
+      "cpu": 191.19,
+      "p50": 191.385,
+      "p95": 192.663,
       "runs": 100
      },
      "mysql": {
-      "cpu": 430.064,
-      "p50": 429.681,
-      "p95": 431.118,
+      "cpu": 62.879,
+      "p50": 63.13,
+      "p95": 63.825,
       "runs": 100
      }
     },
     "R2": {
      "mongo": {
-      "cpu": 0.28,
-      "p50": 0.638,
-      "p95": 0.739,
+      "cpu": 0.274,
+      "p50": 0.635,
+      "p95": 0.736,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.306,
-      "p50": 0.916,
-      "p95": 1.316,
+      "cpu": 0.31,
+      "p50": 0.905,
+      "p95": 1.483,
       "runs": 100
      }
     },
     "R3": {
      "mongo": {
-      "cpu": 1.237,
-      "p50": 1.619,
-      "p95": 1.767,
+      "cpu": 1.244,
+      "p50": 1.631,
+      "p95": 1.792,
       "runs": 100
      },
      "mysql": {
-      "cpu": 1.439,
-      "p50": 2.118,
-      "p95": 2.809,
+      "cpu": 1.42,
+      "p50": 2.059,
+      "p95": 2.723,
       "runs": 100
      }
     },
     "R4": {
      "mongo": {
-      "cpu": 59.584,
-      "p50": 59.859,
-      "p95": 61.114,
+      "cpu": 35.112,
+      "p50": 35.444,
+      "p95": 35.94,
       "runs": 100
      },
      "mysql": {
-      "cpu": 28.52,
-      "p50": 29.314,
-      "p95": 29.557,
+      "cpu": 27.91,
+      "p50": 28.659,
+      "p95": 28.971,
       "runs": 100
      }
     },
     "R5": {
      "mongo": {
-      "cpu": 14.499,
-      "p50": 15.032,
-      "p95": 15.319,
+      "cpu": 14.773,
+      "p50": 15.284,
+      "p95": 15.628,
       "runs": 100
      },
      "mysql": {
-      "cpu": 12.277,
-      "p50": 12.839,
-      "p95": 13.663,
+      "cpu": 12.284,
+      "p50": 12.828,
+      "p95": 13.436,
       "runs": 100
      }
     },
     "R6": {
      "mongo": {
-      "cpu": 0.141,
-      "p50": 0.478,
-      "p95": 0.571,
+      "cpu": 0.138,
+      "p50": 0.467,
+      "p95": 0.546,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.724,
-      "p50": 1.154,
-      "p95": 1.693,
+      "cpu": 0.546,
+      "p50": 0.97,
+      "p95": 1.478,
       "runs": 100
      }
     },
     "R7": {
      "mongo": {
-      "cpu": 4.591,
-      "p50": 4.981,
-      "p95": 5.116,
+      "cpu": 0.813,
+      "p50": 1.184,
+      "p95": 1.306,
       "runs": 100
      },
      "mysql": {
-      "cpu": 1.226,
-      "p50": 1.776,
-      "p95": 2.379,
+      "cpu": 0.509,
+      "p50": 1.061,
+      "p95": 1.633,
       "runs": 100
      }
     },
     "R8": {
      "mongo": {
-      "cpu": 2.774,
-      "p50": 3.35,
-      "p95": 3.482,
+      "cpu": 2.791,
+      "p50": 3.364,
+      "p95": 3.47,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.689,
-      "p50": 1.822,
-      "p95": 2.533,
+      "cpu": 0.709,
+      "p50": 1.843,
+      "p95": 2.475,
       "runs": 100
      }
     },
     "R9": {
      "mongo": {
-      "cpu": 114.19,
-      "p50": 114.451,
-      "p95": 115.508,
+      "cpu": 115.228,
+      "p50": 115.493,
+      "p95": 116.28,
       "runs": 100
      },
      "mysql": {
-      "cpu": 18.435,
-      "p50": 19.167,
-      "p95": 19.543,
+      "cpu": 18.432,
+      "p50": 19.159,
+      "p95": 19.47,
       "runs": 100
      }
     },
     "W1": {
      "mongo": {
-      "cpu": 1.093,
-      "p50": 3.618,
-      "p95": 7.578,
+      "cpu": 1.045,
+      "p50": 3.606,
+      "p95": 7.689,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.534,
-      "p50": 6.242,
-      "p95": 6.89,
+      "cpu": 0.538,
+      "p50": 6.301,
+      "p95": 6.985,
       "runs": 100
      }
     },
     "W2": {
      "mongo": {
-      "cpu": 0.727,
-      "p50": 2.706,
-      "p95": 6.618,
+      "cpu": 0.718,
+      "p50": 2.737,
+      "p95": 6.742,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.562,
-      "p50": 6.197,
-      "p95": 6.782,
+      "cpu": 0.575,
+      "p50": 6.327,
+      "p95": 6.784,
       "runs": 100
      }
     },
     "W3": {
      "mongo": {
-      "cpu": 0.637,
-      "p50": 2.729,
-      "p95": 6.701,
+      "cpu": 0.655,
+      "p50": 2.744,
+      "p95": 6.762,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.524,
-      "p50": 6.198,
-      "p95": 6.814,
+      "cpu": 0.54,
+      "p50": 6.254,
+      "p95": 6.789,
       "runs": 100
      }
     },
     "W4": {
      "mongo": {
-      "cpu": 0.869,
-      "p50": 2.96,
-      "p95": 6.884,
+      "cpu": 0.889,
+      "p50": 2.827,
+      "p95": 6.853,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.492,
-      "p50": 5.617,
-      "p95": 6.246,
+      "cpu": 0.507,
+      "p50": 5.8,
+      "p95": 6.279,
       "runs": 100
      }
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_234815_time-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_225123_time-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   },
   "before": {
    "ops": {
     "R1": {
      "mongo": {
-      "cpu": 9.86,
-      "p50": 10.298,
-      "p95": 10.609,
+      "cpu": 10.395,
+      "p50": 10.762,
+      "p95": 11.247,
       "runs": 100
      },
      "mysql": {
-      "cpu": 3.319,
-      "p50": 4.017,
-      "p95": 4.663,
+      "cpu": 3.336,
+      "p50": 4.008,
+      "p95": 4.608,
       "runs": 100
      }
     },
     "R10": {
      "mongo": {
-      "cpu": 263.772,
-      "p50": 263.797,
-      "p95": 264.506,
+      "cpu": 263.893,
+      "p50": 263.757,
+      "p95": 265.365,
       "runs": 100
      },
      "mysql": {
-      "cpu": 4918.045,
-      "p50": 4914.968,
-      "p95": 4943.084,
+      "cpu": 4809.569,
+      "p50": 4806.331,
+      "p95": 4826.78,
       "runs": 100
      }
     },
     "R2": {
      "mongo": {
-      "cpu": 16.934,
-      "p50": 17.308,
-      "p95": 17.907,
+      "cpu": 17.453,
+      "p50": 17.818,
+      "p95": 18.511,
       "runs": 100
      },
      "mysql": {
-      "cpu": 5.883,
-      "p50": 6.627,
-      "p95": 6.999,
+      "cpu": 5.893,
+      "p50": 6.588,
+      "p95": 7.077,
       "runs": 100
      }
     },
     "R3": {
      "mongo": {
-      "cpu": 10.965,
-      "p50": 11.377,
-      "p95": 11.696,
+      "cpu": 11.438,
+      "p50": 11.815,
+      "p95": 12.261,
       "runs": 100
      },
      "mysql": {
-      "cpu": 3.25,
-      "p50": 3.974,
-      "p95": 4.729,
+      "cpu": 3.245,
+      "p50": 3.949,
+      "p95": 4.59,
       "runs": 100
      }
     },
     "R4": {
      "mongo": {
-      "cpu": 58.284,
-      "p50": 58.546,
-      "p95": 60.386,
+      "cpu": 58.07,
+      "p50": 58.37,
+      "p95": 59.599,
       "runs": 100
      },
      "mysql": {
-      "cpu": 28.501,
-      "p50": 29.314,
-      "p95": 29.551,
+      "cpu": 28.398,
+      "p50": 29.199,
+      "p95": 29.457,
       "runs": 100
      }
     },
     "R5": {
      "mongo": {
-      "cpu": 14.192,
-      "p50": 14.763,
-      "p95": 15.05,
+      "cpu": 14.452,
+      "p50": 15.008,
+      "p95": 15.267,
       "runs": 100
      },
      "mysql": {
-      "cpu": 12.38,
-      "p50": 12.934,
-      "p95": 13.764,
+      "cpu": 12.369,
+      "p50": 12.985,
+      "p95": 13.568,
       "runs": 100
      }
     },
     "R6": {
      "mongo": {
       "cpu": 0.149,
-      "p50": 0.5,
-      "p95": 0.563,
+      "p50": 0.499,
+      "p95": 0.548,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.732,
-      "p50": 1.612,
-      "p95": 2.333,
+      "cpu": 0.728,
+      "p50": 1.589,
+      "p95": 2.439,
       "runs": 100
      }
     },
     "R7": {
      "mongo": {
-      "cpu": 4.62,
-      "p50": 5.011,
-      "p95": 5.088,
+      "cpu": 4.637,
+      "p50": 5.026,
+      "p95": 5.104,
       "runs": 100
      },
      "mysql": {
-      "cpu": 1.223,
-      "p50": 1.788,
-      "p95": 2.392,
+      "cpu": 1.211,
+      "p50": 1.829,
+      "p95": 2.38,
       "runs": 100
      }
     },
     "R8": {
      "mongo": {
-      "cpu": 106.965,
-      "p50": 107.401,
-      "p95": 107.968,
+      "cpu": 107.063,
+      "p50": 107.54,
+      "p95": 107.888,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.707,
-      "p50": 1.854,
-      "p95": 2.484,
+      "cpu": 0.702,
+      "p50": 1.848,
+      "p95": 2.506,
       "runs": 100
      }
     },
     "R9": {
      "mongo": {
-      "cpu": 187.108,
-      "p50": 187.313,
-      "p95": 188.099,
+      "cpu": 187.472,
+      "p50": 187.621,
+      "p95": 188.359,
       "runs": 100
      },
      "mysql": {
-      "cpu": 33.406,
-      "p50": 34.182,
-      "p95": 34.517,
+      "cpu": 33.025,
+      "p50": 33.826,
+      "p95": 34.126,
       "runs": 100
      }
     },
     "W1": {
      "mongo": {
-      "cpu": 0.911,
-      "p50": 3.609,
-      "p95": 7.723,
+      "cpu": 1.0,
+      "p50": 3.606,
+      "p95": 7.613,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.493,
-      "p50": 6.382,
-      "p95": 7.103,
+      "cpu": 0.504,
+      "p50": 6.167,
+      "p95": 6.875,
       "runs": 100
      }
     },
     "W2": {
      "mongo": {
-      "cpu": 0.573,
-      "p50": 2.788,
-      "p95": 6.891,
+      "cpu": 0.596,
+      "p50": 2.747,
+      "p95": 6.751,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.538,
-      "p50": 6.349,
-      "p95": 7.101,
+      "cpu": 0.532,
+      "p50": 6.287,
+      "p95": 6.941,
       "runs": 100
      }
     },
     "W3": {
      "mongo": {
-      "cpu": 0.527,
-      "p50": 2.81,
-      "p95": 6.954,
+      "cpu": 0.524,
+      "p50": 2.773,
+      "p95": 6.692,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.492,
-      "p50": 6.218,
-      "p95": 6.742,
+      "cpu": 0.505,
+      "p50": 6.107,
+      "p95": 6.615,
       "runs": 100
      }
     },
     "W4": {
      "mongo": {
-      "cpu": 0.755,
-      "p50": 2.809,
-      "p95": 6.407,
+      "cpu": 0.744,
+      "p50": 2.787,
+      "p95": 6.693,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.444,
-      "p50": 5.736,
-      "p95": 6.265,
+      "cpu": 0.447,
+      "p50": 5.614,
+      "p95": 6.151,
       "runs": 100
      }
     }
    },
    "source": {
-    "file": "data/manifests/2026_11_13_174412_level-3_6bc2f6014076/2026_11_13_190614_time-100k.json",
-    "session": "2026_11_13_174412_level-3_6bc2f6014076"
-   }
-  },
-  "every_group": {
-   "ops": {
-    "R1": {
-     "mongo": {
-      "cpu": null,
-      "p50": 0.639,
-      "p95": 0.753,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 1.247,
-      "p95": 1.791,
-      "runs": 100
-     }
-    },
-    "R10": {
-     "mongo": {
-      "cpu": null,
-      "p50": 191.365,
-      "p95": 192.43,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 63.732,
-      "p95": 64.707,
-      "runs": 100
-     }
-    },
-    "R2": {
-     "mongo": {
-      "cpu": null,
-      "p50": 0.609,
-      "p95": 0.7,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 1.163,
-      "p95": 1.667,
-      "runs": 100
-     }
-    },
-    "R3": {
-     "mongo": {
-      "cpu": null,
-      "p50": 1.562,
-      "p95": 1.754,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 2.366,
-      "p95": 2.849,
-      "runs": 100
-     }
-    },
-    "R4": {
-     "mongo": {
-      "cpu": null,
-      "p50": 35.544,
-      "p95": 35.711,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 28.741,
-      "p95": 28.939,
-      "runs": 100
-     }
-    },
-    "R5": {
-     "mongo": {
-      "cpu": null,
-      "p50": 14.756,
-      "p95": 15.162,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 13.265,
-      "p95": 13.782,
-      "runs": 100
-     }
-    },
-    "R6": {
-     "mongo": {
-      "cpu": null,
-      "p50": 0.459,
-      "p95": 0.544,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 1.203,
-      "p95": 1.615,
-      "runs": 100
-     }
-    },
-    "R7": {
-     "mongo": {
-      "cpu": null,
-      "p50": 1.148,
-      "p95": 1.321,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 1.304,
-      "p95": 1.723,
-      "runs": 100
-     }
-    },
-    "R8": {
-     "mongo": {
-      "cpu": null,
-      "p50": 3.35,
-      "p95": 3.538,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 2.134,
-      "p95": 2.597,
-      "runs": 100
-     }
-    },
-    "R9": {
-     "mongo": {
-      "cpu": null,
-      "p50": 114.658,
-      "p95": 115.559,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 19.159,
-      "p95": 19.513,
-      "runs": 100
-     }
-    },
-    "W1": {
-     "mongo": {
-      "cpu": null,
-      "p50": 3.824,
-      "p95": 7.883,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 6.716,
-      "p95": 7.255,
-      "runs": 100
-     }
-    },
-    "W2": {
-     "mongo": {
-      "cpu": null,
-      "p50": 2.958,
-      "p95": 7.001,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 6.857,
-      "p95": 7.448,
-      "runs": 100
-     }
-    },
-    "W3": {
-     "mongo": {
-      "cpu": null,
-      "p50": 2.973,
-      "p95": 7.032,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 6.498,
-      "p95": 7.456,
-      "runs": 100
-     }
-    },
-    "W4": {
-     "mongo": {
-      "cpu": null,
-      "p50": 2.87,
-      "p95": 6.711,
-      "runs": 100
-     },
-     "mysql": {
-      "cpu": null,
-      "p50": 6.014,
-      "p95": 6.848,
-      "runs": 100
-     }
-    }
-   },
-   "source": {
-    "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_174258_time-100k.json",
-    "session": "2026_11_13_150937_level-2_6bc2f6014076"
+    "file": "data/manifests/2026_11_14_165014_level-3_205d7b82f511/2026_11_14_181136_time-100k.json",
+    "session": "2026_11_14_165014_level-3_205d7b82f511"
    }
   },
   "seed": {
@@ -9009,205 +8420,205 @@ window.RELDOC = {
    "ops": {
     "R1": {
      "mongo": {
-      "cpu": 0.306,
-      "p50": 0.662,
-      "p95": 0.798,
+      "cpu": 0.296,
+      "p50": 0.642,
+      "p95": 0.754,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.376,
-      "p50": 1.022,
+      "cpu": 0.368,
+      "p50": 1.006,
       "p95": 1.588,
       "runs": 100
      }
     },
     "R10": {
      "mongo": {
-      "cpu": 354.488,
-      "p50": 354.571,
-      "p95": 355.968,
+      "cpu": 353.748,
+      "p50": 353.483,
+      "p95": 355.207,
       "runs": 100
      },
      "mysql": {
-      "cpu": 951.586,
-      "p50": 950.728,
-      "p95": 953.457,
+      "cpu": 117.266,
+      "p50": 117.322,
+      "p95": 118.696,
       "runs": 100
      }
     },
     "R2": {
      "mongo": {
-      "cpu": 0.283,
-      "p50": 0.664,
-      "p95": 0.749,
+      "cpu": 0.273,
+      "p50": 0.626,
+      "p95": 0.721,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.289,
-      "p50": 0.912,
+      "cpu": 0.288,
+      "p50": 0.881,
       "p95": 1.314,
       "runs": 100
      }
     },
     "R3": {
      "mongo": {
-      "cpu": 1.365,
-      "p50": 1.746,
-      "p95": 1.938,
+      "cpu": 1.274,
+      "p50": 1.66,
+      "p95": 1.778,
       "runs": 100
      },
      "mysql": {
-      "cpu": 1.447,
-      "p50": 2.113,
-      "p95": 2.811,
+      "cpu": 1.445,
+      "p50": 2.089,
+      "p95": 2.571,
       "runs": 100
      }
     },
     "R4": {
      "mongo": {
-      "cpu": 58.848,
-      "p50": 59.137,
-      "p95": 60.901,
+      "cpu": 34.93,
+      "p50": 35.239,
+      "p95": 35.497,
       "runs": 100
      },
      "mysql": {
-      "cpu": 28.55,
-      "p50": 29.341,
-      "p95": 29.63,
+      "cpu": 27.965,
+      "p50": 28.743,
+      "p95": 29.016,
       "runs": 100
      }
     },
     "R5": {
      "mongo": {
-      "cpu": 7.949,
-      "p50": 8.466,
-      "p95": 8.739,
+      "cpu": 7.851,
+      "p50": 8.364,
+      "p95": 8.63,
       "runs": 100
      },
      "mysql": {
-      "cpu": 6.145,
-      "p50": 6.631,
-      "p95": 7.215,
+      "cpu": 6.143,
+      "p50": 6.61,
+      "p95": 7.241,
       "runs": 100
      }
     },
     "R6": {
      "mongo": {
-      "cpu": 0.141,
-      "p50": 0.474,
-      "p95": 0.568,
+      "cpu": 0.139,
+      "p50": 0.47,
+      "p95": 0.55,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.732,
-      "p50": 1.166,
-      "p95": 1.572,
+      "cpu": 0.54,
+      "p50": 0.974,
+      "p95": 1.501,
       "runs": 100
      }
     },
     "R7": {
      "mongo": {
-      "cpu": 2.777,
-      "p50": 3.169,
-      "p95": 3.268,
+      "cpu": 0.802,
+      "p50": 1.156,
+      "p95": 1.319,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.7,
-      "p50": 1.249,
-      "p95": 1.815,
+      "cpu": 0.418,
+      "p50": 0.931,
+      "p95": 1.413,
       "runs": 100
      }
     },
     "R8": {
      "mongo": {
-      "cpu": 2.604,
-      "p50": 3.171,
-      "p95": 3.302,
+      "cpu": 2.585,
+      "p50": 3.146,
+      "p95": 3.266,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.663,
-      "p50": 1.77,
-      "p95": 2.515,
+      "cpu": 0.669,
+      "p50": 1.727,
+      "p95": 2.177,
       "runs": 100
      }
     },
     "R9": {
      "mongo": {
-      "cpu": 221.668,
-      "p50": 221.739,
-      "p95": 222.877,
+      "cpu": 221.151,
+      "p50": 221.172,
+      "p95": 222.178,
       "runs": 100
      },
      "mysql": {
-      "cpu": 36.849,
-      "p50": 37.584,
-      "p95": 37.98,
+      "cpu": 36.836,
+      "p50": 37.61,
+      "p95": 37.879,
       "runs": 100
      }
     },
     "W1": {
      "mongo": {
-      "cpu": 1.102,
-      "p50": 3.614,
-      "p95": 7.745,
+      "cpu": 1.08,
+      "p50": 3.637,
+      "p95": 7.653,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.529,
-      "p50": 6.383,
-      "p95": 6.87,
+      "cpu": 0.534,
+      "p50": 6.291,
+      "p95": 6.981,
       "runs": 100
      }
     },
     "W2": {
      "mongo": {
-      "cpu": 0.716,
-      "p50": 2.716,
-      "p95": 6.863,
+      "cpu": 0.73,
+      "p50": 2.77,
+      "p95": 6.706,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.55,
-      "p50": 6.407,
+      "cpu": 0.571,
+      "p50": 6.32,
       "p95": 6.958,
       "runs": 100
      }
     },
     "W3": {
      "mongo": {
-      "cpu": 0.657,
-      "p50": 2.72,
-      "p95": 6.871,
+      "cpu": 0.662,
+      "p50": 2.768,
+      "p95": 6.804,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.52,
-      "p50": 6.34,
-      "p95": 6.808,
+      "cpu": 0.532,
+      "p50": 6.21,
+      "p95": 6.682,
       "runs": 100
      }
     },
     "W4": {
      "mongo": {
-      "cpu": 0.871,
-      "p50": 2.89,
-      "p95": 6.968,
+      "cpu": 0.893,
+      "p50": 2.857,
+      "p95": 6.822,
       "runs": 100
      },
      "mysql": {
-      "cpu": 0.485,
-      "p50": 5.881,
-      "p95": 6.491,
+      "cpu": 0.495,
+      "p50": 5.732,
+      "p95": 6.326,
       "runs": 100
      }
     }
    },
    "seed": 7,
    "source": {
-    "file": "data/manifests/2026_11_14_052616_level-5_6bc2f6014076/2026_11_14_070719_time-100k.json",
-    "session": "2026_11_14_052616_level-5_6bc2f6014076"
+    "file": "data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061027_time-100k.json",
+    "session": "2026_11_15_043105_level-5_205d7b82f511"
    }
   }
  },
@@ -9281,8 +8692,8 @@ window.RELDOC = {
   ],
   "passed": true,
   "source": {
-   "file": "data/manifests/2026_11_13_150937_level-2_6bc2f6014076/2026_11_13_174407_verify.json",
-   "session": "2026_11_13_150937_level-2_6bc2f6014076"
+   "file": "data/manifests/2026_11_14_141909_level-2_205d7b82f511/2026_11_14_165009_verify.json",
+   "session": "2026_11_14_141909_level-2_205d7b82f511"
   }
  }
 };

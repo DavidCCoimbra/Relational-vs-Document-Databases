@@ -1,0 +1,15 @@
+2026-11-14 22:52:41  start  00-build  [1/7] 0% · eta ~5h 36m
+2026-11-14 22:52:44  done   00-build
+2026-11-14 22:52:44  start  10-rebuild  [2/7] 14% · eta ~5h 35m
+2026-11-14 22:54:56  done   10-rebuild
+2026-11-14 22:54:56  start  11-preflight  [3/7] 29% · eta ~5h 33m
+2026-11-14 22:55:00  done   11-preflight
+2026-11-14 22:55:00  start  12-batch-sizes  [4/7] 43% · eta ~5h 33m
+2026-11-15 02:16:56  done   12-batch-sizes
+2026-11-15 02:16:56  start  13-ingestion  [5/7] 57% · eta ~2h 14m
+2026-11-15 04:30:06  done   13-ingestion
+2026-11-15 04:30:06  start  19-verify  [6/7] 71% · eta ~58s
+2026-11-15 04:31:00  done   19-verify
+2026-11-15 04:31:00  start  98-summary  [7/7] 86% · eta ~4s
+2026-11-15 04:31:03  done   98-summary
+2026-11-15 04:31:03  finished: the results are in data/results/2026_11_14_225241_level-4_205d7b82f511.md

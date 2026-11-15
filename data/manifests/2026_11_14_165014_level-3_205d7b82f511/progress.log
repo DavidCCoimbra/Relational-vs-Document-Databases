@@ -1,0 +1,57 @@
+2026-11-14 16:50:14  start  00-build  [1/28] 0% · eta ~6h 05m
+2026-11-14 16:50:17  done   00-build
+2026-11-14 16:50:17  start  10-rebuild-baseline  [2/28] 4% · eta ~6h 05m
+2026-11-14 16:52:28  done   10-rebuild-baseline
+2026-11-14 16:52:28  start  11-preflight  [3/28] 7% · eta ~6h 03m
+2026-11-14 16:52:32  done   11-preflight
+2026-11-14 16:52:32  start  12-storage-baseline  [4/28] 11% · eta ~6h 03m
+2026-11-14 16:52:36  done   12-storage-baseline
+2026-11-14 16:52:36  start  13-plans-baseline  [5/28] 14% · eta ~6h 03m
+2026-11-14 16:52:51  done   13-plans-baseline
+2026-11-14 16:52:51  start  14-settle-baseline  [6/28] 18% · eta ~6h 03m
+2026-11-14 17:32:57  done   14-settle-baseline
+2026-11-14 17:32:57  start  15-answers-baseline  [7/28] 21% · eta ~5h 23m
+2026-11-14 17:33:06  done   15-answers-baseline
+2026-11-14 17:33:07  start  16-time-baseline  [8/28] 25% · eta ~5h 22m
+2026-11-14 17:43:12  done   16-time-baseline
+2026-11-14 17:43:12  start  17-concurrency-baseline  [9/28] 29% · eta ~5h 12m
+2026-11-14 18:11:13  done   17-concurrency-baseline
+2026-11-14 18:11:13  start  18-lost-update  [10/28] 32% · eta ~4h 44m
+2026-11-14 18:11:33  done   18-lost-update
+2026-11-14 18:11:33  start  16-time-baseline-again  [11/28] 36% · eta ~4h 44m
+2026-11-14 18:21:38  done   16-time-baseline-again
+2026-11-14 18:21:38  start  19-verify  [12/28] 39% · eta ~4h 33m
+2026-11-14 18:22:26  done   19-verify
+2026-11-14 18:22:26  start  20-indexes  [13/28] 43% · eta ~4h 32m
+2026-11-14 18:52:47  done   20-indexes
+2026-11-14 18:52:48  start  21-indexes-writes  [14/28] 46% · eta ~4h 02m
+2026-11-14 20:21:59  done   21-indexes-writes
+2026-11-14 20:21:59  start  22-improvements  [15/28] 50% · eta ~2h 32m
+2026-11-14 20:34:23  done   22-improvements
+2026-11-14 20:34:23  start  23-improvements-writes  [16/28] 54% · eta ~2h 20m
+2026-11-14 21:11:14  done   23-improvements-writes
+2026-11-14 21:11:14  start  24-verify  [17/28] 57% · eta ~1h 42m
+2026-11-14 21:12:03  done   24-verify
+2026-11-14 21:12:03  start  40-rebuild-optimized  [18/28] 61% · eta ~1h 42m
+2026-11-14 21:14:24  done   40-rebuild-optimized
+2026-11-14 21:14:24  start  41-preflight  [19/28] 64% · eta ~1h 39m
+2026-11-14 21:14:28  done   41-preflight
+2026-11-14 21:14:28  start  42-storage-optimized  [20/28] 68% · eta ~1h 39m
+2026-11-14 21:14:32  done   42-storage-optimized
+2026-11-14 21:14:32  start  43-plans-optimized  [21/28] 71% · eta ~1h 39m
+2026-11-14 21:14:37  done   43-plans-optimized
+2026-11-14 21:14:37  start  44-settle-optimized  [22/28] 75% · eta ~1h 39m
+2026-11-14 21:55:00  done   44-settle-optimized
+2026-11-14 21:55:00  start  45-answers-optimized  [23/28] 79% · eta ~59m 30s
+2026-11-14 21:55:04  done   45-answers-optimized
+2026-11-14 21:55:05  start  46-time-optimized  [24/28] 82% · eta ~59m 25s
+2026-11-14 21:56:16  done   46-time-optimized
+2026-11-14 21:56:16  start  47-concurrency-2-cores  [25/28] 86% · eta ~57m 32s
+2026-11-14 22:51:19  done   47-concurrency-2-cores
+2026-11-14 22:51:19  start  46-time-optimized-again  [26/28] 89% · eta ~2m 03s
+2026-11-14 22:52:30  done   46-time-optimized-again
+2026-11-14 22:52:30  start  49-verify  [27/28] 93% · eta ~10s
+2026-11-14 22:52:36  done   49-verify
+2026-11-14 22:52:36  start  98-summary  [28/28] 96% · eta ~4s
+2026-11-14 22:52:40  done   98-summary
+2026-11-14 22:52:40  finished: the results are in data/results/2026_11_14_165014_level-3_205d7b82f511.md

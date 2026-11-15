@@ -185,7 +185,6 @@ def times(shelf: Shelf) -> Report:
     for state, accept in (
         ("before", lambda r: not improved(r) and not labeled(r)),
         ("after", lambda r: improved(r) and not labeled(r)),
-        ("every_group", lambda r: params(r).get("label") == "every-group"),
     ):
         for level in (3, 2, 1, 0):
             found = shelf.latest(level, "time", accept)
@@ -222,7 +221,6 @@ def plans(shelf: Shelf) -> Report:
     for state, kind in (
         ("before", "plans-baseline"),
         ("after", "plans-optimized"),
-        ("every_group", "plans-every-group"),
     ):
         found = shelf.latest(3, kind) or shelf.latest(2, kind) or shelf.latest(1, kind)
         if not found:

@@ -35,7 +35,7 @@ class TimeCommand(CommandBase):
         parser.add_argument(
             "--label",
             default="",
-            help="names a timing kept out of the before and after tables, e.g. every-group",
+            help="names a timing kept out of the before and after tables",
         )
         parser.add_argument(
             "--detailed",

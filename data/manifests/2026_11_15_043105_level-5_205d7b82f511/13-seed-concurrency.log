@@ -1,0 +1,211 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm --use-aliases bench reldoc bench-concurrency --optimized --blocks 4
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-da7a256279ac Creating 
+ Container reldoc-movies-bench-run-da7a256279ac Created 
+2026-11-15T05:15:26Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-15T05:15:26Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-15T05:15:26Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-15T05:15:26Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 1 of 98: PlannedConcurrencyRunDto(block=-1, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=False, seed=42)
+2026-11-15T05:16:04Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 2 of 98: PlannedConcurrencyRunDto(block=-1, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=False, seed=42)
+2026-11-15T05:16:40Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 3 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=43)
+2026-11-15T05:17:16Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 4 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=43)
+2026-11-15T05:17:52Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 5 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=1043)
+2026-11-15T05:18:24Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 6 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=1043)
+2026-11-15T05:18:56Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 7 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=2043)
+2026-11-15T05:19:29Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 8 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=2043)
+2026-11-15T05:20:02Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 9 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=3043)
+2026-11-15T05:20:34Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 10 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=3043)
+2026-11-15T05:21:08Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 11 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=4043)
+2026-11-15T05:21:40Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 12 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=4043)
+2026-11-15T05:22:13Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 13 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=5043)
+2026-11-15T05:22:48Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 14 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=5043)
+2026-11-15T05:23:24Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 15 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=6043)
+2026-11-15T05:23:57Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 16 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=6043)
+2026-11-15T05:24:31Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 17 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=7043)
+2026-11-15T05:25:05Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 18 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=7043)
+2026-11-15T05:25:39Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 19 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=8043)
+2026-11-15T05:26:13Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 20 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=8043)
+2026-11-15T05:26:48Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 21 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=9043)
+2026-11-15T05:27:20Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 22 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=9043)
+2026-11-15T05:27:53Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 23 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=10043)
+2026-11-15T05:28:26Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 24 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=10043)
+2026-11-15T05:28:59Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 25 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=11043)
+2026-11-15T05:29:32Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 26 of 98: PlannedConcurrencyRunDto(block=0, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=11043)
+2026-11-15T05:30:05Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 27 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=12043)
+2026-11-15T05:30:38Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 28 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=12043)
+2026-11-15T05:31:10Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 29 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=13043)
+2026-11-15T05:31:43Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 30 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=13043)
+2026-11-15T05:32:15Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 31 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=14043)
+2026-11-15T05:32:48Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 32 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=14043)
+2026-11-15T05:33:21Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 33 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=15043)
+2026-11-15T05:33:55Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 34 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=15043)
+2026-11-15T05:34:29Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 35 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=16043)
+2026-11-15T05:35:04Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 36 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=16043)
+2026-11-15T05:35:40Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 37 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=17043)
+2026-11-15T05:36:13Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 38 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=17043)
+2026-11-15T05:36:46Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 39 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=18043)
+2026-11-15T05:37:22Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 40 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=18043)
+2026-11-15T05:37:58Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 41 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=19043)
+2026-11-15T05:38:31Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 42 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=19043)
+2026-11-15T05:39:05Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 43 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=20043)
+2026-11-15T05:39:39Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 44 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=20043)
+2026-11-15T05:40:14Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 45 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=21043)
+2026-11-15T05:40:47Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 46 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=21043)
+2026-11-15T05:41:20Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 47 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=22043)
+2026-11-15T05:41:53Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 48 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=22043)
+2026-11-15T05:42:26Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 49 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=23043)
+2026-11-15T05:42:59Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 50 of 98: PlannedConcurrencyRunDto(block=1, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=23043)
+2026-11-15T05:43:31Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 51 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=24043)
+2026-11-15T05:44:04Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 52 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=24043)
+2026-11-15T05:44:36Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 53 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=25043)
+2026-11-15T05:45:09Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 54 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=25043)
+2026-11-15T05:45:42Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 55 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=26043)
+2026-11-15T05:46:15Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 56 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=26043)
+2026-11-15T05:46:49Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 57 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=27043)
+2026-11-15T05:47:21Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 58 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=27043)
+2026-11-15T05:47:54Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 59 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=28043)
+2026-11-15T05:48:27Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 60 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=28043)
+2026-11-15T05:49:01Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 61 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=29043)
+2026-11-15T05:49:33Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 62 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=29043)
+2026-11-15T05:50:05Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 63 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=30043)
+2026-11-15T05:50:40Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 64 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=30043)
+2026-11-15T05:51:14Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 65 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=31043)
+2026-11-15T05:51:49Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 66 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=31043)
+2026-11-15T05:52:26Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 67 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=32043)
+2026-11-15T05:53:01Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 68 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=32043)
+2026-11-15T05:53:37Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 69 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=33043)
+2026-11-15T05:54:09Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 70 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=33043)
+2026-11-15T05:54:42Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 71 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=34043)
+2026-11-15T05:55:16Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 72 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=34043)
+2026-11-15T05:55:51Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 73 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=35043)
+2026-11-15T05:56:24Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 74 of 98: PlannedConcurrencyRunDto(block=2, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=35043)
+2026-11-15T05:56:57Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 75 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=36043)
+2026-11-15T05:57:30Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 76 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=36043)
+2026-11-15T05:58:03Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 77 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=37043)
+2026-11-15T05:58:39Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 78 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=37043)
+2026-11-15T05:59:14Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 79 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=38043)
+2026-11-15T05:59:48Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 80 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=38043)
+2026-11-15T06:00:22Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 81 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=39043)
+2026-11-15T06:00:55Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 82 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=4, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=39043)
+2026-11-15T06:01:28Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 83 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=40043)
+2026-11-15T06:02:01Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 84 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=40043)
+2026-11-15T06:02:33Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 85 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=41043)
+2026-11-15T06:03:09Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 86 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=32, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=41043)
+2026-11-15T06:03:45Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 87 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=42043)
+2026-11-15T06:04:18Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 88 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=42043)
+2026-11-15T06:04:50Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 89 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=43043)
+2026-11-15T06:05:25Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 90 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=16, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=43043)
+2026-11-15T06:05:59Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 91 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=44043)
+2026-11-15T06:06:32Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 92 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=44043)
+2026-11-15T06:07:06Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 93 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=45043)
+2026-11-15T06:07:38Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 94 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=1, choice=<MovieChoice.POPULAR: 'popular'>, measured=True, seed=45043)
+2026-11-15T06:08:11Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 95 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=46043)
+2026-11-15T06:08:44Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 96 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=8, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=46043)
+2026-11-15T06:09:18Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 97 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MONGO: 'mongo'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=47043)
+2026-11-15T06:09:51Z INFO    reldoc.benchmark.concurrency.ConcurrencyMeasurement | run 98 of 98: PlannedConcurrencyRunDto(block=3, target=<Target.MYSQL: 'mysql'>, clients=2, choice=<MovieChoice.UNIFORM: 'uniform'>, measured=True, seed=47043)
+mysql  32 clients uniform    2903.6 ops/s  retried     0  lock waits 22  aborted None  errors    0  client cpu 0.95 (client-bound)  database cpu 1.84  mismatches 0
+mongo  32 clients uniform    3753.8 ops/s  retried    24  lock waits None  aborted 24  errors    0  client cpu 0.61  database cpu 1.99  mismatches 0
+mysql   1 clients popular     503.1 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.25  database cpu 0.33  mismatches 0
+mongo   1 clients popular     928.8 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.47  mismatches 0
+mysql   1 clients uniform     512.7 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.25  database cpu 0.34  mismatches 0
+mongo   1 clients uniform     930.6 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.48  mismatches 0
+mysql   4 clients uniform    1809.7 ops/s  retried     0  lock waits 1  aborted None  errors    0  client cpu 0.46  database cpu 1.14  mismatches 0
+mongo   4 clients uniform    2485.6 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.32  database cpu 1.31  mismatches 0
+mysql   2 clients popular    1059.1 ops/s  retried     0  lock waits 119  aborted None  errors    0  client cpu 0.27  database cpu 0.69  mismatches 0
+mongo   2 clients popular    1752.6 ops/s  retried    52  lock waits None  aborted 52  errors    0  client cpu 0.21  database cpu 0.88  mismatches 0
+mysql  32 clients popular    2753.4 ops/s  retried     0  lock waits 3807  aborted None  errors    0  client cpu 0.91 (client-bound)  database cpu 1.85  mismatches 0
+mongo  32 clients popular    3384.6 ops/s  retried  9128  lock waits None  aborted 9128  errors    0  client cpu 0.62  database cpu 1.96  mismatches 0
+mysql   8 clients uniform    2455.6 ops/s  retried     0  lock waits 4  aborted None  errors    0  client cpu 0.66  database cpu 1.55  mismatches 0
+mongo   8 clients uniform    3202.3 ops/s  retried     2  lock waits None  aborted 2  errors    0  client cpu 0.43  database cpu 1.67  mismatches 0
+mysql  16 clients popular    2715.8 ops/s  retried     0  lock waits 2409  aborted None  errors    0  client cpu 0.81 (client-bound)  database cpu 1.77  mismatches 0
+mongo  16 clients popular    3597.8 ops/s  retried  3010  lock waits None  aborted 3010  errors    0  client cpu 0.54  database cpu 1.94  mismatches 0
+mysql  16 clients uniform    2816.9 ops/s  retried     0  lock waits 11  aborted None  errors    0  client cpu 0.83 (client-bound)  database cpu 1.77  mismatches 0
+mongo  16 clients uniform    3655.5 ops/s  retried    12  lock waits None  aborted 12  errors    0  client cpu 0.53  database cpu 1.95  mismatches 0
+mysql   2 clients uniform    1055.1 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.26  database cpu 0.68  mismatches 0
+mongo   2 clients uniform    1717.8 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.21  database cpu 0.92  mismatches 0
+mysql   4 clients popular    1774.3 ops/s  retried     0  lock waits 550  aborted None  errors    0  client cpu 0.46  database cpu 1.14  mismatches 0
+mongo   4 clients popular    2484.7 ops/s  retried   236  lock waits None  aborted 236  errors    0  client cpu 0.32  database cpu 1.31  mismatches 0
+mysql   8 clients popular    2382.7 ops/s  retried     0  lock waits 1319  aborted None  errors    0  client cpu 0.65  database cpu 1.54  mismatches 0
+mongo   8 clients popular    3184.1 ops/s  retried   977  lock waits None  aborted 977  errors    0  client cpu 0.43  database cpu 1.66  mismatches 0
+mongo   1 clients uniform     915.7 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.48  mismatches 0
+mysql   1 clients uniform     501.4 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.25  database cpu 0.33  mismatches 0
+mongo   1 clients popular     919.4 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.47  mismatches 0
+mysql   1 clients popular     509.9 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.26  database cpu 0.33  mismatches 0
+mongo   2 clients popular    1764.3 ops/s  retried    56  lock waits None  aborted 56  errors    0  client cpu 0.21  database cpu 0.90  mismatches 0
+mysql   2 clients popular    1068.3 ops/s  retried     0  lock waits 113  aborted None  errors    0  client cpu 0.27  database cpu 0.70  mismatches 0
+mongo  16 clients popular    3610.2 ops/s  retried  3265  lock waits None  aborted 3265  errors    0  client cpu 0.55  database cpu 1.93  mismatches 0
+mysql  16 clients popular    2729.7 ops/s  retried     0  lock waits 2502  aborted None  errors    0  client cpu 0.81 (client-bound)  database cpu 1.79  mismatches 0
+mongo  32 clients popular    3317.4 ops/s  retried  9405  lock waits None  aborted 9405  errors    0  client cpu 0.62  database cpu 1.97  mismatches 0
+mysql  32 clients popular    2768.4 ops/s  retried     0  lock waits 4054  aborted None  errors    0  client cpu 0.92 (client-bound)  database cpu 1.86  mismatches 0
+mongo   4 clients uniform    2450.0 ops/s  retried     1  lock waits None  aborted 1  errors    0  client cpu 0.31  database cpu 1.30  mismatches 0
+mysql   4 clients uniform    1802.6 ops/s  retried     0  lock waits 2  aborted None  errors    0  client cpu 0.46  database cpu 1.13  mismatches 0
+mongo  32 clients uniform    3600.3 ops/s  retried    20  lock waits None  aborted 20  errors    0  client cpu 0.59  database cpu 1.99  mismatches 0
+mysql  32 clients uniform    2891.3 ops/s  retried     0  lock waits 13  aborted None  errors    0  client cpu 0.94 (client-bound)  database cpu 1.84  mismatches 0
+mongo   8 clients uniform    3134.1 ops/s  retried     1  lock waits None  aborted 1  errors    0  client cpu 0.42  database cpu 1.66  mismatches 0
+mysql   8 clients uniform    2432.4 ops/s  retried     0  lock waits 6  aborted None  errors    0  client cpu 0.65  database cpu 1.52  mismatches 0
+mongo  16 clients uniform    3646.0 ops/s  retried     9  lock waits None  aborted 9  errors    0  client cpu 0.53  database cpu 1.95  mismatches 0
+mysql  16 clients uniform    2441.6 ops/s  retried     0  lock waits 11  aborted None  errors    0  client cpu 0.72  database cpu 1.52  mismatches 0
+mongo   8 clients popular    3187.3 ops/s  retried   986  lock waits None  aborted 986  errors    0  client cpu 0.43  database cpu 1.66  mismatches 0
+mysql   8 clients popular    2388.4 ops/s  retried     0  lock waits 1374  aborted None  errors    0  client cpu 0.65  database cpu 1.54  mismatches 0
+mongo   4 clients popular    2494.2 ops/s  retried   274  lock waits None  aborted 274  errors    0  client cpu 0.32  database cpu 1.30  mismatches 0
+mysql   4 clients popular    1772.2 ops/s  retried     0  lock waits 541  aborted None  errors    0  client cpu 0.46  database cpu 1.15  mismatches 0
+mongo   2 clients uniform    1673.6 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.20  database cpu 0.89  mismatches 0
+mysql   2 clients uniform    1054.9 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.26  database cpu 0.69  mismatches 0
+mysql   1 clients uniform     510.7 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.25  database cpu 0.34  mismatches 0
+mongo   1 clients uniform     928.3 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.47  mismatches 0
+mysql   2 clients uniform    1075.7 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.27  database cpu 0.69  mismatches 0
+mongo   2 clients uniform    1734.0 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.21  database cpu 0.90  mismatches 0
+mysql   8 clients uniform    2436.4 ops/s  retried     0  lock waits 6  aborted None  errors    0  client cpu 0.65  database cpu 1.53  mismatches 0
+mongo   8 clients uniform    3170.1 ops/s  retried     2  lock waits None  aborted 2  errors    0  client cpu 0.43  database cpu 1.65  mismatches 0
+mysql   4 clients popular    1770.0 ops/s  retried     0  lock waits 550  aborted None  errors    0  client cpu 0.46  database cpu 1.13  mismatches 0
+mongo   4 clients popular    2517.1 ops/s  retried   237  lock waits None  aborted 237  errors    0  client cpu 0.32  database cpu 1.30  mismatches 0
+mysql   4 clients uniform    1807.8 ops/s  retried     0  lock waits 3  aborted None  errors    0  client cpu 0.46  database cpu 1.13  mismatches 0
+mongo   4 clients uniform    2507.1 ops/s  retried     1  lock waits None  aborted 1  errors    0  client cpu 0.32  database cpu 1.30  mismatches 0
+mysql   1 clients popular     504.6 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.26  database cpu 0.34  mismatches 0
+mongo   1 clients popular     928.9 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.47  mismatches 0
+mysql  16 clients popular    2723.0 ops/s  retried     0  lock waits 2507  aborted None  errors    0  client cpu 0.81 (client-bound)  database cpu 1.79  mismatches 0
+mongo  16 clients popular    3610.6 ops/s  retried  3176  lock waits None  aborted 3176  errors    0  client cpu 0.55  database cpu 1.93  mismatches 0
+mysql  32 clients uniform    2884.1 ops/s  retried     0  lock waits 21  aborted None  errors    0  client cpu 0.94 (client-bound)  database cpu 1.83  mismatches 0
+mongo  32 clients uniform    3762.7 ops/s  retried    39  lock waits None  aborted 39  errors    0  client cpu 0.61  database cpu 1.99  mismatches 0
+mysql  32 clients popular    2726.0 ops/s  retried     0  lock waits 4160  aborted None  errors    0  client cpu 0.90 (client-bound)  database cpu 1.84  mismatches 0
+mongo  32 clients popular    3323.4 ops/s  retried  9691  lock waits None  aborted 9691  errors    0  client cpu 0.62  database cpu 1.96  mismatches 0
+mysql   2 clients popular    1063.0 ops/s  retried     0  lock waits 110  aborted None  errors    0  client cpu 0.27  database cpu 0.69  mismatches 0
+mongo   2 clients popular    1738.2 ops/s  retried    50  lock waits None  aborted 50  errors    0  client cpu 0.21  database cpu 0.89  mismatches 0
+mysql  16 clients uniform    2823.1 ops/s  retried     0  lock waits 17  aborted None  errors    0  client cpu 0.83 (client-bound)  database cpu 1.77  mismatches 0
+mongo  16 clients uniform    3695.2 ops/s  retried     9  lock waits None  aborted 9  errors    0  client cpu 0.53  database cpu 1.95  mismatches 0
+mysql   8 clients popular    2398.8 ops/s  retried     0  lock waits 1322  aborted None  errors    0  client cpu 0.65  database cpu 1.55  mismatches 0
+mongo   8 clients popular    3171.4 ops/s  retried   922  lock waits None  aborted 922  errors    0  client cpu 0.43  database cpu 1.67  mismatches 0
+mongo   4 clients popular    2502.6 ops/s  retried   272  lock waits None  aborted 272  errors    0  client cpu 0.32  database cpu 1.31  mismatches 0
+mysql   4 clients popular    1785.0 ops/s  retried     0  lock waits 517  aborted None  errors    0  client cpu 0.46  database cpu 1.15  mismatches 0
+mongo  32 clients popular    3330.5 ops/s  retried  9040  lock waits None  aborted 9040  errors    0  client cpu 0.61  database cpu 1.97  mismatches 0
+mysql  32 clients popular    2779.4 ops/s  retried     0  lock waits 3965  aborted None  errors    0  client cpu 0.92 (client-bound)  database cpu 1.86  mismatches 0
+mongo  16 clients popular    3513.0 ops/s  retried  3329  lock waits None  aborted 3329  errors    0  client cpu 0.53  database cpu 1.93  mismatches 0
+mysql  16 clients popular    2688.5 ops/s  retried     0  lock waits 2512  aborted None  errors    0  client cpu 0.80  database cpu 1.77  mismatches 0
+mongo   4 clients uniform    2430.8 ops/s  retried     2  lock waits None  aborted 2  errors    0  client cpu 0.31  database cpu 1.32  mismatches 0
+mysql   4 clients uniform    1810.2 ops/s  retried     0  lock waits 2  aborted None  errors    0  client cpu 0.46  database cpu 1.14  mismatches 0
+mongo   1 clients uniform     911.0 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.47  mismatches 0
+mysql   1 clients uniform     517.0 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.26  database cpu 0.34  mismatches 0
+mongo  32 clients uniform    3615.6 ops/s  retried    23  lock waits None  aborted 23  errors    0  client cpu 0.59  database cpu 1.99  mismatches 0
+mysql  32 clients uniform    2536.6 ops/s  retried     0  lock waits 12  aborted None  errors    0  client cpu 0.83 (client-bound)  database cpu 1.60  mismatches 0
+mongo   2 clients popular    1725.3 ops/s  retried    44  lock waits None  aborted 44  errors    0  client cpu 0.20  database cpu 0.89  mismatches 0
+mysql   2 clients popular    1065.7 ops/s  retried     0  lock waits 119  aborted None  errors    0  client cpu 0.27  database cpu 0.70  mismatches 0
+mongo  16 clients uniform    3753.9 ops/s  retried     7  lock waits None  aborted 7  errors    0  client cpu 0.54  database cpu 1.95  mismatches 0
+mysql  16 clients uniform    2822.1 ops/s  retried     0  lock waits 11  aborted None  errors    0  client cpu 0.83 (client-bound)  database cpu 1.78  mismatches 0
+mongo   8 clients popular    3221.1 ops/s  retried   935  lock waits None  aborted 935  errors    0  client cpu 0.44  database cpu 1.66  mismatches 0
+mysql   8 clients popular    2364.1 ops/s  retried     0  lock waits 1360  aborted None  errors    0  client cpu 0.65  database cpu 1.53  mismatches 0
+mongo   1 clients popular     940.0 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.22  database cpu 0.47  mismatches 0
+mysql   1 clients popular     507.5 ops/s  retried     0  lock waits 0  aborted None  errors    0  client cpu 0.26  database cpu 0.33  mismatches 0
+mongo   8 clients uniform    3217.0 ops/s  retried     3  lock waits None  aborted 3  errors    0  client cpu 0.43  database cpu 1.67  mismatches 0
+mysql   8 clients uniform    2453.4 ops/s  retried     0  lock waits 4  aborted None  errors    0  client cpu 0.66  database cpu 1.54  mismatches 0
+mongo   2 clients uniform    1708.0 ops/s  retried     0  lock waits None  aborted 0  errors    0  client cpu 0.20  database cpu 0.89  mismatches 0
+mysql   2 clients uniform    1077.6 ops/s  retried     0  lock waits 1  aborted None  errors    0  client cpu 0.27  database cpu 0.69  mismatches 0
+report at /app/data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_051526_concurrency-100k.json
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'
+mysql on CPUs 0,2
+mongo on CPUs 0,2

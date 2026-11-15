@@ -1,0 +1,317 @@
+{
+  "run_id": "20261115T043127Z-33549a6c",
+  "started_at": "2026-11-15 04:31:27.876501+00:00",
+  "seed": 7,
+  "level": "100k",
+  "code_version": "205d7b82f511",
+  "workers": 1,
+  "session": "2026_11_15_043105_level-5_205d7b82f511",
+  "batch_sizes": {
+    "mysql": 10000,
+    "mongo": 25000
+  },
+  "stages": [
+    "transform",
+    "load"
+  ],
+  "libraries": {
+    "mysql-connector-python": "26.10.0",
+    "pandas": "3.1.0",
+    "pyarrow": "26.0.0",
+    "pymongo": "4.19.0",
+    "sqlalchemy": "2.1.6"
+  },
+  "status": "succeeded",
+  "error": null,
+  "sources": [
+    "tmdb",
+    "tmdb_credits",
+    "movielens",
+    "geonames"
+  ],
+  "inputs": [
+    {
+      "source": "tmdb",
+      "path": "/app/data/raw/movies_metadata.csv",
+      "sha256": "37ec322786b136a24604564e55160be75f8937546f11cb1a990076971fa895fd"
+    },
+    {
+      "source": "tmdb",
+      "path": "/app/data/raw/keywords.csv",
+      "sha256": "428ef94a80255986ad71fd347855702e772ee776841f1e8923a618aa2d87a668"
+    },
+    {
+      "source": "tmdb_credits",
+      "path": "/app/data/raw/credits.csv",
+      "sha256": "b968359c8e77aebcb7329608378b3b11cc1834726e157aae934bc89f291458ec"
+    },
+    {
+      "source": "movielens",
+      "path": "/app/data/raw/ratings.csv",
+      "sha256": "5c6e8af7e8f71247208cf3fce4a7d52e61e6926b296c88e03e1cb60edb41b2f5"
+    },
+    {
+      "source": "movielens",
+      "path": "/app/data/raw/links.csv",
+      "sha256": "bd8562d4b10d04d080e16caaf8027cd07e47b5da6920128d39e31cd1dd8ffc5e"
+    },
+    {
+      "source": "geonames",
+      "path": "/app/data/raw/world-cities-database.csv",
+      "sha256": "02ae2214844ab39d59f0ea077a3918eb66a87f5b568c317cdbc79c6ef2491a0d"
+    }
+  ],
+  "transformers": [
+    "clean_movies",
+    "sample_ratings",
+    "locate_users",
+    "build_movies",
+    "build_credits",
+    "embed_credits_subset",
+    "keep_tables"
+  ],
+  "gates": [
+    {
+      "gate": "raw",
+      "results": [
+        {
+          "check": "not_empty(raw_movies)",
+          "passed": true,
+          "detail": "rows: 45466"
+        },
+        {
+          "check": "not_empty(raw_keywords)",
+          "passed": true,
+          "detail": "rows: 46419"
+        },
+        {
+          "check": "not_empty(raw_credits)",
+          "passed": true,
+          "detail": "rows: 45476"
+        },
+        {
+          "check": "not_empty(raw_ratings)",
+          "passed": true,
+          "detail": "rows: 26024289"
+        },
+        {
+          "check": "not_empty(raw_links)",
+          "passed": true,
+          "detail": "rows: 45843"
+        },
+        {
+          "check": "not_empty(raw_cities)",
+          "passed": true,
+          "detail": "rows: 34135"
+        }
+      ]
+    },
+    {
+      "gate": "clean",
+      "results": [
+        {
+          "check": "unique(movies[movie_id])",
+          "passed": true,
+          "detail": "duplicates: 0"
+        },
+        {
+          "check": "unique(users[user_id])",
+          "passed": true,
+          "detail": "duplicates: 0"
+        },
+        {
+          "check": "unique(ratings[user_id, movie_id])",
+          "passed": true,
+          "detail": "duplicates: 0"
+        },
+        {
+          "check": "unique(people[person_id])",
+          "passed": true,
+          "detail": "duplicates: 0"
+        },
+        {
+          "check": "unique(cast_credits[credit_id])",
+          "passed": true,
+          "detail": "duplicates: 0"
+        },
+        {
+          "check": "unique(crew_credits[credit_id])",
+          "passed": true,
+          "detail": "duplicates: 0"
+        },
+        {
+          "check": "not_null(movies[movie_id, title, original_title, rating_count])",
+          "passed": true,
+          "detail": "no nulls"
+        },
+        {
+          "check": "not_null(ratings[user_id, movie_id, rating, rated_at])",
+          "passed": true,
+          "detail": "no nulls"
+        },
+        {
+          "check": "not_null(people[person_id, name])",
+          "passed": true,
+          "detail": "no nulls"
+        },
+        {
+          "check": "not_null(users[longitude, latitude])",
+          "passed": true,
+          "detail": "no nulls"
+        },
+        {
+          "check": "fk(ratings.user_id -> users.user_id)",
+          "passed": true,
+          "detail": "orphans: 0"
+        },
+        {
+          "check": "fk(ratings.movie_id -> movies.movie_id)",
+          "passed": true,
+          "detail": "orphans: 0"
+        },
+        {
+          "check": "fk(cast_credits.movie_id -> movies.movie_id)",
+          "passed": true,
+          "detail": "orphans: 0"
+        },
+        {
+          "check": "fk(cast_credits.person_id -> people.person_id)",
+          "passed": true,
+          "detail": "orphans: 0"
+        },
+        {
+          "check": "fk(crew_credits.movie_id -> movies.movie_id)",
+          "passed": true,
+          "detail": "orphans: 0"
+        },
+        {
+          "check": "fk(crew_credits.person_id -> people.person_id)",
+          "passed": true,
+          "detail": "orphans: 0"
+        },
+        {
+          "check": "row_count(ratings=100000)",
+          "passed": true,
+          "detail": "rows: 100000, expected 100000"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "cast_credits",
+      "path": "/app/data/clean/100k-s7/cast_credits.parquet",
+      "rows": 173105,
+      "sha256": "438f689459bf80fc1583dfc82d4a9dfdf124228b9d0d3a82fda76f380f66332d"
+    },
+    {
+      "name": "crew_credits",
+      "path": "/app/data/clean/100k-s7/crew_credits.parquet",
+      "rows": 191205,
+      "sha256": "b09941212a7aaff3d2ca356de324296aed2ead9c525db8fa0fb96dc6f72b5fc3"
+    },
+    {
+      "name": "movies",
+      "path": "/app/data/clean/100k-s7/movies.parquet",
+      "rows": 8665,
+      "sha256": "267c0c2dabd598f03b55f05fcc659eed1bc1dfcb6ef6e3a556fe1cd837dc09c0"
+    },
+    {
+      "name": "people",
+      "path": "/app/data/clean/100k-s7/people.parquet",
+      "rows": 149872,
+      "sha256": "ff360e7306594350d6afbee228c36cfa7e67406e0923f769045aa07c3850735f"
+    },
+    {
+      "name": "ratings",
+      "path": "/app/data/clean/100k-s7/ratings.parquet",
+      "rows": 100000,
+      "sha256": "950571929061da29dde717645215835597b7ce7e08be96b7f8ab7abf97d55d55"
+    },
+    {
+      "name": "users",
+      "path": "/app/data/clean/100k-s7/users.parquet",
+      "rows": 1100,
+      "sha256": "709f0a5dd6d0a2726ab54694c3113c8593e4976df62211fec4a18a411b460e83"
+    }
+  ],
+  "loads": [
+    {
+      "target": "mysql",
+      "load_round": 0,
+      "rows_written": {
+        "collections": 840,
+        "genres": 20,
+        "companies": 7467,
+        "keywords": 12890,
+        "people": 149872,
+        "users": 1100,
+        "movies": 8665,
+        "movie_genres": 21693,
+        "movie_companies": 21828,
+        "movie_keywords": 62463,
+        "cast_credits": 173105,
+        "crew_credits": 191205,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 840,
+        "companies": 7467,
+        "genres": 20,
+        "keywords": 12890,
+        "people": 149872,
+        "users": 1100,
+        "movies": 8665,
+        "cast_credits": 173105,
+        "crew_credits": 191205,
+        "movie_companies": 21828,
+        "movie_genres": 21693,
+        "movie_keywords": 62463,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 840,
+        "genres": 20,
+        "companies": 7467,
+        "keywords": 12890,
+        "people": 149872,
+        "users": 1100,
+        "movies": 8665,
+        "movie_genres": 21693,
+        "movie_companies": 21828,
+        "movie_keywords": 62463,
+        "cast_credits": 173105,
+        "crew_credits": 191205,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19781321976
+    },
+    {
+      "target": "mongo",
+      "load_round": 0,
+      "rows_written": {
+        "people": 149872,
+        "users": 1100,
+        "movies": 8665,
+        "credits": 364310,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 8665,
+        "users": 1100,
+        "ratings": 100000,
+        "credits": 364310,
+        "people": 149872
+      },
+      "counts_expected": {
+        "people": 149872,
+        "users": 1100,
+        "movies": 8665,
+        "credits": 364310,
+        "ratings": 100000
+      },
+      "elapsed_ns": 3684864248
+    }
+  ],
+  "finished_at": "2026-11-15 04:32:21.751527+00:00"
+}

@@ -1,0 +1,30 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc time --optimized 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-88ac19988c2e Creating 
+ Container reldoc-movies-bench-run-88ac19988c2e Created 
+2026-11-14T14:18:45Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-14T14:18:45Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-14T14:18:45Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+                       MySQL                 MongoDB
+R1           1.25 / 1.77             0.64 / 0.73    
+R2           1.13 / 1.67             0.61 / 0.72    
+R3           2.32 / 2.81             1.38 / 1.46    
+R4          28.76 / 28.90           34.83 / 35.04   
+R5          13.21 / 13.58           14.96 / 15.23   
+R6           1.11 / 1.45             0.42 / 0.52    
+R7           1.29 / 1.76             1.14 / 1.28    
+R8           2.18 / 2.63             3.31 / 3.81    
+R9          19.21 / 19.52          114.80 / 115.34  
+R10         62.88 / 63.72          190.10 / 191.05  
+W1           6.35 / 6.98             3.80 / 7.88    
+W2           5.85 / 6.48             2.98 / 6.88    
+W3           5.94 / 6.25             2.92 / 6.80    
+W4           5.76 / 6.42             2.05 / 5.82    
+median and p95 in ms, n=30; report at /app/data/manifests/2026_11_14_140922_level-1_205d7b82f511/2026_11_14_141845_time-100k.json
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

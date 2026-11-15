@@ -1,0 +1,169 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm --use-aliases bench reldoc settle 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-349ed43adbfc Creating 
+ Container reldoc-movies-bench-run-349ed43adbfc Created 
+2026-11-15T06:14:27Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-15T06:14:27Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-15T06:14:27Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-15T06:14:59Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 1: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1269.2179780696677, database_cpu_cores=1.877759961485192)
+2026-11-15T06:15:30Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 2: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=113.24819045527278, database_cpu_cores=1.9952338109590206)
+2026-11-15T06:16:01Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 3: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1258.904230345913, database_cpu_cores=1.8740052571053678)
+2026-11-15T06:16:32Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 4: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=112.03829221506868, database_cpu_cores=1.9962700984800053)
+2026-11-15T06:17:04Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 5: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1290.530350508148, database_cpu_cores=1.8927060365379467)
+2026-11-15T06:17:35Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 6: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=110.1030163770899, database_cpu_cores=1.99516872935033)
+2026-11-15T06:18:06Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 7: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1267.405760518895, database_cpu_cores=1.8917298448143955)
+2026-11-15T06:18:37Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 8: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=111.03508237636184, database_cpu_cores=1.9935493345319788)
+2026-11-15T06:19:08Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 9: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1298.4570297080788, database_cpu_cores=1.8904405549199363)
+2026-11-15T06:19:40Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 10: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=112.18994860735228, database_cpu_cores=1.9953432842044074)
+2026-11-15T06:20:11Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 11: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1274.0039589040318, database_cpu_cores=1.8924051073972974)
+2026-11-15T06:20:42Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 12: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=112.31968291110859, database_cpu_cores=1.996186205998638)
+2026-11-15T06:21:13Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 13: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1299.2073521754128, database_cpu_cores=1.893710552874022)
+2026-11-15T06:21:44Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 14: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=110.95566991637291, database_cpu_cores=1.9955012902409195)
+2026-11-15T06:22:16Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 15: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1275.6267241888977, database_cpu_cores=1.8965264552673249)
+2026-11-15T06:22:47Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 16: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=113.58376769699801, database_cpu_cores=1.995462619671601)
+2026-11-15T06:23:18Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 17: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1285.708354670762, database_cpu_cores=1.8938102563298436)
+2026-11-15T06:23:49Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 18: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=112.67920761398506, database_cpu_cores=1.9948772185925494)
+2026-11-15T06:24:20Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 19: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1268.0849854470805, database_cpu_cores=1.8949810653297723)
+2026-11-15T06:24:52Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 20: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=110.2825288201811, database_cpu_cores=1.9961523456546066)
+2026-11-15T06:25:23Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 21: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1279.1029727646815, database_cpu_cores=1.8918086197056945)
+2026-11-15T06:25:54Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 22: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=112.53195002573109, database_cpu_cores=1.9951479271096504)
+2026-11-15T06:26:25Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 23: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1261.3508028996418, database_cpu_cores=1.890949838783424)
+2026-11-15T06:26:56Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 24: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=111.04447622191353, database_cpu_cores=1.995130414779594)
+2026-11-15T06:27:28Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 25: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1276.6778213600314, database_cpu_cores=1.8915026193335105)
+2026-11-15T06:27:59Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 26: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=111.64206500286437, database_cpu_cores=1.9940694700306891)
+2026-11-15T06:28:30Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 27: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1256.9444282734805, database_cpu_cores=1.8914607233936838)
+2026-11-15T06:29:01Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 28: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=111.81123200681635, database_cpu_cores=1.9931022507971483)
+2026-11-15T06:29:32Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 29: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1284.866582380778, database_cpu_cores=1.894444104227283)
+2026-11-15T06:30:04Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 30: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=109.93806946246849, database_cpu_cores=1.994879552655788)
+2026-11-15T06:30:35Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 31: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1264.8283916430048, database_cpu_cores=1.8813107669335083)
+2026-11-15T06:31:06Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 32: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=112.9430953723783, database_cpu_cores=1.9954255099141307)
+2026-11-15T06:31:37Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 33: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1281.8790715757743, database_cpu_cores=1.893082252092147)
+2026-11-15T06:32:08Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 34: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=112.62262254523671, database_cpu_cores=1.9950385723915993)
+2026-11-15T06:32:39Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 35: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1269.9709473823652, database_cpu_cores=1.8870946996682818)
+2026-11-15T06:33:11Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 36: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=120.12510898247812, database_cpu_cores=1.994031522009308)
+2026-11-15T06:33:42Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 37: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1271.8826929592562, database_cpu_cores=1.8953965683099583)
+2026-11-15T06:34:13Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 38: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=123.36491948596047, database_cpu_cores=1.9953248072236214)
+2026-11-15T06:34:44Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 39: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1255.0129949678117, database_cpu_cores=1.8886807924124136)
+2026-11-15T06:35:15Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 40: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=118.8855090893889, database_cpu_cores=1.99557792845295)
+2026-11-15T06:35:47Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 41: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1184.0133814106418, database_cpu_cores=1.7497968939118405)
+2026-11-15T06:36:18Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 42: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=121.69305963131036, database_cpu_cores=1.9945791577774887)
+2026-11-15T06:36:49Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 43: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1260.0759607015293, database_cpu_cores=1.8952489721666712)
+2026-11-15T06:37:20Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 44: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=117.5396518093326, database_cpu_cores=1.9951347230411391)
+2026-11-15T06:37:51Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 45: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1286.0297322775618, database_cpu_cores=1.8915666410993774)
+2026-11-15T06:38:23Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 46: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=114.51441917013669, database_cpu_cores=1.994856939287091)
+2026-11-15T06:38:54Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 47: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1264.7305134693338, database_cpu_cores=1.8982148444874272)
+2026-11-15T06:39:25Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 48: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=114.61949943562864, database_cpu_cores=1.9945933150809956)
+2026-11-15T06:39:56Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 49: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1290.45766355161, database_cpu_cores=1.8879814731649853)
+2026-11-15T06:40:27Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 50: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=119.80647898663224, database_cpu_cores=1.9954888998124591)
+2026-11-15T06:40:58Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 51: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1271.2013718065534, database_cpu_cores=1.8895705537792336)
+2026-11-15T06:41:30Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 52: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=113.86067786035456, database_cpu_cores=1.9949955433640882)
+2026-11-15T06:42:01Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 53: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1306.472906156872, database_cpu_cores=1.8894331577712304)
+2026-11-15T06:42:32Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 54: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=121.19868810822922, database_cpu_cores=1.994911801054483)
+2026-11-15T06:43:03Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 55: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1272.430943636913, database_cpu_cores=1.8937644738559665)
+2026-11-15T06:43:34Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 56: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=116.88122402995195, database_cpu_cores=1.9947190876429757)
+2026-11-15T06:44:06Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 57: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1300.286891762981, database_cpu_cores=1.8863947147253202)
+2026-11-15T06:44:37Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 58: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=120.1115327152622, database_cpu_cores=1.9957554812090579)
+2026-11-15T06:45:08Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 59: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1268.504955994629, database_cpu_cores=1.895558956526973)
+2026-11-15T06:45:39Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 60: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=115.20920036914741, database_cpu_cores=1.9955652689933958)
+2026-11-15T06:46:10Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 61: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1288.921091904951, database_cpu_cores=1.8960518029755626)
+2026-11-15T06:46:41Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 62: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=115.21988000368917, database_cpu_cores=1.9943889555144563)
+2026-11-15T06:47:13Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 63: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1264.988636662472, database_cpu_cores=1.8988495064688258)
+2026-11-15T06:47:44Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 64: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=119.89686406264286, database_cpu_cores=1.9954500974313913)
+2026-11-15T06:48:15Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 65: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1275.3847783305705, database_cpu_cores=1.8944247275777413)
+2026-11-15T06:48:46Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 66: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=116.80556668536705, database_cpu_cores=1.9954232895324235)
+2026-11-15T06:49:17Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 67: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1260.4780533204075, database_cpu_cores=1.8943720266103525)
+2026-11-15T06:49:48Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 68: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=128.28095516379153, database_cpu_cores=1.9952258121579691)
+2026-11-15T06:50:19Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 69: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1274.6733792037148, database_cpu_cores=1.8925938833556335)
+2026-11-15T06:50:51Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 70: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=121.40166783536564, database_cpu_cores=1.9935088611561997)
+2026-11-15T06:51:22Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 71: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1269.1649156154888, database_cpu_cores=1.8967977192807932)
+2026-11-15T06:51:53Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 72: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=123.60179706971039, database_cpu_cores=1.994289016146345)
+2026-11-15T06:52:24Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 73: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1286.8964497132465, database_cpu_cores=1.8931307638552333)
+2026-11-15T06:52:55Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 74: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='uniform', operations_per_s=122.79765192676084, database_cpu_cores=1.993762233838721)
+2026-11-15T06:53:26Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 75: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='popular', operations_per_s=1271.4774652182716, database_cpu_cores=1.8930492957264737)
+2026-11-15T06:53:58Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 76: SettleRoundDto(target=<Target.MONGO: 'mongo'>, choice='popular', operations_per_s=124.737497996536, database_cpu_cores=1.9945939954798777)
+2026-11-15T06:54:29Z INFO    reldoc.extras.benchmark.concurrency.SettleMeasurement | settle round 77: SettleRoundDto(target=<Target.MYSQL: 'mysql'>, choice='uniform', operations_per_s=1118.069579021644, database_cpu_cores=1.6491547284364994)
+mysql uniform    1269.2 ops/s
+mongo uniform     113.2 ops/s
+mysql popular    1258.9 ops/s
+mongo popular     112.0 ops/s
+mysql uniform    1290.5 ops/s
+mongo uniform     110.1 ops/s
+mysql popular    1267.4 ops/s
+mongo popular     111.0 ops/s
+mysql uniform    1298.5 ops/s
+mongo uniform     112.2 ops/s
+mysql popular    1274.0 ops/s
+mongo popular     112.3 ops/s
+mysql uniform    1299.2 ops/s
+mongo uniform     111.0 ops/s
+mysql popular    1275.6 ops/s
+mongo popular     113.6 ops/s
+mysql uniform    1285.7 ops/s
+mongo uniform     112.7 ops/s
+mysql popular    1268.1 ops/s
+mongo popular     110.3 ops/s
+mysql uniform    1279.1 ops/s
+mongo uniform     112.5 ops/s
+mysql popular    1261.4 ops/s
+mongo popular     111.0 ops/s
+mysql uniform    1276.7 ops/s
+mongo uniform     111.6 ops/s
+mysql popular    1256.9 ops/s
+mongo popular     111.8 ops/s
+mysql uniform    1284.9 ops/s
+mongo uniform     109.9 ops/s
+mysql popular    1264.8 ops/s
+mongo popular     112.9 ops/s
+mysql uniform    1281.9 ops/s
+mongo uniform     112.6 ops/s
+mysql popular    1270.0 ops/s
+mongo popular     120.1 ops/s
+mysql uniform    1271.9 ops/s
+mongo uniform     123.4 ops/s
+mysql popular    1255.0 ops/s
+mongo popular     118.9 ops/s
+mysql uniform    1184.0 ops/s
+mongo uniform     121.7 ops/s
+mysql popular    1260.1 ops/s
+mongo popular     117.5 ops/s
+mysql uniform    1286.0 ops/s
+mongo uniform     114.5 ops/s
+mysql popular    1264.7 ops/s
+mongo popular     114.6 ops/s
+mysql uniform    1290.5 ops/s
+mongo uniform     119.8 ops/s
+mysql popular    1271.2 ops/s
+mongo popular     113.9 ops/s
+mysql uniform    1306.5 ops/s
+mongo uniform     121.2 ops/s
+mysql popular    1272.4 ops/s
+mongo popular     116.9 ops/s
+mysql uniform    1300.3 ops/s
+mongo uniform     120.1 ops/s
+mysql popular    1268.5 ops/s
+mongo popular     115.2 ops/s
+mysql uniform    1288.9 ops/s
+mongo uniform     115.2 ops/s
+mysql popular    1265.0 ops/s
+mongo popular     119.9 ops/s
+mysql uniform    1275.4 ops/s
+mongo uniform     116.8 ops/s
+mysql popular    1260.5 ops/s
+mongo popular     128.3 ops/s
+mysql uniform    1274.7 ops/s
+mongo uniform     121.4 ops/s
+mysql popular    1269.2 ops/s
+mongo popular     123.6 ops/s
+mysql uniform    1286.9 ops/s
+mongo uniform     122.8 ops/s
+mysql popular    1271.5 ops/s
+mongo popular     124.7 ops/s
+mysql uniform    1118.1 ops/s
+report at /app/data/manifests/2026_11_15_043105_level-5_205d7b82f511/2026_11_15_061427_settle-100k.json
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

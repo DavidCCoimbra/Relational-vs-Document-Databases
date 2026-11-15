@@ -1,0 +1,2350 @@
+{
+  "run_id": "20261114T142123Z-a5971035",
+  "started_at": "2026-11-14 14:21:23.854175+00:00",
+  "seed": 42,
+  "level": "100k",
+  "code_version": "205d7b82f511",
+  "workers": 1,
+  "session": "2026_11_14_141909_level-2_205d7b82f511",
+  "batch_sizes": {
+    "mysql": 10000,
+    "mongo": 25000
+  },
+  "stages": [
+    "load"
+  ],
+  "libraries": {
+    "mysql-connector-python": "26.10.0",
+    "pandas": "3.1.0",
+    "pyarrow": "26.0.0",
+    "pymongo": "4.19.0",
+    "sqlalchemy": "2.1.6"
+  },
+  "status": "succeeded",
+  "error": null,
+  "sources": [],
+  "inputs": [],
+  "transformers": [],
+  "gates": [],
+  "artifacts": [
+    {
+      "name": "cast_credits",
+      "path": "/app/data/clean/100k-s42/cast_credits.parquet",
+      "rows": 197594,
+      "sha256": "8c61d556274f0296fc6794e7fa00c6148c684b049c6633eb80d13a2ea397c719"
+    },
+    {
+      "name": "crew_credits",
+      "path": "/app/data/clean/100k-s42/crew_credits.parquet",
+      "rows": 211135,
+      "sha256": "0e39e61c149c113a703a85aa447040e4aaae9321a56bf59dc8db5267bfa36468"
+    },
+    {
+      "name": "movies",
+      "path": "/app/data/clean/100k-s42/movies.parquet",
+      "rows": 10300,
+      "sha256": "9693fcd4e9f133d472e06378d32c007a4fb837e9be342070a99b08a9a03d4665"
+    },
+    {
+      "name": "people",
+      "path": "/app/data/clean/100k-s42/people.parquet",
+      "rows": 163536,
+      "sha256": "c5cdb1e2d912e1ad06dd06072445f7b6ccb47f765fb47cfccc5fd7970ec30a20"
+    },
+    {
+      "name": "ratings",
+      "path": "/app/data/clean/100k-s42/ratings.parquet",
+      "rows": 100000,
+      "sha256": "5321ba6098e49b6c2f3d13a6887c41b92bb07e7dcab83328d17926c352152ffe"
+    },
+    {
+      "name": "users",
+      "path": "/app/data/clean/100k-s42/users.parquet",
+      "rows": 1092,
+      "sha256": "7adaf2701358e69914ffe4575f8099c423c882001ae2b0163963b679cd1d5bf5"
+    }
+  ],
+  "loads": [
+    {
+      "target": "mysql",
+      "load_round": 0,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19624047689
+    },
+    {
+      "target": "mongo",
+      "load_round": 0,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4063816164
+    },
+    {
+      "target": "mongo",
+      "load_round": 1,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4066552993
+    },
+    {
+      "target": "mysql",
+      "load_round": 1,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19732493201
+    },
+    {
+      "target": "mysql",
+      "load_round": 2,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19682394261
+    },
+    {
+      "target": "mongo",
+      "load_round": 2,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4087223439
+    },
+    {
+      "target": "mongo",
+      "load_round": 3,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4074000014
+    },
+    {
+      "target": "mysql",
+      "load_round": 3,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19582786803
+    },
+    {
+      "target": "mysql",
+      "load_round": 4,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19744229897
+    },
+    {
+      "target": "mongo",
+      "load_round": 4,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4020815981
+    },
+    {
+      "target": "mongo",
+      "load_round": 5,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4072448884
+    },
+    {
+      "target": "mysql",
+      "load_round": 5,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19765569105
+    },
+    {
+      "target": "mysql",
+      "load_round": 6,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19453085958
+    },
+    {
+      "target": "mongo",
+      "load_round": 6,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4046491930
+    },
+    {
+      "target": "mongo",
+      "load_round": 7,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4091533632
+    },
+    {
+      "target": "mysql",
+      "load_round": 7,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19599414124
+    },
+    {
+      "target": "mysql",
+      "load_round": 8,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19753502037
+    },
+    {
+      "target": "mongo",
+      "load_round": 8,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4095042169
+    },
+    {
+      "target": "mongo",
+      "load_round": 9,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4033869987
+    },
+    {
+      "target": "mysql",
+      "load_round": 9,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19525654509
+    },
+    {
+      "target": "mysql",
+      "load_round": 10,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19404273725
+    },
+    {
+      "target": "mongo",
+      "load_round": 10,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 3962911537
+    },
+    {
+      "target": "mongo",
+      "load_round": 11,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4102240422
+    },
+    {
+      "target": "mysql",
+      "load_round": 11,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19799716409
+    },
+    {
+      "target": "mysql",
+      "load_round": 12,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19668688458
+    },
+    {
+      "target": "mongo",
+      "load_round": 12,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4059510031
+    },
+    {
+      "target": "mongo",
+      "load_round": 13,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4018181551
+    },
+    {
+      "target": "mysql",
+      "load_round": 13,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19763632167
+    },
+    {
+      "target": "mysql",
+      "load_round": 14,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19559326856
+    },
+    {
+      "target": "mongo",
+      "load_round": 14,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4076915698
+    },
+    {
+      "target": "mongo",
+      "load_round": 15,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4093323534
+    },
+    {
+      "target": "mysql",
+      "load_round": 15,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19745318298
+    },
+    {
+      "target": "mysql",
+      "load_round": 16,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19999928173
+    },
+    {
+      "target": "mongo",
+      "load_round": 16,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4037224885
+    },
+    {
+      "target": "mongo",
+      "load_round": 17,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4068879657
+    },
+    {
+      "target": "mysql",
+      "load_round": 17,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19773250897
+    },
+    {
+      "target": "mysql",
+      "load_round": 18,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19808346602
+    },
+    {
+      "target": "mongo",
+      "load_round": 18,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4130806833
+    },
+    {
+      "target": "mongo",
+      "load_round": 19,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4111819148
+    },
+    {
+      "target": "mysql",
+      "load_round": 19,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19939183368
+    },
+    {
+      "target": "mysql",
+      "load_round": 20,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19758684798
+    },
+    {
+      "target": "mongo",
+      "load_round": 20,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 3982116647
+    },
+    {
+      "target": "mongo",
+      "load_round": 21,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4076037764
+    },
+    {
+      "target": "mysql",
+      "load_round": 21,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19781136649
+    },
+    {
+      "target": "mysql",
+      "load_round": 22,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19835963908
+    },
+    {
+      "target": "mongo",
+      "load_round": 22,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4001127064
+    },
+    {
+      "target": "mongo",
+      "load_round": 23,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4086696935
+    },
+    {
+      "target": "mysql",
+      "load_round": 23,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19699090884
+    },
+    {
+      "target": "mysql",
+      "load_round": 24,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19712277568
+    },
+    {
+      "target": "mongo",
+      "load_round": 24,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4039533021
+    },
+    {
+      "target": "mongo",
+      "load_round": 25,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4117340133
+    },
+    {
+      "target": "mysql",
+      "load_round": 25,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19606813830
+    },
+    {
+      "target": "mysql",
+      "load_round": 26,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19615837846
+    },
+    {
+      "target": "mongo",
+      "load_round": 26,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4016311111
+    },
+    {
+      "target": "mongo",
+      "load_round": 27,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4056569315
+    },
+    {
+      "target": "mysql",
+      "load_round": 27,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19852601551
+    },
+    {
+      "target": "mysql",
+      "load_round": 28,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19577079768
+    },
+    {
+      "target": "mongo",
+      "load_round": 28,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4105112925
+    },
+    {
+      "target": "mongo",
+      "load_round": 29,
+      "rows_written": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "movies": 10300,
+        "users": 1092,
+        "ratings": 100000,
+        "credits": 408729,
+        "people": 163536
+      },
+      "counts_expected": {
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "credits": 408729,
+        "ratings": 100000
+      },
+      "elapsed_ns": 4015756401
+    },
+    {
+      "target": "mysql",
+      "load_round": 29,
+      "rows_written": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "counts_after": {
+        "collections": 890,
+        "companies": 8457,
+        "genres": 20,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "movie_companies": 24889,
+        "movie_genres": 25271,
+        "movie_keywords": 69716,
+        "ratings": 100000
+      },
+      "counts_expected": {
+        "collections": 890,
+        "genres": 20,
+        "companies": 8457,
+        "keywords": 13727,
+        "people": 163536,
+        "users": 1092,
+        "movies": 10300,
+        "movie_genres": 25271,
+        "movie_companies": 24889,
+        "movie_keywords": 69716,
+        "cast_credits": 197594,
+        "crew_credits": 211135,
+        "ratings": 100000
+      },
+      "elapsed_ns": 19567194812
+    }
+  ],
+  "finished_at": "2026-11-14 14:40:16.753046+00:00"
+}

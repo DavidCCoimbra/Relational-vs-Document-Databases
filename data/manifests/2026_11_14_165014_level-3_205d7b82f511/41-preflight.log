@@ -1,0 +1,21 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc preflight --optimized
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-a90eb9d95ae4 Creating 
+ Container reldoc-movies-bench-run-a90eb9d95ae4 Created 
+2026-11-14T21:14:27Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-14T21:14:27Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-14T21:14:27Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+OK   turbo off: 1
+OK   SMT off: off
+OK   governor is performance: performance
+OK   client apart from the databases: client [8, 10], databases [0, 2]
+OK   code version is known: 205d7b82f511
+OK   indexes as expected: {<Target.MYSQL: 'mysql'>: {'reldoc_movies_release', 'reldoc_cast_movie_order', 'reldoc_ratings_history', 'reldoc_users_location', 'reldoc_crew_movie_job', 'reldoc_ratings_year'}, <Target.MONGO: 'mongo'>: {'reldoc_ratings_history', 'reldoc_ratings_location', 'reldoc_ratings_year', 'reldoc_movies_genre_release', 'reldoc_credits_person', 'reldoc_credits_movie'}}
+OK   full durability: {<Target.MYSQL: 'mysql'>: {'log_bin': True, 'sync_binlog': 1, 'innodb_flush_log_at_trx_commit': 1}, <Target.MONGO: 'mongo'>: {'j': True, 'w': 'majority'}}
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

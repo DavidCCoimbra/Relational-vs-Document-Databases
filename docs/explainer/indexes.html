@@ -57,11 +57,11 @@
     <p class="lead">An <span data-term="index">index</span> is a sorted copy of some columns that lets
       a database jump to the rows it needs instead of reading them all. Every index also has to be
       updated on every write. reldoc organises its indexes in six numbered groups, measures each one,
-      and keeps only the groups that pay for themselves.</p>
+      and keeps all six: each serves a read and none costs measurable write throughput.</p>
 
     <div class="oneliner"><b>In one sentence:</b> each group serves named queries in both databases;
       reldoc adds the groups one at a time, reads each engine's <span data-term="plan">plan</span>
-      and times the reads and the writes, and keeps groups 1, 2 and 5.</div>
+      and times the reads and the writes, and keeps all six.</div>
 
     <h3>Why it matters</h3>
     <p>The assignment asks for indexes adapted to each database, justified with plans and timings.
@@ -117,9 +117,6 @@
       <span data-term="analyze-table">ANALYZE TABLE</span>, so the optimizer sees the new indexes.</p>
     <div id="code-set-groups"></div>
     <div id="code-kept"></div>
-
-    <h3>Every group at once</h3>
-    <div class="card" id="every-group"></div>
 
     <h2 id="improvements">The two improvements</h2>
     <p>Besides indexes, the assignment asks for "query or schema improvements, justified". Two were kept,
@@ -231,18 +228,18 @@ window.page = function (UI) {
   var GROUPS = [
     { n: 1, name: "Foreign-key parity", serves: "R8", mysql: "none: the foreign keys already index it", mongo: "credits(person_id), credits(movie_id)", kept: true },
     { n: 2, name: "Genre and year", serves: "R1, R2, R3", mysql: "movies(release_date DESC, movie_id)", mongo: "movies(genres.name, release_date -1, _id)", kept: true },
-    { n: 3, name: "User history", serves: "R7", mysql: "ratings(user_id, rated_at DESC, movie_id)", mongo: "ratings(_id.user_id, rated_at -1, _id.movie_id)", kept: false },
-    { n: 4, name: "Ratings per year (test only)", serves: "R4", mysql: "ratings(rated_at, rating)", mongo: "ratings(rated_at, rating)", kept: false },
+    { n: 3, name: "User history", serves: "R7", mysql: "ratings(user_id, rated_at DESC, movie_id)", mongo: "ratings(_id.user_id, rated_at -1, _id.movie_id)", kept: true },
+    { n: 4, name: "Ratings per year (test only)", serves: "R4", mysql: "ratings(rated_at, rating)", mongo: "ratings(rated_at, rating)", kept: true },
     { n: 5, name: "Ratings near a point", serves: "R9, R10", mysql: "SPATIAL users(location)", mongo: "ratings(location 2dsphere)", kept: true },
-    { n: 6, name: "Movie page (MySQL only)", serves: "R6", mysql: "cast_credits(movie_id, cast_order, person_id), crew_credits(movie_id, job)", mongo: "none: the cast is inside the movie", kept: false }
+    { n: 6, name: "Movie page (MySQL only)", serves: "R6, R10", mysql: "cast_credits(movie_id, cast_order, person_id), crew_credits(movie_id, job)", mongo: "none: the cast is inside the movie", kept: true }
   ];
   var WHY = {
     1: "Kept: without it MongoDB scans every credit for R8.",
     2: "Kept: matches R1's filter and sort exactly, in each engine's order.",
-    3: "Not kept: the primary key already starts with user_id, so R7 gains little and every rating write pays.",
-    4: "Not kept: R4 reads every rating anyway; a covering index saves little and costs every write.",
+    3: "Kept: R7 reads the user's 20 newest ratings, already in order, instead of all of them.",
+    4: "Kept: R4 reads the index alone; MongoDB stops reading documents.",
     5: "Kept: the spatial index the assignment requires; R9 and R10 stop scanning.",
-    6: "Not kept: R6 in MySQL is already under a millisecond at this size."
+    6: "Kept: R6 and R10 reach one director and one lead per movie instead of every credit."
   };
   var on = {}, mix = "mixed";
   var host = document.getElementById("groups");
@@ -312,38 +309,18 @@ window.page = function (UI) {
     }
     return span;
   }
-  [1, 2, 5].forEach(function (n) { on[n] = true; });
+  [1, 2, 3, 4, 5, 6].forEach(function (n) { on[n] = true; });
   draw();
 
   document.getElementById("code-set-groups").appendChild(UI.code(D.code && D.code["index.set_groups"], { title: "IndexManagerBase.set_groups", highlight: /_drop|_create/ }));
   document.getElementById("code-kept").appendChild(UI.code(D.code && D.code["index.catalog"], { title: "IndexCatalog.KEPT" }));
 
-  // --- every group at once --------------------------------------------------------------
-  var eg = document.getElementById("every-group"), every = D.times && D.times.every_group, after = D.times && D.times.after;
-  if (!every || !every.ops) {
-    eg.appendChild(el("p", {}, [el("b", { text: "Not measured yet. " }),
-      "Level 2 times every read and write with all six groups on (", el("code", { text: "optimize --groups 1 2 3 4 5 6" }),
-      ", then ", el("code", { text: "time --label every-group" }), "), to check whether groups 3 and 4 help under the same timing loop as the rest. Run ",
-      el("code", { text: "make level-2" }), " (or ", el("code", { text: "make level-full" }), "), then ", el("code", { text: "python3 scripts/docs/explainer_data.py" }), "."]));
-  } else {
-    var ops = Object.keys(every.ops).sort(function (a, b) { return a.localeCompare(b, "en", { numeric: true }); });
-    eg.appendChild(el("p", { text: "Median time (ms) of each operation with the kept groups (1, 2, 5) and with all six." }));
-    eg.appendChild(UI.table(ops, [
-      { label: "Operation", value: function (o) { return o; } },
-      { label: "MySQL kept", num: true, value: function (o) { return after && after.ops[o] ? UI.fmt(after.ops[o].mysql.p50) : null; } },
-      { label: "MySQL all six", num: true, value: function (o) { return UI.fmt(every.ops[o].mysql && every.ops[o].mysql.p50); } },
-      { label: "MongoDB kept", num: true, value: function (o) { return after && after.ops[o] ? UI.fmt(after.ops[o].mongo.p50) : null; } },
-      { label: "MongoDB all six", num: true, value: function (o) { return UI.fmt(every.ops[o].mongo && every.ops[o].mongo.p50); } }
-    ]));
-    eg.appendChild(el("p", { class: "src", "data-src": "times.every_group.source" }));
-  }
-
   // --- improvements ----------------------------------------------------------------------
   var imp = D.improvements && D.improvements.mixed, ih = document.getElementById("improve");
   if (!imp) ih.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." }));
   else {
-    var names = { none: "kept groups only", "1": "+ movie page in one query", "1,2": "+ stored average" };
-    ih.appendChild(el("p", { class: "muted", text: "Throughput with 8 clients (reads and writes), the kept groups in place, adding the improvements one at a time:" }));
+    var names = { none: "the six groups only", "1": "+ movie page in one query", "1,2": "+ stored average" };
+    ih.appendChild(el("p", { class: "muted", text: "Throughput with 8 clients (reads and writes), the six groups in place, adding the improvements one at a time:" }));
     ih.appendChild(UI.bars(["none", "1", "1,2"].filter(function (k) { return imp.states[k]; }).map(function (k) {
       return { label: names[k], values: [
         { name: "MySQL", value: imp.states[k].mysql["8"], cls: "mysql" }, { name: "MongoDB", value: imp.states[k].mongo["8"], cls: "mongo" }] };
@@ -377,7 +354,7 @@ window.page = function (UI) {
   if (!S.before || !S.after) sp.appendChild(el("p", { class: "muted", text: "Not measured yet: run level 3." }));
   else {
     function mb(b) { return b / 1048576; }
-    sp.appendChild(el("p", { class: "muted", text: "Index size before tuning and after make optimize (kept groups and the stored average)." }));
+    sp.appendChild(el("p", { class: "muted", text: "Index size before tuning and after make optimize (the six groups and the stored average)." }));
     sp.appendChild(UI.bars([["mysql", "MySQL"], ["mongo", "MongoDB"]].map(function (t) {
       return { label: t[1], values: [
         { name: "before", value: mb(S.before.sizes[t[0]].index_bytes), cls: "faint" },

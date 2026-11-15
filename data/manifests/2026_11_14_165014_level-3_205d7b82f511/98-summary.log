@@ -1,0 +1,272 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc summary --out data/results/2026_11_14_165014_level-3_205d7b82f511.md
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-562a366f32be Creating 
+ Container reldoc-movies-bench-run-562a366f32be Created 
+# Results
+
+Summarised at 2026-11-14 22:52 UTC. Session 2026_11_14_165014_level-3_205d7b82f511.
+
+## Time of the run
+
+Total: **6h 02m**, from the first step to the summary.
+
+| Step                    | Time    |
+|-------------------------|---------|
+| 00-build                | 3s      |
+| 10-rebuild-baseline     | 2m 11s  |
+| 11-preflight            | 4s      |
+| 12-storage-baseline     | 4s      |
+| 13-plans-baseline       | 15s     |
+| 14-settle-baseline      | 40m 06s |
+| 15-answers-baseline     | 9s      |
+| 16-time-baseline        | 10m 05s |
+| 17-concurrency-baseline | 28m 01s |
+| 18-lost-update          | 20s     |
+| 16-time-baseline-again  | 10m 05s |
+| 19-verify               | 48s     |
+| 20-indexes              | 30m 21s |
+| 21-indexes-writes       | 1h 29m  |
+| 22-improvements         | 12m 24s |
+| 23-improvements-writes  | 36m 51s |
+| 24-verify               | 49s     |
+| 40-rebuild-optimized    | 2m 21s  |
+| 41-preflight            | 4s      |
+| 42-storage-optimized    | 4s      |
+| 43-plans-optimized      | 5s      |
+| 44-settle-optimized     | 40m 23s |
+| 45-answers-optimized    | 4s      |
+| 46-time-optimized       | 1m 11s  |
+| 47-concurrency-2-cores  | 55m 03s |
+| 46-time-optimized-again | 1m 11s  |
+| 49-verify               | 6s      |
+
+## Ingestion
+
+Level 100k, run 20261114T211223Z-7d371e99.
+
+| Database | Loads | Median (s) |
+|----------|-------|------------|
+| MySQL    | 1     | 21.49      |
+| MongoDB  | 1     | 4.17       |
+
+## Equivalence
+
+13 of 13 checks passed.
+
+| Check                                     | Result | Detail                      |
+|-------------------------------------------|--------|-----------------------------|
+| counts                                    | OK     | equal values: 5             |
+| ratings per movie                         | OK     | equal values: 10300         |
+| ratings per user                          | OK     | equal values: 1092          |
+| movie totals in MySQL vs ratings          | OK     | equal values: 10300         |
+| user totals in MySQL vs ratings           | OK     | equal values: 1092          |
+| movie totals in MongoDB vs ratings        | OK     | equal values: 10300         |
+| user totals in MongoDB vs ratings         | OK     | equal values: 1092          |
+| 200 movies compared field by field        | OK     | equal values: 200           |
+| ratings of the 200 movies, value and time | OK     | equal values: 1798          |
+| credits of the 200 movies, every field    | OK     | equal values: 8260          |
+| user locations                            | OK     | equal values: 1092          |
+| rating locations match their users        | OK     | 0 ratings with a stale copy |
+| embedded subset matches credits           | OK     | 200 of 200 movies           |
+
+## Same answers
+
+Both databases give the same answers.
+
+| Query | Answers, before | Answers, after |
+|-------|-----------------|----------------|
+| R1    | same            | same           |
+| R2    | same            | same           |
+| R3    | same            | same           |
+| R4    | same            | same           |
+| R5    | same            | same           |
+| R6    | same            | same           |
+| R7    | same            | same           |
+| R8    | same            | same           |
+| R9    | same            | same           |
+| R10   | same            | same           |
+
+## Time of each query and write
+
+Median in ms, one call at a time.
+
+| Operation | MySQL before | MySQL after | MySQL change | MongoDB before | MongoDB after | MongoDB change | Faster, after |
+|-----------|--------------|-------------|--------------|----------------|---------------|----------------|---------------|
+| R1        | 4.01         | 1.01        | 4.0x faster  | 10.76          | 0.66          | 16.3x faster   | MongoDB       |
+| R2        | 6.59         | 0.91        | 7.3x faster  | 17.82          | 0.63          | 28.1x faster   | MongoDB       |
+| R3        | 3.95         | 2.06        | 1.9x faster  | 11.82          | 1.63          | 7.2x faster    | MongoDB       |
+| R4        | 29.20        | 28.66       | same         | 58.37          | 35.44         | 1.6x faster    | MySQL         |
+| R5        | 12.99        | 12.83       | same         | 15.01          | 15.28         | same           | MySQL         |
+| R6        | 1.59         | 0.97        | 1.6x faster  | 0.50           | 0.47          | same           | MongoDB       |
+| R7        | 1.83         | 1.06        | 1.7x faster  | 5.03           | 1.18          | 4.2x faster    | MySQL         |
+| R8        | 1.85         | 1.84        | same         | 107.54         | 3.36          | 32.0x faster   | MySQL         |
+| R9        | 33.83        | 19.16       | 1.8x faster  | 187.62         | 115.49        | 1.6x faster    | MySQL         |
+| R10       | 4806.33      | 63.13       | 76.1x faster | 263.76         | 191.39        | 1.4x faster    | MySQL         |
+| W1        | 6.17         | 6.30        | same         | 3.61           | 3.61          | same           | MongoDB       |
+| W2        | 6.29         | 6.33        | same         | 2.75           | 2.74          | same           | MongoDB       |
+| W3        | 6.11         | 6.25        | same         | 2.77           | 2.74          | same           | MongoDB       |
+| W4        | 5.61         | 5.80        | same         | 2.79           | 2.83          | same           | MongoDB       |
+
+## Repeated timings
+
+The same timing, measured again later in the session (median, ms). Every median repeated within 10%.
+
+| Data | State  | Operation | Database | First   | Again   | Change | Result |
+|------|--------|-----------|----------|---------|---------|--------|--------|
+| 100k | before | R1        | MySQL    | 3.99    | 4.01    | +0.5%  | steady |
+| 100k | before | R1        | MongoDB  | 11.54   | 10.76   | -6.7%  | steady |
+| 100k | before | R2        | MySQL    | 6.58    | 6.59    | +0.2%  | steady |
+| 100k | before | R2        | MongoDB  | 18.59   | 17.82   | -4.2%  | steady |
+| 100k | before | R3        | MySQL    | 3.95    | 3.95    | -0.0%  | steady |
+| 100k | before | R3        | MongoDB  | 12.59   | 11.82   | -6.2%  | steady |
+| 100k | before | R4        | MySQL    | 29.27   | 29.20   | -0.2%  | steady |
+| 100k | before | R4        | MongoDB  | 58.41   | 58.37   | -0.1%  | steady |
+| 100k | before | R5        | MySQL    | 12.90   | 12.99   | +0.6%  | steady |
+| 100k | before | R5        | MongoDB  | 15.24   | 15.01   | -1.5%  | steady |
+| 100k | before | R6        | MySQL    | 1.58    | 1.59    | +0.5%  | steady |
+| 100k | before | R6        | MongoDB  | 0.49    | 0.50    | +2.6%  | steady |
+| 100k | before | R7        | MySQL    | 1.79    | 1.83    | +2.2%  | steady |
+| 100k | before | R7        | MongoDB  | 5.03    | 5.03    | -0.1%  | steady |
+| 100k | before | R8        | MySQL    | 1.87    | 1.85    | -0.9%  | steady |
+| 100k | before | R8        | MongoDB  | 111.27  | 107.54  | -3.4%  | steady |
+| 100k | before | R9        | MySQL    | 33.73   | 33.83   | +0.3%  | steady |
+| 100k | before | R9        | MongoDB  | 188.60  | 187.62  | -0.5%  | steady |
+| 100k | before | R10       | MySQL    | 4798.23 | 4806.33 | +0.2%  | steady |
+| 100k | before | R10       | MongoDB  | 265.58  | 263.76  | -0.7%  | steady |
+| 100k | before | W1        | MySQL    | 6.35    | 6.17    | -2.9%  | steady |
+| 100k | before | W1        | MongoDB  | 3.58    | 3.61    | +0.8%  | steady |
+| 100k | before | W2        | MySQL    | 6.33    | 6.29    | -0.7%  | steady |
+| 100k | before | W2        | MongoDB  | 2.72    | 2.75    | +1.0%  | steady |
+| 100k | before | W3        | MySQL    | 6.17    | 6.11    | -1.0%  | steady |
+| 100k | before | W3        | MongoDB  | 2.77    | 2.77    | +0.1%  | steady |
+| 100k | before | W4        | MySQL    | 5.70    | 5.61    | -1.5%  | steady |
+| 100k | before | W4        | MongoDB  | 2.81    | 2.79    | -0.8%  | steady |
+| 100k | after  | R1        | MySQL    | 1.02    | 1.01    | -1.4%  | steady |
+| 100k | after  | R1        | MongoDB  | 0.66    | 0.66    | +0.1%  | steady |
+| 100k | after  | R2        | MySQL    | 0.92    | 0.91    | -2.1%  | steady |
+| 100k | after  | R2        | MongoDB  | 0.64    | 0.63    | -0.8%  | steady |
+| 100k | after  | R3        | MySQL    | 2.09    | 2.06    | -1.4%  | steady |
+| 100k | after  | R3        | MongoDB  | 1.67    | 1.63    | -2.1%  | steady |
+| 100k | after  | R4        | MySQL    | 28.71   | 28.66   | -0.2%  | steady |
+| 100k | after  | R4        | MongoDB  | 35.20   | 35.44   | +0.7%  | steady |
+| 100k | after  | R5        | MySQL    | 12.85   | 12.83   | -0.2%  | steady |
+| 100k | after  | R5        | MongoDB  | 15.04   | 15.28   | +1.6%  | steady |
+| 100k | after  | R6        | MySQL    | 0.98    | 0.97    | -1.1%  | steady |
+| 100k | after  | R6        | MongoDB  | 0.47    | 0.47    | -1.4%  | steady |
+| 100k | after  | R7        | MySQL    | 1.03    | 1.06    | +2.8%  | steady |
+| 100k | after  | R7        | MongoDB  | 1.18    | 1.18    | +0.2%  | steady |
+| 100k | after  | R8        | MySQL    | 1.85    | 1.84    | -0.5%  | steady |
+| 100k | after  | R8        | MongoDB  | 3.36    | 3.36    | +0.3%  | steady |
+| 100k | after  | R9        | MySQL    | 19.10   | 19.16   | +0.3%  | steady |
+| 100k | after  | R9        | MongoDB  | 114.86  | 115.49  | +0.5%  | steady |
+| 100k | after  | R10       | MySQL    | 62.92   | 63.13   | +0.3%  | steady |
+| 100k | after  | R10       | MongoDB  | 191.52  | 191.39  | -0.1%  | steady |
+| 100k | after  | W1        | MySQL    | 6.44    | 6.30    | -2.1%  | steady |
+| 100k | after  | W1        | MongoDB  | 3.58    | 3.61    | +0.6%  | steady |
+| 100k | after  | W2        | MySQL    | 6.43    | 6.33    | -1.6%  | steady |
+| 100k | after  | W2        | MongoDB  | 2.70    | 2.74    | +1.2%  | steady |
+| 100k | after  | W3        | MySQL    | 6.40    | 6.25    | -2.3%  | steady |
+| 100k | after  | W3        | MongoDB  | 2.72    | 2.74    | +1.0%  | steady |
+| 100k | after  | W4        | MySQL    | 5.90    | 5.80    | -1.7%  | steady |
+| 100k | after  | W4        | MongoDB  | 2.80    | 2.83    | +0.9%  | steady |
+
+## Storage
+
+In MB.
+
+| Database | Data before | Indexes before | Data after | Indexes after |
+|----------|-------------|----------------|------------|---------------|
+| MySQL    | 58.0        | 61.9           | 58.0       | 89.7          |
+| MongoDB  | 36.7        | 24.1           | 36.5       | 34.4          |
+
+## Concurrent clients
+
+Operations per second, median of the measured runs.
+
+| Clients | Movies  | MySQL before | MySQL after | MongoDB before | MongoDB after |
+|---------|---------|--------------|-------------|----------------|---------------|
+| 1       | popular | 352.7        | 505.0       | 57.5           | 933.1         |
+| 1       | uniform | 351.1        | 500.8       | 54.5           | 921.2         |
+| 2       | popular | 646.7        | 1064.5      | 107.3          | 1740.1        |
+| 2       | uniform | 704.2        | 1054.8      | 116.4          | 1709.9        |
+| 4       | popular | 1061.1       | 1765.2      | 119.4          | 2520.2        |
+| 4       | uniform | 1062.7       | 1791.3      | 115.2          | 2507.6        |
+| 8       | popular | 1265.7       | 2360.4      | 117.4          | 3214.2        |
+| 8       | uniform | 1283.3       | 2428.1      | 122.1          | 3216.0        |
+| 16      | popular | 1330.0       | 2651.0      | 116.4          | 3575.8        |
+| 16      | uniform | 1355.3       | 2770.8      | 116.5          | 3701.8        |
+| 32      | popular | 1337.7       | 2678.9      | 117.0          | 3362.6        |
+| 32      | uniform | 1357.0       | 2853.6      | 119.9          | 3726.7        |
+
+## Index groups, one at a time
+
+Reads and writes.
+
+| In place    | Clients | MySQL ops/s | MongoDB ops/s |
+|-------------|---------|-------------|---------------|
+| none        | 1       | 350.7       | 60.0          |
+| none        | 8       | 1275.7      | 117.4         |
+| 1           | 1       | 352.1       | 196.0         |
+| 1           | 8       | 1271.3      | 478.4         |
+| 1+2         | 1       | 384.7       | 367.9         |
+| 1+2         | 8       | 1528.1      | 959.7         |
+| 1+2+3       | 1       | 382.6       | 372.4         |
+| 1+2+3       | 8       | 1513.5      | 962.1         |
+| 1+2+3+4     | 1       | 382.6       | 370.1         |
+| 1+2+3+4     | 8       | 1526.4      | 965.7         |
+| 1+2+3+4+5   | 1       | 384.3       | 370.1         |
+| 1+2+3+4+5   | 8       | 1518.7      | 961.8         |
+| 1+2+3+4+5+6 | 1       | 383.6       | 367.3         |
+| 1+2+3+4+5+6 | 8       | 1524.2      | 951.7         |
+
+Writes only.
+
+| In place    | Clients | MySQL ops/s | MongoDB ops/s |
+|-------------|---------|-------------|---------------|
+| none        | 1       | 182.2       | 355.1         |
+| none        | 8       | 1176.5      | 1099.8        |
+| 1           | 1       | 181.8       | 353.7         |
+| 1           | 8       | 1188.3      | 1100.5        |
+| 1+2         | 1       | 182.4       | 353.3         |
+| 1+2         | 8       | 1190.9      | 1100.9        |
+| 1+2+3       | 1       | 181.8       | 354.7         |
+| 1+2+3       | 8       | 1171.2      | 1094.1        |
+| 1+2+3+4     | 1       | 186.6       | 353.2         |
+| 1+2+3+4     | 8       | 1172.9      | 1091.6        |
+| 1+2+3+4+5   | 1       | 186.5       | 352.1         |
+| 1+2+3+4+5   | 8       | 1182.5      | 1094.9        |
+| 1+2+3+4+5+6 | 1       | 186.6       | 353.3         |
+| 1+2+3+4+5+6 | 8       | 1183.0      | 1094.4        |
+
+## Query and schema improvements
+
+Reads and writes.
+
+| In place | Clients | MySQL ops/s | MongoDB ops/s |
+|----------|---------|-------------|---------------|
+| none     | 1       | 383.1       | 366.6         |
+| none     | 8       | 1520.6      | 969.6         |
+| 1        | 1       | 391.3       | 359.5         |
+| 1        | 8       | 1544.3      | 965.7         |
+| 1+2      | 1       | 441.8       | 931.2         |
+| 1+2      | 8       | 2428.1      | 3254.7        |
+
+Writes only.
+
+| In place | Clients | MySQL ops/s | MongoDB ops/s |
+|----------|---------|-------------|---------------|
+| none     | 1       | 186.1       | 353.1         |
+| none     | 8       | 1170.5      | 1091.7        |
+| 1        | 1       | 185.6       | 352.9         |
+| 1        | 8       | 1174.5      | 1097.3        |
+| 1+2      | 1       | 187.9       | 351.7         |
+| 1+2      | 8       | 1174.6      | 1051.8        |
+
+saved at data/results/2026_11_14_165014_level-3_205d7b82f511.md
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

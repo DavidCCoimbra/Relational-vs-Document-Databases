@@ -49,16 +49,13 @@ def test_a_labeled_timing_is_kept_out_of_before_and_after(tmp_path: Path) -> Non
     save(
         tmp_path,
         "2026_11_04_100200_time-100k.json",
-        timing(improved, 5.0, 24.0, label="every-group"),
+        timing(improved, 5.0, 24.0, label="extra"),
     )
 
     markdown = ResultsSummary(ReportShelf(tmp_path)).markdown()
-    before_and_after, every_group = markdown.split("## Every index group")
 
-    [row] = [line for line in before_and_after.splitlines() if line.startswith("| R9")]
+    [row] = [line for line in markdown.splitlines() if line.startswith("| R9")]
     assert "10.0x faster" in row
-    [row] = [line for line in every_group.splitlines() if line.startswith("| R9")]
-    assert "2.0x faster" in row
 
 
 def test_the_loads_and_checks_come_from_the_etl_and_verify_reports(tmp_path: Path) -> None:
