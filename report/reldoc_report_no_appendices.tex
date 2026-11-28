@@ -668,7 +668,7 @@ from the JSON report each run writes. Figure~\ref{fig:reproduce} gives the \code
 
 \subsection{The workload}
 
-Both engines implement the same ten reads and four writes behind one interface
+Both engines implement the same ten reads and five writes behind one interface
 (Table~\ref{tab:workload}).
 
 \begin{table}[H]
@@ -692,6 +692,7 @@ Both engines implement the same ten reads and four writes behind one interface
     W2 & change a rating & update & lock the rating, update, adjust totals & \code{find\_one\_and\_update}, adjust totals \\
     W3 & delete a rating & delete & lock, delete, subtract & \code{find\_one\_and\_delete}, subtract \\
     W4 & delete a user & delete & subtract from every movie, delete (FK cascade) & bulk-update totals, \code{delete\_many} \\
+    W5 & add a movie & insert & the movie, its genres, links and cast, checked by FKs & look up the cast's names, \code{insert\_one} with genres and cast embedded, \code{insert\_many} the credits \\
     \bottomrule
   \end{tabularx}
   \caption{The workload. Every write changes several things and is one transaction.}
