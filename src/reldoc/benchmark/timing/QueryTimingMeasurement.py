@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
     from reldoc.workload.contracts.IProbedStore import IProbedStore
     from reldoc.workload.improvements.dtos.StoreImprovementsDto import StoreImprovementsDto
+    from reldoc.workload.model.Ids import PersonId
 
 
 class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
@@ -46,6 +47,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         detailed: bool = False,
         inputs: PlanInputsDto | None = None,
         label: str = "",
+        only: frozenset[str] = frozenset(),
     ) -> None:
         self._workbench = workbench
         self._runs = runs
@@ -54,6 +56,7 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         self._detailed = detailed
         self._inputs = inputs
         self._label = label
+        self._only = only
 
     @override
     def run(self) -> QueryTimingOutcomeDto:
@@ -80,15 +83,21 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
             inputs=asdict(inputs),
             improvements=asdict(self._improvements) if self._improvements else None,
             label=self._label,
+            only=sorted(self._only, key=OperationOrder.key),
             indexes={kit.target: sorted(kit.index_manager().current()) for kit in workbench.kits},
         )
         BalancedOrder.require_even(self._runs)
+        cast = self._cast_of(stores, inputs)
         with report:
             for run in range(self._warmup + self._runs):
                 for target in BalancedOrder.alternated(Target.all(), run - self._warmup):
                     user = UserId(self.RESERVED_USER_BASE + run)
                     self._forget(stores[target], user)
-                    steps = TimedSteps.of(stores[target], inputs, user, seed=run)
+                    steps = [
+                        step
+                        for step in TimedSteps.of(stores[target], inputs, user, seed=run, cast=cast)
+                        if not self._only or step.operation in self._only
+                    ]
                     try:
                         calls.extend(
                             self._call(
@@ -121,6 +130,8 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
         elapsed_ms = (time.perf_counter_ns() - start) / 1e6
         cpu_after = cpu_meter()
         read_after = rows_read_meter()
+        if step.teardown is not None:
+            step.teardown()
         cpu_usec = DatabaseCpuMeter.difference(cpu_before, cpu_after)
         cpu_ms = None if cpu_usec is None else cpu_usec / 1e3
         rows = len(result) if self._detailed and isinstance(result, Sized) else None
@@ -133,6 +144,12 @@ class QueryTimingMeasurement(IMeasurement[QueryTimingOutcomeDto]):
     def _forget(store: IProbedStore, user: UserId) -> None:
         with contextlib.suppress(NotFoundError):
             store.delete_user(user)
+        store.delete_movie(TimedSteps.new_movie(user, ()).movie_id)
+
+    @staticmethod
+    def _cast_of(stores: dict[Target, IProbedStore], inputs: PlanInputsDto) -> tuple[PersonId, ...]:
+        page = next(iter(stores.values())).movie_page(inputs.movie_id)
+        return tuple(member.person_id for member in page.main_cast)
 
     @staticmethod
     def summarize(calls: list[TimedCallDto]) -> list[TimingSummaryDto]:

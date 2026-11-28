@@ -38,6 +38,13 @@ class TimeCommand(CommandBase):
             help="names a timing kept out of the before and after tables",
         )
         parser.add_argument(
+            "--only",
+            nargs="+",
+            default=[],
+            metavar="OP",
+            help="times only these operations, e.g. --only W5",
+        )
+        parser.add_argument(
             "--detailed",
             action="store_true",
             help="also keep each call, with the database's CPU and the rows returned",
@@ -53,6 +60,7 @@ class TimeCommand(CommandBase):
                 improvements=self._improvements(args),
                 detailed=args.detailed,
                 label=args.label,
+                only=frozenset(args.only),
             ).run()
         self._print_table(self._by_operation(outcome.summaries))
         sys.stdout.write(f"median and p95 in ms, n={args.runs}; report at {outcome.report_path}\n")

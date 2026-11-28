@@ -24,13 +24,36 @@ INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38
 MODULE = QueryTimingMeasurement.__module__
 
 
-def test_the_steps_are_the_ten_reads_then_the_four_writes() -> None:
+def test_the_steps_are_the_ten_reads_then_the_five_writes() -> None:
     steps = TimedSteps.of(MagicMock(), INPUTS, UserId(9))
 
     assert [step.operation for step in steps] == [
         *(f"R{i}" for i in range(1, 11)),
-        *(f"W{i}" for i in range(1, 5)),
+        *(f"W{i}" for i in range(1, 6)),
     ]
+
+
+def test_w5_adds_a_movie_with_the_given_cast_and_deletes_it_outside_the_timed_call() -> None:
+    store = MagicMock()
+    cast = (PersonId(31), PersonId(12898))
+    steps = {step.operation: step for step in TimedSteps.of(store, INPUTS, UserId(9), cast=cast)}
+
+    steps["W5"].call()
+    movie = store.add_movie.call_args.args[0]
+    assert [credit.person_id for credit in movie.cast] == list(cast)
+    assert [credit.order for credit in movie.cast] == [0, 1]
+    store.delete_movie.assert_not_called()
+
+    assert steps["W5"].teardown is not None
+    steps["W5"].teardown()
+    store.delete_movie.assert_called_once_with(movie.movie_id)
+
+
+def test_w5_uses_a_movie_id_of_its_own_for_each_run() -> None:
+    first = TimedSteps.new_movie(UserId(9_200_000), ())
+    second = TimedSteps.new_movie(UserId(9_200_001), ())
+
+    assert first.movie_id != second.movie_id
 
 
 def test_the_writes_prepare_their_user_outside_the_timed_call() -> None:
@@ -94,7 +117,7 @@ def test_each_run_alternates_the_databases_and_cleans_up_its_user(
     first, second = Target.all()
     assert order == [first, second, second, first]
     assert {summary.runs for summary in outcome.summaries} == {2}
-    assert len(outcome.summaries) == 14 * len(kits)
+    assert len(outcome.summaries) == 15 * len(kits)
 
 
 def test_the_reads_change_order_each_run_but_the_writes_keep_theirs() -> None:
@@ -103,7 +126,27 @@ def test_the_reads_change_order_each_run_but_the_writes_keep_theirs() -> None:
 
     assert first[:10] != second[:10]
     assert sorted(first[:10]) == sorted(f"R{i}" for i in range(1, 11))
-    assert first[10:] == second[10:] == ["W1", "W2", "W3", "W4"]
+    assert first[10:] == second[10:] == ["W1", "W2", "W3", "W4", "W5"]
+
+
+def test_only_times_the_operations_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    kits = []
+    for target in Target.all():
+        kit = MagicMock(target=target)
+        kit.store.return_value = MagicMock(spec=IProbedStore)
+        kits.append(kit)
+    report = MagicMock(path=Path("report.json"), body={})
+    report.__enter__.return_value = report
+    monkeypatch.setattr(f"{MODULE}.MeasurementReport", MagicMock(return_value=report))
+
+    outcome = QueryTimingMeasurement(
+        MagicMock(kits=kits), runs=2, warmup=0, inputs=INPUTS, only=frozenset({"W5"})
+    ).run()
+
+    assert {summary.operation for summary in outcome.summaries} == {"W5"}
+    for kit in kits:
+        kit.store.return_value.rate_movie.assert_not_called()
+        assert kit.store.return_value.add_movie.call_count == 2
 
 
 def test_an_odd_number_of_runs_is_refused() -> None:

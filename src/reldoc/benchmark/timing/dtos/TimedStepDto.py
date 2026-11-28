@@ -12,3 +12,4 @@ class TimedStepDto:
     operation: str
     call: Callable[[], object]
     setup: Callable[[], object] | None = None
+    teardown: Callable[[], object] | None = None
