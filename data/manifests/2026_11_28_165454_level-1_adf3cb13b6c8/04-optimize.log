@@ -1,0 +1,16 @@
+make[1]: Entering directory '/home/dcoimbra/Desktop/reldoc'
+docker compose run --rm bench reldoc optimize 
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-bench-run-db2ea9e5c24c Creating 
+ Container reldoc-movies-bench-run-db2ea9e5c24c Created 
+2026-11-28T17:04:07Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-28T17:04:07Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-28T17:04:07Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+mysql      89.7 MB in indexes  ['reldoc_cast_movie_order', 'reldoc_crew_movie_job', 'reldoc_movies_release', 'reldoc_ratings_history', 'reldoc_ratings_year', 'reldoc_users_location']
+mongo      34.5 MB in indexes  ['reldoc_credits_movie', 'reldoc_credits_person', 'reldoc_movies_genre_release', 'reldoc_ratings_history', 'reldoc_ratings_location', 'reldoc_ratings_year']
+make[1]: Leaving directory '/home/dcoimbra/Desktop/reldoc'

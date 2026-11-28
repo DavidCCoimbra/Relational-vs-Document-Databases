@@ -1,0 +1,30 @@
+2026-11-28 17:28:30  session 2026_11_28_172830_w5-long_adf3cb13b6c8
+2026-11-28 17:28:30  start  00-build  [1/14] 0%
+2026-11-28 17:28:32  done   00-build
+2026-11-28 17:28:32  start  10-rebuild-baseline  [2/14] 7% · eta ~26s
+2026-11-28 17:30:42  done   10-rebuild-baseline
+2026-11-28 17:30:42  start  14-settle-baseline  [3/14] 14% · eta ~13m 12s
+2026-11-28 18:11:17  done   14-settle-baseline
+2026-11-28 18:11:17  start  16-time-baseline  [4/14] 21% · eta ~2h 36m
+2026-11-28 18:12:03  done   16-time-baseline
+2026-11-28 18:12:03  start  16-time-baseline-again  [5/14] 29% · eta ~1h 48m
+2026-11-28 18:12:49  done   16-time-baseline-again
+2026-11-28 18:12:49  start  40-rebuild-optimized  [6/14] 36% · eta ~1h 19m
+2026-11-28 18:15:13  done   40-rebuild-optimized
+2026-11-28 18:15:13  start  44-settle-optimized  [7/14] 43% · eta ~1h 02m
+2026-11-28 18:55:34  done   44-settle-optimized
+2026-11-28 18:55:34  start  46-time-optimized  [8/14] 50% · eta ~1h 27m
+2026-11-28 18:55:42  done   46-time-optimized
+2026-11-28 18:55:42  start  46-time-optimized-again  [9/14] 57% · eta ~1h 05m
+2026-11-28 18:55:49  done   46-time-optimized-again
+2026-11-28 18:55:49  start  50-seed-rebuild  [10/14] 64% · eta ~48m 31s
+2026-11-28 18:57:59  done   50-seed-rebuild
+2026-11-28 18:57:59  start  51-seed-settle  [11/14] 71% · eta ~35m 48s
+2026-11-28 19:38:20  done   51-seed-settle
+2026-11-28 19:38:20  start  52-seed-time  [12/14] 79% · eta ~35m 25s
+2026-11-28 19:38:27  done   52-seed-time
+2026-11-28 19:38:27  start  52-seed-time-again  [13/14] 86% · eta ~21m 40s
+2026-11-28 19:38:35  done   52-seed-time-again
+2026-11-28 19:38:35  start  90-rebuild-default  [14/14] 93% · eta ~10m 00s
+2026-11-28 19:40:45  done   90-rebuild-default
+2026-11-28 19:40:45  finished

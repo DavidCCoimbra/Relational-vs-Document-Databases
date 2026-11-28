@@ -1,0 +1,87 @@
+{
+  "code_version": "adf3cb13b6c8",
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "kernel_upstream": "Ubuntu 7.0.0-44.44-generic 7.0.14",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "microcode": "0x133",
+    "bios": "3202",
+    "governor": "powersave",
+    "turbo_off": "0",
+    "smt": "on",
+    "client_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "online_cpus": "0-31",
+    "db_cpus": "2",
+    "db_cpuset": ""
+  },
+  "checks": [
+    [
+      "turbo off",
+      false,
+      "0"
+    ],
+    [
+      "SMT off",
+      false,
+      "on"
+    ],
+    [
+      "governor is performance",
+      false,
+      "powersave"
+    ],
+    [
+      "client apart from the databases",
+      false,
+      "client [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31], databases []"
+    ],
+    [
+      "code version is known",
+      true,
+      "adf3cb13b6c8"
+    ],
+    [
+      "indexes as expected",
+      true,
+      "{<Target.MYSQL: 'mysql'>: set(), <Target.MONGO: 'mongo'>: set()}"
+    ],
+    [
+      "full durability",
+      true,
+      "{<Target.MYSQL: 'mysql'>: {'log_bin': True, 'sync_binlog': 1, 'innodb_flush_log_at_trx_commit': 1}, <Target.MONGO: 'mongo'>: {'j': True, 'w': 'majority'}}"
+    ]
+  ]
+}

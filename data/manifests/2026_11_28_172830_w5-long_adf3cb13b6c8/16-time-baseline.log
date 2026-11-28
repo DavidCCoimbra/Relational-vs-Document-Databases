@@ -1,0 +1,15 @@
+docker compose run --rm bench reldoc time --detailed --runs 100 --warmup 5 --only W5
+ Container reldoc-movies-mongo-1 Running 
+ Container reldoc-movies-mysql-1 Running 
+ Container reldoc-movies-mongo-1 Waiting 
+ Container reldoc-movies-mysql-1 Waiting 
+ Container reldoc-movies-mysql-1 Healthy 
+ Container reldoc-movies-mongo-1 Healthy 
+ Container reldoc-movies-bench-run-0c105301971c Creating 
+ Container reldoc-movies-bench-run-0c105301971c Created 
+2026-11-28T18:11:20Z INFO    mysql.connector | package: mysql.connector.plugins
+2026-11-28T18:11:20Z INFO    mysql.connector | plugin_name: caching_sha2_password
+2026-11-28T18:11:20Z INFO    mysql.connector | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+                       MySQL                 MongoDB
+W5        6.66 / 7.20     cpu 0.6      3.34 / 7.48     cpu 0.8
+median and p95 in ms, n=100; report at /app/data/manifests/2026_11_28_172830_w5-long_adf3cb13b6c8/2026_11_28_181120_time-100k.json

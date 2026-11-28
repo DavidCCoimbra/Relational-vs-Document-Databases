@@ -183,7 +183,7 @@ body.print #gutter,body.print #plan{display:none}
 #s1 svg.hero text{white-space:pre}
 .funnel .n{font:700 46px/1 var(--serif);font-variant-numeric:tabular-nums}
 .funnel .d{font-size:18px;color:var(--muted);margin-top:4px}
-.ops{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.ops{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .op{background:#fff;border:1px solid var(--rule-2);border-radius:3px;padding:14px 14px;min-height:150px}
 .op b{font:600 22px var(--mono);display:block;margin-bottom:6px}
 .op span{font-size:17px;line-height:1.32;color:var(--body);display:block}
@@ -270,7 +270,7 @@ body.print #gutter,body.print #plan{display:none}
       <text x="376" y="130" class="tk">ETL, loading,</text><text x="376" y="154" class="tk">consistency,</text><text x="376" y="178" class="tk">ingestion times</text></g>
     <g class="pop" style="animation-delay:.5s"><rect class="bx" x="712" y="20" width="300" height="190" rx="3" style="stroke:#003A70"/>
       <text x="732" y="58" class="hd" style="font-size:22px;fill:#003A70">Goal 3</text><text x="732" y="92" class="t-sans" style="font-size:21px">Queries, transactions</text>
-      <text x="732" y="130" class="tk">R1–R10, W1–W4, spatial,</text><text x="732" y="154" class="tk">rollback,</text><text x="732" y="178" class="tk">concurrent clients</text></g>
+      <text x="732" y="130" class="tk">R1–R10, W1–W5, spatial,</text><text x="732" y="154" class="tk">rollback,</text><text x="732" y="178" class="tk">concurrent clients</text></g>
     <g class="pop" style="animation-delay:.7s"><rect class="bx" x="1068" y="20" width="300" height="190" rx="3" style="stroke:#003A70"/>
       <text x="1088" y="58" class="hd" style="font-size:22px;fill:#003A70">Goal 4</text><text x="1088" y="92" class="t-sans" style="font-size:21px">Indexes, plans, performance</text>
       <text x="1088" y="130" class="tk">baseline, six index groups,</text><text x="1088" y="154" class="tk">plans, times, write cost,</text><text x="1088" y="178" class="tk">storage</text></g>
@@ -374,13 +374,14 @@ body.print #gutter,body.print #plan{display:none}
         <li>a person's filmography <span class="mono muted">R8</span></li>
         <li>what users near a point rate best <span class="mono muted">R9, R10</span></li>
         <li>rate, change, delete a rating; delete an account <span class="mono muted">W1–W4</span></li>
+        <li>add a movie with its genres and cast <span class="mono muted">W5</span></li>
       </ul>
       <p class="small muted" style="margin-top:8px">A rating links one user and one movie, once. A credit is a cast role or a crew job.</p>
     </div>
   </div>
   <aside class="notes">
     <p>The conceptual model. The movie owns its genres, keywords, companies, collection and credits; ratings connect users to movies.</p>
-    <p>On the right, the information needs: these become the ten reads and four writes we measure.</p>
+    <p>On the right, the information needs: these become the ten reads and five writes we measure.</p>
   </aside>
 </section>
 
@@ -591,7 +592,7 @@ body.print #gutter,body.print #plan{display:none}
 <!-- 11 · workload -->
 <section class="slide" id="s11" data-q="SELECT op, question FROM workload ORDER BY op;">
   <div class="q"></div>
-  <h2>Ten reads and four writes, behind one interface</h2>
+  <h2>Ten reads and five writes, behind one interface</h2>
   <div class="ops">
     <div class="op r"><b>R1</b><span>movies of a genre in a year, newest first</span></div>
     <div class="op r"><b>R2</b><span>a genre's movies by average rating</span></div>
@@ -607,6 +608,7 @@ body.print #gutter,body.print #plan{display:none}
     <div class="op w"><b>W2</b><span>change a rating</span></div>
     <div class="op w"><b>W3</b><span>delete a rating</span></div>
     <div class="op w"><b>W4</b><span>delete a user, all their ratings</span></div>
+    <div class="op w"><b>W5</b><span>add a movie, its genres and cast</span></div>
   </div>
   <div class="grid2" style="margin-top:6px">
     <ul class="clean small">
@@ -614,13 +616,13 @@ body.print #gutter,body.print #plan{display:none}
       <li>Locations are WGS 84 points: <span class="mono">POINT SRID 4326</span> in MySQL, GeoJSON in MongoDB.</li>
     </ul>
     <ul class="clean small">
-      <li>Every write changes several things (the rating and two stored totals) and is one transaction.</li>
+      <li>Every write changes several rows or fields and is one transaction.</li>
       <li>Same inputs for both engines, drawn from the same seed.</li>
     </ul>
   </div>
   <aside class="notes">
     <p>The workload. R4 is the big aggregation over every rating; R9 and R10 are the spatial queries the professor asked for, R10 being the deepest join of the project, seven joins in MySQL.</p>
-    <p>All four writes are transactions, because each one also updates the stored totals of the movie and the user.</p>
+    <p>All five writes are transactions: W1–W4 also update the stored totals of the movie and the user, W5 writes the movie, its genres and its credits together.</p>
   </aside>
 </section>
 
@@ -716,7 +718,7 @@ body.print #gutter,body.print #plan{display:none}
     <rect class="bx gr" x="0" y="60" width="170" height="80"/><text x="14" y="94" class="hd">warm-up</text><text x="14" y="118" class="tk">discarded</text>
     <rect class="bx" x="210" y="56" width="220" height="90"/><text x="224" y="94" class="hd">run k</text><text x="224" y="118" class="tk">MySQL first if k even,</text><text x="224" y="134" class="tk">MongoDB first if odd</text>
     <rect class="bx" x="470" y="60" width="200" height="80"/><text x="484" y="94" class="hd">shuffle R1–R10</text><text x="484" y="118" class="tk">same order for both</text>
-    <rect class="bx my" x="710" y="10" width="220" height="70"/><text x="724" y="42">first engine</text><text x="724" y="64" class="tk">each R, then W1–W4</text>
+    <rect class="bx my" x="710" y="10" width="220" height="70"/><text x="724" y="42">first engine</text><text x="724" y="64" class="tk">each R, then W1–W5</text>
     <rect class="bx mo" x="710" y="120" width="220" height="70"/><text x="724" y="152">second engine</text><text x="724" y="174" class="tk">same calls, same order</text>
     <rect class="bx" x="970" y="60" width="180" height="80"/><text x="984" y="94" class="hd">median, p95</text><text x="984" y="118" class="tk">per op and engine</text>
     <rect class="bx gate" x="1190" y="56" width="190" height="90"/><text x="1204" y="94" class="hd">measure again</text><text x="1204" y="118" class="tk">flag a median that</text><text x="1204" y="134" class="tk">moved more than 10%</text>
@@ -844,7 +846,7 @@ body.print #gutter,body.print #plan{display:none}
   <div class="row" style="gap:30px">
     <svg id="winChart" viewBox="0 0 900 520" style="width:900px;height:520px;flex:none"></svg>
     <div style="flex:1;display:flex;flex-direction:column;gap:18px">
-      <div class="card mo"><h3 class="mo">MongoDB is faster</h3><p class="small">when the answer is one document or a range of them (R1–R3, R6), and on every write: one document per rating, no foreign keys to check.</p></div>
+      <div class="card mo"><h3 class="mo">MongoDB is faster</h3><p class="small">when the answer is one document or a range of them (R1–R3, R6), and on every write: fewer places to write, no foreign keys to check.</p></div>
       <div class="card my"><h3 class="my">MySQL is faster</h3><p class="small">when the question joins or crosses many ratings (R4, R5, R8–R10): the optimizer and covering indexes beat a $lookup per document.</p></div>
       <div class="card" style="border-top:4px solid var(--faint)"><h3>R7 is close to a tie</h3><p class="small">within 13%, and the faster one changes between sessions.</p></div>
     </div>
@@ -1077,7 +1079,8 @@ n = <span class="k">SELECT</span> rating_count <span class="k">FROM</span> movie
     ["R4", 29.27, 28.76, 61.75, 34.83], ["R5", 13.23, 13.21, 14.91, 14.96], ["R6", 2.18, 1.11, 0.48, 0.42],
     ["R7", 2.05, 1.29, 5.26, 1.14], ["R8", 2.16, 2.18, 120.23, 3.31], ["R9", 33.57, 19.21, 190.64, 114.80],
     ["R10", 4756.24, 62.88, 266.03, 190.10], ["W1", 6.63, 6.35, 3.80, 3.80], ["W2", 6.98, 5.85, 2.96, 2.98],
-    ["W3", 6.60, 5.94, 1.98, 2.92], ["W4", 6.14, 5.76, 2.01, 2.05]
+    ["W3", 6.60, 5.94, 1.98, 2.92], ["W4", 6.14, 5.76, 2.01, 2.05],
+    ["W5", 6.45, 6.55, 2.45, 2.07]
   ];
   var PLANS = {
     R1: [10300, 42, "range scan release date", 10300, 20, "IXSCAN genre, release", "MongoDB's index holds the embedded genre and the date: it reads 20 movies. MySQL's holds only the date and checks 42."],
@@ -1152,14 +1155,14 @@ n = <span class="k">SELECT</span> rating_count <span class="k">FROM</span> movie
   /* ---------- who wins, diverging ---------- */
   function winChart() {
     var svg = document.getElementById("winChart");
-    var C = 450, U = 150, top = 30, rh = 34;
+    var C = 450, U = 150, top = 30, rh = 31;
     el("text", { x: C - 14, y: 14, "text-anchor": "end", style: "font-size:15px;fill:#2CA02C;font-weight:600" }, svg, "← MongoDB faster");
     el("text", { x: C + 14, y: 14, style: "font-size:15px;fill:#1F77B4;font-weight:600" }, svg, "MySQL faster →");
     [2, 4].forEach(function (f) {
       var d = Math.log2(f) * U;
-      [C - d, C + d].forEach(function (x) { el("line", { x1: x, x2: x, y1: top, y2: top + rh * 14, "class": "gl", "stroke-dasharray": "3 4" }, svg); });
-      el("text", { x: C + d, y: top + rh * 14 + 20, "text-anchor": "middle", "class": "tk" }, svg, f + "×");
-      el("text", { x: C - d, y: top + rh * 14 + 20, "text-anchor": "middle", "class": "tk" }, svg, f + "×");
+      [C - d, C + d].forEach(function (x) { el("line", { x1: x, x2: x, y1: top, y2: top + rh * TIMES.length, "class": "gl", "stroke-dasharray": "3 4" }, svg); });
+      el("text", { x: C + d, y: top + rh * TIMES.length + 20, "text-anchor": "middle", "class": "tk" }, svg, f + "×");
+      el("text", { x: C - d, y: top + rh * TIMES.length + 20, "text-anchor": "middle", "class": "tk" }, svg, f + "×");
     });
     TIMES.forEach(function (r, i) {
       var my = r[2], mo = r[4], ratio = mo / my, lg = Math.log2(ratio), yy = top + i * rh + rh / 2;
@@ -1174,7 +1177,7 @@ n = <span class="k">SELECT</span> rating_count <span class="k">FROM</span> movie
       var lab = tie ? "≈ tie" : f.toFixed(1) + "×";
       el("text", { x: ratio > 1 ? x2 + 10 : x2 - 10, y: yy + 6, "text-anchor": ratio > 1 ? "start" : "end", style: "font-size:16px;fill:" + col + ";font-weight:600" }, svg, lab);
     });
-    el("line", { x1: C, x2: C, y1: top - 6, y2: top + rh * 14, "class": "ax" }, svg);
+    el("line", { x1: C, x2: C, y1: top - 6, y2: top + rh * TIMES.length, "class": "ax" }, svg);
     el("line", { x1: 60, x2: 860, y1: top + rh * 10, y2: top + rh * 10, "class": "gl" }, svg);
   }
 
