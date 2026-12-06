@@ -68,6 +68,18 @@ folder there.
 
 `RUN_DRY=1 scripts/run.sh N` lists a level's steps without running them.
 
+The final campaign behind the report (`make level-full`, session
+`data/manifests/2026_11_14_140921_level-full_205d7b82f511`, on the Linux machine):
+
+| Level | Time |
+|---|---|
+| 1. Class | 10 min |
+| 2. Assignment | 2 h 31 min |
+| 3. Fair method | 6 h 02 min |
+| 4. Loading | 5 h 38 min |
+| 5. Robustness | 3 h 21 min |
+| **Total** | **17 h 42 min** |
+
 Each level ends by printing its results, also kept in `data/results/<session>.md`. `make help`
 lists the other commands; [the explainer](docs/explainer/index.html) explains every step and every
 number.
@@ -90,6 +102,102 @@ the MongoDB pipeline and every file it will change, and writes nothing until you
 - `make new-undo`: puts back every file the last `make new` changed.
 - `make help-all` lists the same steps as commands with options (`new-read`, `new-write`,
   `new-column`, `new-list`, `new-table`).
+
+### Types and operations
+
+`TYPE=` of a movie column, and the types in `COLUMNS=` of a table:
+
+| Type | MySQL | MongoDB |
+|---|---|---|
+| `int` | `INTEGER` (up to about 2.1 billion) | `int` |
+| `bigint` | `BIGINT` | `long` |
+| `float` | `DOUBLE` | `double` |
+| `str` | `VARCHAR(255)` | `string` |
+| `bool` | `BOOLEAN` | `bool` |
+
+`make new-read` with `GROUP=`, by source (`FROM=movies`, the default, or `FROM=ratings`):
+
+| | `FROM=movies` | `FROM=ratings` |
+|---|---|---|
+| `GROUP=` | `language`, `year`, `genre` | `year`, `rating`, `user_id`, `movie_id` |
+| Values for `AGG=` | `rating_count`, `rating_sum`, `runtime`, `budget`, `revenue`, `tmdb_vote_average`, `tmdb_vote_count`, `tmdb_popularity` | `rating` |
+| `FILTER=` | `genre`, `year`, `language`, `min_ratings` | `user_id`, `movie_id`, `year` |
+
+| `AGG=name=...` | Result | Example |
+|---|---|---|
+| `count` | rows in the group | `movies=count` |
+| `sum:value` | the total | `revenue=sum:revenue` |
+| `avg:value` | the average, nulls left out | `runtime=avg:runtime` |
+| `min:value`, `max:value` | the smallest, the largest | `longest=max:runtime` |
+| `ratio:top/bottom` | the sum of one over the sum of the other | `average=ratio:rating_sum/rating_count` |
+
+Several measures go in one `AGG=`, separated by commas. `ORDER="name asc|desc"` sorts by the group
+or a measure (`desc` by default) and breaks ties by the group; `LIMIT=` keeps the first rows.
+
+`PARAMS=` of `make new-write` takes the project's types: `UserId`, `MovieId`, `PersonId`,
+`GenreId`, `Rating`, `GeoPoint`.
+
+### Examples
+
+One of each kind. Add `DRY=1` to any of them first: it lists the files that would change and
+writes nothing. `make new-undo` puts the files back.
+
+**A query**: the five original languages with the most movies.
+
+```bash
+make new-read OP=R11 NAME=languages GROUP=language AGG="movies=count" ORDER="movies desc" LIMIT=5
+make answers
+make time
+```
+
+The SQL sorts by the count and breaks ties by language (`ORDER BY movies DESC, language`), and the
+pipeline does the same (`$sort` on `movies` then `_id`), so both databases return the same order.
+
+**A write**: move a user to another place, in one transaction in each database.
+
+```bash
+make new-write NAME=move_user PARAMS="user_id: UserId, location: GeoPoint"
+make check
+```
+
+It creates `_move_user()` in `MySQLMovieWriter.py` and `MongoMovieWriter.py` for you to fill in.
+In MongoDB it must also change the location copied into each of the user's ratings. `make new`,
+then "Add a change to the data", has the same write already written.
+
+**A movie column**: the profit of each movie.
+
+```bash
+make new-column NAME=profit TYPE=bigint EXPR='movies["revenue"] - movies["budget"]'
+make rebuild
+make verify
+```
+
+`budget` and `revenue` are `BIGINT`, so the profit is too: as `INTEGER`, a value over about
+2.1 billion fails with MySQL error `1264 Out of range`. A budget or revenue of 0 means unknown,
+so that profit is null. `make verify` shows both databases hold the same value, not that the
+formula is right: check one known movie by hand.
+
+**A list**: the production countries of each movie.
+
+```bash
+make new-list NAME=countries
+make rebuild
+make verify
+```
+
+In MySQL, a `countries` table and a `movie_countries` link table; in MongoDB, an array in each movie.
+
+**A table**: CSV columns in a table of their own, one row per movie.
+
+```bash
+make new-table NAME=movie_details COLUMNS="video:bool, homepage:str" MONGO=embed
+make rebuild
+make verify
+```
+
+In MySQL, a `movie_details` table linked by `movie_id`; in MongoDB, embedded in each movie, or
+in its own collection with `MONGO=collection`. To read it, `make new`, "Add a query", "Show
+columns from several tables", and tick `movies` and `movie_details`.
 
 ## Sources
 
