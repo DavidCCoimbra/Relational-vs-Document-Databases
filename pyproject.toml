@@ -27,6 +27,7 @@ dev = [
     "pytest>=8.4",
     "pytest-cov>=6.2",
     "pytest-icdiff>=0.9",
+    "questionary>=2.1.1",
     "rich>=15.0",
     "ruff>=0.12",
 ]
@@ -43,7 +44,7 @@ line-length = 100
 target-version = "py313"
 src = ["src", "tests"]
 # Runs, results and downloads, not code (and archives from a Mac can carry binary ._ files).
-extend-exclude = ["data"]
+extend-exclude = ["data", ".scaffold"]
 
 [tool.ruff.lint]
 select = [

@@ -15,6 +15,9 @@ build/
 .playwright-mcp/
 
 
+# Undo copies of make new
+.scaffold/
+
 # Environment and secrets
 .env
 .env.*

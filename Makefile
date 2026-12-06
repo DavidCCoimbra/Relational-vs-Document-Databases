@@ -11,7 +11,7 @@ export BENCH_GID := $(shell id -g)
 BENCH := $(COMPOSE) run --rm bench
 
 # The targets live in make/, one file per area; `make help` lists them in this order.
-include make/run.mk make/setup.mk make/data.mk make/measure.mk make/quality.mk make/report.mk make/extras.mk
+include make/run.mk make/setup.mk make/data.mk make/measure.mk make/quality.mk make/scaffold.mk make/report.mk make/extras.mk
 
 help: ##! The essential commands; `make help-all` lists every one
 	@awk 'BEGIN {FS = ":.*##! "} /^##@ / {section = substr($$0, 5); shown = 0} \

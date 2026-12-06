@@ -13,6 +13,7 @@ from reldoc.benchmark.timing.QueryTimingMeasurement import QueryTimingMeasuremen
 from reldoc.benchmark.timing.TimedSteps import TimedSteps
 from reldoc.framework.core.config.enums.Target import Target
 from reldoc.tuning.plans.dtos.PlanInputsDto import PlanInputsDto
+from reldoc.tuning.plans.PlannedOperations import PlannedOperations
 from reldoc.workload.contracts.IProbedStore import IProbedStore
 from reldoc.workload.model.GeoPoint import GeoPoint
 from reldoc.workload.model.Ids import MovieId, PersonId, UserId
@@ -21,16 +22,19 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 INPUTS = PlanInputsDto(UserId(1), MovieId(862), PersonId(31), GeoPoint(-9.14, 38.72))
+READS = list(PlannedOperations.of(MagicMock(), INPUTS))
+WRITES = [
+    step.operation
+    for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9))
+    if step.operation.startswith("W")
+]
 MODULE = QueryTimingMeasurement.__module__
 
 
-def test_the_steps_are_the_ten_reads_then_the_five_writes() -> None:
+def test_the_steps_are_the_planned_reads_then_the_five_writes() -> None:
     steps = TimedSteps.of(MagicMock(), INPUTS, UserId(9))
 
-    assert [step.operation for step in steps] == [
-        *(f"R{i}" for i in range(1, 11)),
-        *(f"W{i}" for i in range(1, 6)),
-    ]
+    assert [step.operation for step in steps] == [*READS, *WRITES]
 
 
 def test_w5_adds_a_movie_with_the_given_cast_and_deletes_it_outside_the_timed_call() -> None:
@@ -117,16 +121,17 @@ def test_each_run_alternates_the_databases_and_cleans_up_its_user(
     first, second = Target.all()
     assert order == [first, second, second, first]
     assert {summary.runs for summary in outcome.summaries} == {2}
-    assert len(outcome.summaries) == 15 * len(kits)
+    assert len(outcome.summaries) == (len(READS) + len(WRITES)) * len(kits)
 
 
 def test_the_reads_change_order_each_run_but_the_writes_keep_theirs() -> None:
     first = [step.operation for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9), seed=1)]
     second = [step.operation for step in TimedSteps.of(MagicMock(), INPUTS, UserId(9), seed=2)]
 
-    assert first[:10] != second[:10]
-    assert sorted(first[:10]) == sorted(f"R{i}" for i in range(1, 11))
-    assert first[10:] == second[10:] == ["W1", "W2", "W3", "W4", "W5"]
+    reads = len(READS)
+    assert first[:reads] != second[:reads]
+    assert sorted(first[:reads]) == sorted(READS)
+    assert first[reads:] == second[reads:] == WRITES
 
 
 def test_only_times_the_operations_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:

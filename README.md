@@ -72,6 +72,25 @@ Each level ends by printing its results, also kept in `data/results/<session>.md
 lists the other commands; [the explainer](docs/explainer/index.html) explains every step and every
 number.
 
+## Adding to the project
+
+`make new` adds a query, a write, or movie columns from the CSV, in both databases at once. It
+asks one question at a time with menus (arrows move, space ticks, Enter chooses), shows the SQL,
+the MongoDB pipeline and every file it will change, and writes nothing until you say yes.
+
+| To add | In `make new` | What you get |
+|---|---|---|
+| A query | Add a query | Ready ones (top movies by a value; count, total or average per genre, year, language; columns from several tables, with the joins written for you, as a list or per group) or an empty one whose SQL and pipeline you write. It is timed and compared with the others: `make answers`. |
+| A write | Add a change to the data | Ready ones (change a movie's value, move a user, rename a genre), each timed as W6, W7, ... and tried on both databases (`make time`, then `make verify`), or an empty one inside its transaction. |
+| CSV data | Add movie columns taken from the CSV | A movie column (e.g. `video`), or a list as a new table: `countries` and `movie_countries` in MySQL, an array in MongoDB. Then `make rebuild`. |
+| A new table | Add a new table from the CSV | Tick `movies_metadata.csv` columns: a `movie_...` table with one row per movie, linked by `movie_id`; in MongoDB embedded in each movie or in its own collection. Then `make rebuild`; the joins and `make map` know it. |
+
+- `make map`: the tables, their columns and foreign keys, and the MongoDB documents.
+  `make map JOIN="people ratings"` writes the joins between tables, in SQL and as `$lookup`s.
+- `make new-undo`: puts back every file the last `make new` changed.
+- `make help-all` lists the same steps as commands with options (`new-read`, `new-write`,
+  `new-column`, `new-list`, `new-table`).
+
 ## Sources
 
 - TMDB and MovieLens: [The Movies Dataset](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset) on Kaggle.
